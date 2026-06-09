@@ -1,0 +1,54 @@
+# ============================================
+# VILLA DE CIRIA - .gitignore
+# ============================================
+
+# ----- Dependencias npm -----
+node_modules/
+
+# ----- Matomo (analytics) -----
+# Software de terceros completo, reinstalable desde matomo.org
+# Puede contener config/config.ini.php con credenciales de BD
+matomo/
+
+# ----- Videos y archivos multimedia grandes -----
+# Videos .MOV en assets/images/ElOjo/ (11-62MB cada uno)
+# GitHub recomienda no superar 100MB por archivo
+# Almacenar en servicio externo (S3, Google Drive, etc.)
+assets/images/ElOjo/*.MOV
+assets/images/ElOjo/*.mp4
+assets/images/ElOjo/*.avi
+assets/images/ElOjo/*.mkv
+
+# ----- Python cache -----
+api/__pycache__/
+*.pyc
+*.pyo
+__pycache__/
+
+# ----- Archivos de sistema -----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# ----- Archivos temporales -----
+*.tmp
+*.temp
+*.log
+
+# ----- Archivos de IDE -----
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ----- Archivos de entorno -----
+.env
+.env.local
+.env.production
+
+# ----- Archivos generados -----
+# CSS compilado (si se genera localmente)
+# css/tailwind-output.css
