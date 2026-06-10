@@ -52,3 +52,4 @@ desktop.ini
 # ----- Archivos generados -----
 # CSS compilado (si se genera localmente)
 # css/tailwind-output.css
+node_modules
