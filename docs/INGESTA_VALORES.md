@@ -2,15 +2,15 @@
 
 ## Colección Qdrant: `villadeciria`
 
-| Propiedad | Valor |
-|-----------|-------|
-| Dimensión | 768 |
-| Distancia | Cosine |
+| Propiedad        | Valor                       |
+| ---------------- | --------------------------- |
+| Dimensión        | 768                         |
+| Distancia        | Cosine                      |
 | Modelo Embedding | `nomic-embed-text` (Ollama) |
-| Chunk max length | 500 caracteres |
-| API Qdrant | `http://localhost:6333` |
-| API Ollama | `http://localhost:11434` |
-| Total vectores | 281 (junio 2026) |
+| Chunk max length | 500 caracteres              |
+| API Qdrant       | `http://localhost:6333`     |
+| API Ollama       | `http://localhost:11434`    |
+| Total vectores   | 281 (junio 2026)            |
 
 ---
 
@@ -18,16 +18,17 @@
 
 ### 1. `data/datos.json` — Contenido estructurado del sitio web (5 tipos de fuente)
 
-| source | Descripción | Metadatos |
-|--------|-------------|-----------|
-| `punto_interes` | Puntos de interés del mapa (placeData) | `{ id, tags[], name }` |
-| `historia` | Sección de historia (infoData.historia) | `{ section, title }` |
-| `arquitectura` | Sección de arquitectura (infoData.arquitectura) | `{ section, title }` |
-| `gastronomia` | Sección de gastronomía (infoData.gastronomia) | `{ section, title }` |
-| `actividad` | Actividades y rutas (activityData) | `{ id, type, name }` |
-| `festividad` | Festividades y eventos (festData) | `{ id, type, name }` |
+| source          | Descripción                                     | Metadatos              |
+| --------------- | ----------------------------------------------- | ---------------------- |
+| `punto_interes` | Puntos de interés del mapa (placeData)          | `{ id, tags[], name }` |
+| `historia`      | Sección de historia (infoData.historia)         | `{ section, title }`   |
+| `arquitectura`  | Sección de arquitectura (infoData.arquitectura) | `{ section, title }`   |
+| `gastronomia`   | Sección de gastronomía (infoData.gastronomia)   | `{ section, title }`   |
+| `actividad`     | Actividades y rutas (activityData)              | `{ id, type, name }`   |
+| `festividad`    | Festividades y eventos (festData)               | `{ id, type, name }`   |
 
 Cada chunk:
+
 ```python
 {
   "text": "nombre: descripcion",
@@ -55,6 +56,7 @@ python3 api/ingest_knowledge.py --recreate
 #### Añadir un nuevo punto de interés
 
 Añadir a `placeData[]`:
+
 ```json
 {
   "id": 23,
@@ -71,6 +73,7 @@ Añadir a `placeData[]`:
 #### Añadir una nueva actividad
 
 Añadir a `activityData[]`:
+
 ```json
 {
   "id": 7,
@@ -88,6 +91,7 @@ Tipos válidos: `senderismo`, `gastronomia`, `cultura`, `festividades`.
 #### Añadir una nueva festividad
 
 Añadir a `festData[]`:
+
 ```json
 {
   "id": 6,
@@ -145,8 +149,8 @@ El script `api/chat_api.py` corre en `http://localhost:8099` y replica la misma 
 
 ### Parámetros configurables via env vars
 
-| Variable | Default | Descripción |
-|----------|---------|-------------|
-| `OLLAMA_URL` | `http://localhost:11434` | URL de Ollama |
-| `QDRANT_URL` | `http://localhost:6333` | URL de Qdrant |
-| `CHAT_PORT` | `8099` | Puerto del servidor |
+| Variable     | Default                  | Descripción         |
+| ------------ | ------------------------ | ------------------- |
+| `OLLAMA_URL` | `http://localhost:11434` | URL de Ollama       |
+| `QDRANT_URL` | `http://localhost:6333`  | URL de Qdrant       |
+| `CHAT_PORT`  | `8099`                   | Puerto del servidor |
