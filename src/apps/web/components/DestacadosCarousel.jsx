@@ -38,13 +38,13 @@ export default function DestacadosCarousel({ places, onImage }) {
           </button>
 
           <div
-            className="flex transition-transform duration-500"
+            className="flex w-full transition-transform duration-500"
             style={{ transform: `translateX(-${index * 100}%)` }}
           >
             {slides.map((p, i) => (
               <div
                 key={p.id}
-                className="min-w-full flex-shrink-0 cursor-pointer"
+                className="w-full shrink-0 cursor-pointer"
                 onClick={() =>
                   gate(() =>
                     onImage({

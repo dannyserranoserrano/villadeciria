@@ -31,9 +31,27 @@ test.describe("Móvil (390px)", () => {
     await expect(page.getByRole("button", { name: "Explorar Ahora" })).toBeVisible();
   });
 
+  test("el carrusel muestra una diapositiva a la vez", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Lugares Destacados" })).toBeVisible();
+    await page.waitForSelector('#destacados [style*="translateX"]', { timeout: 15000 });
+    const info = await page.evaluate(() => {
+      const track = document.querySelector('#destacados [style*="translateX"]');
+      if (!track) return null;
+      const slide = track.firstElementChild;
+      const parent = track.parentElement;
+      return {
+        slide: slide.getBoundingClientRect().width,
+        parent: parent.getBoundingClientRect().width,
+      };
+    });
+    expect(info).not.toBeNull();
+    expect(Math.abs(info.slide - info.parent)).toBeLessThan(3);
+  });
+
   test("el login es usable en móvil", async ({ page }) => {
     await page.goto("/login");
     await expect(page.getByLabel("Email")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Entrar" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeVisible();
   });
 });
