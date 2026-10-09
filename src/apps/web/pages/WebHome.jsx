@@ -57,7 +57,7 @@ export default function WebHome() {
           <WeatherWidget dark />
         </div>
         <div className="relative z-10 px-4">
-          <h1 className="font-pacifico mb-6 text-5xl text-white md:text-7xl">Descubre la Villa de Ciria</h1>
+          <h1 className="font-pacifico mb-6 text-4xl text-white sm:text-5xl md:text-7xl">Descubre la Villa de Ciria</h1>
           <p className="mx-auto mb-10 max-w-3xl text-xl text-white md:text-2xl">
             Un tesoro escondido en la provincia de Soria con paisajes impresionantes y rica historia
           </p>

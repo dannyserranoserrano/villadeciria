@@ -58,7 +58,7 @@ export default function DestacadosCarousel({ places, onImage }) {
                   )
                 }
               >
-                <div className="relative h-[500px]">
+                <div className="relative h-[320px] md:h-[500px]">
                   <img src={p.image} alt={p.name} className="h-full w-full object-cover object-[center_30%]" />
                   <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 to-transparent p-10">
                     <h3 className="mb-2 text-3xl font-bold text-white">{p.name}</h3>

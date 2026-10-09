@@ -41,22 +41,22 @@ export default function WeatherWidget({ dark = false }) {
 
   return (
     <div
-      className={`inline-flex items-center gap-4 rounded-2xl border px-5 py-4 shadow-lg backdrop-blur ${
+      className={`inline-flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-lg backdrop-blur md:gap-4 md:px-5 md:py-4 ${
         dark ? "border-white/10 bg-black/30 text-white" : "border-gray-100 bg-white text-gray-800"
       }`}
     >
-      <i className={`${icon} text-4xl text-primary`} />
+      <i className={`${icon} text-3xl text-primary md:text-4xl`} />
       <div className="leading-tight">
         <div className="flex items-baseline gap-1">
-          <span className="text-3xl font-bold md:text-4xl">{w ? Math.round(w.temperature_2m) : "--"}</span>
-          <span className="text-lg">°C</span>
+          <span className="text-2xl font-bold md:text-4xl">{w ? Math.round(w.temperature_2m) : "--"}</span>
+          <span className="text-base md:text-lg">°C</span>
           <span className={`mx-1 text-xs ${dark ? "text-white/40" : "text-gray-400"}`}>|</span>
-          <span className={`text-sm ${dark ? "text-white/60" : "text-gray-500"}`}>
+          <span className={`text-xs md:text-sm ${dark ? "text-white/60" : "text-gray-500"}`}>
             {w ? Math.round(w.wind_speed_10m) : "--"} km/h
           </span>
         </div>
-        <div className={`text-sm ${dark ? "text-white/80" : "text-gray-600"}`}>{desc}</div>
-        <div className={`text-xs ${dark ? "text-white/60" : "text-gray-400"}`}>
+        <div className={`text-xs md:text-sm ${dark ? "text-white/80" : "text-gray-600"}`}>{desc}</div>
+        <div className={`text-[10px] md:text-xs ${dark ? "text-white/60" : "text-gray-400"}`}>
           Sensación {w ? Math.round(w.apparent_temperature) : "--"}°C
         </div>
       </div>

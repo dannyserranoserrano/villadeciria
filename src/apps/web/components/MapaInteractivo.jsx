@@ -35,10 +35,10 @@ export default function MapaInteractivo({ places }) {
     <section id="mapa" className="py-20">
       <div className="container mx-auto px-4">
         <h2 className="mb-16 text-center text-4xl font-bold">Mapa Interactivo</h2>
-        <div className="flex min-h-[500px] flex-col overflow-hidden rounded-lg bg-white shadow-xl md:flex-row">
+        <div className="flex min-h-0 flex-col overflow-hidden rounded-lg bg-white shadow-xl md:min-h-[500px] md:flex-row">
           {!view360 && (
             <div
-              className="flex h-[500px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 md:w-1/5"
+              className="flex h-[320px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 md:h-[500px] md:w-1/5"
               id="interestColumn"
             >
               <h3 className="mb-2 text-center text-base font-bold">Puntos de Interés</h3>
@@ -57,7 +57,7 @@ export default function MapaInteractivo({ places }) {
             </div>
           )}
           <div
-            className={`flex h-[500px] items-center justify-center transition-all duration-300 ${
+            className={`flex h-[360px] items-center justify-center transition-all duration-300 md:h-[500px] ${
               view360 ? "md:w-full" : "md:w-4/5"
             }`}
           >
@@ -77,7 +77,7 @@ export default function MapaInteractivo({ places }) {
         <div className="mb-2 mt-8 flex justify-center">
           <button
             onClick={toggle360}
-            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-8 py-4 font-semibold text-primary shadow-lg transition-colors hover:bg-blue-600 hover:text-white"
+            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-6 py-3 font-semibold text-primary shadow-lg transition-colors hover:bg-blue-600 hover:text-white md:px-8 md:py-4"
           >
             <i className="ri-vip-crown-line text-xl" />
             <span>{view360 ? "Volver al mapa" : "Explora Ciria en 360°"}</span>
