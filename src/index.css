@@ -12,7 +12,7 @@
   h1,
   h2,
   h3 {
-    @apply font-heading text-gray-900;
+    @apply font-bold text-gray-900;
   }
 }
 
