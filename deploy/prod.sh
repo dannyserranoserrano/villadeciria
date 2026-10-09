@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# ============================================================
+# VilladeciriaWeb — despliegue en PRODUCCIÓN (villadeciria.com)
+#   ./deploy/prod.sh
+# NO ejecutar con sudo (pide sudo para los pasos de Apache/systemd).
+#
+# - Publica la SPA en /var/www/villadeciria-web
+# - Sustituye el vhost principal (DocumentRoot -> SPA + proxies + CSP)
+# - Redirige kedamos.villadeciria.com -> villadeciria.com/eventos
+# - Guarda copias .bak de los vhosts anteriores
+# ============================================================
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+WEB="/var/www/villadeciria-web"
+SITES="/etc/apache2/sites-available"
+
+if [ "$(id -u)" -eq 0 ]; then
+  echo "No ejecutes con sudo. Lánzalo con tu usuario: ./deploy/prod.sh" >&2
+  exit 1
+fi
+
+echo "==> Compilando"
+cd "$REPO"
+rm -rf dist
+npm run build
+
+echo "==> Publicando en $WEB"
+sudo mkdir -p "$WEB"
+sudo rsync -a --delete "$REPO/dist/" "$WEB/"
+sudo chown -R www-data:www-data "$WEB"
+
+echo "==> Servicio de medios (R2)"
+sudo cp "$REPO/deploy/villadeciria-media.service" /etc/systemd/system/villadeciria-media.service
+sudo systemctl daemon-reload
+sudo systemctl enable villadeciria-media >/dev/null
+sudo systemctl restart villadeciria-media
+
+echo "==> Vhost principal de villadeciria.com (con copia .bak)"
+sudo cp "$SITES/villadeciria.com.conf" "$SITES/villadeciria.com.conf.bak.prod" 2>/dev/null || true
+sudo cp "$REPO/deploy/villadeciria.com.conf" "$SITES/villadeciria.com.conf"
+
+echo "==> Redirección de kedamos.villadeciria.com"
+sudo cp "$SITES/kedamos.conf" "$SITES/kedamos.conf.bak.prod" 2>/dev/null || true
+sudo cp "$SITES/kedamos-le-ssl.conf" "$SITES/kedamos-le-ssl.conf.bak.prod" 2>/dev/null || true
+sudo cp "$REPO/deploy/kedamos-redirect.conf" "$SITES/kedamos.conf"
+sudo cp "$REPO/deploy/kedamos-redirect-le-ssl.conf" "$SITES/kedamos-le-ssl.conf"
+
+echo "==> Silenciar aviso del vhost por defecto"
+sudo mkdir -p /var/www/html
+
+echo "==> Aplicando configuración de Apache"
+sudo apachectl configtest
+sudo systemctl reload apache2
+
+echo "==> Listo: https://villadeciria.com"
