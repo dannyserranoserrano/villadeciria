@@ -91,9 +91,9 @@ test.describe("Páginas independientes", () => {
     expect(m.ok()).toBeTruthy();
     const j = await m.json();
     expect(j.name).toBe("Villa de Ciria");
-    const icon = await request.get("/icons/icon-192.png");
+    const icon = await request.get("/app-icons/icon-192.png");
     expect(icon.ok()).toBeTruthy();
-    const apple = await request.get("/icons/icon-180.png");
+    const apple = await request.get("/app-icons/icon-180.png");
     expect(apple.ok()).toBeTruthy();
   });
 
