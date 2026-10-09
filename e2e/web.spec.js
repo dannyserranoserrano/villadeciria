@@ -81,6 +81,17 @@ test.describe("Páginas independientes", () => {
     await page.goto("/galeria");
     await expect(page.getByRole("heading", { name: "Galería" })).toBeVisible();
   });
+  test("el manifest y los iconos están disponibles", async ({ request }) => {
+    const m = await request.get("/manifest.webmanifest");
+    expect(m.ok()).toBeTruthy();
+    const j = await m.json();
+    expect(j.name).toBe("Villa de Ciria");
+    const icon = await request.get("/icons/icon-192.png");
+    expect(icon.ok()).toBeTruthy();
+    const apple = await request.get("/icons/icon-180.png");
+    expect(apple.ok()).toBeTruthy();
+  });
+
   test("la página legal carga", async ({ page }) => {
     await page.goto("/legal/privacidad");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
