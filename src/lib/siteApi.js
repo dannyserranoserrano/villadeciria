@@ -234,3 +234,17 @@ export async function deleteImagesByUrl(image) {
   await client().from("event_images").delete().eq("image", image);
 }
 
+// Estadísticas del pueblo (contadores)
+export async function getStats() {
+  const [ev, ph, us] = await Promise.all([
+    client().from("events").select("*", { count: "exact", head: true }),
+    client().from("site_gallery").select("*", { count: "exact", head: true }),
+    client().from("profiles").select("*", { count: "exact", head: true }),
+  ]);
+  return {
+    events: ev.count ?? 0,
+    photos: ph.count ?? 0,
+    users: us.count ?? 0,
+  };
+}
+

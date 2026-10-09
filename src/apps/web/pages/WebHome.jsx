@@ -14,6 +14,7 @@ import WeatherWidget from "@/components/site/WeatherWidget";
 import ChatWidget from "@/components/site/ChatWidget";
 import AppKedamos from "@/components/AppKedamos";
 import AppKedamosPromo from "../components/AppKedamosPromo";
+import HomeExtras from "../components/HomeExtras";
 import DestacadosCarousel from "../components/DestacadosCarousel";
 import GaleriaMultimedia from "../components/GaleriaMultimedia";
 import MapaInteractivo from "../components/MapaInteractivo";
@@ -49,6 +50,11 @@ export default function WebHome() {
   const scrollToDestacados = () =>
     document.getElementById("destacados")?.scrollIntoView({ behavior: "smooth" });
 
+  const facts = [
+    ...places.filter((p) => p.description).map((p) => p.description),
+    ...festivities.filter((f) => f.description).map((f) => f.description),
+  ];
+
   return (
     <div>
       {/* HERO (pantalla completa) */}
@@ -81,6 +87,7 @@ export default function WebHome() {
       {/* CONTENIDO con degradado original */}
       <main className="bg-gradient-to-b from-white to-gray-500">
         <AppKedamosPromo eventsCount={eventsCount} />
+        <HomeExtras facts={facts} />
         <DestacadosCarousel places={places} onImage={setLightbox} />
         <GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} />
         <MapaInteractivo places={places} />

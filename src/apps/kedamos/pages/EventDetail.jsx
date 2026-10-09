@@ -97,6 +97,12 @@ export default function EventDetail() {
     }
   };
 
+  const share = () => {
+    const url = `${window.location.origin}/eventos/${eventId}`;
+    const text = `¡Mira este evento en Villa de Ciria: ${event.name}! ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+  };
+
   if (loading) return <p className="mx-auto max-w-3xl px-4 py-16 text-gray-400">Cargando…</p>;
   if (!event) {
     return (
@@ -161,6 +167,9 @@ export default function EventDetail() {
               )}
             </>
           )}
+          <button type="button" onClick={share} className="btn btn-outline">
+            <i className="ri-share-line" /> Compartir
+          </button>
         </div>
       </div>
 
