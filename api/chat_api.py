@@ -12,7 +12,7 @@ ZEN_API_URL = "https://opencode.ai/zen/v1/chat/completions"
 # Configúrala en el servicio (systemd) o exportándola antes de arrancar:
 #   export ZEN_API_KEY="sk-..."
 ZEN_API_KEY = os.environ.get("ZEN_API_KEY", "")
-ZEN_MODEL = "deepseek-v4-flash-free"
+ZEN_MODEL = os.environ.get("ZEN_MODEL", "space-bunny-free")
 PORT = int(os.environ.get("CHAT_PORT", "8099"))
 
 _http = requests.Session()

@@ -304,7 +304,7 @@ const response = await this.helpers.httpRequest({
   method: "POST",
   url: "https://opencode.ai/zen/v1/chat/completions",
   headers: { "Authorization": "Bearer sk-..." },
-  body: { model: "deepseek-v4-flash-free", messages: [...] },
+  body: { model: "space-bunny-free", messages: [...] },
   json: true
 });
 ```
@@ -365,7 +365,7 @@ const response = await this.helpers.httpRequest({
 | Recurso | Valor |
 |---------|-------|
 | OpenCode Zen API Key | *(definida en la variable de entorno `ZEN_API_KEY`; ya no se hardcodea)* |
-| OpenCode Zen Modelo | `deepseek-v4-flash-free` |
+| OpenCode Zen Modelo | `space-bunny-free` |
 | OpenCode Zen URL | `https://opencode.ai/zen/v1/chat/completions` |
 
 ---

@@ -966,7 +966,7 @@ docker-compose down && docker-compose up -d
 
 | Recurso | Valor |
 |---------|-------|
-| OpenCode Zen Modelo | `deepseek-v4-flash-free` |
+| OpenCode Zen Modelo | `space-bunny-free` |
 | OpenCode Zen URL | `https://opencode.ai/zen/v1/chat/completions` |
 
 > **Nota:** Las API keys y credenciales sensibles no deben compartirse ni commitearse al repositorio.
