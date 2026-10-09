@@ -18,6 +18,10 @@ const activitiesStore = new Map();
 /** Estado del modal de imagen completa (galería) */
 let galleryImages = [];
 let galleryIndex = 0;
+/** Lista de videos para navegación en el reproductor */
+let videoList = [];
+let videoIndex = 0;
+
 
 
 // ============================================
@@ -209,7 +213,7 @@ fetch('data/datos.json')
                 const img = document.createElement('img');
                 img.src = destacado.image || '';
                 img.alt = destacado.name || '';
-                img.className = 'w-full h-full object-cover object-top';
+                img.className = 'w-full h-full object-cover object-bottom';
                 innerDiv.appendChild(img);
 
                 const overlay = document.createElement('div');
@@ -351,7 +355,7 @@ fetch('data/datos.json')
 
                 card.innerHTML = `
                     <div class="h-36 overflow-hidden">
-                        <img src="${item.image}" alt="${sanitizeHTML(item.name)}" class="w-full h-full object-cover object-top" loading="lazy">
+                        <img src="${item.image}" alt="${sanitizeHTML(item.name)}" class="w-full h-full object-cover object-center" loading="lazy">
                     </div>
                     <div class="p-4">
                         <div class="flex justify-between items-center mb-2">
@@ -467,6 +471,22 @@ document.getElementById('nextImageBtn')?.addEventListener('click', function (e) 
     e.stopPropagation();
     navigateGallery(1);
 });
+// --- Event listeners: Video ---
+document.getElementById('closeVideoGalleryModal')?.addEventListener('click', () => closeModal('videoGalleryModal'));
+document.getElementById('videoGalleryModal')?.addEventListener('click', function (e) { if (e.target === this) closeModal('videoGalleryModal'); });
+document.getElementById('closeVideoPlayerModal')?.addEventListener('click', closeVideoPlayer);
+document.getElementById('videoPlayerModal')?.addEventListener('click', function (e) { if (e.target === this) closeVideoPlayer(); });
+document.getElementById('prevVideoBtn')?.addEventListener('click', function (e) { e.stopPropagation(); navigateVideo(-1); });
+document.getElementById('nextVideoBtn')?.addEventListener('click', function (e) { e.stopPropagation(); navigateVideo(1); });
+
+// Delegación para botón .open-video-gallery-modal
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.open-video-gallery-modal');
+    if (btn) {
+        openVideoGalleryModal();
+    }
+});
+
 
 
 // ============================================
@@ -726,6 +746,101 @@ document.addEventListener('click', function (e) {
     }
 });
 
+
+// ============================================
+// 7b. GALERÍA DE VIDEOS
+// ============================================
+
+/**
+ * Abre el modal de galería de videos mostrando miniaturas.
+ */
+function openVideoGalleryModal() {
+    const videos = galleryData.videos;
+    if (!videos || !videos.list || !videos.list.length) return;
+
+    const modal = document.getElementById('videoGalleryModal');
+    const title = document.getElementById('videoGalleryModalTitle');
+    const grid = document.getElementById('videoGalleryGrid');
+    grid.innerHTML = '';
+
+    title.textContent = videos.title;
+
+    videos.list.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'relative rounded-lg overflow-hidden shadow-md aspect-video cursor-pointer group';
+        card.dataset.index = idx;
+
+        const img = document.createElement('img');
+        img.src = 'https://img.youtube.com/vi/' + item.id + '/hqdefault.jpg';
+        img.alt = item.title;
+        img.className = 'w-full h-full object-cover';
+        img.loading = 'lazy';
+        card.appendChild(img);
+
+        const overlay = document.createElement('div');
+        overlay.className = 'absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors';
+        overlay.innerHTML = '<i class="ri-play-circle-fill text-white text-5xl opacity-80 group-hover:opacity-100 transition-opacity drop-shadow-lg"></i>';
+        card.appendChild(overlay);
+
+        const label = document.createElement('div');
+        label.className = 'absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 to-transparent';
+        const labelText = document.createElement('span');
+        labelText.className = 'text-white text-xs font-medium';
+        labelText.textContent = item.title;
+        label.appendChild(labelText);
+        card.appendChild(label);
+
+        card.addEventListener('click', () => openVideoPlayer(idx));
+        grid.appendChild(card);
+    });
+
+    modal.classList.remove('hidden');
+}
+
+/**
+ * Abre el reproductor de video para un índice específico.
+ * @param {number} index - Índice del video en galleryData.videos.list
+ */
+function openVideoPlayer(index) {
+    const videos = galleryData.videos;
+    if (!videos || !videos.list || !videos.list.length) return;
+
+    videoList = videos.list;
+    videoIndex = index;
+
+    const modal = document.getElementById('videoPlayerModal');
+    const iframe = document.getElementById('videoPlayerIframe');
+    const prevBtn = document.getElementById('prevVideoBtn');
+    const nextBtn = document.getElementById('nextVideoBtn');
+
+    iframe.src = 'https://www.youtube.com/embed/' + videos.list[index].id + '?autoplay=1&rel=0';
+
+    prevBtn.classList.toggle('hidden', videos.list.length <= 1);
+    nextBtn.classList.toggle('hidden', videos.list.length <= 1);
+
+    modal.classList.remove('hidden');
+}
+
+/**
+ * Navega entre videos en el reproductor.
+ * @param {number} direction - Dirección: 1 (siguiente) o -1 (anterior)
+ */
+function navigateVideo(direction) {
+    if (videoList.length === 0) return;
+    videoIndex += direction;
+    if (videoIndex < 0) videoIndex = videoList.length - 1;
+    if (videoIndex >= videoList.length) videoIndex = 0;
+
+    const iframe = document.getElementById("videoPlayerIframe");
+    iframe.src = "https://www.youtube.com/embed/" + videoList[videoIndex].id + "?autoplay=1&rel=0";
+}
+
+/** Cierra el modal de reproductor de video y pausa el video */
+function closeVideoPlayer() {
+    const iframe = document.getElementById('videoPlayerIframe');
+    iframe.src = '';
+    document.getElementById('videoPlayerModal').classList.add('hidden');
+}
 
 // ============================================
 // 8. MODAL LEGAL

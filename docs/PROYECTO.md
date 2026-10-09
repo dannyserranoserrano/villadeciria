@@ -364,7 +364,7 @@ const response = await this.helpers.httpRequest({
 
 | Recurso | Valor |
 |---------|-------|
-| OpenCode Zen API Key | `sk-bApSiqSLU7EwRUMUrmah27GEGRI51NOpGzz0HGVSvT2RVBHMgMQi9mZaUJEMFina` |
+| OpenCode Zen API Key | *(definida en la variable de entorno `ZEN_API_KEY`; ya no se hardcodea)* |
 | OpenCode Zen Modelo | `deepseek-v4-flash-free` |
 | OpenCode Zen URL | `https://opencode.ai/zen/v1/chat/completions` |
 

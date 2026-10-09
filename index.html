@@ -251,8 +251,8 @@
           <div class="gallery-item relative rounded-lg overflow-hidden shadow-md h-80 group">
             <img src="assets/images/Calles/IMG_1015.webp" alt="Calles empinadas de piedra en Ciria, Soria"
               class="w-full h-full object-cover object-top" loading="lazy">
-            <div class="gallery-overlay absolute inset-0 flex flex-col justify-center items-center p-6
-    opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+            <div
+              class="gallery-overlay absolute inset-0 flex flex-col justify-center items-center p-6 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
               <h3 class="text-xl font-bold text-white mb-2">Calles Empinadas</h3>
               <p class="text-white text-center mb-4">Recorre las antiguas calles con sus características subidas</p>
               <button
@@ -266,8 +266,8 @@
             <img src="assets/images/Paisajes/DSC_0257.webp"
               alt="Paisajes naturales de Ciria, Soria, cañón del río Manubles"
               class="w-full h-full object-cover object-top" loading="lazy">
-            <div class="gallery-overlay absolute inset-0 flex flex-col justify-center items-center p-6
-    opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+            <div
+              class="gallery-overlay absolute inset-0 flex flex-col justify-center items-center p-6 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
               <h3 class="text-xl font-bold text-white mb-2">Paisajes Naturales</h3>
               <p class="text-white text-center mb-4">Entornos naturales de extraordinaria belleza que rodean la villa
               </p>
@@ -282,14 +282,31 @@
             <img src="assets/images/Festividades/SemanaSanta/IMG_20250420_115930.webp"
               alt="Semana Santa en Ciria, Soria, tradiciones y cultura" class="w-full h-full object-cover object-top"
               loading="lazy">
-
-            <div class="gallery-overlay absolute inset-0 flex flex-col justify-center items-center p-6
-    opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+            <div
+              class="gallery-overlay absolute inset-0 flex flex-col justify-center items-center p-6 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
               <h3 class="text-xl font-bold text-white mb-2">Festividades Locales</h3>
               <p class="text-white text-center mb-4">Fiestas y tradiciones que celebramos cada año con entusiasmo.</p>
               <button
                 class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-xl backdrop-blur-sm transition-colors whitespace-nowrap open-gallery-modal"
                 data-gallery="festividades">
+                Ver más
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="container mx-auto px-4 py-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="gallery-item relative rounded-lg overflow-hidden shadow-md h-80 group">
+            <img src="assets/images/Aereas/DJI_0864.webp" alt="Videos de Ciria, Soria"
+              class="w-full h-full object-cover object-center" loading="lazy">
+            <div
+              class="gallery-overlay absolute inset-0 flex flex-col justify-center items-center p-6 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+              <i class="ri-play-circle-fill text-white text-5xl mb-2 drop-shadow-lg"></i>
+              <h3 class="text-xl font-bold text-white mb-2">Videos</h3>
+              <p class="text-white text-center mb-4">Momentos y paisajes de Ciria en movimiento</p>
+              <button
+                class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-xl backdrop-blur-sm transition-colors whitespace-nowrap open-video-gallery-modal">
                 Ver más
               </button>
             </div>
@@ -640,6 +657,44 @@
         <i class="ri-arrow-right-s-line text-3xl"></i>
       </button>
       <img id="imageFullModalImg" src="" alt="" class="w-full max-h-[85vh] object-contain rounded-lg shadow-2xl">
+    </div>
+  </div>
+  <!-- Modal Galería de Videos -->
+  <div id="videoGalleryModal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg shadow-2xl w-[90vw] max-w-4xl max-h-[90vh] flex flex-col relative overflow-hidden">
+      <button id="closeVideoGalleryModal"
+        class="absolute top-4 right-4 w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center hover:bg-primary transition-colors text-gray-700 hover:text-white z-20">
+        <i class="ri-close-line text-2xl"></i>
+      </button>
+      <div class="p-8 flex-1 flex flex-col overflow-y-auto">
+        <h3 id="videoGalleryModalTitle" class="text-2xl font-bold mb-4 text-gray-900 sticky top-0 bg-white z-10 pb-2">
+          Videos</h3>
+        <div id="videoGalleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Modal Reproductor de Video -->
+  <div id="videoPlayerModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-[1100] hidden">
+    <div class="relative max-w-4xl w-full mx-4">
+      <button id="closeVideoPlayerModal"
+        class="absolute top-2 right-2 w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center hover:bg-primary transition-colors text-gray-700 hover:text-white z-10">
+        <i class="ri-close-line text-2xl"></i>
+      </button>
+      <button id="prevVideoBtn"
+        class="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors z-10">
+        <i class="ri-arrow-left-s-line text-3xl"></i>
+      </button>
+      <button id="nextVideoBtn"
+        class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors z-10">
+        <i class="ri-arrow-right-s-line text-3xl"></i>
+      </button>
+      <div id="videoPlayerContainer" class="relative w-full" style="padding-top: 56.25%">
+        <iframe id="videoPlayerIframe" class="absolute inset-0 w-full h-full rounded-lg shadow-2xl" src=""
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
     </div>
   </div>
   <!-- Modal Galería -->

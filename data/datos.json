@@ -274,6 +274,44 @@
     }
   ],
   "galleryData": {
+    "videos": {
+      "title": "Videos",
+      "cover": "assets/images/Aereas/DJI_0864.webp",
+      "list": [
+        {
+          "id": "OsofZKdD3is",
+          "title": "Castillo de Ciria"
+        },
+        {
+          "id": "Vr39PWKxCuM",
+          "title": "La Bigornia desde Ciria"
+        },
+        {
+          "id": "GVLiNG09aQ0",
+          "title": "Rio Manubles"
+        },
+        {
+          "id": "qtFMt9WFF6Q",
+          "title": "Nuestro pueblo"
+        },
+        {
+          "id": "ygrjmlqw8ic",
+          "title": "Volando sobre Ciria"
+        },
+        {
+          "id": "a9bFVaFqkLU",
+          "title": "Ciria en cyltv 29/10/2011"
+        },
+        {
+          "id": "meZi2911bR0",
+          "title": "Ciria en 8 Soria 10/05/2016"
+        },
+        {
+          "id": "4gnTYZoIgcw",
+          "title": "Pateando España. Ciria"
+        }
+      ]
+    },
     "calles": {
       "title": "Calles Empinadas",
       "images": [
@@ -340,6 +378,31 @@
             "assets/images/Festividades/Agosto/DSC_1032.webp",
             "assets/images/Festividades/Agosto/DSC_1094.webp"
           ]
+        },
+        {
+          "title": "San Anton y Santa Lucía",
+          "images": [
+            "assets/images/Festividades/SanAnton/938b8f61-6c2e-49a4-a709-05b6c9d228dc.webp",
+            "assets/images/Festividades/SanAnton/da2ff11b-8a43-4569-b42d-afd3bef668d7.webp",
+            "assets/images/Festividades/SantaLucia/1f8c9ce7-696b-436f-98a0-8464b96ca017.webp",
+            "assets/images/Festividades/SantaLucia/eeefc670-abb7-4377-b508-336ab67806ce.webp"
+          ]
+        },
+        {
+          "title": "Halloween",
+          "images": [
+            "assets/images/Festividades/Halloween/420b1374-394c-41a5-9402-9729a133c38b.webp",
+            "assets/images/Festividades/Halloween/578beb6c-0c71-4c03-b9a0-b88240623071.webp",
+            "assets/images/Festividades/Halloween/729a2d1c-7c47-494f-b267-96b27da79668.webp"
+          ]
+        },
+        {
+          "title": "Fiestas de Mayo",
+          "images": [
+            "assets/images/Festividades/Mayo/",
+            "assets/images/Festividades/Mayo/",
+            "assets/images/Festividades/Mayo/"
+          ]
         }
       ]
     }
@@ -378,7 +441,7 @@
       "type": "senderismo",
       "difficulty": "baja-media",
       "season": "Todo el año",
-      "image": "assets/images/Paisajes/IMG_1029.webp"
+      "image": "assets/images/ElOjo/IMG_1144.webp"
     },
     {
       "id": 3,
@@ -457,11 +520,11 @@
     {
       "id": 5,
       "name": "Halloween en Ciria",
-      "description": "Celebración moderna el 1 de noviembre con fiesta de disfraces, juegos y actividades para los jóvenes del pueblo. Convivencia vecinal y tradición importada que se celebra con entusiasmo.",
+      "description": "Celebración del 1 de noviembre con fiesta de disfraces, juegos y actividades para los jóvenes del pueblo. Convivencia vecinal y tradición importada que se celebra con entusiasmo.",
       "place": "Local Público de Las Escuelas y calles del Pueblo",
       "date": "31 de Octubre y 1 de Noviembre",
       "type": "festividades",
-      "image": "assets/images/Plaza Mayor/IMG_1021.webp"
+      "image": "assets/images/Festividades/Halloween/729a2d1c-7c47-494f-b267-96b27da79668.webp"
     }
   ],
   "legalTexts": {

@@ -8,7 +8,10 @@ QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
 COLLECTION = "villadeciria"
 EMBED_MODEL = "nomic-embed-text"
 ZEN_API_URL = "https://opencode.ai/zen/v1/chat/completions"
-ZEN_API_KEY = "sk-bApSiqSLU7EwRUMUrmah27GEGRI51NOpGzz0HGVSvT2RVBHMgMQi9mZaUJEMFina"
+# Clave de API de OpenCode Zen. Se lee del entorno (nunca hardcodear).
+# Configúrala en el servicio (systemd) o exportándola antes de arrancar:
+#   export ZEN_API_KEY="sk-..."
+ZEN_API_KEY = os.environ.get("ZEN_API_KEY", "")
 ZEN_MODEL = "deepseek-v4-flash-free"
 PORT = int(os.environ.get("CHAT_PORT", "8099"))
 
