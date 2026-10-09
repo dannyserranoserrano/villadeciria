@@ -1,0 +1,75 @@
+# Arquitectura
+
+## Visión general
+
+```
+                 ┌──────────────────────── Apache (HTTPS, CSP) ────────────────────────┐
+ Navegador ─────▶│  villadeciria.com  →  SPA (dist/ en /var/www/villadeciria-web)        │
+ (React SPA)     │  /api/media   →  127.0.0.1:8100  (media-service: R2 + correo)          │
+                 │  /api/chat    →  127.0.0.1:8099  (chat_api.py: RAG Python)             │
+                 │  /api/chat-n8n→  127.0.0.1:5678  (n8n webhook)                          │
+                 │  /matomo, /Libreria (proxies)                                          │
+                 └───────────────┬──────────────────────────┬────────────────────────────┘
+                                 │                          │
+                     Supabase (Auth + Postgres + RLS)   Cloudflare R2 (imágenes)
+                                 ▲                          ▲
+                                 │                          │
+                        (cliente supabase-js)      media-service (sharp → WebP)
+```
+
+- **SPA** estática servida por Apache. Habla **directamente con Supabase**
+  (Auth + datos con RLS) y con R2 (imágenes públicas).
+- **media-service** (Node/Express, localhost:8100) hace lo que requiere secreto
+  de servidor: subir a **R2** (con conversión **WebP**), **enviar correo**
+  (nodemailer/Gmail) y los **avisos**.
+- **Asistente IA**: RAG con **Ollama** (embeddings `nomic-embed-text`) +
+  **Qdrant** (colección `villadeciria`) + LLM. Dos caminos: **Python**
+  (`/api/chat`, principal) y **n8n** (`/api/chat-n8n`, respaldo).
+
+## Frontend
+
+- Vite + React 19 + React Router 7 (SPA con `FallbackResource /index.html`).
+- Tailwind 3 (tema Villa de Ciria) + CSS propio (`villa.css`).
+- Estado de sesión con Supabase JS (`authContext`). Rutas protegidas con
+  `ProtectedRoute` (sesión y rol admin).
+- Estructura por "apps": `apps/web` (web pública) y `apps/kedamos` (app),
+  con `components/layout` compartido.
+
+## Servicios
+
+### media-service (`media-service/`)
+- `server.js` (Express):
+  - `POST /upload` (admin): imagen → **WebP** → R2 (`uploads/<folder>/`).
+  - `POST /upload-event` (sesión): imágenes de eventos → R2 (`eventos/<id>/`).
+  - `POST /notify` (admin): correo a suscriptores (nodemailer/Gmail).
+  - `GET /list`, `DELETE /object` (admin).
+  - Auth por **JWT de Supabase** (JWKS) + comprobación de rol.
+- `notify-events.mjs`: avisos automáticos (eventos, actividades, galerías,
+  recordatorios) según preferencias. Lo ejecuta un **systemd timer** cada 2 min.
+- `import-old-photos.mjs`: importación masiva (fotos antiguas) a R2 + galería.
+
+### Asistente IA
+- `chat_api.py` (Python, puerto 8099, systemd `chat-api`): embebe la pregunta,
+  busca en Qdrant (umbral de similitud), construye contexto y llama al LLM
+  (OpenCode Zen, modelo `space-bunny-free`). Reintento + post-proceso (texto
+  plano). Rate limit 20/60s.
+- `ingest_knowledge.py`: ingesta a Qdrant desde **Supabase** (contenido vivo) +
+  servicios + fuentes externas (solo texto limpio; descarta PDF/binarios).
+- `n8n`: workflow "Chat Villa de Ciria" (webhook `/webhook/villa-chat`).
+
+## Datos
+
+- **Supabase** (PostgreSQL): contenido del sitio (`site_*`), app
+  (`profiles/activities/events/reserves/event_images`), comunidad, avisos,
+  reportes. **RLS en todas las tablas**.
+- **Cloudflare R2**: bucket público `villadeciria-web` servido por
+  `https://pub-904123caa401424b885eabfcec0731d6.r2.dev`. Imágenes subidas en
+  **WebP** para reducir peso.
+- **YouTube**: galería de vídeos (embeds).
+
+## Despliegue
+
+- Apache sirve la SPA y hace de proxy a los servicios locales.
+- `systemd`: `villadeciria-media` (media-service), `villadeciria-notify.timer`
+  (avisos), `chat-api` (Python).
+- Scripts en `deploy/` (ver [DESPLIEGUE.md](DESPLIEGUE.md)).

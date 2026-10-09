@@ -1,0 +1,62 @@
+# API y capa de datos
+
+El frontend habla con **Supabase** (REST/PostgREST vía `@supabase/supabase-js`)
+y con los **servicios** del servidor a través de `/api/*` (Apache → localhost).
+
+## Capa de datos del frontend
+
+### `src/lib/api.js` — AppKedamos
+| Función | Tabla |
+|---|---|
+| `listActivities`, `createActivity`, `updateActivity`, `deleteActivity` | `activities` |
+| `listEvents({onlyUpcoming})`, `getEvent`, `createEvent`, `updateEvent`, `deleteEvent` | `events` |
+| `listReservesForEvent`, `listMyReserves`, `createReserve`, `deleteReserve` | `reserves` |
+| `listProfiles`, `updateProfile` | `profiles` |
+
+### `src/lib/siteApi.js` — sitio
+| Función | Tabla |
+|---|---|
+| `getPlaces`, `getInfo`, `getActivities`, `getFestivities`, `getVideos`, `getLegal` | `site_*` |
+| `getGallery`, `addGalleryImage`, `deleteGalleryImage`, `updateGalleryImage` | `site_gallery` |
+| `getGalleryCategories`, `addGalleryCategory`, `updateGalleryCategory`, `deleteGalleryCategory` | `site_gallery_categories` |
+| `getSubcategories`, `addSubcategory`, `updateSubcategory`, `deleteSubcategory` | `site_gallery_subcategories` |
+| `getEventImages`, `addEventImage`, `deleteEventImage`, `getEventsWithImages` | `event_images` |
+| `getCommunityLinks`, `addCommunityLink`, `updateCommunityLink`, `deleteCommunityLink` | `community_links` |
+| `getMySubscription`, `setSubscription` | `newsletter_subscriptions` |
+| `reportContent`, `getReports`, `resolveReport`, `deleteReport`, `deleteImagesByUrl` | `content_reports` |
+| `getStats` | contadores (events/gallery/profiles) |
+
+### `src/lib/media.js` — servicio de medios
+- `uploadImage(file, folder)` → `POST /api/media/upload` (admin).
+- `uploadEventImage(file, eventId)` → `POST /api/media/upload-event` (sesión).
+- `sendNotice(subject, message)` → `POST /api/media/notify` (admin).
+
+## Endpoints de los servicios (vía Apache)
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| POST | `/api/media/upload` | admin (JWT) | Sube imagen (→WebP→R2) |
+| POST | `/api/media/upload-event` | sesión (JWT) | Imagen de evento (→WebP→R2) |
+| POST | `/api/media/notify` | admin (JWT) | Envía correo a suscriptores |
+| GET | `/api/media/list` | admin (JWT) | Lista objetos de R2 |
+| DELETE | `/api/media/object` | admin (JWT) | Borra objeto de R2 |
+| GET | `/api/media/health` | público | Estado del servicio |
+| POST | `/api/chat` | público | Asistente IA (Python, respaldo/principal) |
+| POST | `/api/chat-n8n` | público | Asistente IA (n8n) |
+
+Auth del media-service: **JWT de Supabase** verificado con **JWKS** +
+comprobación de `role=1` (admin) o sesión válida.
+
+## Autenticación
+
+- Supabase Auth. Sesión en el cliente (`supabase-js`). El token va en la cookie
+  del propio Supabase o en localStorage (según config); para llamar al
+  media-service se envía `Authorization: Bearer <access_token>`.
+- Roles: `profiles.role` (0 usuario, 1 admin).
+
+## Convenciones
+
+- Todas las llamadas a Supabase usan el cliente parametrizado (sin SQL crudo).
+- RLS decide el acceso; el frontend nunca usa la clave secreta.
+- Los secretos (R2, Gmail, Supabase secret) solo viven en `media-service/.env`
+  (servidor).

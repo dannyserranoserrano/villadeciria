@@ -1,0 +1,95 @@
+# Funcionalidades
+
+Todas las características de la web y de AppKedamos, por módulo.
+
+## 1. Web pública (villadeciria.com)
+
+- **Portada (`/`)**:
+  - **Hero** a pantalla completa con imagen del castillo (R2) y **widget del
+    tiempo** (Open-Meteo).
+  - **Banner AppKedamos** con contador de eventos y CTAs.
+  - **Estadísticas** (eventos, fotos, vecinos) y **cuenta atrás** al próximo
+    evento.
+  - **"¿Sabías que…?"** rotativo.
+  - **Destacados** (carrusel con flechas e indicadores).
+  - **Galería Multimedia** (tarjetas por categoría + Vídeos + Eventos
+    realizados).
+  - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
+  - **Información** (historia, arquitectura, gastronomía), **Servicios** y
+    **Actividades y Eventos** (con filtros).
+- **Galería (`/galeria`)**: página independiente con imágenes y vídeos.
+- **Mapa (`/mapa`)**, **Información (`/informacion`)**, **Servicios
+  (`/servicios`)**, **Actividades (`/actividades`)**.
+- **Comunidad (`/comunidad`)**: grupos/canales (WhatsApp) con botón "Unirse".
+- **Legal (`/legal/:slug`)**: privacidad, términos, aviso.
+- **Widgets**: asistente IA (chat), modo oscuro, animaciones al hacer scroll,
+  aviso **instalar app** (PWA), **confeti**.
+
+## 2. Autenticación
+
+- Registro y login con **email/contraseña** (Supabase).
+- **Login social**: **Google** y **GitHub** (OAuth).
+- **Enlace mágico** (acceso sin contraseña por email).
+- **Recuperación de contraseña**; **cambio de contraseña** (pide la actual).
+- **Gating**: sin sesión solo se ve lo básico (hero, destacados, galería-resumen,
+  mapa, info); **los modales y la sección de eventos requieren login**.
+- Roles: `0` usuario, `1` administrador.
+
+## 3. AppKedamos (eventos y actividades)
+
+- **Eventos** (`/eventos`): lista de próximos y pasados; crear/editar/borrar.
+- **Detalle** (`/eventos/:id`): datos, **participantes**, **inscribirse**
+  (con confeti), **compartir por WhatsApp**, **imágenes del evento**.
+- **Iconos** representativos por evento.
+- **Mis reservas** (`/mis-reservas`): ver y cancelar.
+- **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**.
+- **Actividades** (catálogo) y **usuarios** (admin).
+
+## 4. Galería multimedia
+
+- **Categorías** y **subcategorías** gestionables desde el admin
+  (crear/editar/borrar; miniatura por URL o archivo).
+- Al abrir una categoría con subcategorías → **tarjetas de subcategoría** (con
+  miniatura) → dentro, solo las imágenes de esa subcategoría.
+- **Visor** con flechas (prev/next), teclado, contador y botón **Reportar**.
+- **Vídeos** de YouTube (añadir por URL desde el admin).
+- **Eventos realizados**: imágenes subidas por el creador del evento
+  (convertidas a **WebP**), agrupadas por evento.
+
+## 5. Panel de control (admin, `/admin`)
+
+- **Actividades**: catálogo de tipos (nombre, gratis/pago).
+- **Usuarios**: listado y cambio de rol.
+- **Galería**: categorías, subcategorías, imágenes, vídeos.
+- **Avisos**: enviar correo informativo a los suscriptores.
+- **Comunidad**: gestionar grupos/enlaces.
+- **Reportes**: revisar imágenes reportadas (eliminar/resolver).
+
+## 6. Avisos por email
+
+- **Suscripción** por usuario con **preferencias** por tipo: avisos de eventos,
+  nuevas actividades, nuevas galerías y recordatorios.
+- Envío **automático** (cada 2 min) al crear eventos/actividades/galerías y
+  **recordatorio** el día antes del evento.
+- **Envío manual** de avisos desde el admin.
+
+## 7. Moderación
+
+- **Borrado** de cualquier imagen por el admin (galería y eventos).
+- **Reportar** imágenes (los usuarios) → panel de reportes del admin.
+- **Consentimiento de menores**: casilla obligatoria al subir imágenes de
+  eventos.
+- (Pendiente) detección automática con IA de visión.
+
+## 8. Asistente IA
+
+- Chat flotante con RAG sobre el contenido del pueblo (historia, rutas,
+  gastronomía, servicios, fiestas…). Ver [ASISTENTE_IA.md](ASISTENTE_IA.md).
+
+## 9. Experiencia y accesibilidad
+
+- **Mobile-first**, responsive (menú móvil, footer reducido, tamaños adaptativos).
+- **Modo oscuro** persistente.
+- **PWA** instalable (manifest, iconos, aviso de instalación).
+- **SEO**: título, descripción, JSON-LD básico, iconos.
+- **Animaciones** suaves (respeta `prefers-reduced-motion`).

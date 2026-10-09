@@ -1,0 +1,128 @@
+# AGENTS.md — VilladeciriaWeb
+
+Contexto del proyecto para agentes de IA que trabajen en este repositorio.
+**Léelo antes de tocar código.**
+
+## 1. Qué es
+
+Web oficial del municipio de **Ciria (Soria)** + su app de eventos y quedadas
+**AppKedamos**, en **un único proyecto Vite + React** con layout y estilo
+compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
+**Cloudflare R2**. Desplegada en `https://villadeciria.com`.
+
+- Repo: `github.com/villadeciria-bot/VilladeciriaWeb` (privado).
+- `kedamos.villadeciria.com` → redirige a `villadeciria.com/eventos`.
+- Idioma de la UI: **español**. Público: vecinos del pueblo (móvil primero).
+
+## 2. Stack
+
+- **Frontend**: Vite 8, React 19, React Router 7, Tailwind 3 (`darkMode: "class"`).
+- **Datos/Auth**: Supabase (`@supabase/supabase-js`) — RLS en todas las tablas.
+- **Servicios** (en `media-service/`, Node/Express, systemd `villadeciria-media`):
+  subida a **R2** con conversión a **WebP** (`sharp`), envío de correo
+  (`nodemailer`, Gmail) y endpoint de avisos. Expuesto en `/api/media` (Apache).
+- **Avisos automáticos**: `media-service/notify-events.mjs` + systemd timer
+  `villadeciria-notify.timer` (cada 2 min).
+- **IA**: Ollama (`nomic-embed-text`) + Qdrant (`villadeciria`) + n8n
+  (webhook `/api/chat-n8n`) con respaldo Python (`/api/chat`, `chat_api.py`).
+  El widget usa **Python primero**, n8n como respaldo.
+- **Servidor**: Apache (HTTPS, CSP), certbot.
+
+## 3. Comandos
+
+```bash
+npm install                 # deps del frontend
+npm install --prefix media-service
+npm run dev                 # dev server (http://localhost:3000)
+npm run build               # build de producción (dist/)
+npm run lint                # oxlint
+npm run test                # unitarios (Vitest + Testing Library)
+npm run test:e2e            # E2E (Playwright; usa Chrome local)
+npm run smoke               # smoke de Supabase/R2/IA (node scripts/smoke.mjs)
+```
+
+Despliegue:
+```bash
+./deploy/publish.sh         # solo web (rápido, para iterar)
+./deploy/prod.sh            # web + vhost + media service + timer de avisos
+# IA (chat_api.py) en el repo villaDeCiriaPRO: ./deploy/deploy-ai.sh
+```
+
+Tests E2E contra producción:
+```bash
+E2E_BASE_URL=https://villadeciria.com npx playwright test
+E2E_EMAIL=... E2E_PASSWORD=... npx playwright test   # activa tests con login
+```
+
+## 4. Estructura y convenciones
+
+- **Alias `@` → `src`** (definido en `vite.config.js` y `vitest.config.js`).
+- `src/lib/supabase.js`: cliente + `isConfigured`; soporta cookie de SSO si
+  `VITE_AUTH_COOKIE_DOMAIN` está definido (en producción NO, usa localStorage).
+- `src/lib/authContext.jsx`: `useAuth()` → `{ user, profile, isAdmin, signIn,
+  signUp, signInWithOAuth, signInWithMagicLink, signOut, updatePassword,
+  sendPasswordReset, refreshProfile }`.
+- `src/lib/api.js`: datos de **Kedamos** (eventos, actividades, reservas,
+  perfiles). `src/lib/siteApi.js`: datos del **sitio** (site_*, galería,
+  comunidad, suscripción, reportes, stats). `src/lib/media.js`: subida/correo.
+- `src/lib/useAuthGate.js`: `gate(action)` → exige sesión para abrir modales.
+- **Componentes compartidos**: `components/layout/Header|Footer|Layout`,
+  `components/ProtectedRoute`, `components/EventForm`, `components/ThemeToggle`,
+  `components/InstallPrompt`, `components/AppKedamos` (marca).
+- **Web**: `apps/web/pages/*` y `apps/web/components/*`. **Kedamos**:
+  `apps/kedamos/pages/*`.
+- Estilo: clases utilitarias de Tailwind + clases propias `.btn`, `.card`,
+  `.input`, `.label` (en `src/index.css`), `.hero-section`, `.navbar-villa`,
+  `.app-kedamos`, `.reveal` (en `src/styles/villa.css`).
+- **Modo oscuro**: variantes `dark:` en clases base; `.dark` en `<html>`
+  (ThemeToggle + script inline en `index.html`).
+
+## 5. Modelo de datos (Supabase)
+
+Tablas del sitio (`site_*`): `site_places`, `site_info`, `site_activities`,
+`site_festivities`, `site_legal`, `site_videos`, `site_gallery`,
+`site_gallery_categories`, `site_gallery_subcategories`, `community_links`,
+`newsletter_subscriptions`, `content_reports`.
+Tablas de la app: `profiles`, `activities`, `events` (columna `icon`,
+`notified`, `reminded`), `reserves`, `event_images`.
+
+- **RLS en todas**. Escritura de `site_*`/`community_links` solo admin
+  (`public.is_admin()`). `events`/`reserves`/`event_images` por dueño/creador.
+  `profiles` lectura pública (ver informe de seguridad — H1).
+- Los esquemas SQL están en `supabase/*.sql` (aplicar con `psql` contra el
+  pooler; ver `docs/BASE_DE_DATOS.md`).
+
+## 6. Reglas para agentes
+
+1. **Antes de commitear**: `npm run lint && npm run test && npx playwright test`.
+2. **Un cambio = un commit** con mensaje descriptivo en español.
+3. **No** hardcodear secretos. Van en `.env` (gitignored) o en
+   `media-service/.env`. Nunca en el repo.
+4. **No** editar `/var/www` ni Apache a mano sin script en `deploy/`.
+5. Respetar el **estilo Villa de Ciria** (Pacifico marca, Montserrat texto,
+   azul `#2563eb`, navbar oscuro).
+6. Contenido/negocio en español; mantener la coherencia de rutas.
+7. Al añadir una tabla/política, documentarla en `docs/BASE_DE_DATOS.md`.
+8. Al añadir una feature, actualizar `docs/FUNCIONALIDADES.md` y, si aplica,
+   `AGENTS.md`.
+9. **Seguridad**: no introducir `innerHTML`/`eval`; usar el cliente Supabase
+   (parametrizado); respetar RLS; no exponer PII.
+
+## 7. Estado actual
+
+Completadas las fases de unificación, contenido a Supabase, R2, UI React,
+login (Google/GitHub/mágico), gating por login, responsive, avisos por email,
+galería (categorías/subcategorías/eventos), comunidad, moderación (reportes +
+consentimiento menores), mejoras amenas (stats, cuenta atrás, modo oscuro,
+PWA, confeti) y asistente IA. Pendientes en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## 8. Enlaces
+
+- [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)
+- [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md)
+- [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md)
+- [docs/API_Y_DATOS.md](docs/API_Y_DATOS.md)
+- [docs/ASISTENTE_IA.md](docs/ASISTENTE_IA.md)
+- [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)
+- [docs/SEGURIDAD.md](docs/SEGURIDAD.md)
+- [docs/ROADMAP.md](docs/ROADMAP.md)
