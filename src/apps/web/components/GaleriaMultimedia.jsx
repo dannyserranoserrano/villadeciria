@@ -46,58 +46,47 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
     if (s.category === modal?.key && s.cover_image) subcovers[s.title] = s.cover_image;
   }
 
-  const cards =
+  const catCards =
     categories && categories.length
-      ? categories.map((c) => ({ key: c.key, title: c.title, text: c.description, image: c.cover_image }))
-      : GALLERY_CARDS;
+      ? categories.map((c) => ({ kind: "gallery", key: c.key, title: c.title, text: c.description, image: c.cover_image, objectTop: true }))
+      : GALLERY_CARDS.map((c) => ({ kind: "gallery", key: c.key, title: c.title, text: c.text, image: c.image, objectTop: true }));
 
-  const openGallery = (key) => gate(() => setModal({ type: "gallery", key }));
+  const allCards = [
+    ...catCards,
+    { kind: "video", title: VIDEO_CARD.title, text: VIDEO_CARD.text, image: VIDEO_CARD.image, isVideo: true },
+    ...(eventsWithImages.length
+      ? [{ kind: "events", title: "Eventos realizados", text: "Recuerdos de los eventos que hemos celebrado", image: eventsWithImages[0].images[0] }]
+      : []),
+  ];
+
+  const openCard = (c) =>
+    gate(() => {
+      if (c.kind === "gallery") setModal({ type: "gallery", key: c.key });
+      else setModal({ type: c.kind });
+    });
 
   return (
     <section id="galeria" className="py-20">
       <div className="container mx-auto px-4">
         <h2 className="mb-16 text-center text-4xl font-bold">Galería Multimedia</h2>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {cards.map((c) => (
+          {allCards.map((c, i) => (
             <CategoryCard
-              key={c.key}
+              key={c.key || i}
               title={c.title}
               text={c.text}
               image={c.image}
-              objectTop
-              onOpen={() => openGallery(c.key)}
+              objectTop={c.objectTop}
+              isVideo={c.isVideo}
+              onOpen={() => openCard(c)}
             />
           ))}
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex flex-wrap justify-center gap-6">
-          <div className="w-full md:w-1/3">
-            <CategoryCard
-              title={VIDEO_CARD.title}
-              text={VIDEO_CARD.text}
-              image={VIDEO_CARD.image}
-              isVideo
-              onOpen={() => gate(() => setModal({ type: "video" }))}
-            />
-          </div>
-          {eventsWithImages.length > 0 && (
-            <div className="w-full md:w-1/3">
-              <CategoryCard
-                title="Eventos realizados"
-                text="Recuerdos de los eventos que hemos celebrado"
-                image={eventsWithImages[0].images[0]}
-                onOpen={() => gate(() => setModal({ type: "events" }))}
-              />
-            </div>
-          )}
-        </div>
-      </div>
-
       <GalleryModal
         open={modal?.type === "gallery"}
-        title={cards.find((c) => c.key === modal?.key)?.title || "Galería"}
+        title={catCards.find((c) => c.key === modal?.key)?.title || "Galería"}
         items={(gallery || []).filter((g) => g.category === modal?.key)}
         subcovers={subcovers}
         onClose={() => setModal(null)}
