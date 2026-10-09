@@ -17,18 +17,18 @@ export default function ChatWidget() {
     setInput("");
     setTyping(true);
     try {
-      let res = await fetch("/api/chat-n8n", {
+      let res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pregunta }),
       });
-      if (!res.ok) throw new Error("n8n");
+      if (!res.ok) throw new Error("chat");
       let data = await res.json();
       if (!data.respuesta) throw new Error("sin respuesta");
       setMessages((m) => [...m, { role: "bot", text: data.respuesta }]);
     } catch {
       try {
-        const res2 = await fetch("/api/chat", {
+        const res2 = await fetch("/api/chat-n8n", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ pregunta }),
