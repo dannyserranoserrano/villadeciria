@@ -77,8 +77,37 @@ export async function addGalleryCategory(cat) {
   if (error) throw error;
 }
 
+export async function updateGalleryCategory(key, fields) {
+  const { error } = await client().from("site_gallery_categories").update(fields).eq("key", key);
+  if (error) throw error;
+}
+
 export async function deleteGalleryCategory(key) {
   const { error } = await client().from("site_gallery_categories").delete().eq("key", key);
+  if (error) throw error;
+}
+
+// Subcategorías de galería
+export async function getSubcategories(category) {
+  let q = client().from("site_gallery_subcategories").select("*").order("position");
+  if (category) q = q.eq("category", category);
+  const { data, error } = await q;
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addSubcategory({ category, title }) {
+  const { error } = await client().from("site_gallery_subcategories").insert({ category, title });
+  if (error) throw error;
+}
+
+export async function deleteSubcategory(id) {
+  const { error } = await client().from("site_gallery_subcategories").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function updateGalleryImage(id, fields) {
+  const { error } = await client().from("site_gallery").update(fields).eq("id", id);
   if (error) throw error;
 }
 

@@ -2,13 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import {
   addGalleryCategory,
   addGalleryImage,
+  addSubcategory,
   addVideo,
   deleteGalleryCategory,
   deleteGalleryImage,
+  deleteSubcategory,
   deleteVideo,
   getGallery,
   getGalleryCategories,
+  getSubcategories,
   getVideos,
+  updateGalleryCategory,
+  updateGalleryImage,
 } from "@/lib/siteApi";
 import { uploadImage } from "@/lib/media";
 
@@ -51,25 +56,39 @@ function Section({ title, count, children, defaultOpen = false }) {
 
 export default function AdminGallery() {
   const [categories, setCategories] = useState([]);
+  const [subcategories, setSubcategories] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [videos, setVideos] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const [catForm, setCatForm] = useState({ title: "", description: "", cover_image: "" });
   const [catFile, setCatFile] = useState(null);
+  const [editCat, setEditCat] = useState(null); // { key, title, description, cover_image }
+
+  const [subForm, setSubForm] = useState({ category: "", title: "" });
+
   const [imgForm, setImgForm] = useState({ category: "", group_title: "" });
   const [imgFile, setImgFile] = useState(null);
+  const [editImg, setEditImg] = useState(null); // { id, category, group_title }
+
   const [videoForm, setVideoForm] = useState({ url: "", title: "" });
-  const [busy, setBusy] = useState(false);
 
   const load = async () => {
     try {
-      const [c, g, v] = await Promise.all([getGalleryCategories(), getGallery(), getVideos()]);
+      const [c, s, g, v] = await Promise.all([
+        getGalleryCategories(),
+        getSubcategories(),
+        getGallery(),
+        getVideos(),
+      ]);
       setCategories(c);
+      setSubcategories(s);
       setGallery(g);
       setVideos(v);
       setImgForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
+      setSubForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
     } catch (e) {
       setError(e.message);
     }
@@ -78,7 +97,8 @@ export default function AdminGallery() {
     load();
   }, []);
 
-  // Agrupar imágenes por categoría y subgrupo
+  const subsOf = (cat) => subcategories.filter((s) => s.category === cat);
+
   const grouped = useMemo(() => {
     const out = {};
     for (const im of gallery) {
@@ -96,10 +116,11 @@ export default function AdminGallery() {
     setError("");
     setTimeout(() => setMessage(""), 4000);
   };
+  const fail = (err) => setError(err.message);
 
+  // ---- Categorías ----
   const handleAddCategory = async (e) => {
     e.preventDefault();
-    setError("");
     if (!catForm.title) return setError("El título es obligatorio.");
     setBusy(true);
     try {
@@ -117,9 +138,24 @@ export default function AdminGallery() {
       flash("Categoría creada.");
       await load();
     } catch (err) {
-      setError(err.message);
+      fail(err);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleSaveCategory = async () => {
+    try {
+      await updateGalleryCategory(editCat.key, {
+        title: editCat.title,
+        description: editCat.description,
+        cover_image: editCat.cover_image,
+      });
+      setEditCat(null);
+      flash("Categoría actualizada.");
+      await load();
+    } catch (err) {
+      fail(err);
     }
   };
 
@@ -129,13 +165,36 @@ export default function AdminGallery() {
       await deleteGalleryCategory(key);
       await load();
     } catch (err) {
-      setError(err.message);
+      fail(err);
     }
   };
 
+  // ---- Subcategorías ----
+  const handleAddSub = async (e) => {
+    e.preventDefault();
+    if (!subForm.category || !subForm.title) return setError("Categoría y título requeridos.");
+    try {
+      await addSubcategory(subForm);
+      setSubForm((f) => ({ ...f, title: "" }));
+      flash("Subcategoría añadida.");
+      await load();
+    } catch (err) {
+      fail(err);
+    }
+  };
+  const handleDeleteSub = async (id) => {
+    if (!window.confirm("¿Borrar esta subcategoría?")) return;
+    try {
+      await deleteSubcategory(id);
+      await load();
+    } catch (err) {
+      fail(err);
+    }
+  };
+
+  // ---- Imágenes ----
   const handleUploadImage = async (e) => {
     e.preventDefault();
-    setError("");
     if (!imgFile) return setError("Selecciona una imagen.");
     if (!imgForm.category) return setError("Selecciona una categoría.");
     setBusy(true);
@@ -144,12 +203,23 @@ export default function AdminGallery() {
       await addGalleryImage({ category: imgForm.category, group_title: imgForm.group_title, image: url });
       setImgFile(null);
       setImgForm((f) => ({ ...f, group_title: "" }));
-      flash("Imagen subida y añadida a la galería.");
+      flash("Imagen subida y añadida.");
       await load();
     } catch (err) {
-      setError(err.message);
+      fail(err);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleSaveImage = async () => {
+    try {
+      await updateGalleryImage(editImg.id, { category: editImg.category, group_title: editImg.group_title });
+      setEditImg(null);
+      flash("Imagen actualizada.");
+      await load();
+    } catch (err) {
+      fail(err);
     }
   };
 
@@ -159,13 +229,13 @@ export default function AdminGallery() {
       await deleteGalleryImage(id);
       await load();
     } catch (err) {
-      setError(err.message);
+      fail(err);
     }
   };
 
+  // ---- Vídeos ----
   const handleAddVideo = async (e) => {
     e.preventDefault();
-    setError("");
     const id = parseYouTubeId(videoForm.url);
     if (!id) return setError("URL de YouTube no válida.");
     setBusy(true);
@@ -175,19 +245,18 @@ export default function AdminGallery() {
       flash("Vídeo añadido.");
       await load();
     } catch (err) {
-      setError(err.message);
+      fail(err);
     } finally {
       setBusy(false);
     }
   };
-
   const handleDeleteVideo = async (id) => {
     if (!window.confirm("¿Eliminar este vídeo?")) return;
     try {
       await deleteVideo(id);
       await load();
     } catch (err) {
-      setError(err.message);
+      fail(err);
     }
   };
 
@@ -198,7 +267,7 @@ export default function AdminGallery() {
       {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       {/* CATEGORÍAS */}
-      <Section title="Categorías" count={categories.length}>
+      <Section title="Categorías" count={categories.length} defaultOpen>
         <form onSubmit={handleAddCategory} className="mb-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <input className="input" placeholder="Título (p. ej. Fotos antiguas)" value={catForm.title} onChange={(e) => setCatForm({ ...catForm, title: e.target.value })} />
@@ -212,18 +281,67 @@ export default function AdminGallery() {
         </form>
         <div className="divide-y divide-gray-100">
           {categories.map((c) => (
-            <div key={c.key} className="flex items-center justify-between py-2">
-              <div className="flex items-center gap-3">
-                {c.cover_image && <img src={c.cover_image} alt="" className="h-10 w-16 rounded object-cover" />}
-                <div>
-                  <p className="font-medium text-gray-800">{c.title}</p>
-                  <p className="text-xs text-gray-400">{c.key}</p>
+            <div key={c.key} className="py-2">
+              {editCat?.key === c.key ? (
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <input className="input" value={editCat.title} onChange={(e) => setEditCat({ ...editCat, title: e.target.value })} />
+                  <input className="input" value={editCat.description || ""} onChange={(e) => setEditCat({ ...editCat, description: e.target.value })} />
+                  <input className="input" value={editCat.cover_image || ""} onChange={(e) => setEditCat({ ...editCat, cover_image: e.target.value })} placeholder="Portada (URL)" />
+                  <div className="flex gap-2 sm:col-span-3">
+                    <button className="btn btn-primary" onClick={handleSaveCategory}>Guardar</button>
+                    <button className="btn btn-outline" onClick={() => setEditCat(null)}>Cancelar</button>
+                  </div>
                 </div>
-              </div>
-              <button onClick={() => handleDeleteCategory(c.key)} className="btn btn-danger">Borrar</button>
+              ) : (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {c.cover_image && <img src={c.cover_image} alt="" className="h-10 w-16 rounded object-cover" />}
+                    <div>
+                      <p className="font-medium text-gray-800">{c.title}</p>
+                      <p className="text-xs text-gray-400">{c.key}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button className="btn btn-outline" onClick={() => setEditCat({ key: c.key, title: c.title, description: c.description, cover_image: c.cover_image })}>Editar</button>
+                    <button className="btn btn-danger" onClick={() => handleDeleteCategory(c.key)}>Borrar</button>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
-          {categories.length === 0 && <p className="py-2 text-sm text-gray-400">No hay categorías.</p>}
+        </div>
+      </Section>
+
+      {/* SUBCATEGORÍAS */}
+      <Section title="Subcategorías" count={subcategories.length}>
+        <form onSubmit={handleAddSub} className="mb-4 flex flex-wrap items-end gap-3">
+          <select className="input w-auto" value={subForm.category} onChange={(e) => setSubForm({ ...subForm, category: e.target.value })}>
+            <option value="">Categoría…</option>
+            {categories.map((c) => (
+              <option key={c.key} value={c.key}>{c.title}</option>
+            ))}
+          </select>
+          <input className="input w-auto" placeholder="Nueva subcategoría" value={subForm.title} onChange={(e) => setSubForm({ ...subForm, title: e.target.value })} />
+          <button type="submit" className="btn btn-success">Añadir</button>
+        </form>
+        <div className="space-y-2">
+          {categories.map((c) => {
+            const subs = subsOf(c.key);
+            if (subs.length === 0) return null;
+            return (
+              <div key={c.key}>
+                <p className="text-sm font-semibold capitalize text-gray-700">{c.title}</p>
+                <div className="flex flex-wrap gap-2">
+                  {subs.map((s) => (
+                    <span key={s.id} className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm">
+                      {s.title}
+                      <button onClick={() => handleDeleteSub(s.id)} className="text-red-500 hover:text-red-700" aria-label="Borrar">×</button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </Section>
 
@@ -231,13 +349,18 @@ export default function AdminGallery() {
       <Section title="Subir imagen">
         <form onSubmit={handleUploadImage}>
           <div className="grid gap-3 sm:grid-cols-3">
-            <select className="input" value={imgForm.category} onChange={(e) => setImgForm({ ...imgForm, category: e.target.value })}>
+            <select className="input" value={imgForm.category} onChange={(e) => setImgForm({ ...imgForm, category: e.target.value, group_title: "" })}>
               <option value="">Categoría…</option>
               {categories.map((c) => (
                 <option key={c.key} value={c.key}>{c.title}</option>
               ))}
             </select>
-            <input className="input" placeholder="Subgrupo (opcional, p. ej. Agosto)" value={imgForm.group_title} onChange={(e) => setImgForm({ ...imgForm, group_title: e.target.value })} />
+            <select className="input" value={imgForm.group_title} onChange={(e) => setImgForm({ ...imgForm, group_title: e.target.value })}>
+              <option value="">Subcategoría (opcional)…</option>
+              {subsOf(imgForm.category).map((s) => (
+                <option key={s.id} value={s.title}>{s.title}</option>
+              ))}
+            </select>
             <input type="file" accept="image/*" className="input" onChange={(e) => setImgFile(e.target.files?.[0] || null)} />
           </div>
           <div className="mt-3">
@@ -268,7 +391,7 @@ export default function AdminGallery() {
         </div>
       </Section>
 
-      {/* IMÁGENES (por categoría y subcategoría) */}
+      {/* IMÁGENES */}
       <Section title="Imágenes" count={gallery.length}>
         <div className="space-y-3">
           {Object.entries(grouped).map(([cat, subs]) => (
@@ -287,9 +410,32 @@ export default function AdminGallery() {
                     </summary>
                     <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
                       {imgs.map((it) => (
-                        <div key={it.id} className="group relative overflow-hidden rounded-lg">
-                          <img src={it.image} alt="" className="h-28 w-full object-cover" />
-                          <button onClick={() => handleDeleteImage(it.id)} className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block">Quitar</button>
+                        <div key={it.id} className="rounded-lg border border-gray-100 p-1">
+                          <img src={it.image} alt="" className="h-28 w-full rounded object-cover" />
+                          {editImg?.id === it.id ? (
+                            <div className="mt-1 space-y-1">
+                              <select className="input text-xs" value={editImg.category} onChange={(e) => setEditImg({ ...editImg, category: e.target.value, group_title: "" })}>
+                                {categories.map((c) => (
+                                  <option key={c.key} value={c.key}>{c.title}</option>
+                                ))}
+                              </select>
+                              <select className="input text-xs" value={editImg.group_title} onChange={(e) => setEditImg({ ...editImg, group_title: e.target.value })}>
+                                <option value="">Sin subcategoría</option>
+                                {subsOf(editImg.category).map((s) => (
+                                  <option key={s.id} value={s.title}>{s.title}</option>
+                                ))}
+                              </select>
+                              <div className="flex gap-1">
+                                <button onClick={handleSaveImage} className="btn btn-primary text-xs">Guardar</button>
+                                <button onClick={() => setEditImg(null)} className="btn btn-outline text-xs">Cancelar</button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="mt-1 flex gap-1">
+                              <button onClick={() => setEditImg({ id: it.id, category: it.category, group_title: it.group_title || "" })} className="btn btn-outline text-xs">Editar</button>
+                              <button onClick={() => handleDeleteImage(it.id)} className="btn btn-danger text-xs">Quitar</button>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

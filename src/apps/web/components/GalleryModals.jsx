@@ -1,7 +1,15 @@
 import { useState } from "react";
 
-export function GalleryModal({ open, title, images, onClose, onImage }) {
+export function GalleryModal({ open, title, items, onClose, onImage }) {
   if (!open) return null;
+  const list = items || [];
+  const all = list.map((it) => it.image);
+  const groups = {};
+  list.forEach((it, idx) => {
+    const key = it.group_title || "";
+    (groups[key] ||= []).push({ image: it.image, index: idx });
+  });
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
       <div
@@ -16,17 +24,22 @@ export function GalleryModal({ open, title, images, onClose, onImage }) {
         </button>
         <div className="flex-1 overflow-y-auto p-8">
           <h3 className="mb-4 text-2xl font-bold text-gray-900">{title}</h3>
-          <div className="flex flex-wrap gap-4">
-            {images.map((im, i) => (
-              <button
-                key={i}
-                className="gallery-modal-img-wrapper"
-                onClick={() => onImage({ src: im, alt: title, title, images, index: i })}
-              >
-                <img src={im} alt="" className="gallery-modal-img" loading="lazy" />
-              </button>
-            ))}
-          </div>
+          {Object.entries(groups).map(([sub, imgs]) => (
+            <div key={sub || "general"} className="mb-6">
+              {sub && <h4 className="mb-2 text-lg font-semibold text-gray-800">{sub}</h4>}
+              <div className="flex flex-wrap gap-4">
+                {imgs.map(({ image, index }) => (
+                  <button
+                    key={index}
+                    className="gallery-modal-img-wrapper"
+                    onClick={() => onImage({ src: image, alt: title, title, images: all, index })}
+                  >
+                    <img src={image} alt="" className="gallery-modal-img" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

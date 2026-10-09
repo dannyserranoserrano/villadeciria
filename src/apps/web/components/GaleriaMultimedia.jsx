@@ -91,7 +91,7 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
       <GalleryModal
         open={modal?.type === "gallery"}
         title={cards.find((c) => c.key === modal?.key)?.title || "Galería"}
-        images={(gallery || []).filter((g) => g.category === modal?.key).map((g) => g.image)}
+        items={(gallery || []).filter((g) => g.category === modal?.key)}
         onClose={() => setModal(null)}
         onImage={(img) => gate(() => setLightbox(img))}
       />
