@@ -48,3 +48,17 @@ export async function getLegal() {
   if (error) throw error;
   return data ?? [];
 }
+
+// Escritura (solo admin, vía RLS)
+export async function addGalleryImage({ category, group_title, image }) {
+  const { error } = await client()
+    .from("site_gallery")
+    .insert({ category, group_title: group_title || null, image });
+  if (error) throw error;
+}
+
+export async function deleteGalleryImage(id) {
+  const { error } = await client().from("site_gallery").delete().eq("id", id);
+  if (error) throw error;
+}
+

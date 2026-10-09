@@ -23,6 +23,7 @@ import MyReserves from "@/apps/kedamos/pages/MyReserves";
 import Profile from "@/apps/kedamos/pages/Profile";
 import Activities from "@/apps/kedamos/pages/Activities";
 import Users from "@/apps/kedamos/pages/Users";
+import AdminGallery from "@/apps/kedamos/pages/AdminGallery";
 
 function NotFound() {
   return (
@@ -65,6 +66,7 @@ export default function App() {
             <Route element={<ProtectedRoute admin />}>
               <Route path="admin/actividades" element={<Activities />} />
               <Route path="admin/usuarios" element={<Users />} />
+              <Route path="admin/galeria" element={<AdminGallery />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

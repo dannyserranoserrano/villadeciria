@@ -1,0 +1,15 @@
+[Unit]
+Description=Villa de Ciria — servicio de medios (Cloudflare R2)
+After=network.target
+
+[Service]
+Type=simple
+User=chronosdrift01
+WorkingDirectory=/home/chronosdrift01/Documents/github/VilladeciriaWeb/media-service
+EnvironmentFile=/home/chronosdrift01/Documents/github/VilladeciriaWeb/media-service/.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

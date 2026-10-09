@@ -1,0 +1,148 @@
+// ============================================================
+// Villa de Ciria — servicio de medios (Cloudflare R2)
+// Subida autenticada de imágenes (solo administradores).
+// Se expone por Apache en /api/media.
+// ============================================================
+import "dotenv/config";
+import crypto from "node:crypto";
+import path from "node:path";
+import express from "express";
+import cors from "cors";
+import multer from "multer";
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectCommand,
+  ListObjectsV2Command,
+} from "@aws-sdk/client-s3";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
+const {
+  R2_ACCOUNT_ID,
+  R2_ACCESS_KEY_ID,
+  R2_SECRET_ACCESS_KEY,
+  R2_BUCKET = "villadeciria-web",
+  R2_PUBLIC_URL,
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  MEDIA_PORT = "8100",
+} = process.env;
+
+if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_PUBLIC_URL) {
+  console.error("Faltan variables R2_* en el entorno");
+  process.exit(1);
+}
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  console.error("Faltan SUPABASE_URL / SUPABASE_ANON_KEY");
+  process.exit(1);
+}
+
+const s3 = new S3Client({
+  region: "auto",
+  endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  credentials: {
+    accessKeyId: R2_ACCESS_KEY_ID,
+    secretAccessKey: R2_SECRET_ACCESS_KEY,
+  },
+});
+
+const JWKS = createRemoteJWKSet(
+  new URL(`${SUPABASE_URL}/auth/v1/.well-known/jwks.json`),
+);
+
+async function requireAdmin(req, res, next) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : header;
+  if (!token) return res.status(401).json({ error: "Falta el token" });
+  try {
+    const { payload } = await jwtVerify(token, JWKS, {
+      issuer: `${SUPABASE_URL}/auth/v1`,
+      audience: "authenticated",
+    });
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/profiles?id=eq.${payload.sub}&select=role`,
+      {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      },
+    );
+    const rows = await r.json();
+    if (!Array.isArray(rows) || rows[0]?.role !== 1) {
+      return res.status(403).json({ error: "Se requieren permisos de administrador" });
+    }
+    req.userId = payload.sub;
+    next();
+  } catch {
+    return res.status(401).json({ error: "Token inválido" });
+  }
+}
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 12 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (/^image\//.test(file.mimetype)) cb(null, true);
+    else cb(new Error("Solo se permiten imágenes"));
+  },
+});
+
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: "1mb" }));
+
+app.get("/health", (_req, res) => res.json({ ok: true, bucket: R2_BUCKET }));
+
+app.post("/upload", requireAdmin, upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: "No se ha enviado ningún archivo" });
+    const folder = (req.body.folder || "general").replace(/[^a-zA-Z0-9/_-]/g, "");
+    const ext = (path.extname(req.file.originalname) || ".webp").toLowerCase();
+    const key = `uploads/${folder}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: R2_BUCKET,
+        Key: key,
+        Body: req.file.buffer,
+        ContentType: req.file.mimetype,
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    );
+    return res.json({ url: `${R2_PUBLIC_URL}/${key}`, key });
+  } catch (err) {
+    console.error("upload error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete("/object", requireAdmin, async (req, res) => {
+  try {
+    const { key } = req.body || {};
+    if (!key) return res.status(400).json({ error: "Falta 'key'" });
+    await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/list", requireAdmin, async (req, res) => {
+  try {
+    const out = await s3.send(
+      new ListObjectsV2Command({ Bucket: R2_BUCKET, Prefix: req.query.prefix || "uploads/", MaxKeys: 200 }),
+    );
+    const items = (out.Contents || []).map((o) => ({
+      key: o.Key,
+      size: o.Size,
+      url: `${R2_PUBLIC_URL}/${o.Key}`,
+    }));
+    return res.json({ items });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.listen(MEDIA_PORT, "127.0.0.1", () => {
+  console.log(`Media service en http://127.0.0.1:${MEDIA_PORT} (bucket ${R2_BUCKET})`);
+});
