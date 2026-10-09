@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useAuthGate } from "@/lib/useAuthGate";
 
 export default function DestacadosCarousel({ places, onImage }) {
   const slides = (places || []).filter((p) => p.image && p.featured);
   const [index, setIndex] = useState(0);
   const total = slides.length;
+  const gate = useAuthGate();
 
   useEffect(() => {
     if (total <= 1) return;
@@ -44,14 +46,16 @@ export default function DestacadosCarousel({ places, onImage }) {
                 key={p.id}
                 className="min-w-full flex-shrink-0 cursor-pointer"
                 onClick={() =>
-                  onImage({
-                    src: p.image,
-                    alt: p.name,
-                    title: p.name,
-                    desc: p.description,
-                    images: slides.map((s) => s.image),
-                    index: i,
-                  })
+                  gate(() =>
+                    onImage({
+                      src: p.image,
+                      alt: p.name,
+                      title: p.name,
+                      desc: p.description,
+                      images: slides.map((s) => s.image),
+                      index: i,
+                    }),
+                  )
                 }
               >
                 <div className="relative h-[500px]">

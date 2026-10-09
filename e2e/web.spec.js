@@ -40,7 +40,26 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByRole("button", { name: /360/i })).toBeVisible();
   });
 
-  test("el visor de fotos tiene flechas de navegación", async ({ page }) => {
+  test("los modales de la galería requieren login (anónimo redirige)", async ({ page }) => {
+    await page.goto("/#galeria");
+    const card = page.locator(".gallery-item").first();
+    await card.scrollIntoViewIfNeeded();
+    await card.hover();
+    await card.getByRole("button", { name: "Ver más" }).click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("visor de fotos con flechas (logueado)", async ({ page }) => {
+    const email = process.env.E2E_EMAIL;
+    const password = process.env.E2E_PASSWORD;
+    test.skip(!email || !password, "Faltan E2E_EMAIL / E2E_PASSWORD");
+
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Contraseña").fill(password);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL("/", { timeout: 15000 });
+
     await page.goto("/#galeria");
     const card = page.locator(".gallery-item").first();
     await card.scrollIntoViewIfNeeded();

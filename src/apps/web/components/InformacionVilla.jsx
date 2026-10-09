@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Modal from "@/components/site/Modal";
+import { useAuthGate } from "@/lib/useAuthGate";
 
 const ICONS = {
   historia: "ri-history-line",
@@ -9,6 +10,7 @@ const ICONS = {
 
 export default function InformacionVilla({ info }) {
   const [selected, setSelected] = useState(null);
+  const gate = useAuthGate();
   const sections = ["historia", "arquitectura", "gastronomia"]
     .map((k) => (info || []).find((s) => s.key === k) || { key: k, title: k })
     .filter(Boolean);
@@ -27,7 +29,7 @@ export default function InformacionVilla({ info }) {
               <p className="mb-6 line-clamp-3 text-gray-700">{s.description}</p>
               <div className="text-center">
                 <button
-                  onClick={() => setSelected(s)}
+                  onClick={() => gate(() => setSelected(s))}
                   className="mx-auto flex items-center justify-center whitespace-nowrap font-medium text-primary hover:text-blue-700"
                 >
                   Leer más

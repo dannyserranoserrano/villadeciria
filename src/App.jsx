@@ -71,11 +71,11 @@ export default function App() {
             <Route path="login" element={<Login />} />
             <Route path="registro" element={<Register />} />
 
-            {/* Kedamos */}
-            <Route path="eventos" element={<Events />} />
-            <Route path="eventos/:eventId" element={<EventDetail />} />
+            {/* Kedamos (requiere sesión) */}
             <Route element={<ProtectedRoute />}>
+              <Route path="eventos" element={<Events />} />
               <Route path="eventos/nuevo" element={<NewEvent />} />
+              <Route path="eventos/:eventId" element={<EventDetail />} />
               <Route path="eventos/:eventId/editar" element={<EditEvent />} />
               <Route path="mis-reservas" element={<MyReserves />} />
               <Route path="perfil" element={<Profile />} />

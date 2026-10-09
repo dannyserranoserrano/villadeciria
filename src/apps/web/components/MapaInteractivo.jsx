@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Modal from "@/components/site/Modal";
+import { useAuthGate } from "@/lib/useAuthGate";
 
 const MAP_DEFAULT =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3000.0!2d-2.0000!3d41.5800!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd441f0000000000%3A0x0!2sCiria%2C%20Soria!5e0!3m2!1ses!2ses!4v1678901234567!5m2!1ses!2ses";
@@ -11,12 +12,14 @@ export default function MapaInteractivo({ places }) {
   const [src, setSrc] = useState(MAP_DEFAULT);
   const [view360, setView360] = useState(false);
   const [selected, setSelected] = useState(null);
+  const gate = useAuthGate();
 
-  const selectPoint = (p) => {
-    const [lat, lng] = p.coords.split(",");
-    setSrc(`https://www.google.com/maps?q=${lat},${lng}&hl=es&z=17&output=embed`);
-    setSelected(p);
-  };
+  const selectPoint = (p) =>
+    gate(() => {
+      const [lat, lng] = p.coords.split(",");
+      setSrc(`https://www.google.com/maps?q=${lat},${lng}&hl=es&z=17&output=embed`);
+      setSelected(p);
+    });
 
   const toggle360 = () => {
     if (!view360) {

@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import Modal from "@/components/site/Modal";
 import { categoryOf, FILTER_LABELS } from "../config";
+import { useAuthGate } from "@/lib/useAuthGate";
 
 export default function ActividadesGrid({ activities, festivities }) {
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState(null);
+  const gate = useAuthGate();
 
   const all = useMemo(
     () => [
@@ -58,7 +60,7 @@ export default function ActividadesGrid({ activities, festivities }) {
                   <p className="line-clamp-3 mb-3 text-sm text-gray-700">{item.description}</p>
                   <div className="text-center">
                     <button
-                      onClick={() => setSelected(item)}
+                      onClick={() => gate(() => setSelected(item))}
                       className="mx-auto flex items-center justify-center whitespace-nowrap text-sm font-medium text-primary hover:text-blue-700"
                     >
                       Leer más

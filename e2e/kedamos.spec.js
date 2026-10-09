@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Kedamos (eventos y actividades)", () => {
-  test("la página de eventos carga", async ({ page }) => {
+  test("los eventos requieren login (anónimo redirige)", async ({ page }) => {
     await page.goto("/eventos");
-    await expect(page.getByRole("heading", { name: "Eventos" })).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
   });
 
   test("la página de login carga", async ({ page }) => {
@@ -31,5 +31,7 @@ test.describe("Kedamos (eventos y actividades)", () => {
     await expect(page).toHaveURL("/", { timeout: 15000 });
     await page.goto("/perfil");
     await expect(page.getByRole("heading", { name: "Mi perfil" })).toBeVisible();
+    await page.goto("/eventos");
+    await expect(page.getByRole("heading", { name: "Eventos" })).toBeVisible();
   });
 });

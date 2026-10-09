@@ -2,6 +2,7 @@ import { useState } from "react";
 import { GALLERY_CARDS, VIDEO_CARD } from "../config";
 import { GalleryModal, VideoModal } from "./GalleryModals";
 import ImageLightbox from "@/components/site/ImageLightbox";
+import { useAuthGate } from "@/lib/useAuthGate";
 
 function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
   return (
@@ -30,13 +31,14 @@ function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
 export default function GaleriaMultimedia({ gallery, videos, categories }) {
   const [modal, setModal] = useState(null); // { type:'gallery', key } | { type:'video' }
   const [lightbox, setLightbox] = useState(null);
+  const gate = useAuthGate();
 
   const cards =
     categories && categories.length
       ? categories.map((c) => ({ key: c.key, title: c.title, text: c.description, image: c.cover_image }))
       : GALLERY_CARDS;
 
-  const openGallery = (key) => setModal({ type: "gallery", key });
+  const openGallery = (key) => gate(() => setModal({ type: "gallery", key }));
 
   return (
     <section id="galeria" className="py-20">
@@ -64,7 +66,7 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
               text={VIDEO_CARD.text}
               image={VIDEO_CARD.image}
               isVideo
-              onOpen={() => setModal({ type: "video" })}
+              onOpen={() => gate(() => setModal({ type: "video" }))}
             />
           </div>
         </div>
@@ -75,7 +77,7 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
         title={cards.find((c) => c.key === modal?.key)?.title || "Galería"}
         images={(gallery || []).filter((g) => g.category === modal?.key).map((g) => g.image)}
         onClose={() => setModal(null)}
-        onImage={(img) => setLightbox(img)}
+        onImage={(img) => gate(() => setLightbox(img))}
       />
       <VideoModal open={modal?.type === "video"} videos={videos || []} onClose={() => setModal(null)} />
 
