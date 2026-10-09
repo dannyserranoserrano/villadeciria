@@ -5,7 +5,6 @@ import { useAuth } from "@/lib/authContext";
 const PROVIDERS = [
   { id: "google", label: "Google", icon: "ri-google-fill" },
   { id: "github", label: "GitHub", icon: "ri-github-fill" },
-  { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
 ];
 
 export default function Register() {
