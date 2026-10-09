@@ -3,7 +3,7 @@ import { GALLERY_CARDS, VIDEO_CARD } from "../config";
 import { EventsGalleryModal, GalleryModal, VideoModal } from "./GalleryModals";
 import ImageLightbox from "@/components/site/ImageLightbox";
 import { useAuthGate } from "@/lib/useAuthGate";
-import { getEventsWithImages } from "@/lib/siteApi";
+import { getEventsWithImages, getSubcategories } from "@/lib/siteApi";
 
 function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
   return (
@@ -33,11 +33,18 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
   const [modal, setModal] = useState(null); // { type:'gallery'|'video'|'events', key? }
   const [lightbox, setLightbox] = useState(null);
   const [eventsWithImages, setEventsWithImages] = useState([]);
+  const [subcats, setSubcats] = useState([]);
   const gate = useAuthGate();
 
   useEffect(() => {
     getEventsWithImages().then(setEventsWithImages).catch(() => {});
+    getSubcategories().then(setSubcats).catch(() => {});
   }, []);
+
+  const subcovers = {};
+  for (const s of subcats) {
+    if (s.category === modal?.key && s.cover_image) subcovers[s.title] = s.cover_image;
+  }
 
   const cards =
     categories && categories.length
@@ -92,6 +99,7 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
         open={modal?.type === "gallery"}
         title={cards.find((c) => c.key === modal?.key)?.title || "Galería"}
         items={(gallery || []).filter((g) => g.category === modal?.key)}
+        subcovers={subcovers}
         onClose={() => setModal(null)}
         onImage={(img) => gate(() => setLightbox(img))}
       />

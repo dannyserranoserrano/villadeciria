@@ -65,12 +65,13 @@ export default function AdminGallery() {
   const [busy, setBusy] = useState(false);
 
   const [catForm, setCatForm] = useState({ title: "", description: "", cover_image: "" });
-  const [catFile, setCatFile] = useState(null);
+  const [catFiles, setCatFiles] = useState([]);
   const [editCat, setEditCat] = useState(null); // { key, title, description, cover_image }
 
   const [subForm, setSubForm] = useState({ category: "", title: "" });
   const [subCat, setSubCat] = useState("");
-  const [editSub, setEditSub] = useState(null);
+  const [editSub, setEditSub] = useState(null); // { id, title, cover_image }
+  const [editSubFile, setEditSubFile] = useState(null);
 
   const [imgForm, setImgForm] = useState({ category: "", group_title: "" });
   const [imgFile, setImgFile] = useState(null);
@@ -128,18 +129,23 @@ export default function AdminGallery() {
     if (!catForm.title) return setError("El título es obligatorio.");
     setBusy(true);
     try {
-      let cover = catForm.cover_image;
-      if (catFile) cover = (await uploadImage(catFile, "categorias")).url;
+      const key = slugify(catForm.title);
+      const uploads = [];
+      for (const f of catFiles) uploads.push((await uploadImage(f, "categorias")).url);
+      const cover = catForm.cover_image || uploads[0] || "";
       await addGalleryCategory({
-        key: slugify(catForm.title),
+        key,
         title: catForm.title,
         description: catForm.description,
         cover_image: cover,
         position: categories.length,
       });
+      // El resto de archivos se añaden como imágenes de la categoría
+      const rest = catForm.cover_image ? uploads : uploads.slice(1);
+      for (const url of rest) await addGalleryImage({ category: key, image: url });
       setCatForm({ title: "", description: "", cover_image: "" });
-      setCatFile(null);
-      flash("Categoría creada.");
+      setCatFiles([]);
+      flash(`Categoría creada${uploads.length ? ` con ${uploads.length} imagen(es)` : ""}.`);
       await load();
     } catch (err) {
       fail(err);
@@ -198,8 +204,11 @@ export default function AdminGallery() {
 
   const handleUpdateSub = async () => {
     try {
-      await updateSubcategory(editSub.id, { title: editSub.title });
+      let cover = editSub.cover_image;
+      if (editSubFile) cover = (await uploadImage(editSubFile, "subcategorias")).url;
+      await updateSubcategory(editSub.id, { title: editSub.title, cover_image: cover || null });
       setEditSub(null);
+      setEditSubFile(null);
       flash("Subcategoría actualizada.");
       await load();
     } catch (err) {
@@ -288,7 +297,7 @@ export default function AdminGallery() {
             <input className="input" placeholder="Título (p. ej. Fotos antiguas)" value={catForm.title} onChange={(e) => setCatForm({ ...catForm, title: e.target.value })} />
             <input className="input" placeholder="Descripción" value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} />
             <input className="input" placeholder="Imagen de portada (URL)" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })} />
-            <input type="file" accept="image/*" className="input" onChange={(e) => setCatFile(e.target.files?.[0] || null)} />
+            <input type="file" accept="image/*" multiple className="input" onChange={(e) => setCatFiles(Array.from(e.target.files || []))} />
           </div>
           <div className="mt-3">
             <button type="submit" className="btn btn-success" disabled={busy}>Crear categoría</button>
@@ -341,25 +350,34 @@ export default function AdminGallery() {
           <input className="input w-auto" placeholder="Nueva subcategoría" value={subForm.title} onChange={(e) => setSubForm({ ...subForm, title: e.target.value })} />
           <button type="submit" className="btn btn-success">Añadir</button>
         </form>
-        <div className="flex flex-wrap gap-2">
-          {subsOf(subCat).map((s) =>
-            editSub?.id === s.id ? (
-              <span key={s.id} className="inline-flex items-center gap-1">
-                <input className="input w-auto text-sm" value={editSub.title} onChange={(e) => setEditSub({ ...editSub, title: e.target.value })} />
-                <button onClick={handleUpdateSub} className="btn btn-primary text-xs">Guardar</button>
-                <button onClick={() => setEditSub(null)} className="btn btn-outline text-xs">Cancelar</button>
-              </span>
-            ) : (
-              <span key={s.id} className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm">
-                {s.title}
-                <button onClick={() => setEditSub({ id: s.id, title: s.title })} className="text-primary hover:text-blue-700" aria-label="Editar">
-                  <i className="ri-edit-line" />
-                </button>
-                <button onClick={() => handleDeleteSub(s.id)} className="text-red-500 hover:text-red-700" aria-label="Borrar">×</button>
-              </span>
-            ),
-          )}
-          {subsOf(subCat).length === 0 && <p className="text-sm text-gray-400">Esta categoría no tiene subcategorías.</p>}
+        <div className="divide-y divide-gray-100">
+          {subsOf(subCat).map((s) => (
+            <div key={s.id} className="py-2">
+              {editSub?.id === s.id ? (
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <input className="input" value={editSub.title} onChange={(e) => setEditSub({ ...editSub, title: e.target.value })} placeholder="Nombre" />
+                  <input className="input" value={editSub.cover_image || ""} onChange={(e) => setEditSub({ ...editSub, cover_image: e.target.value })} placeholder="Miniatura (URL)" />
+                  <input type="file" accept="image/*" className="input" onChange={(e) => setEditSubFile(e.target.files?.[0] || null)} />
+                  <div className="flex gap-2 sm:col-span-3">
+                    <button className="btn btn-primary" onClick={handleUpdateSub}>Guardar</button>
+                    <button className="btn btn-outline" onClick={() => { setEditSub(null); setEditSubFile(null); }}>Cancelar</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {s.cover_image && <img src={s.cover_image} alt="" className="h-10 w-16 rounded object-cover" />}
+                    <p className="font-medium text-gray-800">{s.title}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button className="btn btn-outline" onClick={() => setEditSub({ id: s.id, title: s.title, cover_image: s.cover_image || "" })}>Editar</button>
+                    <button className="btn btn-danger" onClick={() => handleDeleteSub(s.id)}>Borrar</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+          {subsOf(subCat).length === 0 && <p className="py-2 text-sm text-gray-400">Esta categoría no tiene subcategorías.</p>}
         </div>
       </Section>
 

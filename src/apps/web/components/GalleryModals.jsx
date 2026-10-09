@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export function GalleryModal({ open, title, items, onClose, onImage }) {
+export function GalleryModal({ open, title, items, subcovers, onClose, onImage }) {
   const [sub, setSub] = useState(null);
   useEffect(() => {
     if (open) setSub(null);
@@ -49,7 +49,7 @@ export function GalleryModal({ open, title, items, onClose, onImage }) {
                   className="group relative h-40 overflow-hidden rounded-lg"
                   onClick={() => setSub(k)}
                 >
-                  <img src={groups[k][0].image} alt={k} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <img src={subcovers?.[k] || groups[k][0].image} alt={k} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 to-transparent p-3 text-left text-white">
                     <span>
                       <b>{k}</b>
