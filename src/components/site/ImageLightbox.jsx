@@ -56,7 +56,7 @@ export default function ImageLightbox({ src, alt, title, images, index = 0, onCl
       <button
         data-testid="lightbox-report"
         onClick={handleReport}
-        className="absolute bottom-4 left-4 inline-flex items-center gap-1 rounded-full bg-black/50 px-3 py-1 text-sm text-white hover:bg-black/70"
+        className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-5 py-2.5 text-base font-medium text-white hover:bg-black/80"
       >
         <i className="ri-flag-line" /> {reported ? "Reportado" : "Reportar"}
       </button>
