@@ -1,0 +1,121 @@
+import { useEffect, useState } from "react";
+import {
+  addCommunityLink,
+  deleteCommunityLink,
+  getCommunityLinks,
+  updateCommunityLink,
+} from "@/lib/siteApi";
+
+const ICONS = [
+  "ri-whatsapp-line",
+  "ri-image-line",
+  "ri-search-eye-line",
+  "ri-moon-line",
+  "ri-fire-line",
+  "ri-group-line",
+  "ri-music-2-line",
+  "ri-calendar-event-line",
+];
+
+export default function AdminCommunity() {
+  const [links, setLinks] = useState([]);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [form, setForm] = useState({ name: "", description: "", url: "", icon: "ri-whatsapp-line" });
+  const [editId, setEditId] = useState(null);
+
+  const load = () => getCommunityLinks().then(setLinks).catch((e) => setError(e.message));
+  useEffect(() => {
+    load();
+  }, []);
+
+  const flash = (m) => {
+    setMessage(m);
+    setError("");
+    setTimeout(() => setMessage(""), 4000);
+  };
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+      if (editId) {
+        await updateCommunityLink(editId, form);
+        flash("Grupo actualizado.");
+      } else {
+        await addCommunityLink({ ...form, position: links.length });
+        flash("Grupo añadido.");
+      }
+      setForm({ name: "", description: "", url: "", icon: "ri-whatsapp-line" });
+      setEditId(null);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleEdit = (l) => {
+    setEditId(l.id);
+    setForm({ name: l.name, description: l.description || "", url: l.url || "", icon: l.icon || "ri-whatsapp-line" });
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("¿Eliminar este grupo?")) return;
+    try {
+      await deleteCommunityLink(id);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10">
+      <h1 className="mb-2 text-3xl">Comunidad</h1>
+      <p className="mb-6 text-gray-600">Gestiona los grupos/canales (pega la URL de invitación de WhatsApp).</p>
+      {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
+      {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
+      <form onSubmit={onSubmit} className="card mb-6 grid gap-3 p-6 sm:grid-cols-2">
+        <input className="input" placeholder="Nombre del grupo" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        <input className="input" placeholder="Descripción" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <input className="input sm:col-span-2" placeholder="URL de invitación (https://chat.whatsapp.com/...)" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          {ICONS.map((ic) => (
+            <button type="button" key={ic} onClick={() => setForm({ ...form, icon: ic })}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg border text-xl ${form.icon === ic ? "border-primary bg-primary/10 text-primary" : "border-gray-200 text-gray-600"}`}>
+              <i className={ic} />
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2 sm:col-span-2">
+          <button type="submit" className="btn btn-success">{editId ? "Guardar" : "Añadir grupo"}</button>
+          {editId && (
+            <button type="button" className="btn btn-outline" onClick={() => { setEditId(null); setForm({ name: "", description: "", url: "", icon: "ri-whatsapp-line" }); }}>
+              Cancelar
+            </button>
+          )}
+        </div>
+      </form>
+
+      <div className="card divide-y divide-gray-100">
+        {links.map((l) => (
+          <div key={l.id} className="flex items-center justify-between gap-3 p-4">
+            <div className="flex items-center gap-3">
+              <i className={`${l.icon || "ri-whatsapp-line"} text-2xl text-emerald-600`} />
+              <div>
+                <p className="font-medium text-gray-800">{l.name}</p>
+                <p className="text-xs text-gray-400">{l.url || "sin enlace"}</p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button className="btn btn-outline" onClick={() => handleEdit(l)}>Editar</button>
+              <button className="btn btn-danger" onClick={() => handleDelete(l.id)}>Borrar</button>
+            </div>
+          </div>
+        ))}
+        {links.length === 0 && <p className="p-4 text-sm text-gray-400">No hay grupos.</p>}
+      </div>
+    </div>
+  );
+}

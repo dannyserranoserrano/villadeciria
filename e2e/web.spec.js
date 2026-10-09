@@ -81,6 +81,10 @@ test.describe("Páginas independientes", () => {
     await page.goto("/galeria");
     await expect(page.getByRole("heading", { name: "Galería" })).toBeVisible();
   });
+  test("la página de comunidad carga", async ({ page }) => {
+    await page.goto("/comunidad");
+    await expect(page.getByRole("heading", { name: "Comunidad" })).toBeVisible();
+  });
   test("el manifest y los iconos están disponibles", async ({ request }) => {
     const m = await request.get("/manifest.webmanifest");
     expect(m.ok()).toBeTruthy();

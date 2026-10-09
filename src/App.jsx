@@ -12,6 +12,7 @@ import Informacion from "@/apps/web/pages/Informacion";
 import Servicios from "@/apps/web/pages/Servicios";
 import Actividades from "@/apps/web/pages/Actividades";
 import Legal from "@/apps/web/pages/Legal";
+import Comunidad from "@/apps/web/pages/Comunidad";
 
 // Kedamos
 import Login from "@/apps/kedamos/pages/Login";
@@ -26,6 +27,7 @@ import Activities from "@/apps/kedamos/pages/Activities";
 import Users from "@/apps/kedamos/pages/Users";
 import AdminGallery from "@/apps/kedamos/pages/AdminGallery";
 import AdminNotices from "@/apps/kedamos/pages/AdminNotices";
+import AdminCommunity from "@/apps/kedamos/pages/AdminCommunity";
 
 function NotFound() {
   return (
@@ -66,6 +68,7 @@ export default function App() {
             <Route path="informacion" element={<Informacion />} />
             <Route path="servicios" element={<Servicios />} />
             <Route path="actividades" element={<Actividades />} />
+            <Route path="comunidad" element={<Comunidad />} />
             <Route path="legal/:slug" element={<Legal />} />
 
             {/* Auth */}
@@ -86,6 +89,7 @@ export default function App() {
               <Route path="admin/usuarios" element={<Users />} />
               <Route path="admin/galeria" element={<AdminGallery />} />
               <Route path="admin/avisos" element={<AdminNotices />} />
+              <Route path="admin/comunidad" element={<AdminCommunity />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

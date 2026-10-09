@@ -14,6 +14,7 @@ const QUICK = [
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
+  { to: "/comunidad", label: "Comunidad" },
 ];
 
 export default function Footer() {

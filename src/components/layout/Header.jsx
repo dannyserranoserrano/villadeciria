@@ -11,6 +11,7 @@ const WEB_NAV = [
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
+  { to: "/comunidad", label: "Comunidad" },
 ];
 
 const linkCls = "px-3 py-2 text-sm font-medium text-white/90 transition-colors hover:text-primary-light";
@@ -65,6 +66,7 @@ export default function Header() {
                     <Link to="/admin/usuarios" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Usuarios (admin)</Link>
                     <Link to="/admin/galeria" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Galería (admin)</Link>
                     <Link to="/admin/avisos" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Avisos (admin)</Link>
+                    <Link to="/admin/comunidad" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Comunidad (admin)</Link>
                   </>
                 )}
                 <button onClick={handleSignOut} className="block w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-white/10">Salir</button>
@@ -106,6 +108,7 @@ export default function Header() {
                       <Link to="/admin/usuarios" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Usuarios (admin)</Link>
                       <Link to="/admin/galeria" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Galería (admin)</Link>
                       <Link to="/admin/avisos" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Avisos (admin)</Link>
+                      <Link to="/admin/comunidad" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Comunidad (admin)</Link>
                     </>
                   )}
                   <button onClick={handleSignOut} className="block py-2 text-sm text-red-400">Salir</button>

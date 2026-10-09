@@ -176,3 +176,25 @@ export async function getEventsWithImages() {
   return Object.values(map);
 }
 
+// Comunidad (grupos de WhatsApp / enlaces)
+export async function getCommunityLinks() {
+  const { data, error } = await client().from("community_links").select("*").order("position");
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addCommunityLink(link) {
+  const { error } = await client().from("community_links").insert(link);
+  if (error) throw error;
+}
+
+export async function updateCommunityLink(id, fields) {
+  const { error } = await client().from("community_links").update(fields).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteCommunityLink(id) {
+  const { error } = await client().from("community_links").delete().eq("id", id);
+  if (error) throw error;
+}
+
