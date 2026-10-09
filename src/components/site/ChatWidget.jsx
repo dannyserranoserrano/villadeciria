@@ -47,6 +47,7 @@ export default function ChatWidget() {
     <>
       <button
         onClick={() => setOpen((v) => !v)}
+        data-testid="chat-toggle"
         className="fixed bottom-6 right-6 z-[1000] flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-2xl hover:bg-primary-dark"
         aria-label="Asistente"
       >
@@ -63,6 +64,8 @@ export default function ChatWidget() {
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
+                  data-testid="chat-message"
+                  data-role={m.role}
                   className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
                     m.role === "user" ? "rounded-br-none bg-primary text-white" : "rounded-tl-none bg-white text-gray-700"
                   }`}
@@ -77,10 +80,11 @@ export default function ChatWidget() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              data-testid="chat-input"
               placeholder="Escribe tu pregunta..."
               className="flex-1 rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
             />
-            <button type="submit" className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white disabled:opacity-50" disabled={typing}>
+            <button type="submit" data-testid="chat-send" className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white disabled:opacity-50" disabled={typing}>
               <i className="ri-send-plane-fill" />
             </button>
           </form>
