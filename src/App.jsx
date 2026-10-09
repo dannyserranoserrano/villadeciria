@@ -28,6 +28,7 @@ import Users from "@/apps/kedamos/pages/Users";
 import AdminGallery from "@/apps/kedamos/pages/AdminGallery";
 import AdminNotices from "@/apps/kedamos/pages/AdminNotices";
 import AdminCommunity from "@/apps/kedamos/pages/AdminCommunity";
+import AdminDashboard from "@/apps/kedamos/pages/AdminDashboard";
 
 function NotFound() {
   return (
@@ -85,6 +86,7 @@ export default function App() {
               <Route path="perfil" element={<Profile />} />
             </Route>
             <Route element={<ProtectedRoute admin />}>
+              <Route path="admin" element={<AdminDashboard />} />
               <Route path="admin/actividades" element={<Activities />} />
               <Route path="admin/usuarios" element={<Users />} />
               <Route path="admin/galeria" element={<AdminGallery />} />

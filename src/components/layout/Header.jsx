@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import AppKedamos from "@/components/AppKedamos";
 
-const WEB_NAV = [
+const MOBILE_NAV = [
   { to: "/", label: "Inicio" },
   { to: "/#destacados", label: "Destacados" },
   { to: "/#galeria", label: "Galería" },
@@ -12,6 +12,13 @@ const WEB_NAV = [
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
   { to: "/comunidad", label: "Comunidad" },
+];
+
+const PUEBLO = [
+  { to: "/#destacados", label: "Destacados" },
+  { to: "/#informacion", label: "Información" },
+  { to: "/#servicios", label: "Servicios" },
+  { to: "/#actividades", label: "Actividades" },
 ];
 
 const linkCls = "px-3 py-2 text-sm font-medium text-white/90 transition-colors hover:text-primary-light";
@@ -27,6 +34,8 @@ export default function Header() {
     navigate("/");
   };
 
+  const dropdownItem = "block px-4 py-2 text-sm text-white/90 hover:bg-white/10";
+
   return (
     <header className="navbar-villa sticky top-0 z-50 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
@@ -35,12 +44,27 @@ export default function Header() {
           <span className="font-pacifico whitespace-nowrap text-2xl md:text-3xl">Villa de Ciria</span>
         </Link>
 
+        {/* Navegación de escritorio */}
         <nav className="hidden items-center space-x-1 lg:flex">
-          {WEB_NAV.map((n) => (
-            <Link key={n.to} to={n.to} className={linkCls}>
-              {n.label}
-            </Link>
-          ))}
+          <Link to="/" className={linkCls}>Inicio</Link>
+
+          <div className="group relative">
+            <button className={`${linkCls} inline-flex items-center gap-1`}>
+              El pueblo <i className="ri-arrow-down-s-line" />
+            </button>
+            <div className="invisible absolute left-0 mt-1 w-44 rounded-lg bg-gray-900/95 py-2 opacity-0 shadow-xl backdrop-blur transition-all group-hover:visible group-hover:opacity-100">
+              {PUEBLO.map((n) => (
+                <Link key={n.to} to={n.to} className={dropdownItem}>{n.label}</Link>
+              ))}
+            </div>
+          </div>
+
+          <Link to="/#galeria" className={linkCls}>Galería</Link>
+          <Link to="/#mapa" className={linkCls}>Mapa</Link>
+          <Link to="/comunidad" className={`${linkCls} !px-2`} aria-label="Comunidad" title="Comunidad (WhatsApp)">
+            <i className="ri-whatsapp-line text-xl" />
+          </Link>
+
           <Link
             to="/eventos"
             className="ml-2 inline-flex items-center rounded-full border border-primary-light/50 bg-primary/20 px-3 py-1 backdrop-blur transition-colors hover:bg-primary/30"
@@ -49,6 +73,7 @@ export default function Header() {
           </Link>
         </nav>
 
+        {/* Cuenta */}
         <div className="hidden items-center gap-2 lg:flex">
           {user ? (
             <div className="group relative">
@@ -56,20 +81,25 @@ export default function Header() {
                 <i className="ri-user-3-line" /> {profile?.name || user.email}
                 <i className="ri-arrow-down-s-line" />
               </button>
-              <div className="invisible absolute right-0 mt-1 w-52 rounded-lg bg-gray-900/95 py-2 opacity-0 shadow-xl backdrop-blur transition-all group-hover:visible group-hover:opacity-100">
-                <Link to="/eventos/nuevo" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Crear evento</Link>
-                <Link to="/mis-reservas" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Mis reservas</Link>
-                <Link to="/perfil" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Mi perfil</Link>
+              <div className="invisible absolute right-0 mt-1 w-56 rounded-lg bg-gray-900/95 py-2 opacity-0 shadow-xl backdrop-blur transition-all group-hover:visible group-hover:opacity-100">
+                <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-white/40">Mi usuario</p>
+                <Link to="/eventos/nuevo" className={dropdownItem}>Crear evento</Link>
+                <Link to="/mis-reservas" className={dropdownItem}>Mis reservas</Link>
+                <Link to="/perfil" className={dropdownItem}>Mi perfil</Link>
+
                 {isAdmin && (
                   <>
-                    <Link to="/admin/actividades" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Actividades (admin)</Link>
-                    <Link to="/admin/usuarios" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Usuarios (admin)</Link>
-                    <Link to="/admin/galeria" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Galería (admin)</Link>
-                    <Link to="/admin/avisos" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Avisos (admin)</Link>
-                    <Link to="/admin/comunidad" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Comunidad (admin)</Link>
+                    <div className="my-1 border-t border-white/10" />
+                    <Link to="/admin" className={dropdownItem}>
+                      <i className="ri-dashboard-line mr-1" /> Panel de control
+                    </Link>
                   </>
                 )}
-                <button onClick={handleSignOut} className="block w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-white/10">Salir</button>
+
+                <div className="my-1 border-t border-white/10" />
+                <button onClick={handleSignOut} className="block w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-white/10">
+                  Salir
+                </button>
               </div>
             </div>
           ) : (
@@ -85,32 +115,35 @@ export default function Header() {
         </button>
       </div>
 
+      {/* Menú móvil */}
       {open && (
         <div className="bg-gray-900/95 backdrop-blur lg:hidden">
           <nav className="flex flex-col px-6 py-2">
-            {WEB_NAV.map((n) => (
+            {MOBILE_NAV.map((n) => (
               <Link key={n.to} to={n.to} className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
                 {n.label}
               </Link>
             ))}
-            <Link to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}><AppKedamos /></Link>
+            <Link to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
+              <AppKedamos className="text-xl" />
+            </Link>
 
             <div className="pt-3">
               {user ? (
                 <>
-                  <p className="py-1 text-sm font-medium text-white">{profile?.name || user.email}</p>
+                  <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-white/40">Mi usuario</p>
                   <Link to="/eventos/nuevo" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Crear evento</Link>
                   <Link to="/mis-reservas" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Mis reservas</Link>
                   <Link to="/perfil" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Mi perfil</Link>
                   {isAdmin && (
                     <>
-                      <Link to="/admin/actividades" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Actividades (admin)</Link>
-                      <Link to="/admin/usuarios" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Usuarios (admin)</Link>
-                      <Link to="/admin/galeria" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Galería (admin)</Link>
-                      <Link to="/admin/avisos" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Avisos (admin)</Link>
-                      <Link to="/admin/comunidad" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Comunidad (admin)</Link>
+                      <div className="my-2 border-t border-white/10" />
+                      <Link to="/admin" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>
+                        <i className="ri-dashboard-line mr-1" /> Panel de control
+                      </Link>
                     </>
                   )}
+                  <div className="my-2 border-t border-white/10" />
                   <button onClick={handleSignOut} className="block py-2 text-sm text-red-400">Salir</button>
                 </>
               ) : (

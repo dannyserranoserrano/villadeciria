@@ -1,0 +1,26 @@
+import { Link } from "react-router-dom";
+
+const ITEMS = [
+  { to: "/admin/actividades", icon: "ri-calendar-event-line", title: "Actividades", text: "Catálogo de tipos de actividad" },
+  { to: "/admin/usuarios", icon: "ri-group-line", title: "Usuarios", text: "Gestionar usuarios y roles" },
+  { to: "/admin/galeria", icon: "ri-image-line", title: "Galería", text: "Categorías, imágenes y vídeos" },
+  { to: "/admin/avisos", icon: "ri-mail-send-line", title: "Avisos", text: "Enviar correos informativos" },
+  { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad", text: "Grupos y enlaces" },
+];
+
+export default function AdminDashboard() {
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10">
+      <h1 className="mb-6 text-3xl">Panel de control</h1>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {ITEMS.map((i) => (
+          <Link key={i.to} to={i.to} className="activity-card card p-6">
+            <i className={`${i.icon} text-3xl text-primary`} />
+            <h2 className="mt-3 text-xl">{i.title}</h2>
+            <p className="text-sm text-gray-500">{i.text}</p>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
