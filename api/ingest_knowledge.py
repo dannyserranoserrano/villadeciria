@@ -29,6 +29,8 @@ COLLECTION = "villadeciria"
 EMBED_MODEL = "nomic-embed-text"
 EMBED_DIM = 768
 PROJECT_DIR = os.environ.get("PROJECT_DIR", "/var/www/villadeciria.com")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://uqwsknfgbpfzfahpgngh.supabase.co")
+SUPABASE_KEY = os.environ.get("SUPABASE_ANON_KEY", "sb_publishable_cmq-XrFb2U-xEeAuskY_YA_i_MFQanX")
 MAX_CHUNK_LENGTH = 600
 MAX_SOURCE_CHARS = 60000  # límite por fuente externa
 
@@ -172,7 +174,56 @@ def chunk_text(text, source, max_len=MAX_CHUNK_LENGTH):
 
 
 # ----------------------------------------------------------------------
-# Fuente principal: datos.json
+# Fuente principal: Supabase (contenido vivo)
+# ----------------------------------------------------------------------
+def _sb(table, params=""):
+    r = _http.get(
+        f"{SUPABASE_URL}/rest/v1/{table}?{params}",
+        headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"},
+        timeout=20,
+    )
+    r.raise_for_status()
+    return r.json()
+
+
+def ingest_supabase():
+    chunks = []
+    try:
+        for poi in _sb("site_places", "select=*&order=position"):
+            text = f"{poi['name']}: {poi.get('description') or ''}"
+            if poi.get("service_contact"):
+                text += f" Contacto: {poi['service_contact']}."
+            chunks.append({"text": clean_text(text), "source": "punto_interes",
+                           "metadata": {"name": poi.get("name")}})
+
+        for s in _sb("site_info", "select=*"):
+            for sc in chunk_text(clean_text(s.get("description") or ""), s.get("key") or "info"):
+                sc["metadata"] = {"section": s.get("key"), "title": s.get("title")}
+                chunks.append(sc)
+
+        for a in _sb("site_activities", "select=*&order=position"):
+            text = (f"{a['name']}: {a.get('description') or ''} "
+                    f"Dificultad: {a.get('difficulty') or 'N/A'}. Temporada: {a.get('season') or 'todo el año'}.")
+            chunks.append({"text": clean_text(text), "source": "actividad",
+                           "metadata": {"type": a.get("type"), "name": a.get("name")}})
+
+        for f in _sb("site_festivities", "select=*&order=position"):
+            text = (f"{f['name']}: {f.get('description') or ''} "
+                    f"Lugar: {f.get('place') or 'N/A'}. Fecha: {f.get('date') or 'N/A'}.")
+            chunks.append({"text": clean_text(text), "source": "festividad",
+                           "metadata": {"name": f.get("name")}})
+
+        for l in _sb("site_legal", "select=*"):
+            chunks.append({"text": clean_text(f"{l.get('title') or ''}: {l.get('description') or ''}"),
+                           "source": "legal", "metadata": {"section": l.get("key")}})
+    except Exception as e:
+        print(f"  [!] Supabase no disponible ({e}); se usará datos.json")
+        return []
+    return [c for c in chunks if is_usable(c["text"])]
+
+
+# ----------------------------------------------------------------------
+# Respaldo: datos.json
 # ----------------------------------------------------------------------
 def ingest_datos_json():
     filepath = os.path.join(PROJECT_DIR, "data/datos.json")
@@ -337,9 +388,13 @@ def main():
     print("\n[1/5] Colección Qdrant...")
     create_collection(recreate=args.recreate)
 
-    print("\n[2/5] datos.json...")
-    chunks = ingest_datos_json()
-    print(f"  {len(chunks)} chunks")
+    print("\n[2/5] Contenido (Supabase)...")
+    chunks = ingest_supabase()
+    if chunks:
+        print(f"  {len(chunks)} chunks desde Supabase")
+    else:
+        chunks = ingest_datos_json()
+        print(f"  {len(chunks)} chunks desde datos.json (respaldo)")
 
     print("\n[3/5] Servicios...")
     svc = ingest_services()

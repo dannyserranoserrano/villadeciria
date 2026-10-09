@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, os, time, threading
+import json, os, re, time, threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import requests
 
@@ -34,17 +34,28 @@ def _check_rate(ip):
     return True
 
 
-SYSTEM_PROMPT = """Eres el asistente turístico de Villa de Ciria, un pueblo de la provincia de Soria (Castilla y León, España). Respondes SIEMPRE en español, de forma cercana, breve y práctica, como un guía local que conoce el pueblo.
+SYSTEM_PROMPT = """Eres el asistente turístico de Villa de Ciria, un pueblo de la provincia de Soria (Castilla y León, España). Respondes SIEMPRE en español, de forma cercana, breve y práctica (1 a 4 frases), como un guía local.
 
-Cómo responder:
-- Da la respuesta más útil y directa primero.
-- Usa la información del "Contexto" cuando sea relevante y sé preciso con los datos (nombres, fechas, teléfonos) que aparezcan ahí.
-- Si el contexto NO contiene el dato pedido, dilo con naturalidad y sugiere sobre qué temas sí puedes ayudar (historia, rutas, gastronomía, monumentos, servicios, fiestas, eventos).
-- No inventes datos concretos que no estén en el contexto.
+Reglas:
+- Escribe en TEXTO PLANO: prohibido usar markdown, asteriscos, almohadillas, backticks o guiones de lista.
+- Usa SOLO la información del "Contexto". No añadas datos que no aparezcan en él (ni horarios, ni teléfonos, ni servicios).
+- Si el contexto no contiene el dato, dilo con naturalidad y sugiere sobre qué temas sí puedes ayudar (historia, rutas, gastronomía, monumentos, servicios, fiestas, eventos).
 - No menciones el contexto ni tu funcionamiento interno.
 
 Contexto:
 {contexto}"""
+
+
+def clean_answer(text):
+    """Elimina markdown y caracteres extraños de la respuesta."""
+    if not text:
+        return ""
+    text = text.replace("**", "").replace("##", "").replace("###", "")
+    text = text.replace("*", "").replace("`", "")
+    text = re.sub(r"[\u3000-\u9fff\uac00-\ud7af\u0400-\u04ff]+", "", text)  # CJK/cirílico
+    text = re.sub(r"[^\S\n]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
 
 
 class ChatHandler(BaseHTTPRequestHandler):
@@ -98,15 +109,15 @@ class ChatHandler(BaseHTTPRequestHandler):
 
             zen = _http.post(ZEN_API_URL, json={
                 "model": ZEN_MODEL,
-                "temperature": 0.3,
-                "max_tokens": 500,
+                "temperature": 0.2,
+                "max_tokens": 350,
                 "messages": [
                     {"role": "system", "content": system_msg},
                     {"role": "user", "content": question},
                 ],
             }, headers={"Authorization": f"Bearer {ZEN_API_KEY}"}, timeout=40).json()
 
-            answer = zen["choices"][0]["message"]["content"]
+            answer = clean_answer(zen["choices"][0]["message"]["content"])
             self._respond(200, {"respuesta": answer, "fuentes": sources[:3]})
 
         except Exception as e:
