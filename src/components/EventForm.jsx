@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { listActivities } from "@/lib/api";
+import { EVENT_ICONS } from "@/apps/web/config";
 
 const empty = {
   activity_id: "",
@@ -7,6 +8,7 @@ const empty = {
   description: "",
   price: "",
   date_activity: "",
+  icon: "",
 };
 
 export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }) {
@@ -99,6 +101,26 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
             value={dateValue}
             onChange={onChange}
           />
+        </div>
+      </div>
+      <div>
+        <label className="label">Icono del evento</label>
+        <div className="flex flex-wrap gap-2">
+          {EVENT_ICONS.map((ic) => (
+            <button
+              type="button"
+              key={ic}
+              onClick={() => setForm((f) => ({ ...f, icon: ic }))}
+              aria-label={ic}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg border text-xl transition-colors ${
+                form.icon === ic
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-gray-200 text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              <i className={ic} />
+            </button>
+          ))}
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}

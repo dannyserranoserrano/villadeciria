@@ -81,7 +81,9 @@ export default function EventDetail() {
         <p className="text-xs font-medium uppercase tracking-wide text-primary">
           {event.activities?.name} ({event.activities?.pay})
         </p>
-        <h1 className="mt-1 text-3xl">{event.name}</h1>
+        <h1 className="mt-1 flex items-center gap-3 text-3xl">
+          {event.icon && <i className={`${event.icon} text-primary`} />} {event.name}
+        </h1>
         <dl className="mt-4 grid gap-2 text-sm">
           <div className="flex gap-2">
             <dt className="w-40 font-medium text-gray-500">Fecha</dt>

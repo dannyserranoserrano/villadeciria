@@ -28,7 +28,9 @@ export default function Events() {
           <p className="text-xs font-medium uppercase tracking-wide text-primary">
             {ev.activities?.name ?? "Actividad"}
           </p>
-          <h3 className="mt-1 text-lg">{ev.name}</h3>
+          <h3 className="mt-1 flex items-center gap-2 text-lg">
+            {ev.icon && <i className={`${ev.icon} text-primary`} />} {ev.name}
+          </h3>
           <p className="mt-2 text-sm text-gray-500">{formatDate(ev.date_activity)}</p>
           <p className="mt-2 font-semibold text-gray-800">{formatPrice(ev.price)}</p>
         </Link>

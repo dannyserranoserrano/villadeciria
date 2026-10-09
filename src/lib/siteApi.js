@@ -62,3 +62,34 @@ export async function deleteGalleryImage(id) {
   if (error) throw error;
 }
 
+// Categorías de la galería
+export async function getGalleryCategories() {
+  const { data, error } = await client()
+    .from("site_gallery_categories")
+    .select("*")
+    .order("position");
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addGalleryCategory(cat) {
+  const { error } = await client().from("site_gallery_categories").insert(cat);
+  if (error) throw error;
+}
+
+export async function deleteGalleryCategory(key) {
+  const { error } = await client().from("site_gallery_categories").delete().eq("key", key);
+  if (error) throw error;
+}
+
+// Vídeos
+export async function addVideo({ youtube_id, title }) {
+  const { error } = await client().from("site_videos").insert({ youtube_id, title });
+  if (error) throw error;
+}
+
+export async function deleteVideo(id) {
+  const { error } = await client().from("site_videos").delete().eq("id", id);
+  if (error) throw error;
+}
+

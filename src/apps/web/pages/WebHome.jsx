@@ -4,6 +4,7 @@ import {
   getActivities,
   getFestivities,
   getGallery,
+  getGalleryCategories,
   getInfo,
   getPlaces,
   getVideos,
@@ -24,6 +25,7 @@ import ImageLightbox from "@/components/site/ImageLightbox";
 export default function WebHome() {
   const [places, setPlaces] = useState([]);
   const [gallery, setGallery] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [videos, setVideos] = useState([]);
   const [info, setInfo] = useState([]);
   const [activities, setActivities] = useState([]);
@@ -34,6 +36,7 @@ export default function WebHome() {
   useEffect(() => {
     getPlaces().then(setPlaces).catch(() => {});
     getGallery().then(setGallery).catch(() => {});
+    getGalleryCategories().then(setCategories).catch(() => {});
     getVideos().then(setVideos).catch(() => {});
     getInfo().then(setInfo).catch(() => {});
     getActivities().then(setActivities).catch(() => {});
@@ -79,7 +82,7 @@ export default function WebHome() {
       <main className="bg-gradient-to-b from-white to-gray-500">
         <AppKedamosPromo eventsCount={eventsCount} />
         <DestacadosCarousel places={places} onImage={setLightbox} />
-        <GaleriaMultimedia gallery={gallery} videos={videos} />
+        <GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} />
         <MapaInteractivo places={places} />
         <InformacionVilla info={info} />
         <Servicios />

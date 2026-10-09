@@ -15,6 +15,7 @@ export default function NewEvent() {
       price: form.price,
       dateActivity: form.date_activity,
       userId: user.id,
+      icon: form.icon,
     });
     navigate(`/eventos/${created.id}`);
   };

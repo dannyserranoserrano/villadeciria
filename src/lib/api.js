@@ -56,7 +56,7 @@ export async function getEvent(id) {
   return data;
 }
 
-export async function createEvent({ activityId, name, description, price, dateActivity, userId }) {
+export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon }) {
   const { data, error } = await client()
     .from("events")
     .insert({
@@ -66,6 +66,7 @@ export async function createEvent({ activityId, name, description, price, dateAc
       price,
       date_activity: dateActivity,
       user_create_id: userId,
+      icon,
     })
     .select()
     .single();
@@ -81,10 +82,10 @@ export async function createEvent({ activityId, name, description, price, dateAc
   return data;
 }
 
-export async function updateEvent(id, { activity_id, name, description, price, date_activity }) {
+export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon }) {
   const { error } = await client()
     .from("events")
-    .update({ activity_id, name, description, price, date_activity })
+    .update({ activity_id, name, description, price, date_activity, icon })
     .eq("id", id);
   if (error) throw error;
 }

@@ -1,33 +1,95 @@
 import { useEffect, useState } from "react";
-import { addGalleryImage, deleteGalleryImage, getGallery } from "@/lib/siteApi";
+import {
+  addGalleryCategory,
+  addGalleryImage,
+  addVideo,
+  deleteGalleryCategory,
+  deleteGalleryImage,
+  deleteVideo,
+  getGallery,
+  getGalleryCategories,
+  getVideos,
+} from "@/lib/siteApi";
 import { uploadImage } from "@/lib/media";
 
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+function parseYouTubeId(url) {
+  if (!url) return null;
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=)([\w-]{11})/,
+    /(?:youtu\.be\/)([\w-]{11})/,
+    /(?:youtube\.com\/embed\/)([\w-]{11})/,
+    /(?:youtube\.com\/shorts\/)([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  if (/^[\w-]{11}$/.test(url.trim())) return url.trim();
+  return null;
+}
+
 export default function AdminGallery() {
-  const [category, setCategory] = useState("calles");
-  const [groupTitle, setGroupTitle] = useState("");
-  const [file, setFile] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [gallery, setGallery] = useState([]);
+  const [videos, setVideos] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [items, setItems] = useState([]);
 
-  const load = () => getGallery().then(setItems).catch((e) => setError(e.message));
+  const [catForm, setCatForm] = useState({ title: "", description: "", cover_image: "" });
+  const [catFile, setCatFile] = useState(null);
+  const [imgForm, setImgForm] = useState({ category: "", group_title: "" });
+  const [imgFile, setImgFile] = useState(null);
+  const [videoForm, setVideoForm] = useState({ url: "", title: "" });
+  const [busy, setBusy] = useState(false);
+
+  const load = async () => {
+    try {
+      const [c, g, v] = await Promise.all([getGalleryCategories(), getGallery(), getVideos()]);
+      setCategories(c);
+      setGallery(g);
+      setVideos(v);
+      setImgForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
+    } catch (e) {
+      setError(e.message);
+    }
+  };
   useEffect(() => {
     load();
   }, []);
 
-  const handleUpload = async (e) => {
+  const flash = (msg) => {
+    setMessage(msg);
+    setError("");
+    setTimeout(() => setMessage(""), 4000);
+  };
+
+  const handleAddCategory = async (e) => {
     e.preventDefault();
     setError("");
-    setMessage("");
-    if (!file) return setError("Selecciona una imagen.");
+    if (!catForm.title) return setError("El título es obligatorio.");
     setBusy(true);
     try {
-      const { url } = await uploadImage(file, category);
-      await addGalleryImage({ category, group_title: groupTitle, image: url });
-      setFile(null);
-      setGroupTitle("");
-      setMessage("Imagen subida y añadida a la galería.");
+      let cover = catForm.cover_image;
+      if (catFile) cover = (await uploadImage(catFile, "categorias")).url;
+      await addGalleryCategory({
+        key: slugify(catForm.title),
+        title: catForm.title,
+        description: catForm.description,
+        cover_image: cover,
+        position: categories.length,
+      });
+      setCatForm({ title: "", description: "", cover_image: "" });
+      setCatFile(null);
+      flash("Categoría creada.");
       await load();
     } catch (err) {
       setError(err.message);
@@ -36,7 +98,37 @@ export default function AdminGallery() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDeleteCategory = async (key) => {
+    if (!window.confirm(`¿Borrar la categoría "${key}"? (las imágenes seguirán existiendo)`)) return;
+    try {
+      await deleteGalleryCategory(key);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleUploadImage = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (!imgFile) return setError("Selecciona una imagen.");
+    if (!imgForm.category) return setError("Selecciona una categoría.");
+    setBusy(true);
+    try {
+      const { url } = await uploadImage(imgFile, imgForm.category);
+      await addGalleryImage({ category: imgForm.category, group_title: imgForm.group_title, image: url });
+      setImgFile(null);
+      setImgForm((f) => ({ ...f, group_title: "" }));
+      flash("Imagen subida y añadida a la galería.");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteImage = async (id) => {
     if (!window.confirm("¿Quitar esta imagen de la galería?")) return;
     try {
       await deleteGalleryImage(id);
@@ -46,52 +138,119 @@ export default function AdminGallery() {
     }
   };
 
+  const handleAddVideo = async (e) => {
+    e.preventDefault();
+    setError("");
+    const id = parseYouTubeId(videoForm.url);
+    if (!id) return setError("URL de YouTube no válida.");
+    setBusy(true);
+    try {
+      await addVideo({ youtube_id: id, title: videoForm.title || "Vídeo" });
+      setVideoForm({ url: "", title: "" });
+      flash("Vídeo añadido.");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteVideo = async (id) => {
+    if (!window.confirm("¿Eliminar este vídeo?")) return;
+    try {
+      await deleteVideo(id);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="mb-6 text-3xl">Galería (administración)</h1>
+      {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
+      {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
-      <form onSubmit={handleUpload} className="card mb-8 grid gap-3 p-6 sm:grid-cols-3">
-        <div>
-          <label className="label">Categoría</label>
-          <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="calles">Calles</option>
-            <option value="paisajes">Paisajes</option>
-            <option value="festividades">Festividades</option>
-          </select>
-        </div>
-        <div>
-          <label className="label">Subgrupo (opcional)</label>
-          <input className="input" placeholder="p. ej. Agosto" value={groupTitle} onChange={(e) => setGroupTitle(e.target.value)} />
-        </div>
-        <div>
-          <label className="label">Imagen</label>
-          <input type="file" accept="image/*" className="input" onChange={(e) => setFile(e.target.files?.[0] || null)} />
-        </div>
-        <div className="sm:col-span-3 flex items-center gap-3">
-          <button type="submit" className="btn btn-success" disabled={busy}>
-            {busy ? "Subiendo…" : "Subir a Cloudflare R2"}
+      {/* CATEGORÍAS */}
+      <section className="card mb-8 p-6">
+        <h2 className="mb-4 text-xl">Categorías</h2>
+        <form onSubmit={handleAddCategory} className="mb-4 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Título (p. ej. Fotos antiguas)" value={catForm.title} onChange={(e) => setCatForm({ ...catForm, title: e.target.value })} />
+          <input className="input" placeholder="Descripción" value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} />
+          <input className="input" placeholder="Imagen de portada (URL)" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })} />
+          <input type="file" accept="image/*" className="input" onChange={(e) => setCatFile(e.target.files?.[0] || null)} />
+          <button type="submit" className="btn btn-success sm:col-span-2" disabled={busy}>
+            Crear categoría
           </button>
-          {message && <span className="text-sm text-emerald-600">{message}</span>}
-          {error && <span className="text-sm text-red-600">{error}</span>}
+        </form>
+        <div className="divide-y divide-gray-100">
+          {categories.map((c) => (
+            <div key={c.key} className="flex items-center justify-between py-2">
+              <div className="flex items-center gap-3">
+                {c.cover_image && <img src={c.cover_image} alt="" className="h-10 w-16 rounded object-cover" />}
+                <div>
+                  <p className="font-medium text-gray-800">{c.title}</p>
+                  <p className="text-xs text-gray-400">{c.key}</p>
+                </div>
+              </div>
+              <button onClick={() => handleDeleteCategory(c.key)} className="btn btn-danger">Borrar</button>
+            </div>
+          ))}
+          {categories.length === 0 && <p className="py-2 text-sm text-gray-400">No hay categorías.</p>}
         </div>
-      </form>
+      </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {items.map((it) => (
-          <div key={it.id} className="group relative overflow-hidden rounded-lg">
-            <img src={it.image} alt="" className="h-32 w-full object-cover" />
-            <button
-              onClick={() => handleDelete(it.id)}
-              className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block"
-            >
-              Quitar
-            </button>
-            <span className="absolute bottom-0 left-0 right-0 bg-black/50 px-2 py-1 text-[10px] text-white">
-              {it.category}{it.group_title ? ` · ${it.group_title}` : ""}
-            </span>
-          </div>
-        ))}
-      </div>
+      {/* SUBIR IMAGEN */}
+      <section className="card mb-8 p-6">
+        <h2 className="mb-4 text-xl">Subir imagen</h2>
+        <form onSubmit={handleUploadImage} className="grid gap-3 sm:grid-cols-3">
+          <select className="input" value={imgForm.category} onChange={(e) => setImgForm({ ...imgForm, category: e.target.value })}>
+            <option value="">Categoría…</option>
+            {categories.map((c) => (
+              <option key={c.key} value={c.key}>{c.title}</option>
+            ))}
+          </select>
+          <input className="input" placeholder="Subgrupo (opcional, p. ej. Agosto)" value={imgForm.group_title} onChange={(e) => setImgForm({ ...imgForm, group_title: e.target.value })} />
+          <input type="file" accept="image/*" className="input" onChange={(e) => setImgFile(e.target.files?.[0] || null)} />
+          <button type="submit" className="btn btn-success sm:col-span-3" disabled={busy}>Subir a Cloudflare R2</button>
+        </form>
+      </section>
+
+      {/* VÍDEOS */}
+      <section className="card mb-8 p-6">
+        <h2 className="mb-4 text-xl">Vídeos (YouTube)</h2>
+        <form onSubmit={handleAddVideo} className="mb-4 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="URL del vídeo de YouTube" value={videoForm.url} onChange={(e) => setVideoForm({ ...videoForm, url: e.target.value })} />
+          <input className="input" placeholder="Título" value={videoForm.title} onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })} />
+          <button type="submit" className="btn btn-success sm:col-span-2" disabled={busy}>Añadir vídeo</button>
+        </form>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {videos.map((v) => (
+            <div key={v.id} className="group relative overflow-hidden rounded-lg">
+              <img src={`https://img.youtube.com/vi/${v.youtube_id}/hqdefault.jpg`} alt="" className="h-24 w-full object-cover" />
+              <button onClick={() => handleDeleteVideo(v.id)} className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block">Quitar</button>
+              <span className="absolute bottom-0 left-0 right-0 truncate bg-black/50 px-2 py-1 text-[10px] text-white">{v.title}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* IMÁGENES ACTUALES */}
+      <section className="card p-6">
+        <h2 className="mb-4 text-xl">Imágenes ({gallery.length})</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {gallery.map((it) => (
+            <div key={it.id} className="group relative overflow-hidden rounded-lg">
+              <img src={it.image} alt="" className="h-32 w-full object-cover" />
+              <button onClick={() => handleDeleteImage(it.id)} className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block">Quitar</button>
+              <span className="absolute bottom-0 left-0 right-0 bg-black/50 px-2 py-1 text-[10px] text-white">
+                {it.category}{it.group_title ? ` · ${it.group_title}` : ""}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

@@ -27,9 +27,14 @@ function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
   );
 }
 
-export default function GaleriaMultimedia({ gallery, videos }) {
+export default function GaleriaMultimedia({ gallery, videos, categories }) {
   const [modal, setModal] = useState(null); // { type:'gallery', key } | { type:'video' }
   const [lightbox, setLightbox] = useState(null);
+
+  const cards =
+    categories && categories.length
+      ? categories.map((c) => ({ key: c.key, title: c.title, text: c.description, image: c.cover_image }))
+      : GALLERY_CARDS;
 
   const openGallery = (key) => setModal({ type: "gallery", key });
 
@@ -38,13 +43,13 @@ export default function GaleriaMultimedia({ gallery, videos }) {
       <div className="container mx-auto px-4">
         <h2 className="mb-16 text-center text-4xl font-bold">Galería Multimedia</h2>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {GALLERY_CARDS.map((c) => (
+          {cards.map((c) => (
             <CategoryCard
               key={c.key}
               title={c.title}
               text={c.text}
               image={c.image}
-              objectTop={c.objectTop}
+              objectTop
               onOpen={() => openGallery(c.key)}
             />
           ))}
@@ -67,7 +72,7 @@ export default function GaleriaMultimedia({ gallery, videos }) {
 
       <GalleryModal
         open={modal?.type === "gallery"}
-        title={GALLERY_CARDS.find((c) => c.key === modal?.key)?.title || "Galería"}
+        title={cards.find((c) => c.key === modal?.key)?.title || "Galería"}
         images={(gallery || []).filter((g) => g.category === modal?.key).map((g) => g.image)}
         onClose={() => setModal(null)}
         onImage={(img) => setLightbox(img)}

@@ -51,3 +51,31 @@ export const VIDEO_CARD = {
 };
 
 export const R2 = "https://pub-904123caa401424b885eabfcec0731d6.r2.dev";
+
+// Iconos representativos para los eventos (Remixicon)
+export const EVENT_ICONS = [
+  "ri-calendar-event-line",
+  "ri-map-pin-line",
+  "ri-walk-line",
+  "ri-footprint-line",
+  "ri-bike-line",
+  "ri-road-map-line",
+  "ri-restaurant-line",
+  "ri-goblet-line",
+  "ri-bread-line",
+  "ri-music-2-line",
+  "ri-fire-line",
+  "ri-balloon-line",
+  "ri-basketball-line",
+  "ri-football-line",
+  "ri-boxing-line",
+  "ri-book-2-line",
+  "ri-museum-line",
+  "ri-tree-line",
+  "ri-leaf-line",
+  "ri-water-flash-line",
+  "ri-heart-3-line",
+  "ri-star-line",
+  "ri-camera-line",
+  "ri-moon-line",
+];
