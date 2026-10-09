@@ -50,7 +50,7 @@ export default function WebHome() {
     <div>
       {/* HERO (pantalla completa) */}
       <section className="hero-section relative flex items-center justify-center text-center">
-        <div className="absolute left-6 top-24 z-40 md:left-10 md:top-28">
+        <div className="absolute left-6 top-6 z-40 md:left-10 md:top-10">
           <WeatherWidget dark />
         </div>
         <div className="relative z-10 px-4">
