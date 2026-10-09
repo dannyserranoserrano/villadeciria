@@ -18,18 +18,19 @@ const QUICK = [
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 py-10 text-white">
-      <div className="container mx-auto px-4 py-6">
+    <footer className="bg-gray-900 py-6 text-white md:py-10">
+      <div className="container mx-auto px-4 py-2 md:py-6">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          <div>
+          {/* Marca (visible en móvil; descripción y enlaces solo en escritorio) */}
+          <div className="text-center md:text-left">
             <Link to="/" className="font-pacifico mb-3 block text-2xl">
               Villa de Ciria
             </Link>
-            <p className="mb-3 text-gray-300">
+            <p className="mb-3 hidden text-gray-300 md:block">
               Un rincón con encanto en la provincia de Soria que te invita a descubrir su historia, naturaleza y
               tradiciones.
             </p>
-            <div className="flex space-x-4">
+            <div className="flex justify-center space-x-4 md:justify-start">
               {SOCIAL.map((s) => (
                 <a
                   key={s.icon}
@@ -44,7 +45,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div>
+          <div className="hidden md:block">
             <h3 className="mb-3 text-lg font-bold">Enlaces Rápidos</h3>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1">
               {QUICK.map((q) => (
@@ -55,7 +56,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div>
+          <div className="hidden md:block">
             <h3 className="mb-3 text-lg font-bold">Información</h3>
             <ul className="space-y-1">
               <li className="flex items-start">
@@ -78,16 +79,16 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between border-t border-gray-700 pt-4 md:flex-row">
-          <p className="mb-4 text-sm text-gray-300 md:mb-0">© 2026 Villa de Ciria. Todos los derechos reservados.</p>
-          <div className="flex space-x-4">
-            <Link to="/legal/privacidad" className="text-sm text-gray-300 transition-colors hover:text-primary">
+        <div className="mt-6 flex flex-col items-center justify-between border-t border-gray-700 pt-4 text-center md:mt-8 md:flex-row md:text-left">
+          <p className="mb-3 text-xs text-gray-400 md:mb-0 md:text-sm">© 2026 Villa de Ciria. Todos los derechos reservados.</p>
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+            <Link to="/legal/privacidad" className="text-xs text-gray-400 transition-colors hover:text-primary md:text-sm">
               Política de Privacidad
             </Link>
-            <Link to="/legal/terminos" className="text-sm text-gray-300 transition-colors hover:text-primary">
+            <Link to="/legal/terminos" className="text-xs text-gray-400 transition-colors hover:text-primary md:text-sm">
               Términos y Condiciones
             </Link>
-            <Link to="/legal/aviso" className="text-sm text-gray-300 transition-colors hover:text-primary">
+            <Link to="/legal/aviso" className="text-xs text-gray-400 transition-colors hover:text-primary md:text-sm">
               Aviso Legal
             </Link>
           </div>
