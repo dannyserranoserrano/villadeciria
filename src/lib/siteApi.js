@@ -104,10 +104,10 @@ export async function getMySubscription(userId) {
   return data;
 }
 
-export async function setSubscription(userId, email, enabled) {
+export async function setSubscription(values) {
   const { error } = await client()
     .from("newsletter_subscriptions")
-    .upsert({ user_id: userId, email, enabled }, { onConflict: "user_id" });
+    .upsert(values, { onConflict: "user_id" });
   if (error) throw error;
 }
 

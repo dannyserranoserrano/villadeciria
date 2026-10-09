@@ -11,7 +11,13 @@ export default function Profile() {
   const [pw, setPw] = useState({ current: "", password: "", confirm: "" });
   const [pwMsg, setPwMsg] = useState("");
   const [pwErr, setPwErr] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const [prefs, setPrefs] = useState({
+    enabled: false,
+    event_notices: true,
+    new_activities: true,
+    new_gallery: true,
+    reminders: true,
+  });
   const [subMsg, setSubMsg] = useState("");
 
   useEffect(() => {
@@ -27,22 +33,32 @@ export default function Profile() {
   useEffect(() => {
     if (!user) return;
     getMySubscription(user.id)
-      .then((s) => setSubscribed(Boolean(s?.enabled)))
+      .then((s) => {
+        if (s) {
+          setPrefs({
+            enabled: !!s.enabled,
+            event_notices: s.event_notices ?? true,
+            new_activities: s.new_activities ?? true,
+            new_gallery: s.new_gallery ?? true,
+            reminders: s.reminders ?? true,
+          });
+        }
+      })
       .catch(() => {});
   }, [user]);
 
-  const toggleSubscription = async () => {
-    const next = !subscribed;
-    setSubscribed(next);
+  const savePrefs = async (next) => {
+    setPrefs(next);
     setSubMsg("");
     try {
-      await setSubscription(user.id, user.email, next);
-      setSubMsg(next ? "Te has suscrito a los avisos por email." : "Has cancelado la suscripción a avisos.");
+      await setSubscription({ user_id: user.id, email: user.email, ...next });
+      setSubMsg("Preferencias guardadas.");
     } catch (err) {
-      setSubscribed(!next);
       setSubMsg(err.message);
     }
   };
+
+  const togglePref = (key) => savePrefs({ ...prefs, [key]: !prefs[key] });
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -136,11 +152,28 @@ export default function Profile() {
       <div className="card mt-6 space-y-3 p-6">
         <h2 className="text-xl">Avisos por email</h2>
         <label className="flex cursor-pointer items-center gap-3">
-          <input type="checkbox" className="h-5 w-5" checked={subscribed} onChange={toggleSubscription} />
-          <span className="text-gray-700">
-            Quiero recibir correos con novedades, eventos y notificaciones de Villa de Ciria.
-          </span>
+          <input type="checkbox" className="h-5 w-5" checked={prefs.enabled} onChange={() => togglePref("enabled")} />
+          <span className="text-gray-700">Quiero recibir correos de Villa de Ciria.</span>
         </label>
+        <div className={`space-y-2 pl-8 ${prefs.enabled ? "" : "opacity-50"}`}>
+          {[
+            ["event_notices", "Avisos de nuevos eventos"],
+            ["new_activities", "Nuevas actividades"],
+            ["new_gallery", "Nuevas galerías / categorías"],
+            ["reminders", "Recordatorios (día antes del evento)"],
+          ].map(([k, label]) => (
+            <label key={k} className="flex cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                className="h-4 w-4"
+                checked={prefs[k]}
+                disabled={!prefs.enabled}
+                onChange={() => togglePref(k)}
+              />
+              <span className="text-sm text-gray-700">{label}</span>
+            </label>
+          ))}
+        </div>
         {subMsg && <p className="text-sm text-emerald-600">{subMsg}</p>}
       </div>
     </div>

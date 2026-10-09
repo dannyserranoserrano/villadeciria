@@ -61,6 +61,6 @@ describe("siteApi (suscripción)", () => {
     expect(s === null || typeof s === "object").toBe(true);
   });
   it("setSubscription no lanza", async () => {
-    await expect(setSubscription("uid", "a@b.com", true)).resolves.toBeUndefined();
+    await expect(setSubscription({ user_id: "uid", email: "a@b.com", enabled: true })).resolves.toBeUndefined();
   });
 });
