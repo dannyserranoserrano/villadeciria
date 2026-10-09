@@ -52,14 +52,16 @@ export default function GaleriaMultimedia({ gallery, videos }) {
       </div>
 
       <div className="container mx-auto px-4 py-4">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <CategoryCard
-            title={VIDEO_CARD.title}
-            text={VIDEO_CARD.text}
-            image={VIDEO_CARD.image}
-            isVideo
-            onOpen={() => setModal({ type: "video" })}
-          />
+        <div className="flex justify-center">
+          <div className="w-full md:w-1/3">
+            <CategoryCard
+              title={VIDEO_CARD.title}
+              text={VIDEO_CARD.text}
+              image={VIDEO_CARD.image}
+              isVideo
+              onOpen={() => setModal({ type: "video" })}
+            />
+          </div>
         </div>
       </div>
 
@@ -72,7 +74,13 @@ export default function GaleriaMultimedia({ gallery, videos }) {
       />
       <VideoModal open={modal?.type === "video"} videos={videos || []} onClose={() => setModal(null)} />
 
-      <ImageLightbox src={lightbox?.src} alt={lightbox?.alt} onClose={() => setLightbox(null)} />
+      <ImageLightbox
+        src={lightbox?.src}
+        alt={lightbox?.alt}
+        images={lightbox?.images}
+        index={lightbox?.index}
+        onClose={() => setLightbox(null)}
+      />
     </section>
   );
 }

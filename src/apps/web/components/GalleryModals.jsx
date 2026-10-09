@@ -21,7 +21,7 @@ export function GalleryModal({ open, title, images, onClose, onImage }) {
               <button
                 key={i}
                 className="gallery-modal-img-wrapper"
-                onClick={() => onImage({ src: im, alt: title, title })}
+                onClick={() => onImage({ src: im, alt: title, title, images, index: i })}
               >
                 <img src={im} alt="" className="gallery-modal-img" loading="lazy" />
               </button>

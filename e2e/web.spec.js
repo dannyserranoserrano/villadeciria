@@ -40,6 +40,17 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByRole("button", { name: /360/i })).toBeVisible();
   });
 
+  test("el visor de fotos tiene flechas de navegación", async ({ page }) => {
+    await page.goto("/#galeria");
+    const card = page.locator(".gallery-item").first();
+    await card.scrollIntoViewIfNeeded();
+    await card.hover();
+    await card.getByRole("button", { name: "Ver más" }).click();
+    await page.locator(".gallery-modal-img-wrapper").first().click();
+    await expect(page.getByTestId("lightbox-prev")).toBeVisible();
+    await expect(page.getByTestId("lightbox-next")).toBeVisible();
+  });
+
   test("actividades tiene filtros y tarjetas", async ({ page }) => {
     await page.goto("/#actividades");
     await expect(page.getByRole("button", { name: "Todos" })).toBeVisible();

@@ -39,14 +39,23 @@ export default function DestacadosCarousel({ places, onImage }) {
             className="flex transition-transform duration-500"
             style={{ transform: `translateX(-${index * 100}%)` }}
           >
-            {slides.map((p) => (
+            {slides.map((p, i) => (
               <div
                 key={p.id}
                 className="min-w-full flex-shrink-0 cursor-pointer"
-                onClick={() => onImage({ src: p.image, alt: p.name, title: p.name, desc: p.description })}
+                onClick={() =>
+                  onImage({
+                    src: p.image,
+                    alt: p.name,
+                    title: p.name,
+                    desc: p.description,
+                    images: slides.map((s) => s.image),
+                    index: i,
+                  })
+                }
               >
                 <div className="relative h-[500px]">
-                  <img src={p.image} alt={p.name} className="h-full w-full object-cover object-bottom" />
+                  <img src={p.image} alt={p.name} className="h-full w-full object-cover object-[center_30%]" />
                   <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 to-transparent p-10">
                     <h3 className="mb-2 text-3xl font-bold text-white">{p.name}</h3>
                     <p className="mb-4 text-lg text-white">{p.description}</p>

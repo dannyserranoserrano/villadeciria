@@ -87,7 +87,13 @@ export default function WebHome() {
       </main>
 
       <ChatWidget />
-      <ImageLightbox src={lightbox?.src} alt={lightbox?.alt} onClose={() => setLightbox(null)} />
+      <ImageLightbox
+        src={lightbox?.src}
+        alt={lightbox?.alt}
+        images={lightbox?.images}
+        index={lightbox?.index}
+        onClose={() => setLightbox(null)}
+      />
     </div>
   );
 }

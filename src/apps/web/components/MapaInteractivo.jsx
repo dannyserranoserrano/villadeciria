@@ -53,7 +53,11 @@ export default function MapaInteractivo({ places }) {
               </ul>
             </div>
           )}
-          <div className="flex h-[500px] items-center justify-center transition-all duration-300 md:w-4/5">
+          <div
+            className={`flex h-[500px] items-center justify-center transition-all duration-300 ${
+              view360 ? "md:w-full" : "md:w-4/5"
+            }`}
+          >
             <iframe
               id="mapIframe"
               src={src}

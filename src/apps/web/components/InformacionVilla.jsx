@@ -23,7 +23,7 @@ export default function InformacionVilla({ info }) {
               <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
                 <i className={`${ICONS[s.key] || "ri-information-line"} ri-2x text-primary`} />
               </div>
-              <h3 className="mb-4 text-center text-xl font-bold">{s.title}</h3>
+              <h3 className="font-pacifico mb-4 text-center text-2xl md:text-3xl">{s.title}</h3>
               <p className="mb-6 line-clamp-3 text-gray-700">{s.description}</p>
               <div className="text-center">
                 <button

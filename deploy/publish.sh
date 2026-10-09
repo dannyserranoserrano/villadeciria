@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-WEB="/var/www/villadeciria-nueva"
+WEB="/var/www/villadeciria-web"
 
 if [ "$(id -u)" -eq 0 ]; then
   echo "No ejecutes con sudo. Lánzalo con tu usuario: ./deploy/publish.sh" >&2
@@ -17,4 +17,4 @@ rm -rf dist
 npm run build
 sudo rsync -a --delete "$REPO/dist/" "$WEB/"
 sudo chown -R www-data:www-data "$WEB"
-echo "==> Publicado en https://nueva.villadeciria.com"
+echo "==> Publicado en https://villadeciria.com"
