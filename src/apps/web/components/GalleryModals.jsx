@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function GalleryModal({ open, title, items, onClose, onImage }) {
+  const [sub, setSub] = useState(null);
+  useEffect(() => {
+    if (open) setSub(null);
+  }, [open, title]);
+
   if (!open) return null;
   const list = items || [];
   const all = list.map((it) => it.image);
@@ -9,6 +14,8 @@ export function GalleryModal({ open, title, items, onClose, onImage }) {
     const key = it.group_title || "";
     (groups[key] ||= []).push({ image: it.image, index: idx });
   });
+  const subKeys = Object.keys(groups).filter((k) => k !== "");
+  const hasSubs = subKeys.length > 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
@@ -23,23 +30,52 @@ export function GalleryModal({ open, title, items, onClose, onImage }) {
           <i className="ri-close-line text-2xl" />
         </button>
         <div className="flex-1 overflow-y-auto p-8">
-          <h3 className="mb-4 text-2xl font-bold text-gray-900">{title}</h3>
-          {Object.entries(groups).map(([sub, imgs]) => (
-            <div key={sub || "general"} className="mb-6">
-              {sub && <h4 className="mb-2 text-lg font-semibold text-gray-800">{sub}</h4>}
-              <div className="flex flex-wrap gap-4">
-                {imgs.map(({ image, index }) => (
+          {sub && (
+            <button
+              className="mb-3 inline-flex items-center gap-1 text-sm text-primary hover:underline"
+              onClick={() => setSub(null)}
+            >
+              <i className="ri-arrow-left-line" /> Subcategorías
+            </button>
+          )}
+          <h3 className="mb-4 text-2xl font-bold text-gray-900">{sub || title}</h3>
+
+          {/* Nivel 1: tarjetas de subcategoría */}
+          {hasSubs && sub === null ? (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {subKeys.map((k) => (
+                <button
+                  key={k}
+                  className="group relative h-40 overflow-hidden rounded-lg"
+                  onClick={() => setSub(k)}
+                >
+                  <img src={groups[k][0].image} alt={k} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 to-transparent p-3 text-left text-white">
+                    <span>
+                      <b>{k}</b>
+                      <br />
+                      <span className="text-xs">{groups[k].length} imágenes</span>
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            /* Nivel 2: imágenes (de una subcategoría o todas) */
+            <div className="flex flex-wrap gap-4">
+              {(sub ? groups[sub] : list.map((it, idx) => ({ image: it.image, index: idx }))).map(
+                ({ image, index }) => (
                   <button
                     key={index}
                     className="gallery-modal-img-wrapper"
-                    onClick={() => onImage({ src: image, alt: title, title, images: all, index })}
+                    onClick={() => onImage({ src: image, alt: title, title: sub || title, images: all, index })}
                   >
                     <img src={image} alt="" className="gallery-modal-img" loading="lazy" />
                   </button>
-                ))}
-              </div>
+                ),
+              )}
             </div>
-          ))}
+          )}
         </div>
       </div>
     </div>
