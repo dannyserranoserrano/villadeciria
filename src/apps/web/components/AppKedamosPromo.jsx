@@ -16,15 +16,14 @@ export default function AppKedamosPromo({ eventsCount = 0 }) {
             <div>
               <AppKedamos className="text-3xl md:text-4xl" />
               <p className="mt-1 max-w-xl text-sm text-white/90 md:text-base">
-                Crea planes, apúntate en un clic y no te pierdas nada del pueblo
-                {eventsCount > 0 && (
-                  <>
-                    {" · "}
-                    <strong>{eventsCount}</strong> evento{eventsCount !== 1 ? "s" : ""} próximos
-                  </>
-                )}
-                .
+                Crea planes, apúntate en un clic y no te pierdas nada del pueblo.
               </p>
+              {eventsCount > 0 && (
+                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-lg font-bold text-white shadow-sm">
+                  <i className="ri-calendar-check-line" />
+                  {eventsCount} evento{eventsCount !== 1 ? "s" : ""} próximos
+                </p>
+              )}
             </div>
           </div>
 
