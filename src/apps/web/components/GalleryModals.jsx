@@ -97,3 +97,43 @@ export function VideoModal({ open, videos, onClose }) {
     </div>
   );
 }
+
+export function EventsGalleryModal({ open, events, onClose, onSelect }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
+      <div
+        className="relative flex max-h-[90vh] w-[90vw] max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-gray-200 text-gray-700 hover:bg-primary hover:text-white"
+          onClick={onClose}
+        >
+          <i className="ri-close-line text-2xl" />
+        </button>
+        <div className="flex-1 overflow-y-auto p-8">
+          <h3 className="mb-4 text-2xl font-bold text-gray-900">Eventos realizados</h3>
+          {events.length === 0 ? (
+            <p className="text-gray-400">Aún no hay imágenes de eventos.</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {events.map((ev) => (
+                <button key={ev.id} className="group relative overflow-hidden rounded-lg" onClick={() => onSelect(ev)}>
+                  <img src={ev.images[0]} alt={ev.name} className="h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 to-transparent p-3 text-left text-white">
+                    <span>
+                      <b>{ev.name}</b>
+                      <br />
+                      <span className="text-xs">{ev.images.length} imágenes</span>
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

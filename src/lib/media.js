@@ -2,15 +2,36 @@ import { supabase } from "./supabase";
 
 const BASE = import.meta.env.VITE_MEDIA_API || "/api/media";
 
-export async function uploadImage(file, folder = "general") {
+async function token() {
   const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
+  return data.session?.access_token;
+}
+
+export async function uploadImage(file, folder = "general") {
+  const t = await token();
   const fd = new FormData();
   fd.append("file", file);
   fd.append("folder", folder);
   const res = await fetch(`${BASE}/upload`, {
     method: "POST",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    headers: t ? { Authorization: `Bearer ${t}` } : {},
+    body: fd,
+  });
+  if (!res.ok) {
+    const msg = await res.json().catch(() => ({}));
+    throw new Error(msg.error || "Error al subir la imagen");
+  }
+  return res.json();
+}
+
+export async function uploadEventImage(file, eventId) {
+  const t = await token();
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("eventId", eventId);
+  const res = await fetch(`${BASE}/upload-event`, {
+    method: "POST",
+    headers: t ? { Authorization: `Bearer ${t}` } : {},
     body: fd,
   });
   if (!res.ok) {
@@ -21,13 +42,12 @@ export async function uploadImage(file, folder = "general") {
 }
 
 export async function sendNotice(subject, message) {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
+  const t = await token();
   const res = await fetch(`${BASE}/notify`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(t ? { Authorization: `Bearer ${t}` } : {}),
     },
     body: JSON.stringify({ subject, message }),
   });

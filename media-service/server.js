@@ -10,6 +10,7 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import nodemailer from "nodemailer";
+import sharp from "sharp";
 import {
   S3Client,
   PutObjectCommand,
@@ -73,33 +74,44 @@ async function getSubscriberEmails() {
   return [...new Set(rows.map((x) => x.email).filter(Boolean))];
 }
 
-async function requireAdmin(req, res, next) {
+async function verifyUser(req, res) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : header;
-  if (!token) return res.status(401).json({ error: "Falta el token" });
+  if (!token) {
+    res.status(401).json({ error: "Falta el token" });
+    return null;
+  }
   try {
     const { payload } = await jwtVerify(token, JWKS, {
       issuer: `${SUPABASE_URL}/auth/v1`,
       audience: "authenticated",
     });
-    const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles?id=eq.${payload.sub}&select=role`,
-      {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-      },
-    );
-    const rows = await r.json();
-    if (!Array.isArray(rows) || rows[0]?.role !== 1) {
-      return res.status(403).json({ error: "Se requieren permisos de administrador" });
-    }
-    req.userId = payload.sub;
-    next();
+    return payload.sub;
   } catch {
-    return res.status(401).json({ error: "Token inválido" });
+    res.status(401).json({ error: "Token inválido" });
+    return null;
   }
+}
+
+async function requireAuth(req, res, next) {
+  const uid = await verifyUser(req, res);
+  if (!uid) return;
+  req.userId = uid;
+  next();
+}
+
+async function requireAdmin(req, res, next) {
+  const uid = await verifyUser(req, res);
+  if (!uid) return;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${uid}&select=role`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+  });
+  const rows = await r.json();
+  if (!Array.isArray(rows) || rows[0]?.role !== 1) {
+    return res.status(403).json({ error: "Se requieren permisos de administrador" });
+  }
+  req.userId = uid;
+  next();
 }
 
 const upload = multer({
@@ -117,24 +129,50 @@ app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_req, res) => res.json({ ok: true, bucket: R2_BUCKET }));
 
+async function storeImage(file, prefix) {
+  let buffer = file.buffer;
+  let contentType = file.mimetype;
+  let ext = (path.extname(file.originalname) || ".webp").toLowerCase();
+  try {
+    buffer = await sharp(file.buffer).rotate().webp({ quality: 82 }).toBuffer();
+    contentType = "image/webp";
+    ext = ".webp";
+  } catch {
+    /* si sharp falla, se guarda el original */
+  }
+  const key = `${prefix}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: R2_BUCKET,
+      Key: key,
+      Body: buffer,
+      ContentType: contentType,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+  return { url: `${R2_PUBLIC_URL}/${key}`, key };
+}
+
 app.post("/upload", requireAdmin, upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No se ha enviado ningún archivo" });
     const folder = (req.body.folder || "general").replace(/[^a-zA-Z0-9/_-]/g, "");
-    const ext = (path.extname(req.file.originalname) || ".webp").toLowerCase();
-    const key = `uploads/${folder}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
-    await s3.send(
-      new PutObjectCommand({
-        Bucket: R2_BUCKET,
-        Key: key,
-        Body: req.file.buffer,
-        ContentType: req.file.mimetype,
-        CacheControl: "public, max-age=31536000, immutable",
-      }),
-    );
-    return res.json({ url: `${R2_PUBLIC_URL}/${key}`, key });
+    return res.json(await storeImage(req.file, `uploads/${folder}`));
   } catch (err) {
     console.error("upload error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// Imágenes de eventos (cualquier usuario autenticado; se convierten a WebP)
+app.post("/upload-event", requireAuth, upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: "No se ha enviado ningún archivo" });
+    const eventId = String(req.body.eventId || "").replace(/[^0-9]/g, "");
+    if (!eventId) return res.status(400).json({ error: "Falta eventId" });
+    return res.json(await storeImage(req.file, `eventos/${eventId}`));
+  } catch (err) {
+    console.error("upload-event error:", err);
     return res.status(500).json({ error: err.message });
   }
 });

@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  createReserve,
-  deleteEvent,
-  getEvent,
-  listReservesForEvent,
-} from "@/lib/api";
+import { createReserve, deleteEvent, getEvent, listReservesForEvent } from "@/lib/api";
+import { addEventImage, deleteEventImage, getEventImages } from "@/lib/siteApi";
+import { uploadEventImage } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
+import ImageLightbox from "@/components/site/ImageLightbox";
 
 export default function EventDetail() {
   const { eventId } = useParams();
@@ -15,18 +13,23 @@ export default function EventDetail() {
   const { user, isAdmin } = useAuth();
   const [event, setEvent] = useState(null);
   const [reserves, setReserves] = useState([]);
+  const [images, setImages] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [lightbox, setLightbox] = useState(null);
 
   const load = useCallback(async () => {
     try {
-      const [ev, rs] = await Promise.all([
+      const [ev, rs, imgs] = await Promise.all([
         getEvent(eventId),
         listReservesForEvent(eventId).catch(() => []),
+        getEventImages(eventId).catch(() => []),
       ]);
       setEvent(ev);
       setReserves(rs);
+      setImages(imgs);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -60,6 +63,36 @@ export default function EventDetail() {
       navigate("/eventos");
     } catch (e) {
       setError(e.message);
+    }
+  };
+
+  const handleUploadImages = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setUploading(true);
+    setError("");
+    try {
+      for (const file of files) {
+        const { url } = await uploadEventImage(file, eventId);
+        await addEventImage({ event_id: Number(eventId), image: url, user_id: user.id });
+      }
+      setMessage("Imágenes añadidas.");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleDeleteImage = async (id) => {
+    if (!window.confirm("¿Quitar esta imagen del evento?")) return;
+    try {
+      await deleteEventImage(id);
+      await load();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
@@ -144,6 +177,63 @@ export default function EventDetail() {
           </ul>
         )}
       </div>
+
+      <div className="card mt-6 p-6">
+        <h2 className="mb-3 text-xl">Imágenes del evento ({images.length})</h2>
+        {canManage && (
+          <div className="mb-4">
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="input"
+              onChange={handleUploadImages}
+              disabled={uploading}
+            />
+            {uploading && <p className="mt-1 text-sm text-gray-500">Subiendo y convirtiendo a WebP…</p>}
+          </div>
+        )}
+        {images.length === 0 ? (
+          <p className="text-sm text-gray-400">Aún no hay imágenes.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {images.map((im, i) => (
+              <div key={im.id} className="group relative overflow-hidden rounded-lg">
+                <button
+                  onClick={() =>
+                    setLightbox({
+                      src: im.image,
+                      alt: event.name,
+                      title: event.name,
+                      images: images.map((x) => x.image),
+                      index: i,
+                    })
+                  }
+                >
+                  <img src={im.image} alt="" className="h-28 w-full object-cover" />
+                </button>
+                {canManage && (
+                  <button
+                    onClick={() => handleDeleteImage(im.id)}
+                    className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block"
+                  >
+                    Quitar
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <ImageLightbox
+        src={lightbox?.src}
+        alt={lightbox?.alt}
+        title={lightbox?.title}
+        images={lightbox?.images}
+        index={lightbox?.index}
+        onClose={() => setLightbox(null)}
+      />
     </div>
   );
 }

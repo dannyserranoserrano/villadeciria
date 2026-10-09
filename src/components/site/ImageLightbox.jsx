@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
  * Visor de imágenes a pantalla completa con navegación (flechas + teclado)
  * cuando se le pasa una lista `images`.
  */
-export default function ImageLightbox({ src, alt, images, index = 0, onClose }) {
+export default function ImageLightbox({ src, alt, title, images, index = 0, onClose }) {
   const list = Array.isArray(images) && images.length ? images : src ? [src] : [];
   const [i, setI] = useState(index);
 
@@ -38,6 +38,12 @@ export default function ImageLightbox({ src, alt, images, index = 0, onClose }) 
       >
         <i className="ri-close-line text-2xl" />
       </button>
+
+      {title && (
+        <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1 text-sm text-white">
+          {title}
+        </div>
+      )}
 
       {multiple && (
         <>

@@ -111,3 +111,39 @@ export async function setSubscription(values) {
   if (error) throw error;
 }
 
+// Imágenes de eventos ("Eventos realizados")
+export async function getEventImages(eventId) {
+  const { data, error } = await client()
+    .from("event_images")
+    .select("*")
+    .eq("event_id", eventId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addEventImage({ event_id, image, user_id }) {
+  const { error } = await client().from("event_images").insert({ event_id, image, user_id });
+  if (error) throw error;
+}
+
+export async function deleteEventImage(id) {
+  const { error } = await client().from("event_images").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getEventsWithImages() {
+  const { data, error } = await client()
+    .from("event_images")
+    .select("id,event_id,image,events(id,name)");
+  if (error) throw error;
+  const map = {};
+  for (const r of data ?? []) {
+    const ev = r.events;
+    if (!ev) continue;
+    map[ev.id] = map[ev.id] || { id: ev.id, name: ev.name, images: [] };
+    map[ev.id].images.push(r.image);
+  }
+  return Object.values(map);
+}
+

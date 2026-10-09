@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GALLERY_CARDS, VIDEO_CARD } from "../config";
-import { GalleryModal, VideoModal } from "./GalleryModals";
+import { EventsGalleryModal, GalleryModal, VideoModal } from "./GalleryModals";
 import ImageLightbox from "@/components/site/ImageLightbox";
 import { useAuthGate } from "@/lib/useAuthGate";
+import { getEventsWithImages } from "@/lib/siteApi";
 
 function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
   return (
@@ -29,9 +30,14 @@ function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
 }
 
 export default function GaleriaMultimedia({ gallery, videos, categories }) {
-  const [modal, setModal] = useState(null); // { type:'gallery', key } | { type:'video' }
+  const [modal, setModal] = useState(null); // { type:'gallery'|'video'|'events', key? }
   const [lightbox, setLightbox] = useState(null);
+  const [eventsWithImages, setEventsWithImages] = useState([]);
   const gate = useAuthGate();
+
+  useEffect(() => {
+    getEventsWithImages().then(setEventsWithImages).catch(() => {});
+  }, []);
 
   const cards =
     categories && categories.length
@@ -59,7 +65,7 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
       </div>
 
       <div className="container mx-auto px-4 py-4">
-        <div className="flex justify-center">
+        <div className="flex flex-wrap justify-center gap-6">
           <div className="w-full md:w-1/3">
             <CategoryCard
               title={VIDEO_CARD.title}
@@ -69,6 +75,16 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
               onOpen={() => gate(() => setModal({ type: "video" }))}
             />
           </div>
+          {eventsWithImages.length > 0 && (
+            <div className="w-full md:w-1/3">
+              <CategoryCard
+                title="Eventos realizados"
+                text="Recuerdos de los eventos que hemos celebrado"
+                image={eventsWithImages[0].images[0]}
+                onOpen={() => gate(() => setModal({ type: "events" }))}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -80,6 +96,14 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
         onImage={(img) => gate(() => setLightbox(img))}
       />
       <VideoModal open={modal?.type === "video"} videos={videos || []} onClose={() => setModal(null)} />
+      <EventsGalleryModal
+        open={modal?.type === "events"}
+        events={eventsWithImages}
+        onClose={() => setModal(null)}
+        onSelect={(ev) =>
+          setLightbox({ src: ev.images[0], alt: ev.name, title: ev.name, images: ev.images, index: 0 })
+        }
+      />
 
       <ImageLightbox
         src={lightbox?.src}
