@@ -8,7 +8,7 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Hero** a pantalla completa con imagen del castillo (R2) y **widget del
     tiempo** (Open-Meteo).
   - **Banner AppKedamos** con contador de eventos y CTAs.
-  - **Estadísticas** (eventos, fotos, vecinos) y **cuenta atrás** al próximo
+  - **Estadísticas** (eventos, fotos, miembros) y **cuenta atrás** al próximo
     evento.
   - **"¿Sabías que…?"** rotativo.
   - **Destacados** (carrusel con flechas e indicadores).

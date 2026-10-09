@@ -51,7 +51,7 @@ export default function HomeExtras({ facts = [] }) {
           {[
             { icon: "ri-calendar-event-line", value: stats?.events ?? 0, label: "Eventos" },
             { icon: "ri-image-2-line", value: stats?.photos ?? 0, label: "Fotos" },
-            { icon: "ri-group-line", value: stats?.users ?? 0, label: "Vecinos" },
+            { icon: "ri-group-line", value: stats?.users ?? 0, label: "Miembros" },
           ].map((s) => (
             <div key={s.label} className="card p-5 text-center">
               <i className={`${s.icon} text-3xl text-primary`} />
