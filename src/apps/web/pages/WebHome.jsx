@@ -69,7 +69,7 @@ export default function WebHome() {
               to="/eventos"
               className="inline-flex items-center gap-2 rounded-button bg-white/15 px-6 py-3 text-lg font-semibold text-white backdrop-blur transition-colors hover:bg-white/25"
             >
-              Ir a <AppKedamos /> <i className="ri-arrow-right-line" />
+              Ir a <AppKedamos className="text-2xl md:text-3xl" /> <i className="ri-arrow-right-line" />
             </Link>
           </div>
         </div>

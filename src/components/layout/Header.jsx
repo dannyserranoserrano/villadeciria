@@ -31,7 +31,7 @@ export default function Header() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
         <Link to="/" className="flex items-center gap-2">
           <img src="/escudo.png" alt="Escudo de Ciria" className="h-12 w-auto align-middle" />
-          <span className="font-pacifico text-3xl">Villa de Ciria</span>
+          <span className="font-pacifico whitespace-nowrap text-2xl md:text-3xl">Villa de Ciria</span>
         </Link>
 
         <nav className="hidden items-center space-x-1 lg:flex">
@@ -42,9 +42,9 @@ export default function Header() {
           ))}
           <Link
             to="/eventos"
-            className="ml-2 inline-flex items-center rounded-full border border-primary-light/50 bg-primary/20 px-4 py-1 backdrop-blur transition-colors hover:bg-primary/30"
+            className="ml-2 inline-flex items-center rounded-full border border-primary-light/50 bg-primary/20 px-3 py-1 backdrop-blur transition-colors hover:bg-primary/30"
           >
-            <AppKedamos />
+            <AppKedamos className="text-lg" />
           </Link>
         </nav>
 
