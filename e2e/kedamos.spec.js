@@ -32,6 +32,6 @@ test.describe("Kedamos (eventos y actividades)", () => {
     await page.goto("/perfil");
     await expect(page.getByRole("heading", { name: "Mi perfil" })).toBeVisible();
     await page.goto("/eventos");
-    await expect(page.getByRole("heading", { name: "Eventos" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "AppKedamos" })).toBeVisible();
   });
 });

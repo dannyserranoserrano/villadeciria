@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
+import AppKedamos from "@/components/AppKedamos";
 
 export default function Events() {
   const { user } = useAuth();
@@ -40,8 +41,13 @@ export default function Events() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl">Eventos</h1>
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1>
+            <AppKedamos className="text-4xl md:text-5xl" />
+          </h1>
+          <p className="mt-1 text-gray-600">Eventos y quedadas de Villa de Ciria</p>
+        </div>
         {user && (
           <Link to="/eventos/nuevo" className="btn btn-primary">
             + Nuevo evento
