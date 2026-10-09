@@ -36,6 +36,12 @@ sudo systemctl daemon-reload
 sudo systemctl enable villadeciria-media >/dev/null
 sudo systemctl restart villadeciria-media
 
+echo "==> Avisos automáticos de eventos (timer cada 2 min)"
+sudo cp "$REPO/deploy/villadeciria-notify.service" /etc/systemd/system/villadeciria-notify.service
+sudo cp "$REPO/deploy/villadeciria-notify.timer" /etc/systemd/system/villadeciria-notify.timer
+sudo systemctl daemon-reload
+sudo systemctl enable --now villadeciria-notify.timer
+
 echo "==> Vhost principal de villadeciria.com (con copia .bak)"
 sudo cp "$SITES/villadeciria.com.conf" "$SITES/villadeciria.com.conf.bak.prod" 2>/dev/null || true
 sudo cp "$REPO/deploy/villadeciria.com.conf" "$SITES/villadeciria.com.conf"

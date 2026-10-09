@@ -1,0 +1,10 @@
+[Unit]
+Description=Villa de Ciria — avisos automáticos de eventos
+After=network.target
+
+[Service]
+Type=oneshot
+User=chronosdrift01
+WorkingDirectory=/home/chronosdrift01/Documents/github/VilladeciriaWeb/media-service
+EnvironmentFile=/home/chronosdrift01/Documents/github/VilladeciriaWeb/media-service/.env
+ExecStart=/usr/bin/node notify-events.mjs
