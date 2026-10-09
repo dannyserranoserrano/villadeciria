@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   addGalleryCategory,
   addGalleryImage,
@@ -37,6 +37,18 @@ function parseYouTubeId(url) {
   return null;
 }
 
+function Section({ title, count, children, defaultOpen = false }) {
+  return (
+    <details className="card mb-6 p-4" open={defaultOpen}>
+      <summary className="flex cursor-pointer items-center justify-between text-xl font-bold">
+        <span>{title}</span>
+        {count != null && <span className="text-sm font-normal text-gray-400">{count}</span>}
+      </summary>
+      <div className="mt-4">{children}</div>
+    </details>
+  );
+}
+
 export default function AdminGallery() {
   const [categories, setCategories] = useState([]);
   const [gallery, setGallery] = useState([]);
@@ -65,6 +77,19 @@ export default function AdminGallery() {
   useEffect(() => {
     load();
   }, []);
+
+  // Agrupar imágenes por categoría y subgrupo
+  const grouped = useMemo(() => {
+    const out = {};
+    for (const im of gallery) {
+      const cat = im.category || "otros";
+      const sub = im.group_title || "";
+      out[cat] = out[cat] || {};
+      out[cat][sub] = out[cat][sub] || [];
+      out[cat][sub].push(im);
+    }
+    return out;
+  }, [gallery]);
 
   const flash = (msg) => {
     setMessage(msg);
@@ -173,16 +198,17 @@ export default function AdminGallery() {
       {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       {/* CATEGORÍAS */}
-      <section className="card mb-8 p-6">
-        <h2 className="mb-4 text-xl">Categorías</h2>
-        <form onSubmit={handleAddCategory} className="mb-4 grid gap-3 sm:grid-cols-2">
-          <input className="input" placeholder="Título (p. ej. Fotos antiguas)" value={catForm.title} onChange={(e) => setCatForm({ ...catForm, title: e.target.value })} />
-          <input className="input" placeholder="Descripción" value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} />
-          <input className="input" placeholder="Imagen de portada (URL)" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })} />
-          <input type="file" accept="image/*" className="input" onChange={(e) => setCatFile(e.target.files?.[0] || null)} />
-          <button type="submit" className="btn btn-success sm:col-span-2" disabled={busy}>
-            Crear categoría
-          </button>
+      <Section title="Categorías" count={categories.length}>
+        <form onSubmit={handleAddCategory} className="mb-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input className="input" placeholder="Título (p. ej. Fotos antiguas)" value={catForm.title} onChange={(e) => setCatForm({ ...catForm, title: e.target.value })} />
+            <input className="input" placeholder="Descripción" value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} />
+            <input className="input" placeholder="Imagen de portada (URL)" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })} />
+            <input type="file" accept="image/*" className="input" onChange={(e) => setCatFile(e.target.files?.[0] || null)} />
+          </div>
+          <div className="mt-3">
+            <button type="submit" className="btn btn-success" disabled={busy}>Crear categoría</button>
+          </div>
         </form>
         <div className="divide-y divide-gray-100">
           {categories.map((c) => (
@@ -199,31 +225,37 @@ export default function AdminGallery() {
           ))}
           {categories.length === 0 && <p className="py-2 text-sm text-gray-400">No hay categorías.</p>}
         </div>
-      </section>
+      </Section>
 
       {/* SUBIR IMAGEN */}
-      <section className="card mb-8 p-6">
-        <h2 className="mb-4 text-xl">Subir imagen</h2>
-        <form onSubmit={handleUploadImage} className="grid gap-3 sm:grid-cols-3">
-          <select className="input" value={imgForm.category} onChange={(e) => setImgForm({ ...imgForm, category: e.target.value })}>
-            <option value="">Categoría…</option>
-            {categories.map((c) => (
-              <option key={c.key} value={c.key}>{c.title}</option>
-            ))}
-          </select>
-          <input className="input" placeholder="Subgrupo (opcional, p. ej. Agosto)" value={imgForm.group_title} onChange={(e) => setImgForm({ ...imgForm, group_title: e.target.value })} />
-          <input type="file" accept="image/*" className="input" onChange={(e) => setImgFile(e.target.files?.[0] || null)} />
-          <button type="submit" className="btn btn-success sm:col-span-3" disabled={busy}>Subir a Cloudflare R2</button>
+      <Section title="Subir imagen">
+        <form onSubmit={handleUploadImage}>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <select className="input" value={imgForm.category} onChange={(e) => setImgForm({ ...imgForm, category: e.target.value })}>
+              <option value="">Categoría…</option>
+              {categories.map((c) => (
+                <option key={c.key} value={c.key}>{c.title}</option>
+              ))}
+            </select>
+            <input className="input" placeholder="Subgrupo (opcional, p. ej. Agosto)" value={imgForm.group_title} onChange={(e) => setImgForm({ ...imgForm, group_title: e.target.value })} />
+            <input type="file" accept="image/*" className="input" onChange={(e) => setImgFile(e.target.files?.[0] || null)} />
+          </div>
+          <div className="mt-3">
+            <button type="submit" className="btn btn-success" disabled={busy}>Subir a Cloudflare R2</button>
+          </div>
         </form>
-      </section>
+      </Section>
 
       {/* VÍDEOS */}
-      <section className="card mb-8 p-6">
-        <h2 className="mb-4 text-xl">Vídeos (YouTube)</h2>
-        <form onSubmit={handleAddVideo} className="mb-4 grid gap-3 sm:grid-cols-2">
-          <input className="input" placeholder="URL del vídeo de YouTube" value={videoForm.url} onChange={(e) => setVideoForm({ ...videoForm, url: e.target.value })} />
-          <input className="input" placeholder="Título" value={videoForm.title} onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })} />
-          <button type="submit" className="btn btn-success sm:col-span-2" disabled={busy}>Añadir vídeo</button>
+      <Section title="Vídeos (YouTube)" count={videos.length}>
+        <form onSubmit={handleAddVideo} className="mb-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input className="input" placeholder="URL del vídeo de YouTube" value={videoForm.url} onChange={(e) => setVideoForm({ ...videoForm, url: e.target.value })} />
+            <input className="input" placeholder="Título" value={videoForm.title} onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })} />
+          </div>
+          <div className="mt-3">
+            <button type="submit" className="btn btn-success" disabled={busy}>Añadir vídeo</button>
+          </div>
         </form>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {videos.map((v) => (
@@ -234,23 +266,41 @@ export default function AdminGallery() {
             </div>
           ))}
         </div>
-      </section>
+      </Section>
 
-      {/* IMÁGENES ACTUALES */}
-      <section className="card p-6">
-        <h2 className="mb-4 text-xl">Imágenes ({gallery.length})</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {gallery.map((it) => (
-            <div key={it.id} className="group relative overflow-hidden rounded-lg">
-              <img src={it.image} alt="" className="h-32 w-full object-cover" />
-              <button onClick={() => handleDeleteImage(it.id)} className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block">Quitar</button>
-              <span className="absolute bottom-0 left-0 right-0 bg-black/50 px-2 py-1 text-[10px] text-white">
-                {it.category}{it.group_title ? ` · ${it.group_title}` : ""}
-              </span>
-            </div>
+      {/* IMÁGENES (por categoría y subcategoría) */}
+      <Section title="Imágenes" count={gallery.length}>
+        <div className="space-y-3">
+          {Object.entries(grouped).map(([cat, subs]) => (
+            <details key={cat} className="rounded border border-gray-100 p-3">
+              <summary className="cursor-pointer font-medium capitalize">
+                {cat}{" "}
+                <span className="text-sm font-normal text-gray-400">
+                  ({Object.values(subs).reduce((n, a) => n + a.length, 0)})
+                </span>
+              </summary>
+              <div className="mt-3 space-y-3">
+                {Object.entries(subs).map(([sub, imgs]) => (
+                  <details key={sub || "general"} className="ml-1">
+                    <summary className="cursor-pointer text-sm text-gray-600">
+                      {sub || "General"} ({imgs.length})
+                    </summary>
+                    <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {imgs.map((it) => (
+                        <div key={it.id} className="group relative overflow-hidden rounded-lg">
+                          <img src={it.image} alt="" className="h-28 w-full object-cover" />
+                          <button onClick={() => handleDeleteImage(it.id)} className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block">Quitar</button>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </details>
           ))}
+          {gallery.length === 0 && <p className="text-sm text-gray-400">No hay imágenes.</p>}
         </div>
-      </section>
+      </Section>
     </div>
   );
 }
