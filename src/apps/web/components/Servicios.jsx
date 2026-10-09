@@ -4,7 +4,7 @@ export default function Servicios() {
       <div className="container mx-auto px-4">
         <h2 className="mb-16 text-center text-4xl font-bold">Servicios Cercanos</h2>
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-lg">
+          <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-lg dark:bg-gray-800">
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
               <i className="ri-hospital-line text-3xl text-primary" />
             </div>
@@ -16,7 +16,7 @@ export default function Servicios() {
               <li><i className="ri-time-line mr-2 text-primary" />L-V 08:00-15:00</li>
             </ul>
           </div>
-          <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-lg">
+          <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-lg dark:bg-gray-800">
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
               <i className="ri-medicine-bottle-line text-3xl text-primary" />
             </div>
@@ -31,7 +31,7 @@ export default function Servicios() {
               <li><i className="ri-phone-line mr-2 text-primary" /><a href="tel:+34976465080" className="hover:text-primary">+34 976 465 080</a></li>
             </ul>
           </div>
-          <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-lg">
+          <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-lg dark:bg-gray-800">
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
               <i className="ri-shopping-cart-line text-3xl text-primary" />
             </div>

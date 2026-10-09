@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import AppKedamos from "@/components/AppKedamos";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const MOBILE_NAV = [
   { to: "/", label: "Inicio" },
@@ -75,6 +76,7 @@ export default function Header() {
 
         {/* Cuenta */}
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           {user ? (
             <div className="group relative">
               <button className="inline-flex items-center gap-2 rounded-button px-3 py-2 text-sm text-white/90 hover:text-primary-light" type="button">
@@ -119,6 +121,10 @@ export default function Header() {
       {open && (
         <div className="bg-gray-900/95 backdrop-blur lg:hidden">
           <nav className="flex flex-col px-6 py-2">
+            <div className="flex items-center justify-between border-b border-white/10 py-2">
+              <span className="text-sm text-white/60">Modo oscuro</span>
+              <ThemeToggle />
+            </div>
             {MOBILE_NAV.map((n) => (
               <Link key={n.to} to={n.to} className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
                 {n.label}

@@ -45,7 +45,7 @@ export default function ActividadesGrid({ activities, festivities }) {
           {items.map((item) => {
             const cat = categoryOf(item.type);
             return (
-              <div key={`${item.kind}-${item.id}`} className="activity-card overflow-hidden rounded-lg bg-white shadow-md">
+              <div key={`${item.kind}-${item.id}`} className="activity-card overflow-hidden rounded-lg bg-white shadow-md dark:bg-gray-800">
                 {item.image && (
                   <div className="h-36 overflow-hidden">
                     <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover object-center" />

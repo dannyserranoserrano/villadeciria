@@ -5,7 +5,7 @@ import { formatDate } from "@/lib/format";
 
 function Unit({ value, label }) {
   return (
-    <div className="rounded-lg bg-white/60 px-3 py-2 text-center shadow-sm">
+    <div className="rounded-lg bg-white/60 px-3 py-2 text-center shadow-sm dark:bg-gray-700/40">
       <div className="text-2xl font-bold text-primary">{String(value).padStart(2, "0")}</div>
       <div className="text-xs uppercase tracking-wide text-gray-500">{label}</div>
     </div>

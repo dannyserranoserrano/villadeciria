@@ -7,12 +7,12 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-gray-50 text-gray-700 font-body antialiased;
+    @apply bg-gray-50 text-gray-700 dark:bg-gray-900 dark:text-gray-200;
   }
   h1,
   h2,
   h3 {
-    @apply font-bold text-gray-900;
+    @apply font-bold text-gray-900 dark:text-gray-100;
   }
 }
 
@@ -24,7 +24,7 @@
     @apply bg-primary text-white hover:bg-primary-dark;
   }
   .btn-outline {
-    @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-100;
+    @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700;
   }
   .btn-danger {
     @apply bg-red-600 text-white hover:bg-red-700;
@@ -33,12 +33,12 @@
     @apply bg-emerald-600 text-white hover:bg-emerald-700;
   }
   .input {
-    @apply w-full rounded-button border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30;
+    @apply w-full rounded-button border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100;
   }
   .card {
-    @apply rounded-lg border border-gray-100 bg-white shadow-md;
+    @apply rounded-lg border border-gray-100 bg-white shadow-md dark:border-gray-700 dark:bg-gray-800;
   }
   .label {
-    @apply mb-1 block text-sm font-medium text-gray-700;
+    @apply mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300;
   }
 }

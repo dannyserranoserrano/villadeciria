@@ -6,6 +6,7 @@ import { uploadEventImage } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
 import ImageLightbox from "@/components/site/ImageLightbox";
+import { confetti } from "@/lib/confetti";
 
 export default function EventDetail() {
   const { eventId } = useParams();
@@ -50,6 +51,7 @@ export default function EventDetail() {
     setMessage("");
     try {
       await createReserve(eventId, user.id);
+      confetti();
       setMessage("¡Te has inscrito! Nos vemos allí.");
       await load();
     } catch (e) {

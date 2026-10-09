@@ -20,7 +20,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
       <div
-        className="relative flex max-h-[90vh] w-[90vw] max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl"
+        className="relative flex max-h-[90vh] w-[90vw] max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl dark:bg-gray-800"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -38,7 +38,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
               <i className="ri-arrow-left-line" /> Subcategorías
             </button>
           )}
-          <h3 className="mb-4 text-2xl font-bold text-gray-900">{sub || title}</h3>
+          <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">{sub || title}</h3>
 
           {/* Nivel 1: tarjetas de subcategoría */}
           {hasSubs && sub === null ? (
@@ -88,7 +88,7 @@ export function VideoModal({ open, videos, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
       <div
-        className="relative flex max-h-[90vh] w-[90vw] max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl"
+        className="relative flex max-h-[90vh] w-[90vw] max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl dark:bg-gray-800"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -98,7 +98,7 @@ export function VideoModal({ open, videos, onClose }) {
           <i className="ri-close-line text-2xl" />
         </button>
         <div className="flex-1 overflow-y-auto p-8">
-          <h3 className="mb-4 text-2xl font-bold text-gray-900">Videos</h3>
+          <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">Videos</h3>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {videos.map((v) => (
               <button
@@ -152,7 +152,7 @@ export function EventsGalleryModal({ open, events, onClose, onSelect }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
       <div
-        className="relative flex max-h-[90vh] w-[90vw] max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl"
+        className="relative flex max-h-[90vh] w-[90vw] max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl dark:bg-gray-800"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -162,7 +162,7 @@ export function EventsGalleryModal({ open, events, onClose, onSelect }) {
           <i className="ri-close-line text-2xl" />
         </button>
         <div className="flex-1 overflow-y-auto p-8">
-          <h3 className="mb-4 text-2xl font-bold text-gray-900">Eventos realizados</h3>
+          <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">Eventos realizados</h3>
           {events.length === 0 ? (
             <p className="text-gray-400">Aún no hay imágenes de eventos.</p>
           ) : (

@@ -15,6 +15,7 @@ import ChatWidget from "@/components/site/ChatWidget";
 import AppKedamos from "@/components/AppKedamos";
 import AppKedamosPromo from "../components/AppKedamosPromo";
 import HomeExtras from "../components/HomeExtras";
+import Reveal from "@/components/site/Reveal";
 import DestacadosCarousel from "../components/DestacadosCarousel";
 import GaleriaMultimedia from "../components/GaleriaMultimedia";
 import MapaInteractivo from "../components/MapaInteractivo";
@@ -85,15 +86,15 @@ export default function WebHome() {
       </section>
 
       {/* CONTENIDO con degradado original */}
-      <main className="bg-gradient-to-b from-white to-gray-500">
-        <AppKedamosPromo eventsCount={eventsCount} />
-        <HomeExtras facts={facts} />
-        <DestacadosCarousel places={places} onImage={setLightbox} />
-        <GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} />
-        <MapaInteractivo places={places} />
-        <InformacionVilla info={info} />
-        <Servicios />
-        <ActividadesGrid activities={activities} festivities={festivities} />
+      <main className="bg-gradient-to-b from-white to-gray-500 dark:from-gray-900 dark:to-gray-950">
+        <Reveal><AppKedamosPromo eventsCount={eventsCount} /></Reveal>
+        <Reveal><HomeExtras facts={facts} /></Reveal>
+        <Reveal><DestacadosCarousel places={places} onImage={setLightbox} /></Reveal>
+        <Reveal><GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} /></Reveal>
+        <Reveal><MapaInteractivo places={places} /></Reveal>
+        <Reveal><InformacionVilla info={info} /></Reveal>
+        <Reveal><Servicios /></Reveal>
+        <Reveal><ActividadesGrid activities={activities} festivities={festivities} /></Reveal>
       </main>
 
       <ChatWidget />
