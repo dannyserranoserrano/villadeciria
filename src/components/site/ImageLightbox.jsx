@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { reportContent } from "@/lib/siteApi";
 
 /**
  * Visor de imágenes a pantalla completa con navegación (flechas + teclado)
@@ -7,6 +8,7 @@ import { useEffect, useState } from "react";
 export default function ImageLightbox({ src, alt, title, images, index = 0, onClose }) {
   const list = Array.isArray(images) && images.length ? images : src ? [src] : [];
   const [i, setI] = useState(index);
+  const [reported, setReported] = useState(false);
 
   useEffect(() => {
     setI(index || 0);
@@ -29,6 +31,18 @@ export default function ImageLightbox({ src, alt, title, images, index = 0, onCl
   const current = list[i] ?? src;
   const go = (d) => setI((p) => (p + d + list.length) % list.length);
 
+  const handleReport = async (e) => {
+    e.stopPropagation();
+    const reason = window.prompt("¿Por qué reportas esta imagen? (contenido inapropiado, etc.)");
+    if (!reason) return;
+    try {
+      await reportContent({ image: current, reason });
+      setReported(true);
+    } catch {
+      alert("No se pudo enviar el reporte.");
+    }
+  };
+
   return (
     <div data-testid="lightbox" className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/80 p-4" onClick={onClose}>
       <button
@@ -37,6 +51,14 @@ export default function ImageLightbox({ src, alt, title, images, index = 0, onCl
         aria-label="Cerrar"
       >
         <i className="ri-close-line text-2xl" />
+      </button>
+
+      <button
+        data-testid="lightbox-report"
+        onClick={handleReport}
+        className="absolute bottom-4 left-4 inline-flex items-center gap-1 rounded-full bg-black/50 px-3 py-1 text-sm text-white hover:bg-black/70"
+      >
+        <i className="ri-flag-line" /> {reported ? "Reportado" : "Reportar"}
       </button>
 
       {title && (

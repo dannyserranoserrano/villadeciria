@@ -203,3 +203,34 @@ export async function deleteCommunityLink(id) {
   if (error) throw error;
 }
 
+// Moderación: reportes
+export async function reportContent({ image, reason, kind, content_id }) {
+  const { error } = await client().from("content_reports").insert({ image, reason, kind, content_id });
+  if (error) throw error;
+}
+
+export async function getReports() {
+  const { data, error } = await client()
+    .from("content_reports")
+    .select("*")
+    .eq("resolved", false)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function resolveReport(id) {
+  const { error } = await client().from("content_reports").update({ resolved: true }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteReport(id) {
+  const { error } = await client().from("content_reports").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteImagesByUrl(image) {
+  await client().from("site_gallery").delete().eq("image", image);
+  await client().from("event_images").delete().eq("image", image);
+}
+

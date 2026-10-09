@@ -29,6 +29,7 @@ import AdminGallery from "@/apps/kedamos/pages/AdminGallery";
 import AdminNotices from "@/apps/kedamos/pages/AdminNotices";
 import AdminCommunity from "@/apps/kedamos/pages/AdminCommunity";
 import AdminDashboard from "@/apps/kedamos/pages/AdminDashboard";
+import AdminReports from "@/apps/kedamos/pages/AdminReports";
 
 function NotFound() {
   return (
@@ -92,6 +93,7 @@ export default function App() {
               <Route path="admin/galeria" element={<AdminGallery />} />
               <Route path="admin/avisos" element={<AdminNotices />} />
               <Route path="admin/comunidad" element={<AdminCommunity />} />
+              <Route path="admin/reportes" element={<AdminReports />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

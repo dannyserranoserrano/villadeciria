@@ -19,6 +19,7 @@ export default function EventDetail() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [lightbox, setLightbox] = useState(null);
+  const [consent, setConsent] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -181,14 +182,20 @@ export default function EventDetail() {
       <div className="card mt-6 p-6">
         <h2 className="mb-3 text-xl">Imágenes del evento ({images.length})</h2>
         {canManage && (
-          <div className="mb-4">
+          <div className="mb-4 space-y-2">
+            <label className="flex items-start gap-2 text-sm text-gray-700">
+              <input type="checkbox" className="mt-1 h-4 w-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <span>
+                Confirmo que tengo permiso de los padres/tutores si aparecen menores de edad en las imágenes que subo.
+              </span>
+            </label>
             <input
               type="file"
               accept="image/*"
               multiple
               className="input"
               onChange={handleUploadImages}
-              disabled={uploading}
+              disabled={uploading || !consent}
             />
             {uploading && <p className="mt-1 text-sm text-gray-500">Subiendo y convirtiendo a WebP…</p>}
           </div>

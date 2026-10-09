@@ -6,6 +6,7 @@ const ITEMS = [
   { to: "/admin/galeria", icon: "ri-image-line", title: "Galería", text: "Categorías, imágenes y vídeos" },
   { to: "/admin/avisos", icon: "ri-mail-send-line", title: "Avisos", text: "Enviar correos informativos" },
   { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad", text: "Grupos y enlaces" },
+  { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas por revisar" },
 ];
 
 export default function AdminDashboard() {
