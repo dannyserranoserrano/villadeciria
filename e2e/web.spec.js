@@ -33,7 +33,7 @@ test.describe("Web de Villa de Ciria", () => {
   test("actividades muestra categorías y filtros", async ({ page }) => {
     await page.goto("/actividades");
     await expect(page.getByRole("heading", { name: "Actividades" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "senderismo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /senderismo/i })).toBeVisible();
   });
 
   test("mapa carga un iframe de Google Maps", async ({ page }) => {
