@@ -1,0 +1,49 @@
+import { useState } from "react";
+import Modal from "@/components/site/Modal";
+
+const ICONS = {
+  historia: "ri-history-line",
+  arquitectura: "ri-building-4-line",
+  gastronomia: "ri-goblet-line",
+};
+
+export default function InformacionVilla({ info }) {
+  const [selected, setSelected] = useState(null);
+  const sections = ["historia", "arquitectura", "gastronomia"]
+    .map((k) => (info || []).find((s) => s.key === k) || { key: k, title: k })
+    .filter(Boolean);
+
+  return (
+    <section id="informacion" className="py-20">
+      <div className="container mx-auto px-4">
+        <h2 className="mb-16 text-center text-4xl font-bold">Información de la Villa</h2>
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+          {sections.map((s) => (
+            <div key={s.key} className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-xl">
+              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                <i className={`${ICONS[s.key] || "ri-information-line"} ri-2x text-primary`} />
+              </div>
+              <h3 className="mb-4 text-center text-xl font-bold">{s.title}</h3>
+              <p className="mb-6 line-clamp-3 text-gray-700">{s.description}</p>
+              <div className="text-center">
+                <button
+                  onClick={() => setSelected(s)}
+                  className="mx-auto flex items-center justify-center whitespace-nowrap font-medium text-primary hover:text-blue-700"
+                >
+                  Leer más
+                  <span className="ml-1 flex h-5 w-5 items-center justify-center">
+                    <i className="ri-arrow-right-line" />
+                  </span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <Modal open={!!selected} title={selected?.title} image={selected?.image} onClose={() => setSelected(null)}>
+        <p className="whitespace-pre-line">{selected?.description}</p>
+      </Modal>
+    </section>
+  );
+}

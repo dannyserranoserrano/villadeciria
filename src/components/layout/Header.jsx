@@ -1,20 +1,18 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 
-const navLink = ({ isActive }) =>
-  `px-3 py-2 text-sm font-medium transition-colors ${
-    isActive ? "text-primary-light" : "text-white/90 hover:text-primary-light"
-  }`;
-
 const WEB_NAV = [
-  { to: "/", label: "Inicio", end: true },
-  { to: "/galeria", label: "Galería" },
-  { to: "/mapa", label: "Mapa" },
-  { to: "/informacion", label: "Información" },
-  { to: "/servicios", label: "Servicios" },
-  { to: "/actividades", label: "Actividades" },
+  { to: "/", label: "Inicio" },
+  { to: "/#destacados", label: "Destacados" },
+  { to: "/#galeria", label: "Galería" },
+  { to: "/#mapa", label: "Mapa" },
+  { to: "/#informacion", label: "Información" },
+  { to: "/#servicios", label: "Servicios" },
+  { to: "/#actividades", label: "Actividades" },
 ];
+
+const linkCls = "px-3 py-2 text-sm font-medium text-white/90 transition-colors hover:text-primary-light";
 
 export default function Header() {
   const { user, profile, isAdmin, signOut } = useAuth();
@@ -35,15 +33,15 @@ export default function Header() {
           <span className="font-pacifico text-3xl">Villa de Ciria</span>
         </Link>
 
-        <nav className="hidden items-center space-x-2 lg:flex">
+        <nav className="hidden items-center space-x-1 lg:flex">
           {WEB_NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={navLink}>
+            <Link key={n.to} to={n.to} className={linkCls}>
               {n.label}
-            </NavLink>
+            </Link>
           ))}
-          <NavLink to="/eventos" className={navLink}>
+          <Link to="/eventos" className={linkCls}>
             Kedamos
-          </NavLink>
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
@@ -75,11 +73,7 @@ export default function Header() {
           )}
         </div>
 
-        <button
-          className="text-2xl text-white lg:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Menú"
-        >
+        <button className="text-2xl text-white lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menú">
           <i className={open ? "ri-close-line" : "ri-menu-line"} />
         </button>
       </div>
@@ -88,11 +82,11 @@ export default function Header() {
         <div className="bg-gray-900/95 backdrop-blur lg:hidden">
           <nav className="flex flex-col px-6 py-2">
             {WEB_NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.end} className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
+              <Link key={n.to} to={n.to} className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
                 {n.label}
-              </NavLink>
+              </Link>
             ))}
-            <NavLink to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>Kedamos</NavLink>
+            <Link to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>Kedamos</Link>
 
             <div className="pt-3">
               {user ? (

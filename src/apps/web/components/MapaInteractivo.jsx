@@ -1,0 +1,91 @@
+import { useState } from "react";
+import Modal from "@/components/site/Modal";
+
+const MAP_DEFAULT =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3000.0!2d-2.0000!3d41.5800!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd441f0000000000%3A0x0!2sCiria%2C%20Soria!5e0!3m2!1ses!2ses!4v1678901234567!5m2!1ses!2ses";
+const MAP_360 =
+  "https://www.google.com/maps/embed?pb=!4v1749812740793!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDAyLXIyRlE.!2m2!1d41.61888117397476!2d-1.965886231627183!3f304.0992493883874!4f-24.811994254561228!5f0.4000000000000002";
+
+export default function MapaInteractivo({ places }) {
+  const points = (places || []).filter((p) => p.coords);
+  const [src, setSrc] = useState(MAP_DEFAULT);
+  const [view360, setView360] = useState(false);
+  const [selected, setSelected] = useState(null);
+
+  const selectPoint = (p) => {
+    const [lat, lng] = p.coords.split(",");
+    setSrc(`https://www.google.com/maps?q=${lat},${lng}&hl=es&z=17&output=embed`);
+    setSelected(p);
+  };
+
+  const toggle360 = () => {
+    if (!view360) {
+      setSrc(MAP_360);
+      setView360(true);
+    } else {
+      setSrc(MAP_DEFAULT);
+      setView360(false);
+    }
+  };
+
+  return (
+    <section id="mapa" className="py-20">
+      <div className="container mx-auto px-4">
+        <h2 className="mb-16 text-center text-4xl font-bold">Mapa Interactivo</h2>
+        <div className="flex min-h-[500px] flex-col overflow-hidden rounded-lg bg-white shadow-xl md:flex-row">
+          {!view360 && (
+            <div
+              className="flex h-[500px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 md:w-1/5"
+              id="interestColumn"
+            >
+              <h3 className="mb-2 text-center text-base font-bold">Puntos de Interés</h3>
+              <ul className="grid grid-cols-2 gap-1 md:block">
+                {points.map((p) => (
+                  <li
+                    key={p.id}
+                    onClick={() => selectPoint(p)}
+                    className="flex cursor-pointer items-center gap-1 rounded bg-white px-1 py-1 text-xs shadow-sm transition-colors hover:bg-primary hover:text-white md:px-2 md:py-2 md:text-sm"
+                  >
+                    <i className={`${p.icon || "ri-map-pin-line"} mr-1 text-base md:text-lg`} />
+                    <span>{p.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="flex h-[500px] items-center justify-center transition-all duration-300 md:w-4/5">
+            <iframe
+              id="mapIframe"
+              src={src}
+              title="Mapa de Ciria"
+              className="h-full w-full rounded-lg shadow-lg"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </div>
+
+        <div className="mb-2 mt-8 flex justify-center">
+          <button
+            onClick={toggle360}
+            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-8 py-4 font-semibold text-primary shadow-lg transition-colors hover:bg-blue-600 hover:text-white"
+          >
+            <i className="ri-vip-crown-line text-xl" />
+            <span>{view360 ? "Volver al mapa" : "Explora Ciria en 360°"}</span>
+          </button>
+        </div>
+      </div>
+
+      <Modal open={!!selected} title={selected?.name} image={selected?.image} onClose={() => setSelected(null)}>
+        <p>{selected?.description}</p>
+        {selected?.service_contact && (
+          <p className="text-sm text-gray-500">
+            <i className="ri-phone-line" /> {selected.service_contact}
+          </p>
+        )}
+      </Modal>
+    </section>
+  );
+}

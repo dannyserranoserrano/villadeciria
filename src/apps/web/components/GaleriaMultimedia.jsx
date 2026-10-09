@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { GALLERY_CARDS, VIDEO_CARD } from "../config";
+import { GalleryModal, VideoModal } from "./GalleryModals";
+import ImageLightbox from "@/components/site/ImageLightbox";
+
+function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
+  return (
+    <div className="gallery-item group relative h-80 overflow-hidden rounded-lg shadow-md">
+      <img
+        src={image}
+        alt={title}
+        loading="lazy"
+        className={`h-full w-full object-cover ${objectTop ? "object-top" : "object-center"}`}
+      />
+      <div className="gallery-overlay absolute inset-0 flex flex-col items-center justify-center p-6 opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100">
+        {isVideo && <i className="ri-play-circle-fill mb-2 text-5xl text-white drop-shadow-lg" />}
+        <h3 className="mb-2 text-xl font-bold text-white">{title}</h3>
+        <p className="mb-4 text-center text-white">{text}</p>
+        <button
+          onClick={onOpen}
+          className="whitespace-nowrap rounded-xl bg-white/20 px-4 py-2 text-white backdrop-blur-sm transition-colors hover:bg-white/30"
+        >
+          Ver más
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function GaleriaMultimedia({ gallery, videos }) {
+  const [modal, setModal] = useState(null); // { type:'gallery', key } | { type:'video' }
+  const [lightbox, setLightbox] = useState(null);
+
+  const openGallery = (key) => setModal({ type: "gallery", key });
+
+  return (
+    <section id="galeria" className="py-20">
+      <div className="container mx-auto px-4">
+        <h2 className="mb-16 text-center text-4xl font-bold">Galería Multimedia</h2>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {GALLERY_CARDS.map((c) => (
+            <CategoryCard
+              key={c.key}
+              title={c.title}
+              text={c.text}
+              image={c.image}
+              objectTop={c.objectTop}
+              onOpen={() => openGallery(c.key)}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <CategoryCard
+            title={VIDEO_CARD.title}
+            text={VIDEO_CARD.text}
+            image={VIDEO_CARD.image}
+            isVideo
+            onOpen={() => setModal({ type: "video" })}
+          />
+        </div>
+      </div>
+
+      <GalleryModal
+        open={modal?.type === "gallery"}
+        title={GALLERY_CARDS.find((c) => c.key === modal?.key)?.title || "Galería"}
+        images={(gallery || []).filter((g) => g.category === modal?.key).map((g) => g.image)}
+        onClose={() => setModal(null)}
+        onImage={(img) => setLightbox(img)}
+      />
+      <VideoModal open={modal?.type === "video"} videos={videos || []} onClose={() => setModal(null)} />
+
+      <ImageLightbox src={lightbox?.src} alt={lightbox?.alt} onClose={() => setLightbox(null)} />
+    </section>
+  );
+}

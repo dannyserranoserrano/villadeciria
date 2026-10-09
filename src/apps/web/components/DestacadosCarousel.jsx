@@ -1,0 +1,73 @@
+import { useEffect, useState } from "react";
+
+export default function DestacadosCarousel({ places, onImage }) {
+  const slides = (places || []).filter((p) => p.image && p.featured);
+  const [index, setIndex] = useState(0);
+  const total = slides.length;
+
+  useEffect(() => {
+    if (total <= 1) return;
+    const id = setInterval(() => setIndex((i) => (i + 1) % total), 7000);
+    return () => clearInterval(id);
+  }, [total]);
+
+  if (total === 0) return null;
+
+  const go = (i) => setIndex(((i % total) + total) % total);
+
+  return (
+    <section id="destacados" className="py-20">
+      <div className="container mx-auto px-4">
+        <h2 className="mb-16 text-center text-4xl font-bold">Lugares Destacados</h2>
+        <div className="relative overflow-hidden rounded-lg shadow-xl">
+          <button
+            className="absolute left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-2xl text-white backdrop-blur-sm hover:bg-white/30"
+            onClick={() => go(index - 1)}
+            aria-label="Anterior"
+          >
+            ‹
+          </button>
+          <button
+            className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-2xl text-white backdrop-blur-sm hover:bg-white/30"
+            onClick={() => go(index + 1)}
+            aria-label="Siguiente"
+          >
+            ›
+          </button>
+
+          <div
+            className="flex transition-transform duration-500"
+            style={{ transform: `translateX(-${index * 100}%)` }}
+          >
+            {slides.map((p) => (
+              <div
+                key={p.id}
+                className="min-w-full flex-shrink-0 cursor-pointer"
+                onClick={() => onImage({ src: p.image, alt: p.name, title: p.name, desc: p.description })}
+              >
+                <div className="relative h-[500px]">
+                  <img src={p.image} alt={p.name} className="h-full w-full object-cover object-bottom" />
+                  <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 to-transparent p-10">
+                    <h3 className="mb-2 text-3xl font-bold text-white">{p.name}</h3>
+                    <p className="mb-4 text-lg text-white">{p.description}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 space-x-2">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => go(i)}
+                aria-label={`Ir al slide ${i + 1}`}
+                className={`h-3 w-3 rounded-full ${i === index ? "bg-white" : "bg-white/50"}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

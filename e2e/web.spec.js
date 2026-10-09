@@ -1,48 +1,57 @@
 import { test, expect } from "@playwright/test";
 import { hasLoadedImage } from "./helpers.js";
 
-test.describe("Web de Villa de Ciria", () => {
-  test("la portada carga con el título y el asistente", async ({ page }) => {
+test.describe("Portada de Villa de Ciria", () => {
+  test("carga el hero y las secciones", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Villa de Ciria" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Villa de Ciria/i })).toBeVisible();
     await expect(page.getByTestId("chat-toggle")).toBeVisible();
-    await expect(page.getByText("Próximos eventos")).toBeVisible();
+    await expect(page.getByText("Lugares Destacados")).toBeVisible();
+    await expect(page.getByText("Galería Multimedia")).toBeVisible();
+    await expect(page.getByText("Mapa Interactivo")).toBeVisible();
+    await expect(page.getByText("Información de la Villa")).toBeVisible();
+    await expect(page.getByText("Actividades y Eventos")).toBeVisible();
   });
 
   test("las imágenes llegan desde Cloudflare R2", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("load");
-    await expect
-      .poll(() => hasLoadedImage(page, "r2.dev"), { timeout: 20000 })
-      .toBe(true);
+    await expect.poll(() => hasLoadedImage(page, "r2.dev"), { timeout: 20000 }).toBe(true);
   });
 
-  test("galería muestra imágenes y vídeos de YouTube", async ({ page }) => {
+  test("lugares destacados es un carrusel con flechas", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Anterior" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Siguiente" })).toBeVisible();
+  });
+
+  test("la galería multimedia muestra las 4 tarjetas", async ({ page }) => {
+    await page.goto("/#galeria");
+    await expect(page.getByRole("heading", { name: "Calles Empinadas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Paisajes Naturales" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Festividades Locales" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Videos" })).toBeVisible();
+  });
+
+  test("el mapa tiene lista de puntos y botón 360", async ({ page }) => {
+    await page.goto("/#mapa");
+    await expect(page.getByText("Puntos de Interés")).toBeVisible();
+    await expect(page.locator('iframe[src*="google"]').first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /360/i })).toBeVisible();
+  });
+
+  test("actividades tiene filtros y tarjetas", async ({ page }) => {
+    await page.goto("/#actividades");
+    await expect(page.getByRole("button", { name: "Todos" })).toBeVisible();
+  });
+});
+
+test.describe("Páginas independientes", () => {
+  test("la página de galería carga", async ({ page }) => {
     await page.goto("/galeria");
     await expect(page.getByRole("heading", { name: "Galería" })).toBeVisible();
-    await expect.poll(() => hasLoadedImage(page, "r2.dev"), { timeout: 20000 }).toBe(true);
-    await expect(page.getByRole("heading", { name: "Vídeos" })).toBeVisible();
-    await expect(page.locator('img[src*="img.youtube.com"]').first()).toBeVisible();
   });
-
-  test("información muestra secciones", async ({ page }) => {
-    await page.goto("/informacion");
-    await expect(page.getByRole("heading", { name: "Información" })).toBeVisible();
-  });
-
-  test("actividades muestra categorías y filtros", async ({ page }) => {
-    await page.goto("/actividades");
-    await expect(page.getByRole("heading", { name: "Actividades" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^senderismo$/i })).toBeVisible();
-  });
-
-  test("mapa carga un iframe de Google Maps", async ({ page }) => {
-    await page.goto("/mapa");
-    await expect(page.getByRole("heading", { name: "Mapa" })).toBeVisible();
-    await expect(page.locator('iframe[src*="google"]').first()).toBeVisible();
-  });
-
-  test("página legal carga", async ({ page }) => {
+  test("la página legal carga", async ({ page }) => {
     await page.goto("/legal/privacidad");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
