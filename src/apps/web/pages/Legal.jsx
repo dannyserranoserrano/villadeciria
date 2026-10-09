@@ -1,0 +1,21 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { getLegal } from "@/lib/siteApi";
+
+export default function Legal() {
+  const { slug } = useParams();
+  const [texts, setTexts] = useState([]);
+
+  useEffect(() => {
+    getLegal().then(setTexts).catch(() => {});
+  }, []);
+
+  const current = texts.find((t) => t.key === slug) || texts[0];
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-12">
+      <h1 className="text-4xl">{current?.title || "Información legal"}</h1>
+      <div className="mt-6 whitespace-pre-line text-gray-700">{current?.description}</div>
+    </div>
+  );
+}

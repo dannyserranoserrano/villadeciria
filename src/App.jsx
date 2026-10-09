@@ -5,7 +5,12 @@ import { AuthProvider } from "@/lib/authContext";
 
 // Web
 import WebHome from "@/apps/web/pages/WebHome";
-import WebSection from "@/apps/web/pages/WebSection";
+import Galeria from "@/apps/web/pages/Galeria";
+import Mapa from "@/apps/web/pages/Mapa";
+import Informacion from "@/apps/web/pages/Informacion";
+import Servicios from "@/apps/web/pages/Servicios";
+import Actividades from "@/apps/web/pages/Actividades";
+import Legal from "@/apps/web/pages/Legal";
 
 // Kedamos
 import Login from "@/apps/kedamos/pages/Login";
@@ -37,12 +42,12 @@ export default function App() {
           <Route element={<Layout />}>
             {/* Web */}
             <Route index element={<WebHome />} />
-            <Route path="galeria" element={<WebSection title="Galería" description="Imágenes del pueblo (Cloudflare R2)." />} />
-            <Route path="mapa" element={<WebSection title="Mapa" description="Puntos de interés y mapa interactivo." />} />
-            <Route path="informacion" element={<WebSection title="Información" description="Historia, arquitectura y gastronomía." />} />
-            <Route path="servicios" element={<WebSection title="Servicios" description="Salud, farmacias y otros servicios." />} />
-            <Route path="actividades" element={<WebSection title="Actividades" description="Rutas y actividades del municipio." />} />
-            <Route path="legal/:slug" element={<WebSection title="Información legal" description="Privacidad, términos y aviso legal." />} />
+            <Route path="galeria" element={<Galeria />} />
+            <Route path="mapa" element={<Mapa />} />
+            <Route path="informacion" element={<Informacion />} />
+            <Route path="servicios" element={<Servicios />} />
+            <Route path="actividades" element={<Actividades />} />
+            <Route path="legal/:slug" element={<Legal />} />
 
             {/* Auth */}
             <Route path="login" element={<Login />} />

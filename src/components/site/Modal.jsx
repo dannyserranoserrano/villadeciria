@@ -1,0 +1,18 @@
+export default function Modal({ open, title, image, onClose, children }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+      <div
+        className="relative max-h-[90vh] w-[90vw] max-w-2xl overflow-y-auto rounded-lg bg-white p-8 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-gray-200 text-gray-700 hover:bg-primary hover:text-white" onClick={onClose}>
+          <i className="ri-close-line text-2xl" />
+        </button>
+        <h3 className="mb-3 font-heading text-2xl text-gray-900">{title}</h3>
+        {image && <img src={image} alt="" className="mb-4 max-h-60 rounded-lg object-cover shadow-md" />}
+        <div className="space-y-3 text-gray-700">{children}</div>
+      </div>
+    </div>
+  );
+}
