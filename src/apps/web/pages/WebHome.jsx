@@ -8,9 +8,11 @@ import {
   getPlaces,
   getVideos,
 } from "@/lib/siteApi";
+import { listEvents } from "@/lib/api";
 import WeatherWidget from "@/components/site/WeatherWidget";
 import ChatWidget from "@/components/site/ChatWidget";
 import AppKedamos from "@/components/AppKedamos";
+import AppKedamosPromo from "../components/AppKedamosPromo";
 import DestacadosCarousel from "../components/DestacadosCarousel";
 import GaleriaMultimedia from "../components/GaleriaMultimedia";
 import MapaInteractivo from "../components/MapaInteractivo";
@@ -26,6 +28,7 @@ export default function WebHome() {
   const [info, setInfo] = useState([]);
   const [activities, setActivities] = useState([]);
   const [festivities, setFestivities] = useState([]);
+  const [eventsCount, setEventsCount] = useState(0);
   const [lightbox, setLightbox] = useState(null);
 
   useEffect(() => {
@@ -35,6 +38,9 @@ export default function WebHome() {
     getInfo().then(setInfo).catch(() => {});
     getActivities().then(setActivities).catch(() => {});
     getFestivities().then(setFestivities).catch(() => {});
+    listEvents({ onlyUpcoming: true })
+      .then((e) => setEventsCount(e.length))
+      .catch(() => {});
   }, []);
 
   const scrollToDestacados = () =>
@@ -58,9 +64,12 @@ export default function WebHome() {
           >
             Explorar Ahora
           </button>
-          <div className="mt-10">
-            <Link to="/eventos" className="font-medium text-white/90 hover:text-white">
-              Ir a <AppKedamos /> · eventos y quedadas →
+          <div className="mt-8">
+            <Link
+              to="/eventos"
+              className="inline-flex items-center gap-2 rounded-button bg-white/15 px-6 py-3 text-lg font-semibold text-white backdrop-blur transition-colors hover:bg-white/25"
+            >
+              Ir a <AppKedamos /> <i className="ri-arrow-right-line" />
             </Link>
           </div>
         </div>
@@ -68,6 +77,7 @@ export default function WebHome() {
 
       {/* CONTENIDO con degradado original */}
       <main className="bg-gradient-to-b from-white to-gray-500">
+        <AppKedamosPromo eventsCount={eventsCount} />
         <DestacadosCarousel places={places} onImage={setLightbox} />
         <GaleriaMultimedia gallery={gallery} videos={videos} />
         <MapaInteractivo places={places} />

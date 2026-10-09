@@ -40,7 +40,10 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
-          <Link to="/eventos" className={linkCls}>
+          <Link
+            to="/eventos"
+            className="ml-2 inline-flex items-center rounded-full border border-primary-light/50 bg-primary/20 px-4 py-1 backdrop-blur transition-colors hover:bg-primary/30"
+          >
             <AppKedamos />
           </Link>
         </nav>
