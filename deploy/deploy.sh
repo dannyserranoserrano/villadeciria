@@ -40,13 +40,13 @@ sudo apachectl configtest
 sudo systemctl reload apache2
 
 echo "==> Certificado TLS"
-if [ ! -d "/etc/letsencrypt/live/$DOMAIN" ]; then
+if ! sudo test -d "/etc/letsencrypt/live/$DOMAIN"; then
   sudo certbot --apache -d "$DOMAIN" --non-interactive --agree-tos --redirect || {
     echo "Certbot automático falló. Ejecuta: sudo certbot --apache -d $DOMAIN"; }
 fi
 
 echo "==> Vhost HTTPS"
-if [ -d "/etc/letsencrypt/live/$DOMAIN" ]; then
+if sudo test -d "/etc/letsencrypt/live/$DOMAIN"; then
   sudo cp "$REPO/deploy/nueva-le-ssl.conf" /etc/apache2/sites-available/nueva-le-ssl.conf
   sudo a2ensite nueva-le-ssl >/dev/null
   sudo apachectl configtest
