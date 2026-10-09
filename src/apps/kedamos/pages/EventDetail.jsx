@@ -75,7 +75,9 @@ export default function EventDetail() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <Link to="/eventos" className="text-sm text-primary hover:underline">← Volver a eventos</Link>
+      <Link to="/eventos" className="btn btn-outline">
+        <i className="ri-arrow-left-line" /> Volver a eventos
+      </Link>
 
       <div className="card mt-4 p-6">
         <p className="text-xs font-medium uppercase tracking-wide text-primary">
