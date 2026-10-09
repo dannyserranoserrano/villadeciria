@@ -1,0 +1,114 @@
+import { useEffect, useState } from "react";
+import { updateProfile } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
+
+export default function Profile() {
+  const { user, profile, refreshProfile, updatePassword } = useAuth();
+  const [form, setForm] = useState({ name: "", surname: "", city: "" });
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [pw, setPw] = useState({ current: "", password: "", confirm: "" });
+  const [pwMsg, setPwMsg] = useState("");
+  const [pwErr, setPwErr] = useState("");
+
+  useEffect(() => {
+    if (profile) {
+      setForm({
+        name: profile.name ?? "",
+        surname: profile.surname ?? "",
+        city: profile.city ?? "",
+      });
+    }
+  }, [profile]);
+
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setMessage("");
+    setError("");
+    try {
+      await updateProfile(user.id, form);
+      await refreshProfile();
+      setMessage("Datos actualizados.");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const onChangePassword = async (e) => {
+    e.preventDefault();
+    setPwMsg("");
+    setPwErr("");
+    if (!pw.current) return setPwErr("Introduce tu contraseña actual.");
+    if (pw.password.length < 6) return setPwErr("La nueva contraseña debe tener al menos 6 caracteres.");
+    if (pw.password !== pw.confirm) return setPwErr("Las contraseñas nuevas no coinciden.");
+    try {
+      // La contraseña actual se envía en la propia llamada (Supabase la exige).
+      await updatePassword(pw.current, pw.password);
+      setPw({ current: "", password: "", confirm: "" });
+      setPwMsg("Contraseña cambiada.");
+    } catch (err) {
+      const msg = /current password/i.test(err.message || "")
+        ? "La contraseña actual no es correcta."
+        : err.message;
+      setPwErr(msg);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-xl px-4 py-10">
+      <h1 className="mb-6 text-3xl">Mi perfil</h1>
+      <form onSubmit={onSubmit} className="card space-y-4 p-6">
+        <div>
+          <label className="label">Email</label>
+          <input className="input bg-gray-100" value={user?.email ?? ""} disabled />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="name">Nombre</label>
+            <input id="name" name="name" className="input" value={form.name} onChange={onChange} />
+          </div>
+          <div>
+            <label className="label" htmlFor="surname">Apellido</label>
+            <input id="surname" name="surname" className="input" value={form.surname} onChange={onChange} />
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="city">Ciudad</label>
+          <input id="city" name="city" className="input" value={form.city} onChange={onChange} />
+        </div>
+        <p className="text-sm text-gray-500">
+          Rol: {profile?.role === 1 ? "Administrador" : "Usuario"}
+        </p>
+        {message && <p className="text-sm text-emerald-600">{message}</p>}
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button type="submit" className="btn btn-primary">Guardar</button>
+      </form>
+
+      <form onSubmit={onChangePassword} className="card mt-6 space-y-4 p-6">
+        <h2 className="text-xl">Cambiar contraseña</h2>
+        <div>
+          <label className="label" htmlFor="current">Contraseña actual</label>
+          <input id="current" name="current" type="password" className="input"
+            value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="password">Nueva contraseña</label>
+            <input id="password" name="password" type="password" className="input"
+              value={pw.password} onChange={(e) => setPw({ ...pw, password: e.target.value })} />
+          </div>
+          <div>
+            <label className="label" htmlFor="confirm">Repetir</label>
+            <input id="confirm" name="confirm" type="password" className="input"
+              value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
+          </div>
+        </div>
+        {pwMsg && <p className="text-sm text-emerald-600">{pwMsg}</p>}
+        {pwErr && <p className="text-sm text-red-600">{pwErr}</p>}
+        <button type="submit" className="btn btn-outline">Cambiar contraseña</button>
+      </form>
+    </div>
+  );
+}

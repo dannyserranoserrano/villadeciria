@@ -1,0 +1,140 @@
+import { supabase } from "./supabase";
+
+function client() {
+  if (!supabase) throw new Error("Supabase no configurado. Revisa el .env");
+  return supabase;
+}
+
+// ---------- Actividades ----------
+export async function listActivities() {
+  const { data, error } = await client()
+    .from("activities")
+    .select("*")
+    .order("name", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createActivity({ name, pay }) {
+  const { data, error } = await client()
+    .from("activities")
+    .insert({ name, pay })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateActivity(id, { name, pay }) {
+  const { error } = await client().from("activities").update({ name, pay }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteActivity(id) {
+  const { error } = await client().from("activities").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ---------- Eventos ----------
+const EVENT_SELECT = "*, activities(id, name, pay)";
+
+export async function listEvents({ onlyUpcoming = false } = {}) {
+  let query = client().from("events").select(EVENT_SELECT).order("date_activity", { ascending: true });
+  if (onlyUpcoming) query = query.gte("date_activity", new Date().toISOString());
+  const { data, error } = await query;
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getEvent(id) {
+  const { data, error } = await client()
+    .from("events")
+    .select(EVENT_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function createEvent({ activityId, name, description, price, dateActivity, userId }) {
+  const { data, error } = await client()
+    .from("events")
+    .insert({
+      activity_id: activityId,
+      name,
+      description,
+      price,
+      date_activity: dateActivity,
+      user_create_id: userId,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+
+  // El creador queda inscrito automáticamente.
+  const { error: reserveError } = await client()
+    .from("reserves")
+    .insert({ event_id: data.id, user_id: userId });
+  // 23505 = unique_violation (ya inscrito): no es un error real
+  if (reserveError && reserveError.code !== "23505") throw reserveError;
+
+  return data;
+}
+
+export async function updateEvent(id, { activity_id, name, description, price, date_activity }) {
+  const { error } = await client()
+    .from("events")
+    .update({ activity_id, name, description, price, date_activity })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteEvent(id) {
+  const { error } = await client().from("events").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ---------- Reservas ----------
+export async function listReservesForEvent(eventId) {
+  const { data, error } = await client()
+    .from("reserves")
+    .select("id, event_id, user_id, created_at, profiles(name, surname)")
+    .eq("event_id", eventId);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function listMyReserves(userId) {
+  const { data, error } = await client()
+    .from("reserves")
+    .select("id, event_id, created_at, events(id, name, date_activity, price)")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createReserve(eventId, userId) {
+  const { error } = await client().from("reserves").insert({ event_id: eventId, user_id: userId });
+  if (error) throw error;
+}
+
+export async function deleteReserve(reserveId) {
+  const { error } = await client().from("reserves").delete().eq("id", reserveId);
+  if (error) throw error;
+}
+
+// ---------- Perfiles (admin) ----------
+export async function listProfiles() {
+  const { data, error } = await client()
+    .from("profiles")
+    .select("id, name, surname, city, role, created_at")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function updateProfile(id, fields) {
+  const { error } = await client().from("profiles").update(fields).eq("id", id);
+  if (error) throw error;
+}

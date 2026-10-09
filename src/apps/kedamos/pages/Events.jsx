@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { listEvents } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
+import { formatDate, formatPrice } from "@/lib/format";
+
+export default function Events() {
+  const { user } = useAuth();
+  const [events, setEvents] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    listEvents()
+      .then(setEvents)
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const now = new Date();
+  const upcoming = events.filter((e) => new Date(e.date_activity) >= now);
+  const past = events.filter((e) => new Date(e.date_activity) < now).reverse();
+
+  const renderList = (list) => (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {list.map((ev) => (
+        <Link key={ev.id} to={`/eventos/${ev.id}`} className="card p-5 transition-shadow hover:shadow-lg">
+          <p className="text-xs font-medium uppercase tracking-wide text-primary">
+            {ev.activities?.name ?? "Actividad"}
+          </p>
+          <h3 className="mt-1 text-lg">{ev.name}</h3>
+          <p className="mt-2 text-sm text-gray-500">{formatDate(ev.date_activity)}</p>
+          <p className="mt-2 font-semibold text-gray-800">{formatPrice(ev.price)}</p>
+        </Link>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-3xl">Eventos</h1>
+        {user && (
+          <Link to="/eventos/nuevo" className="btn btn-primary">
+            + Nuevo evento
+          </Link>
+        )}
+      </div>
+
+      {loading && <p className="text-gray-400">Cargando eventos…</p>}
+      {error && <p className="text-red-600">{error}</p>}
+
+      {!loading && !error && (
+        <>
+          <h2 className="mb-3 text-xl">Próximos</h2>
+          {upcoming.length ? renderList(upcoming) : <p className="text-gray-400">No hay eventos próximos.</p>}
+
+          {past.length > 0 && (
+            <>
+              <h2 className="mb-3 mt-10 text-xl text-gray-400">Eventos pasados</h2>
+              <div className="opacity-70">{renderList(past)}</div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

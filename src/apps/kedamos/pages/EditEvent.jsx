@@ -1,0 +1,48 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import EventForm from "@/components/EventForm";
+import { getEvent, updateEvent } from "@/lib/api";
+
+export default function EditEvent() {
+  const { eventId } = useParams();
+  const navigate = useNavigate();
+  const [event, setEvent] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getEvent(eventId)
+      .then(setEvent)
+      .catch((e) => setError(e.message));
+  }, [eventId]);
+
+  const handleSubmit = async (form) => {
+    await updateEvent(eventId, {
+      activity_id: form.activity_id,
+      name: form.name,
+      description: form.description,
+      price: form.price,
+      date_activity: form.date_activity,
+    });
+    navigate(`/eventos/${eventId}`);
+  };
+
+  if (error) return <p className="mx-auto max-w-2xl px-4 py-16 text-red-600">{error}</p>;
+  if (!event) return <p className="mx-auto max-w-2xl px-4 py-16 text-gray-400">Cargando…</p>;
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-10">
+      <h1 className="mb-6 text-3xl">Modificar evento</h1>
+      <EventForm
+        initial={{
+          activity_id: event.activity_id ?? "",
+          name: event.name ?? "",
+          description: event.description ?? "",
+          price: event.price ?? "",
+          date_activity: event.date_activity ?? "",
+        }}
+        onSubmit={handleSubmit}
+        submitLabel="Guardar cambios"
+      />
+    </div>
+  );
+}

@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/lib/authContext";
+
+export default function Register() {
+  const { user, signUp, isConfigured } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ name: "", surname: "", city: "", email: "", password: "" });
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (user) navigate("/", { replace: true });
+  }, [user, navigate]);
+
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const data = await signUp(form);
+      // Si Supabase exige confirmar el correo, no habrá sesión todavía.
+      if (data?.session) {
+        navigate("/", { replace: true });
+      } else {
+        setDone(true);
+      }
+    } catch (err) {
+      setError(err.message || "No se pudo completar el registro");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (done) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16 text-center">
+        <h1 className="mb-3 text-3xl">¡Casi listo!</h1>
+        <p className="text-gray-600">
+          Te hemos enviado un correo para confirmar tu cuenta. Confírmalo y luego inicia sesión.
+        </p>
+        <Link to="/login" className="btn btn-primary mt-6">
+          Ir a entrar
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-md px-4 py-12">
+      <h1 className="mb-6 text-center text-3xl">Crear cuenta</h1>
+      {!isConfigured && (
+        <p className="mb-4 rounded-button bg-amber-50 p-3 text-sm text-amber-700">
+          Supabase no está configurado. Rellena <code>.env</code>.
+        </p>
+      )}
+      <form onSubmit={onSubmit} className="card space-y-4 p-6">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="name">Nombre</label>
+            <input id="name" name="name" required className="input" value={form.name} onChange={onChange} />
+          </div>
+          <div>
+            <label className="label" htmlFor="surname">Apellido</label>
+            <input id="surname" name="surname" required className="input" value={form.surname} onChange={onChange} />
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="city">Ciudad</label>
+          <input id="city" name="city" required className="input" value={form.city} onChange={onChange} />
+        </div>
+        <div>
+          <label className="label" htmlFor="email">Email</label>
+          <input id="email" name="email" type="email" required className="input" value={form.email} onChange={onChange} />
+        </div>
+        <div>
+          <label className="label" htmlFor="password">Contraseña</label>
+          <input id="password" name="password" type="password" minLength={6} required className="input" value={form.password} onChange={onChange} />
+        </div>
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+          {loading ? "Creando…" : "Registrarme"}
+        </button>
+        <p className="text-center text-sm text-gray-500">
+          ¿Ya tienes cuenta?{" "}
+          <Link to="/login" className="text-primary hover:underline">
+            Entra
+          </Link>
+        </p>
+      </form>
+    </div>
+  );
+}

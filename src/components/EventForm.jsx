@@ -1,0 +1,110 @@
+import { useEffect, useMemo, useState } from "react";
+import { listActivities } from "@/lib/api";
+
+const empty = {
+  activity_id: "",
+  name: "",
+  description: "",
+  price: "",
+  date_activity: "",
+};
+
+export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }) {
+  const [form, setForm] = useState({ ...empty, ...initial });
+  const [activities, setActivities] = useState([]);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    listActivities()
+      .then(setActivities)
+      .catch((e) => setError(e.message));
+  }, []);
+
+  const selected = useMemo(
+    () => activities.find((a) => String(a.id) === String(form.activity_id)),
+    [activities, form.activity_id],
+  );
+  const isFree = selected?.pay === "Gratis";
+
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    if (name === "activity_id") {
+      const act = activities.find((a) => String(a.id) === String(value));
+      setForm((f) => ({ ...f, activity_id: value, price: act?.pay === "Gratis" ? "0" : "" }));
+      return;
+    }
+    setForm((f) => ({ ...f, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSaving(true);
+    try {
+      await onSubmit(form);
+    } catch (err) {
+      setError(err.message || "No se pudo guardar el evento");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // datetime-local necesita el formato YYYY-MM-DDTHH:mm
+  const dateValue = form.date_activity ? String(form.date_activity).slice(0, 16) : "";
+
+  return (
+    <form onSubmit={handleSubmit} className="card space-y-4 p-6">
+      <div>
+        <label className="label" htmlFor="name">Nombre del evento</label>
+        <input id="name" name="name" required className="input" value={form.name} onChange={onChange} />
+      </div>
+      <div>
+        <label className="label" htmlFor="description">Descripción</label>
+        <textarea id="description" name="description" required rows={3} className="input" value={form.description} onChange={onChange} />
+      </div>
+      <div>
+        <label className="label" htmlFor="activity_id">Tipo de actividad</label>
+        <select id="activity_id" name="activity_id" required className="input" value={form.activity_id} onChange={onChange}>
+          <option value="">Selecciona…</option>
+          {activities.map((a) => (
+            <option key={a.id} value={a.id}>{a.name} ({a.pay})</option>
+          ))}
+        </select>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label" htmlFor="price">Precio (€)</label>
+          <input
+            id="price"
+            name="price"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            disabled={isFree}
+            className="input disabled:bg-gray-100"
+            value={isFree ? "0" : form.price}
+            onChange={onChange}
+          />
+        </div>
+        <div>
+          <label className="label" htmlFor="date_activity">Fecha y hora</label>
+          <input
+            id="date_activity"
+            name="date_activity"
+            type="datetime-local"
+            required
+            className="input"
+            value={dateValue}
+            onChange={onChange}
+          />
+        </div>
+      </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <button type="submit" className="btn btn-primary" disabled={saving}>
+        {saving ? "Guardando…" : submitLabel}
+      </button>
+    </form>
+  );
+}
