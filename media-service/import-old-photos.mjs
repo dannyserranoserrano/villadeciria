@@ -80,6 +80,20 @@ async function insertRow(image, groupTitle) {
   if (!r.ok) throw new Error(`site_gallery ${r.status}: ${await r.text()}`);
 }
 
+async function ensureSubcategory(title) {
+  if (!title) return;
+  await fetch(`${SUPABASE_URL}/rest/v1/site_gallery_subcategories`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=ignore-duplicates,return=minimal",
+    },
+    body: JSON.stringify({ category, title }),
+  });
+}
+
 async function processFile(full, subcat) {
   const ext = path.extname(full).toLowerCase();
   if (!IMG.has(ext)) return false;
@@ -107,6 +121,7 @@ async function main() {
   for (const e of entries) {
     if (!e.isDirectory() || e.name.startsWith(".")) continue;
     const sub = e.name;
+    await ensureSubcategory(sub);
     const files = fs.readdirSync(path.join(dir, sub), { withFileTypes: true });
     for (const f of files) {
       if (f.isFile()) count += (await processFile(path.join(dir, sub, f.name), sub)) ? 1 : 0;

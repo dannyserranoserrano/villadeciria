@@ -101,6 +101,11 @@ export async function addSubcategory({ category, title }) {
   if (error) throw error;
 }
 
+export async function updateSubcategory(id, fields) {
+  const { error } = await client().from("site_gallery_subcategories").update(fields).eq("id", id);
+  if (error) throw error;
+}
+
 export async function deleteSubcategory(id) {
   const { error } = await client().from("site_gallery_subcategories").delete().eq("id", id);
   if (error) throw error;

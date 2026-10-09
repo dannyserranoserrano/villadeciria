@@ -14,6 +14,7 @@ import {
   getVideos,
   updateGalleryCategory,
   updateGalleryImage,
+  updateSubcategory,
 } from "@/lib/siteApi";
 import { uploadImage } from "@/lib/media";
 
@@ -68,6 +69,8 @@ export default function AdminGallery() {
   const [editCat, setEditCat] = useState(null); // { key, title, description, cover_image }
 
   const [subForm, setSubForm] = useState({ category: "", title: "" });
+  const [subCat, setSubCat] = useState("");
+  const [editSub, setEditSub] = useState(null);
 
   const [imgForm, setImgForm] = useState({ category: "", group_title: "" });
   const [imgFile, setImgFile] = useState(null);
@@ -89,6 +92,7 @@ export default function AdminGallery() {
       setVideos(v);
       setImgForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
       setSubForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
+      setSubCat((v) => v || c[0]?.key || "");
     } catch (e) {
       setError(e.message);
     }
@@ -172,9 +176,9 @@ export default function AdminGallery() {
   // ---- Subcategorías ----
   const handleAddSub = async (e) => {
     e.preventDefault();
-    if (!subForm.category || !subForm.title) return setError("Categoría y título requeridos.");
+    if (!subCat || !subForm.title) return setError("Categoría y título requeridos.");
     try {
-      await addSubcategory(subForm);
+      await addSubcategory({ category: subCat, title: subForm.title });
       setSubForm((f) => ({ ...f, title: "" }));
       flash("Subcategoría añadida.");
       await load();
@@ -186,6 +190,17 @@ export default function AdminGallery() {
     if (!window.confirm("¿Borrar esta subcategoría?")) return;
     try {
       await deleteSubcategory(id);
+      await load();
+    } catch (err) {
+      fail(err);
+    }
+  };
+
+  const handleUpdateSub = async () => {
+    try {
+      await updateSubcategory(editSub.id, { title: editSub.title });
+      setEditSub(null);
+      flash("Subcategoría actualizada.");
       await load();
     } catch (err) {
       fail(err);
@@ -314,34 +329,37 @@ export default function AdminGallery() {
 
       {/* SUBCATEGORÍAS */}
       <Section title="Subcategorías" count={subcategories.length}>
-        <form onSubmit={handleAddSub} className="mb-4 flex flex-wrap items-end gap-3">
-          <select className="input w-auto" value={subForm.category} onChange={(e) => setSubForm({ ...subForm, category: e.target.value })}>
-            <option value="">Categoría…</option>
+        <div className="mb-3">
+          <label className="label">Categoría</label>
+          <select className="input w-auto" value={subCat} onChange={(e) => setSubCat(e.target.value)}>
             {categories.map((c) => (
               <option key={c.key} value={c.key}>{c.title}</option>
             ))}
           </select>
+        </div>
+        <form onSubmit={handleAddSub} className="mb-4 flex flex-wrap items-end gap-3">
           <input className="input w-auto" placeholder="Nueva subcategoría" value={subForm.title} onChange={(e) => setSubForm({ ...subForm, title: e.target.value })} />
           <button type="submit" className="btn btn-success">Añadir</button>
         </form>
-        <div className="space-y-2">
-          {categories.map((c) => {
-            const subs = subsOf(c.key);
-            if (subs.length === 0) return null;
-            return (
-              <div key={c.key}>
-                <p className="text-sm font-semibold capitalize text-gray-700">{c.title}</p>
-                <div className="flex flex-wrap gap-2">
-                  {subs.map((s) => (
-                    <span key={s.id} className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm">
-                      {s.title}
-                      <button onClick={() => handleDeleteSub(s.id)} className="text-red-500 hover:text-red-700" aria-label="Borrar">×</button>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
+        <div className="flex flex-wrap gap-2">
+          {subsOf(subCat).map((s) =>
+            editSub?.id === s.id ? (
+              <span key={s.id} className="inline-flex items-center gap-1">
+                <input className="input w-auto text-sm" value={editSub.title} onChange={(e) => setEditSub({ ...editSub, title: e.target.value })} />
+                <button onClick={handleUpdateSub} className="btn btn-primary text-xs">Guardar</button>
+                <button onClick={() => setEditSub(null)} className="btn btn-outline text-xs">Cancelar</button>
+              </span>
+            ) : (
+              <span key={s.id} className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm">
+                {s.title}
+                <button onClick={() => setEditSub({ id: s.id, title: s.title })} className="text-primary hover:text-blue-700" aria-label="Editar">
+                  <i className="ri-edit-line" />
+                </button>
+                <button onClick={() => handleDeleteSub(s.id)} className="text-red-500 hover:text-red-700" aria-label="Borrar">×</button>
+              </span>
+            ),
+          )}
+          {subsOf(subCat).length === 0 && <p className="text-sm text-gray-400">Esta categoría no tiene subcategorías.</p>}
         </div>
       </Section>
 
