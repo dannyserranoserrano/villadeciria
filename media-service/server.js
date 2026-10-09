@@ -9,6 +9,7 @@ import path from "node:path";
 import express from "express";
 import cors from "cors";
 import multer from "multer";
+import nodemailer from "nodemailer";
 import {
   S3Client,
   PutObjectCommand,
@@ -25,6 +26,9 @@ const {
   R2_PUBLIC_URL,
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
+  SUPABASE_SECRET_KEY,
+  MAIL_USER,
+  MAIL_PSSWD,
   MEDIA_PORT = "8100",
 } = process.env;
 
@@ -49,6 +53,25 @@ const s3 = new S3Client({
 const JWKS = createRemoteJWKSet(
   new URL(`${SUPABASE_URL}/auth/v1/.well-known/jwks.json`),
 );
+
+const mailer =
+  MAIL_USER && MAIL_PSSWD
+    ? nodemailer.createTransport({
+        service: "gmail",
+        auth: { user: MAIL_USER, pass: MAIL_PSSWD },
+      })
+    : null;
+
+async function getSubscriberEmails() {
+  const key = SUPABASE_SECRET_KEY || SUPABASE_ANON_KEY;
+  const r = await fetch(
+    `${SUPABASE_URL}/rest/v1/newsletter_subscriptions?enabled=eq.true&select=email`,
+    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+  );
+  const rows = await r.json();
+  if (!Array.isArray(rows)) return [];
+  return [...new Set(rows.map((x) => x.email).filter(Boolean))];
+}
 
 async function requireAdmin(req, res, next) {
   const header = req.headers.authorization || "";
@@ -138,6 +161,33 @@ app.get("/list", requireAdmin, async (req, res) => {
       url: `${R2_PUBLIC_URL}/${o.Key}`,
     }));
     return res.json({ items });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/notify", requireAdmin, async (req, res) => {
+  try {
+    const { subject, message } = req.body || {};
+    if (!subject || !message) return res.status(400).json({ error: "Faltan 'subject' o 'message'" });
+    if (!mailer) return res.status(500).json({ error: "Correo no configurado (MAIL_USER/MAIL_PSSWD)" });
+
+    const emails = await getSubscriberEmails();
+    let sent = 0;
+    for (const to of emails) {
+      try {
+        await mailer.sendMail({
+          from: `Villa de Ciria <${MAIL_USER}>`,
+          to,
+          subject,
+          html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">${String(message).replace(/\n/g, "<br>")}</div>`,
+        });
+        sent++;
+      } catch (e) {
+        console.error("Error enviando a", to, e.message);
+      }
+    }
+    return res.json({ ok: true, total: emails.length, sent });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }

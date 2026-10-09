@@ -93,3 +93,21 @@ export async function deleteVideo(id) {
   if (error) throw error;
 }
 
+// Suscripción a correos informativos
+export async function getMySubscription(userId) {
+  const { data, error } = await client()
+    .from("newsletter_subscriptions")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function setSubscription(userId, email, enabled) {
+  const { error } = await client()
+    .from("newsletter_subscriptions")
+    .upsert({ user_id: userId, email, enabled }, { onConflict: "user_id" });
+  if (error) throw error;
+}
+

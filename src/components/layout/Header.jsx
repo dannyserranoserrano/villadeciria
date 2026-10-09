@@ -64,6 +64,7 @@ export default function Header() {
                     <Link to="/admin/actividades" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Actividades (admin)</Link>
                     <Link to="/admin/usuarios" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Usuarios (admin)</Link>
                     <Link to="/admin/galeria" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Galería (admin)</Link>
+                    <Link to="/admin/avisos" className="block px-4 py-2 text-sm text-white/90 hover:bg-white/10">Avisos (admin)</Link>
                   </>
                 )}
                 <button onClick={handleSignOut} className="block w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-white/10">Salir</button>
@@ -104,6 +105,7 @@ export default function Header() {
                       <Link to="/admin/actividades" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Actividades (admin)</Link>
                       <Link to="/admin/usuarios" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Usuarios (admin)</Link>
                       <Link to="/admin/galeria" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Galería (admin)</Link>
+                      <Link to="/admin/avisos" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Avisos (admin)</Link>
                     </>
                   )}
                   <button onClick={handleSignOut} className="block py-2 text-sm text-red-400">Salir</button>

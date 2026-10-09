@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { updateProfile } from "@/lib/api";
+import { getMySubscription, setSubscription } from "@/lib/siteApi";
 import { useAuth } from "@/lib/authContext";
 
 export default function Profile() {
@@ -10,6 +11,8 @@ export default function Profile() {
   const [pw, setPw] = useState({ current: "", password: "", confirm: "" });
   const [pwMsg, setPwMsg] = useState("");
   const [pwErr, setPwErr] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+  const [subMsg, setSubMsg] = useState("");
 
   useEffect(() => {
     if (profile) {
@@ -20,6 +23,26 @@ export default function Profile() {
       });
     }
   }, [profile]);
+
+  useEffect(() => {
+    if (!user) return;
+    getMySubscription(user.id)
+      .then((s) => setSubscribed(Boolean(s?.enabled)))
+      .catch(() => {});
+  }, [user]);
+
+  const toggleSubscription = async () => {
+    const next = !subscribed;
+    setSubscribed(next);
+    setSubMsg("");
+    try {
+      await setSubscription(user.id, user.email, next);
+      setSubMsg(next ? "Te has suscrito a los avisos por email." : "Has cancelado la suscripción a avisos.");
+    } catch (err) {
+      setSubscribed(!next);
+      setSubMsg(err.message);
+    }
+  };
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -109,6 +132,17 @@ export default function Profile() {
         {pwErr && <p className="text-sm text-red-600">{pwErr}</p>}
         <button type="submit" className="btn btn-outline">Cambiar contraseña</button>
       </form>
+
+      <div className="card mt-6 space-y-3 p-6">
+        <h2 className="text-xl">Avisos por email</h2>
+        <label className="flex cursor-pointer items-center gap-3">
+          <input type="checkbox" className="h-5 w-5" checked={subscribed} onChange={toggleSubscription} />
+          <span className="text-gray-700">
+            Quiero recibir correos con novedades, eventos y notificaciones de Villa de Ciria.
+          </span>
+        </label>
+        {subMsg && <p className="text-sm text-emerald-600">{subMsg}</p>}
+      </div>
     </div>
   );
 }

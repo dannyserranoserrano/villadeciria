@@ -9,6 +9,7 @@ vi.mock("@/lib/supabase", () => {
     order: () => builder,
     eq: () => builder,
     insert: () => Promise.resolve({ error: null }),
+    upsert: () => Promise.resolve({ error: null }),
     delete: () => builder,
     maybeSingle: () => Promise.resolve({ data: rows[0], error: null }),
     single: () => Promise.resolve({ data: rows[0], error: null }),
@@ -21,9 +22,11 @@ import {
   addGalleryImage,
   getActivities,
   getGallery,
+  getMySubscription,
   getPlaces,
   getVideos,
   deleteGalleryImage,
+  setSubscription,
 } from "@/lib/siteApi";
 
 describe("siteApi (lecturas públicas)", () => {
@@ -49,5 +52,15 @@ describe("siteApi (escrituras admin)", () => {
   });
   it("deleteGalleryImage no lanza", async () => {
     await expect(deleteGalleryImage(1)).resolves.toBeUndefined();
+  });
+});
+
+describe("siteApi (suscripción)", () => {
+  it("getMySubscription devuelve un objeto o null", async () => {
+    const s = await getMySubscription("uid");
+    expect(s === null || typeof s === "object").toBe(true);
+  });
+  it("setSubscription no lanza", async () => {
+    await expect(setSubscription("uid", "a@b.com", true)).resolves.toBeUndefined();
   });
 });
