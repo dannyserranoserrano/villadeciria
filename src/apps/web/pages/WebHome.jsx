@@ -50,10 +50,10 @@ export default function WebHome() {
     <div>
       {/* HERO (pantalla completa) */}
       <section className="hero-section relative flex items-center justify-center text-center">
+        <div className="absolute left-6 top-24 z-40 md:left-10 md:top-28">
+          <WeatherWidget dark />
+        </div>
         <div className="relative z-10 px-4">
-          <div className="mb-8 flex justify-center">
-            <WeatherWidget dark />
-          </div>
           <h1 className="font-pacifico mb-6 text-5xl text-white md:text-7xl">Descubre la Villa de Ciria</h1>
           <p className="mx-auto mb-10 max-w-3xl text-xl text-white md:text-2xl">
             Un tesoro escondido en la provincia de Soria con paisajes impresionantes y rica historia
