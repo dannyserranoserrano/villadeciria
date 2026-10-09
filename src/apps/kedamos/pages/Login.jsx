@@ -2,40 +2,57 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 
+const PROVIDERS = [
+  { id: "google", label: "Google", icon: "ri-google-fill" },
+  { id: "github", label: "GitHub", icon: "ri-github-fill" },
+  { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
+];
+
 export default function Login() {
-  const { user, signIn, sendPasswordReset, isConfigured } = useAuth();
+  const { user, signIn, signInWithOAuth, signInWithMagicLink, sendPasswordReset, isConfigured } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
-  const [resetMode, setResetMode] = useState(false);
-  const [resetMsg, setResetMsg] = useState("");
+  const [mode, setMode] = useState("login"); // login | reset | magic
 
-  // Si ya hay sesión, no tiene sentido mostrar el login.
   useEffect(() => {
     if (user) navigate("/", { replace: true });
   }, [user, navigate]);
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleReset = async (e) => {
-    e.preventDefault();
+  const reset = () => {
     setError("");
-    setResetMsg("");
+    setInfo("");
+  };
+
+  const handleOAuth = async (provider) => {
+    reset();
     try {
-      await sendPasswordReset(form.email);
-      setResetMsg("Te hemos enviado un correo para restablecer la contraseña.");
+      await signInWithOAuth(provider);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "No se pudo iniciar sesión");
     }
   };
 
-  const onSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    reset();
     setLoading(true);
     try {
+      if (mode === "reset") {
+        await sendPasswordReset(form.email);
+        setInfo("Te hemos enviado un correo para restablecer la contraseña.");
+        return;
+      }
+      if (mode === "magic") {
+        await signInWithMagicLink(form.email);
+        setInfo("Te hemos enviado un enlace de acceso a tu correo.");
+        return;
+      }
       await signIn(form.email, form.password);
       navigate(location.state?.from?.pathname || "/", { replace: true });
     } catch (err) {
@@ -45,58 +62,85 @@ export default function Login() {
     }
   };
 
+  const title = mode === "login" ? "Entrar" : mode === "reset" ? "Recuperar contraseña" : "Acceso sin contraseña";
+
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="mb-6 text-center text-3xl">Entrar</h1>
+      <h1 className="mb-6 text-center text-3xl">{title}</h1>
       {!isConfigured && (
         <p className="mb-4 rounded-button bg-amber-50 p-3 text-sm text-amber-700">
           Supabase no está configurado. Rellena <code>.env</code>.
         </p>
       )}
-      {resetMode ? (
-        <form onSubmit={handleReset} className="card space-y-4 p-6">
+
+      {mode === "login" && (
+        <>
+          <div className="space-y-2">
+            {PROVIDERS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleOAuth(p.id)}
+                className="btn btn-outline w-full justify-center"
+              >
+                <i className={`${p.icon} text-lg`} /> Continuar con {p.label}
+              </button>
+            ))}
+          </div>
+          <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
+            <hr className="flex-1 border-gray-200" /> o con tu email <hr className="flex-1 border-gray-200" />
+          </div>
+        </>
+      )}
+
+      <form onSubmit={handleSubmit} className="card space-y-4 p-6">
+        {mode !== "login" && (
           <p className="text-sm text-gray-500">
-            Escribe tu email y te enviaremos un enlace para restablecer la contraseña.
+            {mode === "reset"
+              ? "Escribe tu email y te enviaremos un enlace para restablecer la contraseña."
+              : "Escribe tu email y te enviaremos un enlace para entrar sin contraseña."}
           </p>
-          <div>
-            <label className="label" htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required className="input"
-              value={form.email} onChange={onChange} />
-          </div>
-          {resetMsg && <p className="text-sm text-emerald-600">{resetMsg}</p>}
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button type="submit" className="btn btn-primary w-full">Enviar enlace</button>
-          <button type="button" className="w-full text-center text-sm text-primary hover:underline"
-            onClick={() => { setResetMode(false); setResetMsg(""); setError(""); }}>
-            ← Volver a entrar
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={onSubmit} className="card space-y-4 p-6">
-          <div>
-            <label className="label" htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required className="input" value={form.email} onChange={onChange} />
-          </div>
+        )}
+        <div>
+          <label className="label" htmlFor="email">Email</label>
+          <input id="email" name="email" type="email" required className="input" value={form.email} onChange={onChange} />
+        </div>
+        {mode === "login" && (
           <div>
             <label className="label" htmlFor="password">Contraseña</label>
             <input id="password" name="password" type="password" required className="input" value={form.password} onChange={onChange} />
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button type="submit" className="btn btn-primary w-full" disabled={loading}>
-            {loading ? "Entrando…" : "Entrar"}
-          </button>
-          <button type="button" className="w-full text-center text-sm text-gray-500 hover:text-primary"
-            onClick={() => { setResetMode(true); setError(""); }}>
-            ¿Olvidaste tu contraseña?
-          </button>
+        )}
+        {info && <p className="text-sm text-emerald-600">{info}</p>}
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+          {loading ? "Enviando…" : mode === "login" ? "Entrar" : "Enviar enlace"}
+        </button>
+
+        <div className="space-y-2 text-center text-sm">
+          {mode === "login" ? (
+            <>
+              <button type="button" className="block w-full text-gray-500 hover:text-primary" onClick={() => { reset(); setMode("magic"); }}>
+                Entrar sin contraseña (enlace por email)
+              </button>
+              <button type="button" className="block w-full text-gray-500 hover:text-primary" onClick={() => { reset(); setMode("reset"); }}>
+                ¿Olvidaste tu contraseña?
+              </button>
+            </>
+          ) : (
+            <button type="button" className="block w-full text-primary hover:underline" onClick={() => { reset(); setMode("login"); }}>
+              ← Volver a entrar
+            </button>
+          )}
+        </div>
+
+        {mode === "login" && (
           <p className="text-center text-sm text-gray-500">
             ¿No tienes cuenta?{" "}
-            <Link to="/registro" className="text-primary hover:underline">
-              Regístrate
-            </Link>
+            <Link to="/registro" className="text-primary hover:underline">Regístrate</Link>
           </p>
-        </form>
-      )}
+        )}
+      </form>
     </div>
   );
 }

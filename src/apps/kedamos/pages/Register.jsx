@@ -2,8 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 
+const PROVIDERS = [
+  { id: "google", label: "Google", icon: "ri-google-fill" },
+  { id: "github", label: "GitHub", icon: "ri-github-fill" },
+  { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
+];
+
 export default function Register() {
-  const { user, signUp, isConfigured } = useAuth();
+  const { user, signUp, signInWithOAuth, isConfigured } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", surname: "", city: "", email: "", password: "" });
   const [error, setError] = useState("");
@@ -15,6 +21,15 @@ export default function Register() {
   }, [user, navigate]);
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleOAuth = async (provider) => {
+    setError("");
+    try {
+      await signInWithOAuth(provider);
+    } catch (err) {
+      setError(err.message || "No se pudo completar el registro");
+    }
+  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -57,6 +72,16 @@ export default function Register() {
           Supabase no está configurado. Rellena <code>.env</code>.
         </p>
       )}
+      <div className="space-y-2">
+        {PROVIDERS.map((p) => (
+          <button key={p.id} type="button" onClick={() => handleOAuth(p.id)} className="btn btn-outline w-full justify-center">
+            <i className={`${p.icon} text-lg`} /> Registrarse con {p.label}
+          </button>
+        ))}
+      </div>
+      <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
+        <hr className="flex-1 border-gray-200" /> o con tu email <hr className="flex-1 border-gray-200" />
+      </div>
       <form onSubmit={onSubmit} className="card space-y-4 p-6">
         <div className="grid grid-cols-2 gap-3">
           <div>

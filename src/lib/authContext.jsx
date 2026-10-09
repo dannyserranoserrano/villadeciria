@@ -9,6 +9,8 @@ const AuthCtx = createContext({
   isAdmin: false,
   signIn: async () => {},
   signUp: async () => {},
+  signInWithOAuth: async () => {},
+  signInWithMagicLink: async () => {},
   signOut: async () => {},
   updatePassword: async () => {},
   sendPasswordReset: async () => {},
@@ -86,6 +88,24 @@ export function AuthProvider({ children }) {
     if (supabase) await supabase.auth.signOut();
   }, []);
 
+  const signInWithOAuth = useCallback(async (provider) => {
+    if (!supabase) throw new Error("Supabase no configurado");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/` },
+    });
+    if (error) throw error;
+  }, []);
+
+  const signInWithMagicLink = useCallback(async (email) => {
+    if (!supabase) throw new Error("Supabase no configurado");
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/` },
+    });
+    if (error) throw error;
+  }, []);
+
   const updatePassword = useCallback(async (currentPassword, password) => {
     if (!supabase) throw new Error("Supabase no configurado");
     const { error } = await supabase.auth.updateUser({
@@ -115,6 +135,8 @@ export function AuthProvider({ children }) {
     isAdmin: profile?.role === 1,
     signIn,
     signUp,
+    signInWithOAuth,
+    signInWithMagicLink,
     signOut,
     updatePassword,
     sendPasswordReset,
