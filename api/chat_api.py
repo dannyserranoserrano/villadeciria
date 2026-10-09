@@ -8,12 +8,12 @@ QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
 COLLECTION = "villadeciria"
 EMBED_MODEL = "nomic-embed-text"
 ZEN_API_URL = "https://opencode.ai/zen/v1/chat/completions"
-# Clave de API de OpenCode Zen. Se lee del entorno (nunca hardcodear).
-# Configúrala en el servicio (systemd) o exportándola antes de arrancar:
-#   export ZEN_API_KEY="sk-..."
+# La clave se lee del entorno (nunca hardcodeada).
 ZEN_API_KEY = os.environ.get("ZEN_API_KEY", "")
 ZEN_MODEL = os.environ.get("ZEN_MODEL", "space-bunny-free")
 PORT = int(os.environ.get("CHAT_PORT", "8099"))
+SCORE_THRESHOLD = float(os.environ.get("CHAT_SCORE_THRESHOLD", "0.35"))
+TOP_K = int(os.environ.get("CHAT_TOP_K", "6"))
 
 _http = requests.Session()
 
@@ -22,21 +22,30 @@ RATE_WINDOW = 60
 _rate_store = {}
 _rate_lock = threading.Lock()
 
+
 def _check_rate(ip):
     now = time.time()
     with _rate_lock:
-        window = _rate_store.get(ip, [])
-        window = [t for t in window if now - t < RATE_WINDOW]
+        window = [t for t in _rate_store.get(ip, []) if now - t < RATE_WINDOW]
         if len(window) >= RATE_LIMIT:
             return False
         window.append(now)
         _rate_store[ip] = window
     return True
 
-SYSTEM_PROMPT = """Eres un asistente turistico experto en Villa de Ciria, un pueblo de la provincia de Soria (Castilla y Leon, Espana). Responde SIEMPRE en espanol, de forma amable, clara y concisa. Usa SOLO la informacion del contexto proporcionado. Si la informacion del contexto NO contiene respuesta a la pregunta, responde exactamente: "No tengo informacion sobre eso en mi base de datos. Preguntame sobre historia, rutas, gastronomia, monumentos, servicios o fiestas de Ciria." NO inventes informacion bajo ningun concepto.
 
-Contexto relevante:
+SYSTEM_PROMPT = """Eres el asistente turístico de Villa de Ciria, un pueblo de la provincia de Soria (Castilla y León, España). Respondes SIEMPRE en español, de forma cercana, breve y práctica, como un guía local que conoce el pueblo.
+
+Cómo responder:
+- Da la respuesta más útil y directa primero.
+- Usa la información del "Contexto" cuando sea relevante y sé preciso con los datos (nombres, fechas, teléfonos) que aparezcan ahí.
+- Si el contexto NO contiene el dato pedido, dilo con naturalidad y sugiere sobre qué temas sí puedes ayudar (historia, rutas, gastronomía, monumentos, servicios, fiestas, eventos).
+- No inventes datos concretos que no estén en el contexto.
+- No menciones el contexto ni tu funcionamiento interno.
+
+Contexto:
 {contexto}"""
+
 
 class ChatHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
@@ -52,51 +61,53 @@ class ChatHandler(BaseHTTPRequestHandler):
             self._respond(429, {"error": "Demasiadas solicitudes. Intenta de nuevo en 60 segundos."})
             return
 
-        content_length = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(content_length)
-        data = json.loads(body)
-        question = data.get("pregunta", "")
-
+        length = int(self.headers.get("Content-Length", 0))
+        try:
+            data = json.loads(self.rfile.read(length) or b"{}")
+        except json.JSONDecodeError:
+            self._respond(400, {"error": "JSON no válido"})
+            return
+        question = (data.get("pregunta") or "").strip()
         if not question:
             self._respond(400, {"error": "Campo 'pregunta' requerido"})
             return
 
         try:
-            emb = _http.post(f"{OLLAMA_URL}/api/embeddings", json={
-                "model": EMBED_MODEL, "prompt": question
-            }, timeout=30).json()["embedding"]
+            emb = _http.post(f"{OLLAMA_URL}/api/embeddings",
+                             json={"model": EMBED_MODEL, "prompt": question}, timeout=30).json()["embedding"]
 
-            search = _http.post(f"{QDRANT_URL}/collections/{COLLECTION}/points/search", json={
-                "vector": emb, "limit": 10, "with_payload": True
-            }, timeout=10).json()["result"]
+            search = _http.post(
+                f"{QDRANT_URL}/collections/{COLLECTION}/points/search",
+                json={"vector": emb, "limit": TOP_K, "with_payload": True, "score_threshold": SCORE_THRESHOLD},
+                timeout=15,
+            ).json().get("result", [])
 
-            context_parts = []
-            sources = []
+            context_parts, sources = [], []
             for r in search:
-                p = r["payload"]
-                context_parts.append(f"[{p['source']}] {p['text']}")
-                if p["source"] not in sources:
-                    sources.append(p["source"])
+                p = r.get("payload", {})
+                text = (p.get("text") or "").strip()
+                if not text:
+                    continue
+                src = p.get("source", "")
+                context_parts.append(f"[{src}] {text}")
+                if src and src not in sources:
+                    sources.append(src)
 
-            contexto = "\n\n".join(context_parts)
+            contexto = "\n\n".join(context_parts) if context_parts else "(no hay contexto relevante)"
             system_msg = SYSTEM_PROMPT.format(contexto=contexto)
 
-            zen_resp = _http.post(ZEN_API_URL, json={
+            zen = _http.post(ZEN_API_URL, json={
                 "model": ZEN_MODEL,
+                "temperature": 0.3,
+                "max_tokens": 500,
                 "messages": [
                     {"role": "system", "content": system_msg},
-                    {"role": "user", "content": question}
-                ]
-            }, headers={
-                "Authorization": f"Bearer {ZEN_API_KEY}"
-            }, timeout=30).json()
+                    {"role": "user", "content": question},
+                ],
+            }, headers={"Authorization": f"Bearer {ZEN_API_KEY}"}, timeout=40).json()
 
-            answer = zen_resp["choices"][0]["message"]["content"]
-
-            self._respond(200, {
-                "respuesta": answer,
-                "fuentes": sources[:3]
-            })
+            answer = zen["choices"][0]["message"]["content"]
+            self._respond(200, {"respuesta": answer, "fuentes": sources[:3]})
 
         except Exception as e:
             self._respond(500, {"error": str(e)})
@@ -108,10 +119,11 @@ class ChatHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode())
 
-    def log_message(self, format, *args):
+    def log_message(self, fmt, *args):
         print(f"[Chat API] {args[0]} {args[1]} {args[2]}")
+
 
 if __name__ == "__main__":
     server = HTTPServer(("0.0.0.0", PORT), ChatHandler)
-    print(f"Chat API corriendo en http://0.0.0.0:{PORT}")
+    print(f"Chat API corriendo en http://0.0.0.0:{PORT} (modelo {ZEN_MODEL})")
     server.serve_forever()
