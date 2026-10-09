@@ -107,21 +107,35 @@ class ChatHandler(BaseHTTPRequestHandler):
             contexto = "\n\n".join(context_parts) if context_parts else "(no hay contexto relevante)"
             system_msg = SYSTEM_PROMPT.format(contexto=contexto)
 
-            zen = _http.post(ZEN_API_URL, json={
-                "model": ZEN_MODEL,
-                "temperature": 0.2,
-                "max_tokens": 350,
-                "messages": [
-                    {"role": "system", "content": system_msg},
-                    {"role": "user", "content": question},
-                ],
-            }, headers={"Authorization": f"Bearer {ZEN_API_KEY}"}, timeout=40).json()
-
-            answer = clean_answer(zen["choices"][0]["message"]["content"])
+            answer = clean_answer(self._generate(system_msg, question))
             self._respond(200, {"respuesta": answer, "fuentes": sources[:3]})
 
         except Exception as e:
             self._respond(500, {"error": str(e)})
+
+    def _generate(self, system_msg, question):
+        """Llama al modelo con un reintento; si falla, devuelve un mensaje de respaldo."""
+        payload = {
+            "model": ZEN_MODEL,
+            "temperature": 0.2,
+            "max_tokens": 350,
+            "messages": [
+                {"role": "system", "content": system_msg},
+                {"role": "user", "content": question},
+            ],
+        }
+        for _ in range(2):
+            try:
+                r = _http.post(
+                    ZEN_API_URL, json=payload,
+                    headers={"Authorization": f"Bearer {ZEN_API_KEY}"}, timeout=40,
+                ).json()
+                content = r["choices"][0]["message"]["content"]
+                if content:
+                    return content
+            except Exception:
+                pass
+        return "Ahora mismo no puedo darte una respuesta fiable. Inténtalo de nuevo en unos segundos."
 
     def _respond(self, status, data):
         self.send_response(status)
