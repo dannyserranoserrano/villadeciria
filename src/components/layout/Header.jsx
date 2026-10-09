@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
+import AppKedamos from "@/components/AppKedamos";
 
 const WEB_NAV = [
   { to: "/", label: "Inicio" },
@@ -40,7 +41,7 @@ export default function Header() {
             </Link>
           ))}
           <Link to="/eventos" className={linkCls}>
-            Kedamos
+            <AppKedamos />
           </Link>
         </nav>
 
@@ -86,7 +87,7 @@ export default function Header() {
                 {n.label}
               </Link>
             ))}
-            <Link to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>Kedamos</Link>
+            <Link to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}><AppKedamos /></Link>
 
             <div className="pt-3">
               {user ? (

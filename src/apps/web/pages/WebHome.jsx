@@ -10,6 +10,7 @@ import {
 } from "@/lib/siteApi";
 import WeatherWidget from "@/components/site/WeatherWidget";
 import ChatWidget from "@/components/site/ChatWidget";
+import AppKedamos from "@/components/AppKedamos";
 import DestacadosCarousel from "../components/DestacadosCarousel";
 import GaleriaMultimedia from "../components/GaleriaMultimedia";
 import MapaInteractivo from "../components/MapaInteractivo";
@@ -58,8 +59,8 @@ export default function WebHome() {
             Explorar Ahora
           </button>
           <div className="mt-10">
-            <Link to="/eventos" className="font-medium text-white/90 underline hover:text-white">
-              Ir a Kedamos (eventos y quedadas) →
+            <Link to="/eventos" className="font-medium text-white/90 hover:text-white">
+              Ir a <AppKedamos /> · eventos y quedadas →
             </Link>
           </div>
         </div>
