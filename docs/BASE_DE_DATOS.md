@@ -1,8 +1,8 @@
 # Base de datos
 
-PostgreSQL en **Supabase**. **RLS activado en todas las tablas.** Los esquemas
-están en `supabase/*.sql` y se aplican con `psql` contra el pooler (ver más
-abajo).
+PostgreSQL en **Supabase**. **RLS activado en todas las tablas.** El esquema se
+versiona como **migraciones** en `supabase/migrations/*.sql` (ver "Migraciones"
+más abajo).
 
 ## Tablas del sitio (`site_*`)
 
@@ -70,21 +70,35 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 - `events 1—N reserves` (CASCADE al borrar) · `site_gallery` se agrupa por
   `category` + `group_title`.
 
-## Cómo aplicar los esquemas
+## Migraciones
+
+El esquema se versiona en `supabase/migrations/*.sql`, **numeradas y aplicadas en
+orden**. El registro de lo aplicado vive en `public.schema_migrations`.
+
+- `0000_baseline.sql`: **volcado del esquema completo** (punto de partida).
+- Migraciones posteriores: cambios incrementales (`0001_…`, `0002_…`).
+
+Runner propio (`scripts/migrate.mjs`, usa `psql`). La URL con contraseña va en
+`DATABASE_URL` y **nunca** se guarda en el repo:
 
 ```bash
+export DATABASE_URL='postgresql://postgres.<ref>@aws-0-eu-west-2.pooler.supabase.com:5432/postgres?sslmode=require'
 export PGPASSWORD='<DB_PASSWORD>'
-psql "postgresql://postgres.<PROJECT_REF>@aws-0-eu-west-2.pooler.supabase.com:5432/postgres?sslmode=require" \
-  -f supabase/<archivo>.sql
+
+npm run migrate:status     # ver aplicadas / pendientes
+npm run migrate            # aplicar pendientes (up)
+# marcar como aplicada sin ejecutar (p. ej. baseline ya existente en prod):
+node scripts/migrate.mjs baseline 0000_baseline
 ```
 
-Archivos: `site_schema.sql`, `block_b.sql`, `block_d.sql`, `block_d_events_notify.sql`,
-`block_d_prefs.sql`, `block_9.sql`, `block_10.sql`, `block_13.sql`, `block_24.sql`,
-`block_12_rename.sql`, `block_roles.sql`, `block_payments.sql`, `block_lottery.sql`,
-`block_privacy.sql`, `block_push.sql`, `block_chat.sql`, `block_fun.sql`.
+**Nueva migración:** crea `supabase/migrations/NNNN_descripcion.sql` (siguiente
+número) y ejecuta `npm run migrate`. Se aplica dentro de una transacción y se
+registra automáticamente.
 
-> **Realtime**: `messages` está añadida a la publicación `supabase_realtime`
-> (`alter publication supabase_realtime add table public.messages;`).
+> **Realtime**: `messages` está en la publicación `supabase_realtime`.
+
+Los antiguos `block_*.sql` / `site_schema.sql` se conservan en `supabase/archive/`
+como histórico (el `0000_baseline` los sustituye).
 
 ## Imágenes (R2)
 

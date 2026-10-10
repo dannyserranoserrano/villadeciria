@@ -39,6 +39,8 @@ npm run lint                # oxlint
 npm run test                # unitarios (Vitest + Testing Library)
 npm run test:e2e            # E2E (Playwright; usa Chrome local)
 npm run smoke               # smoke de Supabase/R2/IA (node scripts/smoke.mjs)
+npm run migrate:status      # estado de migraciones de BD (requiere DATABASE_URL)
+npm run migrate             # aplica migraciones pendientes
 ```
 
 Despliegue:
@@ -97,8 +99,10 @@ Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
   (`public.is_admin()`). `events`/`reserves`/`event_images` por dueño/creador.
   `profiles`: lectura solo **autenticados**; contadores públicos vía
   `public_stats()` (SECURITY DEFINER).
-- Los esquemas SQL están en `supabase/*.sql` (aplicar con `psql` contra el
-  pooler; ver `docs/BASE_DE_DATOS.md`).
+- Los esquemas se versionan como **migraciones** en `supabase/migrations/*.sql`
+  (registro en `public.schema_migrations`); se aplican con `npm run migrate`
+  (runner `scripts/migrate.mjs` + `psql`, URL en `DATABASE_URL`). Ver
+  `docs/BASE_DE_DATOS.md`. El histórico antiguo está en `supabase/archive/`.
 
 ## 6. Roles y permisos
 
