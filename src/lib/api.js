@@ -36,7 +36,7 @@ export async function deleteActivity(id) {
 }
 
 // ---------- Eventos ----------
-const EVENT_SELECT = "*, activities(id, name, pay)";
+const EVENT_SELECT = "*, activities(id, name, pay), profiles(name, surname)";
 
 export async function listEvents({ onlyUpcoming = false } = {}) {
   let query = client().from("events").select(EVENT_SELECT).order("date_activity", { ascending: true });

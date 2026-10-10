@@ -149,7 +149,7 @@ export async function setSubscription(values) {
 export async function getEventImages(eventId) {
   const { data, error } = await client()
     .from("event_images")
-    .select("*")
+    .select("*, profiles(name, surname)")
     .eq("event_id", eventId)
     .order("created_at", { ascending: true });
   if (error) throw error;

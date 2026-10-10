@@ -141,6 +141,14 @@ export default function EventDetail() {
             <dt className="w-40 font-medium text-gray-500">Descripción</dt>
             <dd>{event.description}</dd>
           </div>
+          <div className="flex gap-2">
+            <dt className="w-40 font-medium text-gray-500">Creado por</dt>
+            <dd>
+              {event.profiles
+                ? `${event.profiles.name} ${event.profiles.surname || ""}`.trim()
+                : "—"}
+            </dd>
+          </div>
         </dl>
 
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
@@ -238,6 +246,9 @@ export default function EventDetail() {
                     Quitar
                   </button>
                 )}
+                <p className="mt-1 truncate text-[10px] text-gray-400">
+                  {im.profiles ? `Subida por ${im.profiles.name}` : ""}
+                </p>
               </div>
             ))}
           </div>
