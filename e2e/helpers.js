@@ -25,3 +25,12 @@ export async function hasLoadedImage(page, srcIncludes) {
     return imgs.some((img) => img.src.includes(needle) && img.naturalWidth > 0);
   }, srcIncludes);
 }
+
+// Inicia sesión con email/contraseña y espera a salir de /login.
+export async function login(page, email, password) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 15000 });
+}

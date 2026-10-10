@@ -51,7 +51,9 @@ Despliegue:
 Tests E2E contra producción:
 ```bash
 E2E_BASE_URL=https://villadeciria.com npx playwright test
-E2E_EMAIL=... E2E_PASSWORD=... npx playwright test   # activa tests con login
+# Activan los flujos autenticados (e2e/auth.spec.js). Cuentas de PRUEBA.
+E2E_EMAIL=... E2E_PASSWORD=... npx playwright test
+E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npx playwright test
 ```
 
 ## 4. Estructura y convenciones

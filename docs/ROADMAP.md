@@ -59,7 +59,8 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 ### Rendimiento / técnico
 - [x] **Code-splitting** (rutas con `lazy()`).
 - [ ] Migraciones de BD versionadas (ahora `*.sql` sueltos).
-- [ ] Ampliar cobertura de tests (E2E con login en CI).
+- [x] **Tests E2E con login** (`e2e/auth.spec.js`: evento, chat, encuesta, admin;
+      se activan con `E2E_EMAIL`/`E2E_ADMIN_EMAIL`).
 
 ### Producto / mejoras
 - [ ] **Moderación con IA de visión** (contenido sensible + caras de menores →
