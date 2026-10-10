@@ -15,6 +15,7 @@ import ChatWidget from "@/components/site/ChatWidget";
 import AppKedamos from "@/components/AppKedamos";
 import AppKedamosPromo from "../components/AppKedamosPromo";
 import HomeExtras from "../components/HomeExtras";
+import HomeFun from "../components/HomeFun";
 import Reveal from "@/components/site/Reveal";
 import DestacadosCarousel from "../components/DestacadosCarousel";
 import GaleriaMultimedia from "../components/GaleriaMultimedia";
@@ -89,6 +90,7 @@ export default function WebHome() {
       <main className="bg-gradient-to-b from-white to-gray-500 dark:from-gray-900 dark:to-gray-950">
         <Reveal><AppKedamosPromo eventsCount={eventsCount} /></Reveal>
         <Reveal><HomeExtras facts={facts} /></Reveal>
+        <Reveal><HomeFun places={places} gallery={gallery} /></Reveal>
         <Reveal><DestacadosCarousel places={places} onImage={setLightbox} /></Reveal>
         <Reveal><GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} /></Reveal>
         <Reveal><MapaInteractivo places={places} /></Reveal>
