@@ -52,7 +52,8 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] Restringir lectura pública de **perfiles** (PII) + `public_stats()`.
 - [x] CORS acotado en media-service.
 - [x] Quitar `unsafe-inline` de la CSP (`script-src`).
-- [ ] Valorar cookies httpOnly para la sesión (invasivo en SPA + Supabase).
+- [ ] Valorar cookies httpOnly para la sesión (evaluado: **no viable** en SPA
+      estática con cliente Supabase en navegador; se mantiene CSP estricta).
 - [ ] Revisar Portainer (restringir/deshabilitar).
 
 ### Rendimiento / técnico

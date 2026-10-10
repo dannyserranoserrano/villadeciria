@@ -54,13 +54,25 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 - **Recomendación restante:** ejecutar `sudo ./deploy/hardening.sh` y revisar
   Portainer (restringir o deshabilitar si no se usa).
 
-### H4 — 🟠 Sesión de Supabase en localStorage
+### H4 — 🟠 Sesión de Supabase en localStorage — EVALUADO (no aplicable httpOnly)
 - **Evidencia:** `src/lib/supabase.js` usa el almacenamiento por defecto
   (localStorage) salvo que se configure cookie (`VITE_AUTH_COOKIE_DOMAIN`).
 - **Impacto:** si apareciera un XSS, el token podría robarse. (No se ha
   encontrado XSS.)
-- **Recomendación:** valorar cookies httpOnly o mantener CSP estricta; el token
-  se rota (JWT 1h + refresh).
+- **Evaluación de cookies httpOnly:** **no es viable** con la arquitectura
+  actual. La app es una **SPA estática** servida por Apache y usa el **cliente
+  Supabase en el navegador**, que necesita *leer* el token para autenticar las
+  peticiones y refrescarlo. Una cookie `httpOnly` (inaccesible desde JS) exige
+  mover la sesión a un **capa de servidor** (SSR/edge con `@supabase/ssr` y
+  rutas de login/refresh), lo que supondría reescribir auth y despliegue
+  (dejar de ser estático) — desproporcionado para este proyecto. La opción de
+  cookie actual (SSO) **no** es `httpOnly` (la escribe JS), así que no añade esa
+  garantía.
+- **Mitigaciones adoptadas:** CSP estricta **sin `unsafe-inline`** en scripts
+  (H5), sin XSS conocido, JWT de vida corta con **rotación** (refresh),
+  `SameSite=Lax` + `Secure` si se usa cookie, y HTTPS/HSTS.
+- **Recomendación:** mantener localStorage + CSP estricta; revisar si en el
+  futuro se adopta SSR.
 
 ### H5 — ✅ CSP con `unsafe-inline` en scripts — RESUELTO
 - **Era:** `script-src 'self' 'unsafe-inline' ...`.
@@ -108,7 +120,7 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 | Media | Restringir la lectura pública de perfiles (PII) | ✅ (`public_stats`) |
 | Media | CORS acotado en media-service | ✅ |
 | Baja | Quitar `unsafe-inline` de la CSP | ✅ (`theme-init.js`) |
-| Baja | Valorar cookies httpOnly para la sesión | pendiente (invasivo en SPA) |
+| Baja | Valorar cookies httpOnly para la sesión | evaluado (no viable en SPA; CSP estricta) |
 | — | **Rotar credenciales** que pasaron por chat | pendiente (usuario) |
 
 ## 6. Conclusión
