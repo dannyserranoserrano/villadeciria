@@ -49,10 +49,10 @@
 - `import-old-photos.mjs`: importación masiva (fotos antiguas) a R2 + galería.
 
 ### Asistente IA
-- `chat_api.py` (Python, puerto 8099, systemd `chat-api`): embebe la pregunta,
-  busca en Qdrant (umbral de similitud), construye contexto y llama al LLM
-  (OpenCode Zen, modelo `space-bunny-free`). Reintento + post-proceso (texto
-  plano). Rate limit 20/60s.
+- `chat_api.py` (Python, `127.0.0.1:8099` vía `CHAT_HOST`, systemd `chat-api`):
+  embebe la pregunta, busca en Qdrant (umbral de similitud), construye contexto
+  y llama al LLM (OpenCode Zen, modelo `space-bunny-free`). Reintento +
+  post-proceso (texto plano). Rate limit 20/60s.
 - `ingest_knowledge.py`: ingesta a Qdrant desde **Supabase** (contenido vivo) +
   servicios + fuentes externas (solo texto limpio; descarta PDF/binarios).
 - `n8n`: workflow "Chat Villa de Ciria" (webhook `/webhook/villa-chat`).

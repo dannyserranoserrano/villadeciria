@@ -26,6 +26,8 @@ Riesgos principales: **lectura pública de perfiles** (PII), **endpoints de chat
 públicos** (abuso de coste), **servicios escuchando en 0.0.0.0** (exposición de
 red) y **sesión en localStorage**. Ninguno es crítico con la configuración
 actual (NAT solo reenvía 80/443), pero conviene corregirlos.
+**Estado actual:** perfiles, servicios y CSP ya corregidos; el chat público se
+mitiga con rate limiting (ver §3 y §5).
 
 Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 
