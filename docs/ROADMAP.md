@@ -39,12 +39,18 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 
 ## Pendiente
 
+> Todo lo de **código** está implementado y **desplegado** en producción. Lo que
+> queda es configuración en paneles externos o mejoras que dependen de recursos
+> (modelo de IA). Ver también `docs/SEGURIDAD.md`.
+
 ### Configuración (usuario)
-- [ ] Configurar proveedores **Google** y **GitHub** en Supabase.
+- [ ] **Rotar credenciales** que pasaron por el chat: Supabase secret,
+      contraseña de BD, R2, Gmail (contraseña de app) y OpenCode Zen.
+      *(Prioritario.)*
+- [ ] Configurar proveedores **Google** y **GitHub** (OAuth) en Supabase.
 - [ ] Pegar las **URLs de WhatsApp** en `/admin/comunidad`.
-- [ ] Ejecutar `sudo ./deploy/hardening.sh` (Ollama/Postgres/ufw).
-- [ ] **Rotar credenciales** que pasaron por el chat (Supabase secret, BD, R2,
-      Gmail, Zen).
+- [ ] Confirmar reglas de **`ufw`** (`hardening.sh`); Ollama y Postgres ya
+      escuchan en `127.0.0.1`.
 - [ ] (Opcional) Arreglar credencial OAuth del workflow AsistenteControlGastos.
 
 ### Seguridad (ver `SEGURIDAD.md`)

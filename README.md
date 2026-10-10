@@ -18,12 +18,17 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
   enlace mágico y recuperación de contraseña.
 - **Galería** con categorías y **subcategorías** gestionables, imágenes en R2 y
   vídeos de YouTube; sección **"Eventos realizados"**.
-- **Panel de control (admin)**: actividades, usuarios, galería, avisos por
-  email, comunidad y **reportes de contenido**.
-- **Avisos automáticos** por email (nuevos eventos/actividades/galerías y
-  recordatorios), con **preferencias por usuario**.
+- **Panel de control (admin)**: actividades, usuarios, galería, avisos,
+  comunidad, reportes, métodos de pago y **encuestas**.
+- **Avisos automáticos** por email y **notificaciones push (PWA)**, con
+  **preferencias por usuario**.
+- **Comunidad**: grupos de WhatsApp, **chat interno** en tiempo real (Realtime),
+  **encuestas** y **"Vecinos por el mundo"**.
+- **Lotería** (ofertas y apuntes), **métodos de pago** y **roles**
+  (usuario/admin/propietario).
 - **Asistente IA** (RAG: Ollama + Qdrant + LLM) con respaldo Python y n8n.
-- **Modo oscuro**, animaciones, PWA instalable y **confeti**.
+- **Modo oscuro**, animaciones, PWA instalable, **confeti** y **juegos y
+  curiosidades** (quiz, refrán y foto de la semana).
 
 ## Stack
 
@@ -33,6 +38,7 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
 | Datos/Auth | Supabase (PostgreSQL + RLS + Auth) |
 | Imágenes | Cloudflare R2 (S3) + `sharp` (WebP) |
 | Correo | nodemailer (Gmail) |
+| Push | web-push (VAPID) + service worker |
 | IA | Ollama (`nomic-embed-text`) + Qdrant + n8n/LLM |
 | Servidor | Apache (HTTPS) + systemd |
 
@@ -47,8 +53,9 @@ src/
 │   └── kedamos/    app de eventos (Events, EventDetail, Perfil, Admin…)
 ├── styles/villa.css
 └── App.jsx         rutas
-media-service/      servicio Node (R2 + WebP + correo + avisos)
-supabase/           esquemas SQL (tablas + RLS)
+media-service/      servicio Node (R2 + WebP + correo + avisos + push)
+supabase/           migraciones SQL (migrations/) + histórico (archive/)
+scripts/            smoke y runner de migraciones (migrate.mjs)
 e2e/ · src/**/*.test   tests (Playwright + Vitest)
 deploy/             vhosts, systemd y scripts
 docs/               documentación
@@ -60,8 +67,9 @@ docs/               documentación
 |---|---|
 | `/` | Portada |
 | `/galeria`, `/mapa`, `/informacion`, `/servicios`, `/actividades`, `/comunidad` | Secciones |
+| `/chat`, `/encuestas`, `/vecinos` | Comunidad (chat, encuestas, vecinos por el mundo) |
 | `/eventos`, `/eventos/:id` | AppKedamos (requiere sesión) |
-| `/mis-reservas`, `/perfil`, `/eventos/nuevo` | Usuario |
+| `/mis-reservas`, `/perfil`, `/eventos/nuevo`, `/loteria` | Usuario |
 | `/admin`, `/admin/*` | Panel de control (admin) |
 | `/login`, `/registro`, `/legal/:slug` | Auth y legal |
 
@@ -80,6 +88,7 @@ Tests:
 npm run test        # unitarios (Vitest)
 npm run test:e2e    # E2E (Playwright)
 npm run smoke       # smoke de APIs/IA
+npm run migrate:status   # estado de migraciones de BD
 ```
 
 Despliegue (ver [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md)):
