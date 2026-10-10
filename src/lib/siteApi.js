@@ -329,6 +329,44 @@ export async function getMyPushSubscription(userId) {
   return data;
 }
 
+// Chat de la comunidad
+export async function getMessages(limit = 100) {
+  const { data, error } = await client()
+    .from("messages")
+    .select("id,content,created_at,user_id")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data || []).reverse();
+}
+
+export async function sendMessage(userId, content) {
+  const { error } = await client().from("messages").insert({ user_id: userId, content: content.trim() });
+  if (error) throw error;
+}
+
+export async function deleteMessage(id) {
+  const { error } = await client().from("messages").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function listProfileNames() {
+  const { data, error } = await client().from("profiles").select("id,name,surname");
+  if (error) throw error;
+  return data || [];
+}
+
+export function subscribeMessages(onInsert) {
+  return client()
+    .channel("messages")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, onInsert)
+    .subscribe();
+}
+
+export function unsubscribe(channel) {
+  if (channel) client().removeChannel(channel);
+}
+
 // Estadísticas del pueblo (contadores; vía función SECURITY DEFINER para no exponer perfiles)
 export async function getStats() {
   const { data, error } = await client().rpc("public_stats");

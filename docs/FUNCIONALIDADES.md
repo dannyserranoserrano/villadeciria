@@ -127,3 +127,10 @@ Todas las características de la web y de AppKedamos, por módulo.
   el **usuario** participa y gestiona lo suyo.
 - Los eventos muestran **quién los creó** y cada foto de evento **quién la subió**.
 
+## 13. Chat de la comunidad
+
+- Página **`/chat`** (requiere sesión): sala única para vecinos y amigos.
+- Mensajes en **tiempo real** (Supabase Realtime): aparecen sin recargar.
+- Cada uno puede **borrar sus** mensajes; el **admin** puede borrar cualquiera.
+- El autor se muestra por su **nombre** (perfil); límite de 1000 caracteres.
+

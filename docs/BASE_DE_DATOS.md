@@ -34,6 +34,7 @@ abajo).
 | `lottery_offers` | id, user_id, title, description, price, deadline, active | Ofertas de lotería |
 | `lottery_entries` | id, offer_id, user_id, name, reference, quantity, amount, payment_method_id, paid, notes | Apuntes de lotería |
 | `push_subscriptions` | id, user_id (UNIQUE), subscription (jsonb), created_at | Suscripciones push (PWA) |
+| `messages` | id, user_id, content, created_at | Chat de la comunidad (Realtime) |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 (`villadeciria@gmail.com`). `is_admin()` = `role >= 1`; `is_owner()` = `role = 2`.
@@ -50,6 +51,7 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 | `event_images` | pública | insert: creador del evento/admin; delete: admin/creador |
 | `newsletter_subscriptions` | propio o admin | propio |
 | `push_subscriptions` | propio (`auth.uid()=user_id`) | propio |
+| `messages` | autenticados | insert: propio; delete: propio o admin |
 | `content_reports` | admin | insert: autenticado; gestión: admin |
 
 `public.is_admin()`: función `SECURITY DEFINER` que comprueba
@@ -73,7 +75,10 @@ psql "postgresql://postgres.<PROJECT_REF>@aws-0-eu-west-2.pooler.supabase.com:54
 Archivos: `site_schema.sql`, `block_b.sql`, `block_d.sql`, `block_d_events_notify.sql`,
 `block_d_prefs.sql`, `block_9.sql`, `block_10.sql`, `block_13.sql`, `block_24.sql`,
 `block_12_rename.sql`, `block_roles.sql`, `block_payments.sql`, `block_lottery.sql`,
-`block_privacy.sql`, `block_push.sql`.
+`block_privacy.sql`, `block_push.sql`, `block_chat.sql`.
+
+> **Realtime**: `messages` está añadida a la publicación `supabase_realtime`
+> (`alter publication supabase_realtime add table public.messages;`).
 
 ## Imágenes (R2)
 

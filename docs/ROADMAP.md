@@ -35,6 +35,7 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **Más ideas amenas**: quiz "¿Cuánto sabes de Ciria?", refrán del día y
       "foto de la semana".
 - [x] **Notificaciones push** (PWA): service worker + VAPID + `push_subscriptions`.
+- [x] **Chat interno** de la comunidad (Supabase Realtime, `/chat`).
 
 ## Pendiente
 
@@ -63,7 +64,7 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [ ] **Moderación con IA de visión** (contenido sensible + caras de menores →
       consentimiento por email). Requiere modelo de visión.
 - [ ] Mejorar calidad del modelo IA (créditos OpenCode Zen o GPU local).
-- [ ] **Chat interno** de la comunidad (Supabase Realtime).
+- [x] **Chat interno** de la comunidad (Supabase Realtime).
 - [x] **Notificaciones push** (PWA) además de email.
 - [x] Más ideas amenas: quiz "¿Cuánto sabes de Ciria?", refrán del día y
       "foto de la semana".

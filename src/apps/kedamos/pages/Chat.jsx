@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/lib/authContext";
+import {
+  deleteMessage,
+  getMessages,
+  listProfileNames,
+  sendMessage,
+  subscribeMessages,
+  unsubscribe,
+} from "@/lib/siteApi";
+
+const fmtTime = (iso) =>
+  new Date(iso).toLocaleString("es-ES", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+export default function Chat() {
+  const { user, isAdmin } = useAuth();
+  const [messages, setMessages] = useState([]);
+  const [names, setNames] = useState({});
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    let channel;
+    (async () => {
+      try {
+        const [msgs, profs] = await Promise.all([getMessages(), listProfileNames()]);
+        setNames(Object.fromEntries(profs.map((p) => [p.id, `${p.name || "Vecino"}${p.surname ? " " + p.surname : ""}`])));
+        setMessages(msgs);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+      channel = subscribeMessages((payload) => {
+        setMessages((m) => (m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new]));
+      });
+    })();
+    return () => unsubscribe(channel);
+  }, []);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length]);
+
+  const send = async (e) => {
+    e.preventDefault();
+    const content = text.trim();
+    if (!content) return;
+    setText("");
+    try {
+      await sendMessage(user.id, content);
+    } catch (err) {
+      setError(err.message);
+      setText(content);
+    }
+  };
+
+  const remove = async (id) => {
+    if (!confirm("¿Borrar este mensaje?")) return;
+    try {
+      await deleteMessage(id);
+      setMessages((m) => m.filter((x) => x.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const nameOf = (id) => names[id] || "Vecino";
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10">
+      <h1 className="text-3xl">Chat de la comunidad</h1>
+      <p className="mt-1 text-sm text-gray-500">
+        Espacio para vecinos y amigos de Ciria. Respeta a los demás.
+      </p>
+
+      <div className="card mt-6 flex h-[60vh] flex-col p-0">
+        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          {loading && <p className="text-center text-sm text-gray-400">Cargando mensajes…</p>}
+          {!loading && messages.length === 0 && (
+            <p className="text-center text-sm text-gray-400">Aún no hay mensajes. ¡Sé el primero!</p>
+          )}
+          {messages.map((m) => {
+            const mine = user && m.user_id === user.id;
+            return (
+              <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                <div className={`group max-w-[80%] rounded-2xl px-4 py-2 ${mine ? "bg-primary text-white" : "bg-gray-100 dark:bg-gray-700"}`}>
+                  {!mine && <p className="text-xs font-semibold text-primary">{nameOf(m.user_id)}</p>}
+                  <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>
+                  <div className={`mt-1 flex items-center gap-2 text-[10px] ${mine ? "text-white/70" : "text-gray-400"}`}>
+                    <span>{fmtTime(m.created_at)}</span>
+                    {(mine || isAdmin) && (
+                      <button className="opacity-0 transition group-hover:opacity-100" onClick={() => remove(m.id)} title="Borrar">
+                        <i className="ri-delete-bin-line" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <div ref={bottomRef} />
+        </div>
+
+        {error && <p className="px-4 text-sm text-red-500">{error}</p>}
+
+        <form onSubmit={send} className="flex gap-2 border-t border-gray-200 p-3 dark:border-gray-700">
+          <input
+            className="input flex-1"
+            value={text}
+            maxLength={1000}
+            placeholder="Escribe un mensaje…"
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button className="btn btn-primary" disabled={!text.trim()}>Enviar</button>
+        </form>
+      </div>
+    </div>
+  );
+}

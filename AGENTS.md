@@ -86,8 +86,9 @@ Tablas del sitio (`site_*`): `site_places`, `site_info`, `site_activities`,
 Tablas de la app: `profiles`, `activities`, `events` (columnas `icon`,
 `notified`, `reminded`, `payment_method_id`), `reserves`, `event_images`.
 Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
-`lottery_entries` (lotería), `push_subscriptions` (push PWA),
-`community_links`, `newsletter_subscriptions`, `content_reports`.
+`lottery_entries` (lotería), `push_subscriptions` (push PWA), `messages`
+(chat de la comunidad, Realtime), `community_links`, `newsletter_subscriptions`,
+`content_reports`.
 
 - **RLS en todas**. Escritura de `site_*`/`community_links` solo admin
   (`public.is_admin()`). `events`/`reserves`/`event_images` por dueño/creador.
