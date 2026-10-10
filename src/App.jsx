@@ -89,11 +89,13 @@ export default function App() {
             <Route element={<ProtectedRoute admin />}>
               <Route path="admin" element={<AdminDashboard />} />
               <Route path="admin/actividades" element={<Activities />} />
-              <Route path="admin/usuarios" element={<Users />} />
               <Route path="admin/galeria" element={<AdminGallery />} />
               <Route path="admin/avisos" element={<AdminNotices />} />
               <Route path="admin/comunidad" element={<AdminCommunity />} />
               <Route path="admin/reportes" element={<AdminReports />} />
+            </Route>
+            <Route element={<ProtectedRoute owner />}>
+              <Route path="admin/usuarios" element={<Users />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/authContext";
 /**
  * Ruta protegida. `admin` exige además rol de administrador.
  */
-export default function ProtectedRoute({ admin = false }) {
+export default function ProtectedRoute({ admin = false, owner = false }) {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
 
@@ -18,11 +18,12 @@ export default function ProtectedRoute({ admin = false }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (admin && profile?.role !== 1) {
+  const role = profile?.role ?? 0;
+  if ((admin && role < 1) || (owner && role !== 2)) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h2 className="mb-2 text-2xl">Acceso restringido</h2>
-        <p className="text-gray-500">Necesitas permisos de administrador para ver esta página.</p>
+        <p className="text-gray-500">No tienes permisos suficientes para ver esta página.</p>
       </div>
     );
   }

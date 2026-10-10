@@ -118,7 +118,7 @@ export default function Profile() {
           <input id="city" name="city" className="input" value={form.city} onChange={onChange} />
         </div>
         <p className="text-sm text-gray-500">
-          Rol: {profile?.role === 1 ? "Administrador" : "Usuario"}
+          Rol: {profile?.role === 2 ? "Propietario" : profile?.role === 1 ? "Administrador" : "Usuario"}
         </p>
         {message && <p className="text-sm text-emerald-600">{message}</p>}
         {error && <p className="text-sm text-red-600">{error}</p>}

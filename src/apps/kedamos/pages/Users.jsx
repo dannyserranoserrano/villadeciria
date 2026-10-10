@@ -38,14 +38,19 @@ export default function Users() {
                 <td className="p-3">{u.name} {u.surname}</td>
                 <td className="p-3 text-gray-500">{u.city}</td>
                 <td className="p-3">
-                  <select
-                    className="input w-auto"
-                    value={u.role}
-                    onChange={(e) => changeRole(u, Number(e.target.value))}
-                  >
-                    <option value={0}>Usuario</option>
-                    <option value={1}>Administrador</option>
-                  </select>
+                  {u.role === 2 ? (
+                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Propietario</span>
+                  ) : (
+                    <select
+                      className="input w-auto"
+                      value={u.role}
+                      onChange={(e) => changeRole(u, Number(e.target.value))}
+                    >
+                      <option value={0}>Usuario</option>
+                      <option value={1}>Administrador</option>
+                      <option value={2}>Propietario</option>
+                    </select>
+                  )}
                 </td>
               </tr>
             ))}
