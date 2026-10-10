@@ -134,14 +134,14 @@ export default function HomeFun({ places = [], gallery = [] }) {
   }, []);
 
   return (
-    <section className="py-14">
+    <section className="py-10">
       <div className="mx-auto max-w-6xl px-4">
-        <h2 className="mb-8 text-center text-3xl">Juegos y curiosidades</h2>
-        <div className="grid gap-6 md:grid-cols-2">
+        <h2 className="mb-5 text-center text-3xl">Juegos y curiosidades</h2>
+        <div className="grid gap-4 md:grid-cols-2">
           {foto && (
             <div className="card overflow-hidden">
-              <img src={foto} alt="Foto de la semana" className="h-64 w-full object-cover" />
-              <div className="p-4">
+              <img src={foto} alt="Foto de la semana" className="h-44 w-full object-cover" />
+              <div className="p-3">
                 <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                   <i className="ri-camera-lens-line mr-1" /> Foto de la semana
                 </p>
@@ -150,12 +150,12 @@ export default function HomeFun({ places = [], gallery = [] }) {
             </div>
           )}
 
-          <div className="flex flex-col gap-6">
-            <div className="card flex flex-1 flex-col justify-center bg-primary/5 p-6">
+          <div className="flex flex-col gap-4">
+            <div className="card flex flex-1 flex-col justify-center bg-primary/5 p-5">
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                 <i className="ri-quill-pen-line mr-1" /> Refrán del día
               </p>
-              <p className="mt-2 text-lg italic text-gray-700">{REFRANES[refran]}</p>
+              <p className="mt-2 text-base italic text-gray-700">{REFRANES[refran]}</p>
             </div>
           </div>
 
