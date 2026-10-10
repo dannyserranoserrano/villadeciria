@@ -193,7 +193,7 @@ export default function HomeFun({ places = [], gallery = [] }) {
   return (
     <section className="py-10">
       <div className="mx-auto max-w-6xl px-4">
-        <h2 className="mb-5 text-center text-3xl">Juegos y curiosidades</h2>
+        <h2 className="font-pacifico mb-5 text-center text-4xl">Juegos y curiosidades</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {foto && (
             <div className="card overflow-hidden">

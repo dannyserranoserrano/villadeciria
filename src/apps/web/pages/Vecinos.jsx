@@ -67,7 +67,7 @@ export default function Vecinos() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
-      <h1 className="text-3xl">Vecinos por el mundo</h1>
+      <h1 className="font-pacifico text-4xl">Vecinos por el mundo</h1>
       <p className="mt-1 text-sm text-gray-500">
         Cirianos y amigos repartidos por el mundo. Añade tu rincón (requiere iniciar sesión).
       </p>

@@ -18,14 +18,14 @@ export default function InformacionVilla({ info }) {
   return (
     <section id="informacion" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
-        <h2 className="mb-8 md:mb-16 text-center text-4xl font-bold">Información de la Villa</h2>
+        <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Información de la Villa</h2>
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           {sections.map((s) => (
             <div key={s.key} className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-xl dark:bg-gray-800">
               <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
                 <i className={`${ICONS[s.key] || "ri-information-line"} ri-2x text-primary`} />
               </div>
-              <h3 className="font-pacifico mb-4 text-center text-2xl md:text-3xl">{s.title}</h3>
+              <h3 className="mb-4 text-center text-2xl font-bold md:text-3xl">{s.title}</h3>
               <p className="mb-6 line-clamp-3 text-gray-700">{s.description}</p>
               <div className="text-center">
                 <button

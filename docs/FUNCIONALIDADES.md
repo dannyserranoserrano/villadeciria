@@ -98,6 +98,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - **Mobile-first**, responsive (menú móvil, footer reducido, tamaños adaptativos
   y **espaciados más compactos** en pantallas pequeñas).
+- **Tipografía unificada** en la web: **Pacifico** para los títulos de sección
+  y de página (estilo rústico) y **Montserrat** para el texto y los títulos de
+  tarjeta. AppKedamos conserva una tipografía moderna (Poppins en la marca).
 - **Modo oscuro** persistente.
 - **PWA** instalable (manifest, iconos, aviso de instalación, **service worker**
   con **notificaciones push**).

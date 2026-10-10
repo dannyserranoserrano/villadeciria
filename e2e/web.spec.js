@@ -49,6 +49,13 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
+  test("los títulos de sección usan la tipografía rústica (Pacifico)", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForSelector("#destacados h2");
+    const ff = await page.evaluate(() => getComputedStyle(document.querySelector("#destacados h2")).fontFamily);
+    expect(ff).toContain("Pacifico");
+  });
+
   test("las estadísticas enlazan a sus secciones", async ({ page }) => {
     await page.goto("/");
     const fotos = page.getByTitle("Ir a fotos");

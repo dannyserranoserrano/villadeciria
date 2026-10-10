@@ -124,8 +124,8 @@ Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
 3. **No** hardcodear secretos. Van en `.env` (gitignored) o en
    `media-service/.env`. Nunca en el repo.
 4. **No** editar `/var/www` ni Apache a mano sin script en `deploy/`.
-5. Respetar el **estilo Villa de Ciria** (Pacifico marca, Montserrat texto,
-   azul `#2563eb`, navbar oscuro).
+5. Respetar el **estilo Villa de Ciria** (Pacifico en los títulos de sección y
+   página de la web, Montserrat en el texto, azul `#2563eb`, navbar oscuro).
 6. Contenido/negocio en español; mantener la coherencia de rutas.
 7. Al añadir una tabla/política, documentarla en `docs/BASE_DE_DATOS.md`.
 8. Al añadir una feature, actualizar `docs/FUNCIONALIDADES.md` y, si aplica,

@@ -2,7 +2,7 @@ export default function Servicios() {
   return (
     <section id="servicios" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
-        <h2 className="mb-8 md:mb-16 text-center text-4xl font-bold">Servicios Cercanos</h2>
+        <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Servicios Cercanos</h2>
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-lg dark:bg-gray-800">
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
