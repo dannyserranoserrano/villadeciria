@@ -1,18 +1,13 @@
 import { useEffect } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/lib/authContext";
 
 // Web
 import WebHome from "@/apps/web/pages/WebHome";
-import Galeria from "@/apps/web/pages/Galeria";
-import Mapa from "@/apps/web/pages/Mapa";
-import Informacion from "@/apps/web/pages/Informacion";
-import Servicios from "@/apps/web/pages/Servicios";
-import Actividades from "@/apps/web/pages/Actividades";
-import Legal from "@/apps/web/pages/Legal";
 import Comunidad from "@/apps/web/pages/Comunidad";
+import Legal from "@/apps/web/pages/Legal";
 
 // Kedamos
 import Login from "@/apps/kedamos/pages/Login";
@@ -67,11 +62,11 @@ export default function App() {
           <Route element={<Layout />}>
             {/* Web */}
             <Route index element={<WebHome />} />
-            <Route path="galeria" element={<Galeria />} />
-            <Route path="mapa" element={<Mapa />} />
-            <Route path="informacion" element={<Informacion />} />
-            <Route path="servicios" element={<Servicios />} />
-            <Route path="actividades" element={<Actividades />} />
+            <Route path="galeria" element={<Navigate to="/#galeria" replace />} />
+            <Route path="mapa" element={<Navigate to="/#mapa" replace />} />
+            <Route path="informacion" element={<Navigate to="/#informacion" replace />} />
+            <Route path="servicios" element={<Navigate to="/#servicios" replace />} />
+            <Route path="actividades" element={<Navigate to="/#actividades" replace />} />
             <Route path="comunidad" element={<Comunidad />} />
             <Route path="legal/:slug" element={<Legal />} />
 

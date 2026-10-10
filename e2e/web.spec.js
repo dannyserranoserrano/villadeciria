@@ -78,9 +78,10 @@ test.describe("Portada de Villa de Ciria", () => {
 });
 
 test.describe("Páginas independientes", () => {
-  test("la página de galería carga", async ({ page }) => {
+  test("la antigua ruta /galeria redirige a la sección de la portada", async ({ page }) => {
     await page.goto("/galeria");
-    await expect(page.getByRole("heading", { name: "Galería" })).toBeVisible();
+    await expect(page).toHaveURL(/#galeria/);
+    await expect(page.getByText("Galería Multimedia")).toBeVisible();
   });
   test("la página de comunidad carga", async ({ page }) => {
     await page.goto("/comunidad");
