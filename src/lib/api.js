@@ -36,7 +36,7 @@ export async function deleteActivity(id) {
 }
 
 // ---------- Eventos ----------
-const EVENT_SELECT = "*, activities(id, name, pay), profiles(name, surname)";
+const EVENT_SELECT = "*, activities(id, name, pay), profiles(name, surname), payment_methods(id, name, type, details)";
 
 export async function listEvents({ onlyUpcoming = false } = {}) {
   let query = client().from("events").select(EVENT_SELECT).order("date_activity", { ascending: true });
@@ -56,7 +56,7 @@ export async function getEvent(id) {
   return data;
 }
 
-export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon }) {
+export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId }) {
   const { data, error } = await client()
     .from("events")
     .insert({
@@ -67,6 +67,7 @@ export async function createEvent({ activityId, name, description, price, dateAc
       date_activity: dateActivity,
       user_create_id: userId,
       icon,
+      payment_method_id: paymentMethodId || null,
     })
     .select()
     .single();
@@ -82,10 +83,10 @@ export async function createEvent({ activityId, name, description, price, dateAc
   return data;
 }
 
-export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon }) {
+export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id }) {
   const { error } = await client()
     .from("events")
-    .update({ activity_id, name, description, price, date_activity, icon })
+    .update({ activity_id, name, description, price, date_activity, icon, payment_method_id: payment_method_id || null })
     .eq("id", id);
   if (error) throw error;
 }

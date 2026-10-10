@@ -234,6 +234,28 @@ export async function deleteImagesByUrl(image) {
   await client().from("event_images").delete().eq("image", image);
 }
 
+// Métodos de pago
+export async function getPaymentMethods() {
+  const { data, error } = await client().from("payment_methods").select("*").order("position");
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addPaymentMethod(pm) {
+  const { error } = await client().from("payment_methods").insert(pm);
+  if (error) throw error;
+}
+
+export async function updatePaymentMethod(id, fields) {
+  const { error } = await client().from("payment_methods").update(fields).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deletePaymentMethod(id) {
+  const { error } = await client().from("payment_methods").delete().eq("id", id);
+  if (error) throw error;
+}
+
 // Estadísticas del pueblo (contadores)
 export async function getStats() {
   const [ev, ph, us] = await Promise.all([

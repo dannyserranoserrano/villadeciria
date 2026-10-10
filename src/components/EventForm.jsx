@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { listActivities } from "@/lib/api";
+import { getPaymentMethods } from "@/lib/siteApi";
 import { EVENT_ICONS } from "@/apps/web/config";
 
 const empty = {
@@ -9,11 +10,13 @@ const empty = {
   price: "",
   date_activity: "",
   icon: "",
+  payment_method_id: "",
 };
 
 export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }) {
   const [form, setForm] = useState({ ...empty, ...initial });
   const [activities, setActivities] = useState([]);
+  const [methods, setMethods] = useState([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -21,6 +24,9 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
     listActivities()
       .then(setActivities)
       .catch((e) => setError(e.message));
+    getPaymentMethods()
+      .then(setMethods)
+      .catch(() => {});
   }, []);
 
   const selected = useMemo(
@@ -103,6 +109,23 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
           />
         </div>
       </div>
+      {Number(form.price) > 0 && (
+        <div>
+          <label className="label" htmlFor="payment_method_id">Método de pago</label>
+          <select
+            id="payment_method_id"
+            name="payment_method_id"
+            className="input"
+            value={form.payment_method_id}
+            onChange={onChange}
+          >
+            <option value="">Selecciona…</option>
+            {methods.filter((m) => m.active).map((m) => (
+              <option key={m.id} value={m.id}>{m.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
       <div>
         <label className="label">Icono del evento</label>
         <div className="flex flex-wrap gap-2">

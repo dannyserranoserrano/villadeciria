@@ -149,6 +149,15 @@ export default function EventDetail() {
                 : "—"}
             </dd>
           </div>
+          {Number(event.price) > 0 && event.payment_methods && (
+            <div className="flex gap-2">
+              <dt className="w-40 font-medium text-gray-500">Método de pago</dt>
+              <dd>
+                {event.payment_methods.name}
+                {event.payment_methods.details ? ` — ${event.payment_methods.details}` : ""}
+              </dd>
+            </div>
+          )}
         </dl>
 
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}

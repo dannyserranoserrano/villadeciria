@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/authContext";
 
 const ITEMS = [
   { to: "/admin/actividades", icon: "ri-calendar-event-line", title: "Actividades", text: "Catálogo de tipos de actividad" },
+  { to: "/admin/pagos", icon: "ri-bank-card-line", title: "Métodos de pago", text: "Bizum, transferencia, en mano…" },
   { to: "/admin/usuarios", icon: "ri-group-line", title: "Usuarios", text: "Gestionar usuarios y roles", ownerOnly: true },
   { to: "/admin/galeria", icon: "ri-image-line", title: "Galería", text: "Categorías, imágenes y vídeos" },
   { to: "/admin/avisos", icon: "ri-mail-send-line", title: "Avisos", text: "Enviar correos informativos" },
