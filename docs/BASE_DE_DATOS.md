@@ -42,7 +42,7 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 | Tabla | Lectura | Escritura |
 |---|---|---|
 | `site_*`, `community_links` | pública | **solo admin** (`is_admin()`) |
-| `profiles` | pública (H1: revisar PII) | propio (`auth.uid()=id`) o admin |
+| `profiles` | solo autenticados | propio (`auth.uid()=id`) o propietario |
 | `activities` | pública | admin |
 | `events` | pública | insert: `auth.uid()=user_create_id`; update: creador/admin; delete: admin |
 | `reserves` | pública | insert: `auth.uid()=user_id`; delete: propio/admin |

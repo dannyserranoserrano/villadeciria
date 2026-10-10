@@ -31,13 +31,12 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 
 ## 3. Hallazgos
 
-### H1 — 🟠 Lectura pública de todos los perfiles (PII)
-- **Evidencia:** `GET /rest/v1/profiles` con la clave anon devuelve `name`,
-  `surname`, `city`, `role` de **todos** los usuarios.
-- **Causa:** política `profiles_select using (true)`.
-- **Impacto:** enumeración de vecinos y ciudades (datos personales).
-- **Recomendación:** exponer solo lo necesario (p. ej. una vista `public_profiles`
-  con `name`/`surname` para participantes) y restringir el resto a autenticados.
+### H1 — ✅ Lectura pública de perfiles (PII) — RESUELTO
+- **Era:** `GET /rest/v1/profiles` con anon devolvía nombre/apellidos/ciudad de
+  todos los usuarios.
+- **Solución:** `profiles_select` restringido a **usuarios autenticados**; los
+  contadores públicos usan la función `public_stats()` (SECURITY DEFINER) que
+  devuelve solo números, sin exponer filas.
 
 ### H2 — 🟠 Endpoints de chat públicos (abuso/coste)
 - **Evidencia:** `POST /api/chat` (Python) y `POST /api/chat-n8n` (n8n) son
@@ -104,9 +103,9 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 | Prioridad | Acción | Estado |
 |---|---|---|
 | Alta | Bindear Qdrant/Ollama/Postgres/chat/n8n/Portainer a localhost | Qdrant+n8n ✅ · Ollama/Postgres en `hardening.sh` |
-| Alta | Rate limiting en media-service y chat | media ✅ · chat Python ✅ (20/60s) |
-| Media | Restringir la lectura pública de perfiles (PII) | pendiente |
-| Media | CORS acotado en media-service | pendiente |
+| Alta | Rate limiting en media-service y chat | ✅ |
+| Media | Restringir la lectura pública de perfiles (PII) | ✅ (`public_stats`) |
+| Media | CORS acotado en media-service | ✅ |
 | Baja | Quitar `unsafe-inline` de la CSP | pendiente |
 | Baja | Valorar cookies httpOnly para la sesión | pendiente |
 | — | **Rotar credenciales** que pasaron por chat | pendiente (usuario) |

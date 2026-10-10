@@ -124,7 +124,9 @@ const upload = multer({
 });
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: ["https://villadeciria.com", "https://www.villadeciria.com", "http://localhost:3000"],
+}));
 app.use(express.json({ limit: "1mb" }));
 
 // Rate limiting sencillo en memoria (por usuario o IP)

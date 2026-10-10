@@ -306,17 +306,10 @@ export async function deleteLotteryEntry(id) {
   if (error) throw error;
 }
 
-// Estadísticas del pueblo (contadores)
+// Estadísticas del pueblo (contadores; vía función SECURITY DEFINER para no exponer perfiles)
 export async function getStats() {
-  const [ev, ph, us] = await Promise.all([
-    client().from("events").select("*", { count: "exact", head: true }),
-    client().from("site_gallery").select("*", { count: "exact", head: true }),
-    client().from("profiles").select("*", { count: "exact", head: true }),
-  ]);
-  return {
-    events: ev.count ?? 0,
-    photos: ph.count ?? 0,
-    users: us.count ?? 0,
-  };
+  const { data, error } = await client().rpc("public_stats");
+  if (error) throw error;
+  return data ?? { events: 0, photos: 0, users: 0 };
 }
 

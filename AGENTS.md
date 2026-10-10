@@ -91,7 +91,8 @@ Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
 
 - **RLS en todas**. Escritura de `site_*`/`community_links` solo admin
   (`public.is_admin()`). `events`/`reserves`/`event_images` por dueño/creador.
-  `profiles` lectura pública (ver informe de seguridad — H1).
+  `profiles`: lectura solo **autenticados**; contadores públicos vía
+  `public_stats()` (SECURITY DEFINER).
 - Los esquemas SQL están en `supabase/*.sql` (aplicar con `psql` contra el
   pooler; ver `docs/BASE_DE_DATOS.md`).
 

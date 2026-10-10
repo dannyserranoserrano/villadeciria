@@ -1,32 +1,32 @@
-import { useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/lib/authContext";
 
-// Web
-import WebHome from "@/apps/web/pages/WebHome";
-import Comunidad from "@/apps/web/pages/Comunidad";
-import Legal from "@/apps/web/pages/Legal";
+// Web (lazy: se cargan al navegar)
+const WebHome = lazy(() => import("@/apps/web/pages/WebHome"));
+const Comunidad = lazy(() => import("@/apps/web/pages/Comunidad"));
+const Legal = lazy(() => import("@/apps/web/pages/Legal"));
 
 // Kedamos
-import Login from "@/apps/kedamos/pages/Login";
-import Register from "@/apps/kedamos/pages/Register";
-import Events from "@/apps/kedamos/pages/Events";
-import EventDetail from "@/apps/kedamos/pages/EventDetail";
-import NewEvent from "@/apps/kedamos/pages/NewEvent";
-import EditEvent from "@/apps/kedamos/pages/EditEvent";
-import MyReserves from "@/apps/kedamos/pages/MyReserves";
-import Profile from "@/apps/kedamos/pages/Profile";
-import Activities from "@/apps/kedamos/pages/Activities";
-import Users from "@/apps/kedamos/pages/Users";
-import Loteria from "@/apps/kedamos/pages/Loteria";
-import AdminGallery from "@/apps/kedamos/pages/AdminGallery";
-import AdminNotices from "@/apps/kedamos/pages/AdminNotices";
-import AdminCommunity from "@/apps/kedamos/pages/AdminCommunity";
-import AdminDashboard from "@/apps/kedamos/pages/AdminDashboard";
-import AdminReports from "@/apps/kedamos/pages/AdminReports";
-import AdminPayments from "@/apps/kedamos/pages/AdminPayments";
+const Login = lazy(() => import("@/apps/kedamos/pages/Login"));
+const Register = lazy(() => import("@/apps/kedamos/pages/Register"));
+const Events = lazy(() => import("@/apps/kedamos/pages/Events"));
+const EventDetail = lazy(() => import("@/apps/kedamos/pages/EventDetail"));
+const NewEvent = lazy(() => import("@/apps/kedamos/pages/NewEvent"));
+const EditEvent = lazy(() => import("@/apps/kedamos/pages/EditEvent"));
+const MyReserves = lazy(() => import("@/apps/kedamos/pages/MyReserves"));
+const Profile = lazy(() => import("@/apps/kedamos/pages/Profile"));
+const Activities = lazy(() => import("@/apps/kedamos/pages/Activities"));
+const Users = lazy(() => import("@/apps/kedamos/pages/Users"));
+const Loteria = lazy(() => import("@/apps/kedamos/pages/Loteria"));
+const AdminGallery = lazy(() => import("@/apps/kedamos/pages/AdminGallery"));
+const AdminNotices = lazy(() => import("@/apps/kedamos/pages/AdminNotices"));
+const AdminCommunity = lazy(() => import("@/apps/kedamos/pages/AdminCommunity"));
+const AdminDashboard = lazy(() => import("@/apps/kedamos/pages/AdminDashboard"));
+const AdminReports = lazy(() => import("@/apps/kedamos/pages/AdminReports"));
+const AdminPayments = lazy(() => import("@/apps/kedamos/pages/AdminPayments"));
 
 function NotFound() {
   return (
