@@ -66,9 +66,9 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
     });
 
   return (
-    <section id="galeria" className="py-20">
+    <section id="galeria" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
-        <h2 className="mb-16 text-center text-4xl font-bold">Galería Multimedia</h2>
+        <h2 className="mb-8 md:mb-16 text-center text-4xl font-bold">Galería Multimedia</h2>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {allCards.map((c, i) => (
             <CategoryCard

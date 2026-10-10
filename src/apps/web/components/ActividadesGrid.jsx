@@ -20,10 +20,10 @@ export default function ActividadesGrid({ activities, festivities }) {
   const items = filter === "all" ? all : all.filter((a) => a.type === filter);
 
   return (
-    <section id="actividades" className="py-20">
+    <section id="actividades" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
         <h2 className="mb-8 text-center text-4xl font-bold">Actividades y Eventos</h2>
-        <p className="mx-auto mb-16 max-w-3xl text-center text-gray-700">
+        <p className="mx-auto mb-8 md:mb-16 max-w-3xl text-center text-gray-700">
           Descubre todas las experiencias que puedes disfrutar durante tu visita a la Villa de Ciria
         </p>
 

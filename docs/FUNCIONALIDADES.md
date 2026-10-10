@@ -96,7 +96,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 ## 9. Experiencia y accesibilidad
 
-- **Mobile-first**, responsive (menú móvil, footer reducido, tamaños adaptativos).
+- **Mobile-first**, responsive (menú móvil, footer reducido, tamaños adaptativos
+  y **espaciados más compactos** en pantallas pequeñas).
 - **Modo oscuro** persistente.
 - **PWA** instalable (manifest, iconos, aviso de instalación, **service worker**
   con **notificaciones push**).

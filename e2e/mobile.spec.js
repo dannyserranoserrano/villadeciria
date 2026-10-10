@@ -43,6 +43,14 @@ test.describe("Móvil (390px)", () => {
     expect(scrollTop).toBeGreaterThan(0);
   });
 
+  test("las secciones van más compactas en móvil", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForSelector("#destacados");
+    const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById("destacados")).paddingTop));
+    // py-12 = 48px en móvil (frente a 80px en escritorio).
+    expect(pad).toBeLessThanOrEqual(50);
+  });
+
   test("la portada y el hero son legibles", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /Villa de Ciria/i })).toBeVisible();

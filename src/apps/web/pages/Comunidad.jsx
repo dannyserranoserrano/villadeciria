@@ -9,7 +9,7 @@ export default function Comunidad() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
       <h1 className="text-4xl">Comunidad</h1>
       <p className="mt-2 text-gray-600">Únete a los grupos y canales de Villa de Ciria.</p>
 

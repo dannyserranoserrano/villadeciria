@@ -69,7 +69,7 @@ export default function Encuestas() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <div className="mx-auto max-w-3xl px-4 py-8 md:py-12">
       <h1 className="text-3xl">Encuestas</h1>
       <p className="mt-1 text-sm text-gray-500">Opina sobre las cosas del pueblo. Votar requiere iniciar sesión.</p>
 

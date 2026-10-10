@@ -18,9 +18,9 @@ export default function DestacadosCarousel({ places, onImage }) {
   const go = (i) => setIndex(((i % total) + total) % total);
 
   return (
-    <section id="destacados" className="py-20">
+    <section id="destacados" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
-        <h2 className="mb-16 text-center text-4xl font-bold">Lugares Destacados</h2>
+        <h2 className="mb-8 md:mb-16 text-center text-4xl font-bold">Lugares Destacados</h2>
         <div className="relative overflow-hidden rounded-lg shadow-xl">
           <button
             className="absolute left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-2xl text-white backdrop-blur-sm hover:bg-white/30"

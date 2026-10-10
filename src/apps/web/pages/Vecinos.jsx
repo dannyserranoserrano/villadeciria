@@ -66,7 +66,7 @@ export default function Vecinos() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
       <h1 className="text-3xl">Vecinos por el mundo</h1>
       <p className="mt-1 text-sm text-gray-500">
         Cirianos y amigos repartidos por el mundo. Añade tu rincón (requiere iniciar sesión).
@@ -89,7 +89,7 @@ export default function Vecinos() {
       {loading && <p className="mt-6 text-sm text-gray-400">Cargando…</p>}
       {!loading && list.length === 0 && <p className="mt-6 text-sm text-gray-400">Todavía no hay nadie en la lista. ¡Sé el primero!</p>}
 
-      <div className="mt-8 space-y-8">
+      <div className="mt-6 space-y-6 md:space-y-8">
         {grouped.map(([country, people]) => (
           <div key={country}>
             <h2 className="flex items-center gap-2 text-xl">
