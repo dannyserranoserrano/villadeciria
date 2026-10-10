@@ -33,8 +33,13 @@ export default function Chat() {
       } finally {
         setLoading(false);
       }
-      channel = subscribeMessages((payload) => {
-        setMessages((m) => (m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new]));
+      channel = subscribeMessages({
+        onInsert: (payload) => {
+          setMessages((m) => (m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new]));
+        },
+        onDelete: (payload) => {
+          setMessages((m) => m.filter((x) => x.id !== payload.old.id));
+        },
       });
     })();
     return () => unsubscribe(channel);
@@ -73,7 +78,7 @@ export default function Chat() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl">Chat de la comunidad</h1>
       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-        Espacio para vecinos y amigos de Ciria. Respeta a los demás.
+        Espacio para vecinos y amigos de Ciria. Respeta a los demás. Los administradores pueden retirar los mensajes irrespetuosos.
       </p>
 
       <div className="card mt-6 flex h-[60vh] flex-col p-0">
@@ -92,7 +97,11 @@ export default function Chat() {
                   <div className={`mt-1 flex items-center gap-2 text-[10px] ${mine ? "text-white/70" : "text-gray-400"}`}>
                     <span>{fmtTime(m.created_at)}</span>
                     {(mine || isAdmin) && (
-                      <button className="opacity-0 transition group-hover:opacity-100" onClick={() => remove(m.id)} title="Borrar">
+                      <button
+                        className={`transition ${isAdmin ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
+                        onClick={() => remove(m.id)}
+                        title={mine ? "Borrar mi mensaje" : "Borrar mensaje (moderación)"}
+                      >
                         <i className="ri-delete-bin-line" />
                       </button>
                     )}

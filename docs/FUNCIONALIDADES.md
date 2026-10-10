@@ -146,7 +146,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - Página **`/chat`** (requiere sesión): sala única para vecinos y amigos.
 - Mensajes en **tiempo real** (Supabase Realtime): aparecen sin recargar.
-- Cada uno puede **borrar sus** mensajes; el **admin** puede borrar cualquiera.
+- Cada uno puede **borrar sus** mensajes; el **administrador** y el
+  **propietario** pueden borrar cualquiera (moderación de mensajes
+  irrespetuosos). Las altas y bajas se reflejan en **tiempo real**.
 - El autor se muestra por su **nombre** (perfil); límite de 1000 caracteres.
 
 ## 14. Encuestas

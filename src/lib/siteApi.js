@@ -356,11 +356,15 @@ export async function listProfileNames() {
   return data || [];
 }
 
-export function subscribeMessages(onInsert) {
-  return client()
-    .channel("messages")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, onInsert)
-    .subscribe();
+export function subscribeMessages({ onInsert, onDelete } = {}) {
+  let channel = client().channel("messages");
+  if (onInsert) {
+    channel = channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, onInsert);
+  }
+  if (onDelete) {
+    channel = channel.on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, onDelete);
+  }
+  return channel.subscribe();
 }
 
 export function unsubscribe(channel) {
