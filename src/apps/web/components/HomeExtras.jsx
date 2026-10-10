@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
 import { getStats } from "@/lib/siteApi";
 import { formatDate } from "@/lib/format";
@@ -49,22 +50,31 @@ export default function HomeExtras({ facts = [] }) {
         {/* Estadísticas */}
         <div className="grid grid-cols-3 gap-3">
           {[
-            { icon: "ri-calendar-event-line", value: stats?.events ?? 0, label: "Eventos" },
-            { icon: "ri-image-2-line", value: stats?.photos ?? 0, label: "Fotos" },
-            { icon: "ri-group-line", value: stats?.users ?? 0, label: "Miembros" },
+            { icon: "ri-calendar-event-line", value: stats?.events ?? 0, label: "Eventos", to: "/eventos" },
+            { icon: "ri-image-2-line", value: stats?.photos ?? 0, label: "Fotos", to: "/#galeria" },
+            { icon: "ri-group-line", value: stats?.users ?? 0, label: "Miembros", to: "/chat" },
           ].map((s) => (
-            <div key={s.label} className="card px-3 py-4 text-center">
+            <Link
+              key={s.label}
+              to={s.to}
+              className="card block px-3 py-4 text-center transition-shadow hover:shadow-md"
+              title={`Ir a ${s.label.toLowerCase()}`}
+            >
               <i className={`${s.icon} text-2xl text-primary`} />
               <div className="mt-1 text-2xl font-bold text-gray-900">{s.value}</div>
               <div className="text-xs uppercase tracking-wide text-gray-500">{s.label}</div>
-            </div>
+            </Link>
           ))}
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {/* Cuenta atrás */}
           {nextEvent && (
-            <div className="card p-5">
+            <Link
+              to={`/eventos/${nextEvent.id}`}
+              className="card block p-5 transition-shadow hover:shadow-md"
+              title="Ver el evento"
+            >
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
               <h3 className="mt-1 text-lg">{nextEvent.name}</h3>
               <p className="text-sm text-gray-500">{formatDate(nextEvent.date_activity)}</p>
@@ -77,7 +87,7 @@ export default function HomeExtras({ facts = [] }) {
               ) : (
                 <p className="mt-3 text-sm text-gray-400">¡Ya casi es hoy!</p>
               )}
-            </div>
+            </Link>
           )}
 
           {/* ¿Sabías que...? */}

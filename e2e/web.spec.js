@@ -49,6 +49,22 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
+  test("las estadísticas enlazan a sus secciones", async ({ page }) => {
+    await page.goto("/");
+    const fotos = page.getByTitle("Ir a fotos");
+    await fotos.scrollIntoViewIfNeeded();
+    await fotos.click();
+    await expect(page).toHaveURL(/#galeria/);
+  });
+
+  test("el contador de eventos lleva a AppKedamos (requiere login)", async ({ page }) => {
+    await page.goto("/");
+    const eventos = page.getByTitle("Ir a eventos");
+    await eventos.scrollIntoViewIfNeeded();
+    await eventos.click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
   test("el quiz y las encuestas requieren login (anónimo redirige)", async ({ page }) => {
     await page.goto("/");
     const quiz = page.getByRole("button", { name: "Jugar al quiz" });
