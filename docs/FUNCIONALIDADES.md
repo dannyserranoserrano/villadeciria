@@ -105,10 +105,11 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - Página **`/loteria`** (requiere sesión): ofertas de lotería que ofrecen los
   vecinos ("traigo números de…").
-- Cada oferta: título, descripción, precio por participación, fecha límite y
-  quién la ofrece.
+- Cada oferta: título, descripción, precio por participación, fecha límite,
+  **método de pago** (lo elige quien ofrece los números) y quién la ofrece.
 - **Apuntarse** con: **nombre**, **referencia del pueblo** (p. ej. "familia
-  Polo"), **cantidad**, **método de pago** y notas; importe calculado.
+  Polo"), **cantidad** y notas; importe calculado. El método de pago es el que
+  fijó quien publicó la oferta.
 - El oferente (o admin) marca **pagado/pendiente**, quita apuntes y borra la
   oferta. Cualquier usuario logueado puede crear una oferta.
 

@@ -260,7 +260,7 @@ export async function deletePaymentMethod(id) {
 export async function getLotteryOffers() {
   const { data, error } = await client()
     .from("lottery_offers")
-    .select("*, profiles(name, surname)")
+    .select("*, profiles(name, surname), payment_methods(name)")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data ?? [];

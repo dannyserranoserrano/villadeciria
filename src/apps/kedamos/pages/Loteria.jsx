@@ -11,9 +11,9 @@ import {
   updateLotteryEntry,
 } from "@/lib/siteApi";
 
-function OfferCard({ offer, user, isAdmin, methods }) {
+function OfferCard({ offer, user, isAdmin }) {
   const [entries, setEntries] = useState([]);
-  const [form, setForm] = useState({ name: "", reference: "", quantity: 1, payment_method_id: "", notes: "" });
+  const [form, setForm] = useState({ name: "", reference: "", quantity: 1, notes: "" });
   const [error, setError] = useState("");
   const canManage = isAdmin || (user && offer.user_id === user.id);
 
@@ -39,7 +39,7 @@ function OfferCard({ offer, user, isAdmin, methods }) {
         reference: form.reference || null,
         quantity: Number(form.quantity) || 1,
         amount: Number(offer.price) * (Number(form.quantity) || 1),
-        payment_method_id: form.payment_method_id || null,
+        payment_method_id: offer.payment_method_id || null,
         notes: form.notes || null,
       });
       setForm((f) => ({ ...f, reference: "", quantity: 1, notes: "" }));
@@ -83,6 +83,7 @@ function OfferCard({ offer, user, isAdmin, methods }) {
           <h2 className="text-xl">{offer.title}</h2>
           <p className="text-sm text-gray-500">
             Ofrecido por {offer.profiles?.name ?? "—"} · {Number(offer.price) > 0 ? `${Number(offer.price).toFixed(2)} €/participación` : "Gratis"}
+            {Number(offer.price) > 0 && offer.payment_methods?.name ? ` · Pago: ${offer.payment_methods.name}` : ""}
             {offer.deadline ? ` · hasta ${new Date(offer.deadline).toLocaleDateString("es")}` : ""}
           </p>
           {offer.description && <p className="mt-1 text-sm text-gray-600">{offer.description}</p>}
@@ -147,18 +148,10 @@ function OfferCard({ offer, user, isAdmin, methods }) {
       </div>
 
       {/* Apuntarse */}
-      <form onSubmit={submit} className="mt-4 grid gap-2 sm:grid-cols-5">
+      <form onSubmit={submit} className="mt-4 grid gap-2 sm:grid-cols-4">
         <input className="input" placeholder="Nombre" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         <input className="input" placeholder="Referencia (p. ej. familia Polo)" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} />
         <input className="input" type="number" min="1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />
-        {Number(offer.price) > 0 && (
-          <select className="input" value={form.payment_method_id} onChange={(e) => setForm({ ...form, payment_method_id: e.target.value })}>
-            <option value="">Método de pago…</option>
-            {methods.filter((m) => m.active).map((m) => (
-              <option key={m.id} value={m.id}>{m.name}</option>
-            ))}
-          </select>
-        )}
         <button type="submit" className="btn btn-success">Apuntarme</button>
       </form>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
@@ -170,7 +163,7 @@ export default function Loteria() {
   const { user, isAdmin } = useAuth();
   const [offers, setOffers] = useState([]);
   const [methods, setMethods] = useState([]);
-  const [form, setForm] = useState({ title: "", description: "", price: "", deadline: "" });
+  const [form, setForm] = useState({ title: "", description: "", price: "", deadline: "", payment_method_id: "" });
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
 
@@ -190,9 +183,10 @@ export default function Loteria() {
         description: form.description || null,
         price: Number(form.price) || 0,
         deadline: form.deadline || null,
+        payment_method_id: form.payment_method_id ? Number(form.payment_method_id) : null,
         active: true,
       });
-      setForm({ title: "", description: "", price: "", deadline: "" });
+      setForm({ title: "", description: "", price: "", deadline: "", payment_method_id: "" });
       setShowForm(false);
       await load();
     } catch (err) {
@@ -218,6 +212,14 @@ export default function Loteria() {
           <input className="input sm:col-span-2" placeholder="Descripción" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <input className="input" type="number" step="0.01" min="0" placeholder="Precio por participación (€)" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
           <input className="input" type="date" placeholder="Fecha límite" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
+          {Number(form.price) > 0 && (
+            <select className="input sm:col-span-2" value={form.payment_method_id} onChange={(e) => setForm({ ...form, payment_method_id: e.target.value })}>
+              <option value="">Método de pago (cómo te pagan)…</option>
+              {methods.filter((m) => m.active).map((m) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </select>
+          )}
           <div className="sm:col-span-2">
             <button type="submit" className="btn btn-success">Publicar oferta</button>
           </div>
@@ -228,7 +230,7 @@ export default function Loteria() {
 
       <div className="space-y-6">
         {offers.map((o) => (
-          <OfferCard key={o.id} offer={o} user={user} isAdmin={isAdmin} methods={methods} />
+          <OfferCard key={o.id} offer={o} user={user} isAdmin={isAdmin} />
         ))}
         {offers.length === 0 && <p className="text-gray-400">No hay ofertas de lotería todavía.</p>}
       </div>
