@@ -62,11 +62,12 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 - **Recomendación:** valorar cookies httpOnly o mantener CSP estricta; el token
   se rota (JWT 1h + refresh).
 
-### H5 — 🟡 CSP con `unsafe-inline` en scripts
-- **Evidencia:** `script-src 'self' 'unsafe-inline' ...`.
+### H5 — ✅ CSP con `unsafe-inline` en scripts — RESUELTO
+- **Era:** `script-src 'self' 'unsafe-inline' ...`.
 - **Causa:** script inline anti-parpadeo del tema.
-- **Recomendación:** moverlo a un fichero propio o usar hash/nonce y quitar
-  `unsafe-inline`.
+- **Solución:** el script se movió a `public/theme-init.js` y se quitó
+  `'unsafe-inline'` de `script-src` (queda `script-src 'self' https://cdn.jsdelivr.net`).
+  Se mantiene `style-src 'unsafe-inline'` (React usa estilos en línea).
 
 ### H6 — 🟡 media-service sin rate limiting y CORS abierto
 - **Evidencia:** `app.use(cors())` y sin límite de peticiones.
@@ -106,8 +107,8 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 | Alta | Rate limiting en media-service y chat | ✅ |
 | Media | Restringir la lectura pública de perfiles (PII) | ✅ (`public_stats`) |
 | Media | CORS acotado en media-service | ✅ |
-| Baja | Quitar `unsafe-inline` de la CSP | pendiente |
-| Baja | Valorar cookies httpOnly para la sesión | pendiente |
+| Baja | Quitar `unsafe-inline` de la CSP | ✅ (`theme-init.js`) |
+| Baja | Valorar cookies httpOnly para la sesión | pendiente (invasivo en SPA) |
 | — | **Rotar credenciales** que pasaron por chat | pendiente (usuario) |
 
 ## 6. Conclusión

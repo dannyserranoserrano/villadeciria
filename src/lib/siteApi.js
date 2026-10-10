@@ -306,6 +306,29 @@ export async function deleteLotteryEntry(id) {
   if (error) throw error;
 }
 
+// Notificaciones push
+export async function savePushSubscription(userId, subscription) {
+  const { error } = await client()
+    .from("push_subscriptions")
+    .upsert({ user_id: userId, subscription }, { onConflict: "user_id" });
+  if (error) throw error;
+}
+
+export async function deletePushSubscription(userId) {
+  const { error } = await client().from("push_subscriptions").delete().eq("user_id", userId);
+  if (error) throw error;
+}
+
+export async function getMyPushSubscription(userId) {
+  const { data, error } = await client()
+    .from("push_subscriptions")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 // Estadísticas del pueblo (contadores; vía función SECURITY DEFINER para no exponer perfiles)
 export async function getStats() {
   const { data, error } = await client().rpc("public_stats");

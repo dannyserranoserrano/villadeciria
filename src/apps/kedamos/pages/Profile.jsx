@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { updateProfile } from "@/lib/api";
-import { getMySubscription, setSubscription } from "@/lib/siteApi";
+import { getMySubscription, getMyPushSubscription, setSubscription } from "@/lib/siteApi";
+import { disablePush, enablePush, pushSupported } from "@/lib/push";
 import { useAuth } from "@/lib/authContext";
 
 export default function Profile() {
@@ -19,6 +20,8 @@ export default function Profile() {
     reminders: true,
   });
   const [subMsg, setSubMsg] = useState("");
+  const [pushOn, setPushOn] = useState(false);
+  const [pushMsg, setPushMsg] = useState("");
 
   useEffect(() => {
     if (profile) {
@@ -59,6 +62,30 @@ export default function Profile() {
   };
 
   const togglePref = (key) => savePrefs({ ...prefs, [key]: !prefs[key] });
+
+  useEffect(() => {
+    if (!user) return;
+    getMyPushSubscription(user.id)
+      .then((s) => setPushOn(!!s))
+      .catch(() => {});
+  }, [user]);
+
+  const togglePush = async () => {
+    setPushMsg("");
+    try {
+      if (pushOn) {
+        await disablePush(user.id);
+        setPushOn(false);
+        setPushMsg("Notificaciones push desactivadas.");
+      } else {
+        await enablePush(user.id);
+        setPushOn(true);
+        setPushMsg("Notificaciones push activadas.");
+      }
+    } catch (err) {
+      setPushMsg(err.message);
+    }
+  };
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -176,6 +203,19 @@ export default function Profile() {
         </div>
         {subMsg && <p className="text-sm text-emerald-600">{subMsg}</p>}
       </div>
+
+      {pushSupported() && (
+        <div className="card mt-6 space-y-3 p-6">
+          <h2 className="text-xl">Notificaciones push</h2>
+          <p className="text-sm text-gray-500">
+            Recibe avisos en el móvil aunque no tengas la web abierta (requiere tener instalada la app).
+          </p>
+          <button className={pushOn ? "btn btn-outline" : "btn btn-primary"} onClick={togglePush}>
+            {pushOn ? "Desactivar notificaciones push" : "Activar notificaciones push"}
+          </button>
+          {pushMsg && <p className="text-sm text-emerald-600">{pushMsg}</p>}
+        </div>
+      )}
     </div>
   );
 }

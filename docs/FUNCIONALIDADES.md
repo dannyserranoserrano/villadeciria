@@ -17,9 +17,11 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
   - **Información** (historia, arquitectura, gastronomía), **Servicios** y
     **Actividades y Eventos** (con filtros).
-- **Galería (`/galeria`)**: página independiente con imágenes y vídeos.
-- **Mapa (`/mapa`)**, **Información (`/informacion`)**, **Servicios
-  (`/servicios`)**, **Actividades (`/actividades`)**.
+  - **"Juegos y curiosidades"**: **foto de la semana**, **refrán del día** y
+    **quiz "¿Cuánto sabes de Ciria?"** (adivina el lugar por su descripción).
+- **Galería/Mapa/Información/Servicios/Actividades**: antiguas páginas
+  independientes, ahora **redirigen** a las secciones de la portada
+  (`/#galeria`, `/#mapa`, `/#informacion`, `/#servicios`, `/#actividades`).
 - **Comunidad (`/comunidad`)**: grupos/canales (WhatsApp) con botón "Unirse".
 - **Legal (`/legal/:slug`)**: privacidad, términos, aviso.
 - **Widgets**: asistente IA (chat), modo oscuro, animaciones al hacer scroll,
@@ -65,13 +67,17 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Comunidad**: gestionar grupos/enlaces.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 
-## 6. Avisos por email
+## 6. Avisos (email y push)
 
 - **Suscripción** por usuario con **preferencias** por tipo: avisos de eventos,
   nuevas actividades, nuevas galerías y recordatorios.
 - Envío **automático** (cada 2 min) al crear eventos/actividades/galerías y
   **recordatorio** el día antes del evento.
 - **Envío manual** de avisos desde el admin.
+- **Notificaciones push (PWA)**: el usuario las activa en su perfil; el
+  `service worker` (`public/sw.js`) muestra el aviso aunque la web esté cerrada.
+  El envío usa **VAPID** (`web-push`) desde `notify-events.mjs` a las
+  suscripciones guardadas en `push_subscriptions`.
 
 ## 7. Moderación
 
@@ -90,7 +96,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - **Mobile-first**, responsive (menú móvil, footer reducido, tamaños adaptativos).
 - **Modo oscuro** persistente.
-- **PWA** instalable (manifest, iconos, aviso de instalación).
+- **PWA** instalable (manifest, iconos, aviso de instalación, **service worker**
+  con **notificaciones push**).
 - **SEO**: título, descripción, JSON-LD básico, iconos.
 - **Animaciones** suaves (respeta `prefers-reduced-motion`).
 

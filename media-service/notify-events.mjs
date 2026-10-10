@@ -10,6 +10,7 @@
 // ============================================================
 import "dotenv/config";
 import nodemailer from "nodemailer";
+import webpush from "web-push";
 
 const {
   SUPABASE_URL,
@@ -18,6 +19,9 @@ const {
   MAIL_USER,
   MAIL_PSSWD,
   SITE_URL = "https://villadeciria.com",
+  VAPID_PUBLIC_KEY,
+  VAPID_PRIVATE_KEY,
+  VAPID_SUBJECT = "mailto:villadeciria@gmail.com",
 } = process.env;
 
 const key = SUPABASE_SECRET_KEY || SUPABASE_ANON_KEY;
@@ -25,6 +29,9 @@ if (!SUPABASE_URL || !key || !MAIL_USER || !MAIL_PSSWD) {
   console.error("Faltan variables (SUPABASE_*, MAIL_*)");
   process.exit(1);
 }
+
+const pushEnabled = Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
+if (pushEnabled) webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
 async function sb(path, opts = {}) {
   return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -66,7 +73,7 @@ async function sendTo(emails, subject, html) {
 
 async function getSubscribers() {
   const r = await sb(
-    `newsletter_subscriptions?enabled=eq.true&select=email,event_notices,new_activities,new_gallery,reminders`,
+    `newsletter_subscriptions?enabled=eq.true&select=user_id,email,event_notices,new_activities,new_gallery,reminders`,
   );
   const rows = await r.json();
   return Array.isArray(rows) ? rows : [];
@@ -76,13 +83,41 @@ const emailsWhere = (subs, field) => [
   ...new Set(subs.filter((s) => s[field] !== false).map((s) => s.email).filter(Boolean)),
 ];
 
-async function notifyNewEvents(subs) {
+async function getPushSubs() {
+  const r = await sb(`push_subscriptions?select=user_id,subscription`);
+  const rows = await r.json();
+  return Array.isArray(rows) ? rows : [];
+}
+
+async function sendPush(pushSubs, payload) {
+  if (!pushEnabled) return 0;
+  let sent = 0;
+  for (const s of pushSubs) {
+    try {
+      await webpush.sendNotification(s.subscription, JSON.stringify(payload));
+      sent++;
+    } catch (e) {
+      if (e.statusCode === 404 || e.statusCode === 410) {
+        await sb(`push_subscriptions?user_id=eq.${s.user_id}`, { method: "DELETE" });
+      } else {
+        console.error("Error push:", e.message);
+      }
+    }
+  }
+  return sent;
+}
+
+async function notifyNewEvents(subs, pushSubs = []) {
   const r = await sb(
     `events?notified=eq.false&date_activity=gte.${new Date().toISOString()}` +
       `&select=id,name,description,price,date_activity,activities(name)&order=created_at.asc&limit=20`,
   );
   const events = await r.json();
   const emails = emailsWhere(subs, "event_notices");
+  const pushRecipients = pushSubs.filter((p) => {
+    const s = subs.find((x) => x.user_id === p.user_id);
+    return !s || s.event_notices !== false;
+  });
   for (const ev of Array.isArray(events) ? events : []) {
     const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
     const precio = Number(ev.price) > 0 ? `${Number(ev.price).toFixed(2)} €` : "Gratis";
@@ -94,8 +129,13 @@ async function notifyNewEvents(subs) {
         <p><b>Fecha:</b> ${fecha}<br><b>Precio:</b> ${precio}</p>
         <p><a href="${SITE_URL}/eventos/${ev.id}" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Ver e inscribirme</a></p>`),
     );
+    const pushed = await sendPush(pushRecipients, {
+      title: `Nuevo evento: ${ev.name}`,
+      body: `${fecha} · ${precio}`,
+      url: `${SITE_URL}/eventos/${ev.id}`,
+    });
     await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
-    console.log(`Evento ${ev.id} "${ev.name}": ${sent}/${emails.length}`);
+    console.log(`Evento ${ev.id} "${ev.name}": ${sent}/${emails.length} email, ${pushed}/${pushRecipients.length} push`);
   }
 }
 
@@ -156,11 +196,12 @@ async function sendReminders(subs) {
 
 async function main() {
   const subs = await getSubscribers();
-  if (subs.length === 0) {
+  const pushSubs = await getPushSubs();
+  if (subs.length === 0 && pushSubs.length === 0) {
     console.log("Sin suscriptores activos");
     return;
   }
-  await notifyNewEvents(subs);
+  await notifyNewEvents(subs, pushSubs);
   await notifyNewActivities(subs);
   await notifyNewGallery(subs);
   await sendReminders(subs);

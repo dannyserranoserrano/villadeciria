@@ -86,8 +86,8 @@ Tablas del sitio (`site_*`): `site_places`, `site_info`, `site_activities`,
 Tablas de la app: `profiles`, `activities`, `events` (columnas `icon`,
 `notified`, `reminded`, `payment_method_id`), `reserves`, `event_images`.
 Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
-`lottery_entries` (lotería), `community_links`, `newsletter_subscriptions`,
-`content_reports`.
+`lottery_entries` (lotería), `push_subscriptions` (push PWA),
+`community_links`, `newsletter_subscriptions`, `content_reports`.
 
 - **RLS en todas**. Escritura de `site_*`/`community_links` solo admin
   (`public.is_admin()`). `events`/`reserves`/`event_images` por dueño/creador.
@@ -131,7 +131,8 @@ Completadas las fases de unificación, contenido a Supabase, R2, UI React,
 login (Google/GitHub/mágico), gating por login, responsive, avisos por email,
 galería (categorías/subcategorías/eventos), comunidad, moderación (reportes +
 consentimiento menores), mejoras amenas (stats, cuenta atrás, modo oscuro,
-PWA, confeti) y asistente IA. Pendientes en [`docs/ROADMAP.md`](docs/ROADMAP.md).
+PWA, confeti, quiz/refrán/foto de la semana), avisos por **email y push (PWA)**
+y asistente IA. Pendientes en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## 9. Enlaces
 

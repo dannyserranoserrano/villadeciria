@@ -29,6 +29,12 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **Refactor**: eliminadas páginas web duplicadas.
 - [x] **Seguridad**: Qdrant y n8n a localhost; rate limiting en media-service;
       `hardening.sh` (Ollama/Postgres/ufw).
+- [x] **CSP sin `unsafe-inline`** en `script-src` (tema a fichero externo).
+- [x] **Perfiles** solo para autenticados + `public_stats()`; **CORS** acotado.
+- [x] **Code-splitting** (rutas con `lazy()`, chunk principal ~495 kB).
+- [x] **Más ideas amenas**: quiz "¿Cuánto sabes de Ciria?", refrán del día y
+      "foto de la semana".
+- [x] **Notificaciones push** (PWA): service worker + VAPID + `push_subscriptions`.
 
 ## Pendiente
 
@@ -42,14 +48,14 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 
 ### Seguridad (ver `SEGURIDAD.md`)
 - [x] Bindear Qdrant/n8n a localhost; rate limiting media/chat.
-- [ ] Restringir lectura pública de **perfiles** (PII) → en curso.
-- [ ] CORS acotado en media-service → en curso.
-- [ ] Quitar `unsafe-inline` de la CSP.
-- [ ] Valorar cookies httpOnly para la sesión.
+- [x] Restringir lectura pública de **perfiles** (PII) + `public_stats()`.
+- [x] CORS acotado en media-service.
+- [x] Quitar `unsafe-inline` de la CSP (`script-src`).
+- [ ] Valorar cookies httpOnly para la sesión (invasivo en SPA + Supabase).
 - [ ] Revisar Portainer (restringir/deshabilitar).
 
 ### Rendimiento / técnico
-- [ ] **Code-splitting** (bundle > 500 kB) → en curso.
+- [x] **Code-splitting** (rutas con `lazy()`).
 - [ ] Migraciones de BD versionadas (ahora `*.sql` sueltos).
 - [ ] Ampliar cobertura de tests (E2E con login en CI).
 
@@ -58,9 +64,10 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
       consentimiento por email). Requiere modelo de visión.
 - [ ] Mejorar calidad del modelo IA (créditos OpenCode Zen o GPU local).
 - [ ] **Chat interno** de la comunidad (Supabase Realtime).
-- [ ] **Notificaciones push** (PWA) además de email.
-- [ ] Más ideas amenas: quiz "¿Cuánto sabes de Ciria?", frases/refranes,
-      "foto de la semana", encuestas, "vecinos por el mundo".
+- [x] **Notificaciones push** (PWA) además de email.
+- [x] Más ideas amenas: quiz "¿Cuánto sabes de Ciria?", refrán del día y
+      "foto de la semana".
+- [ ] Otras ideas amenas: encuestas, "vecinos por el mundo".
 - [ ] Ampliar/organizar fotos antiguas.
 
 ## Notas
