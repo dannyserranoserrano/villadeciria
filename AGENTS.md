@@ -83,8 +83,11 @@ Tablas del sitio (`site_*`): `site_places`, `site_info`, `site_activities`,
 `site_festivities`, `site_legal`, `site_videos`, `site_gallery`,
 `site_gallery_categories`, `site_gallery_subcategories`, `community_links`,
 `newsletter_subscriptions`, `content_reports`.
-Tablas de la app: `profiles`, `activities`, `events` (columna `icon`,
-`notified`, `reminded`), `reserves`, `event_images`.
+Tablas de la app: `profiles`, `activities`, `events` (columnas `icon`,
+`notified`, `reminded`, `payment_method_id`), `reserves`, `event_images`.
+Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
+`lottery_entries` (lotería), `community_links`, `newsletter_subscriptions`,
+`content_reports`.
 
 - **RLS en todas**. Escritura de `site_*`/`community_links` solo admin
   (`public.is_admin()`). `events`/`reserves`/`event_images` por dueño/creador.
@@ -92,7 +95,20 @@ Tablas de la app: `profiles`, `activities`, `events` (columna `icon`,
 - Los esquemas SQL están en `supabase/*.sql` (aplicar con `psql` contra el
   pooler; ver `docs/BASE_DE_DATOS.md`).
 
-## 6. Reglas para agentes
+## 6. Roles y permisos
+
+`profiles.role`: `0` usuario · `1` administrador · `2` propietario
+(**`villadeciria@gmail.com`**, no degradable).
+
+- `is_admin()` → `role >= 1` (contenido: actividades, galería, comunidad,
+  avisos, reportes, métodos de pago, borrar cualquier evento).
+- `is_owner()` → `role = 2` (usuarios y roles; solo el propietario).
+- Usuario: inscribirse, crear/editar **sus** eventos, subir fotos de **sus**
+  eventos, apuntarse a la lotería, editar su perfil.
+- En el frontend: `useAuth().isAdmin` / `isOwner`; `ProtectedRoute` con
+  `admin`/`owner`; el Panel (`/admin`) oculta lo de propietario.
+
+## 7. Reglas para agentes
 
 1. **Antes de commitear**: `npm run lint && npm run test && npx playwright test`.
 2. **Un cambio = un commit** con mensaje descriptivo en español.
@@ -108,7 +124,7 @@ Tablas de la app: `profiles`, `activities`, `events` (columna `icon`,
 9. **Seguridad**: no introducir `innerHTML`/`eval`; usar el cliente Supabase
    (parametrizado); respetar RLS; no exponer PII.
 
-## 7. Estado actual
+## 8. Estado actual
 
 Completadas las fases de unificación, contenido a Supabase, R2, UI React,
 login (Google/GitHub/mágico), gating por login, responsive, avisos por email,
@@ -116,7 +132,7 @@ galería (categorías/subcategorías/eventos), comunidad, moderación (reportes 
 consentimiento menores), mejoras amenas (stats, cuenta atrás, modo oscuro,
 PWA, confeti) y asistente IA. Pendientes en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-## 8. Enlaces
+## 9. Enlaces
 
 - [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)
 - [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md)

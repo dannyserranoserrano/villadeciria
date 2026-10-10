@@ -93,3 +93,30 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **PWA** instalable (manifest, iconos, aviso de instalación).
 - **SEO**: título, descripción, JSON-LD básico, iconos.
 - **Animaciones** suaves (respeta `prefers-reduced-motion`).
+
+## 10. Lotería
+
+- Página **`/loteria`** (requiere sesión): ofertas de lotería que ofrecen los
+  vecinos ("traigo números de…").
+- Cada oferta: título, descripción, precio por participación, fecha límite y
+  quién la ofrece.
+- **Apuntarse** con: **nombre**, **referencia del pueblo** (p. ej. "familia
+  Polo"), **cantidad**, **método de pago** y notas; importe calculado.
+- El oferente (o admin) marca **pagado/pendiente**, quita apuntes y borra la
+  oferta. Cualquier usuario logueado puede crear una oferta.
+
+## 11. Métodos de pago
+
+- Catálogo gestionable por admin (`/admin/pagos`): **En mano**, **Bizum**
+  (teléfono configurable), **Transferencia** (IBAN), etc.
+- En eventos **de pago** se elige el método y se muestra en el detalle.
+
+## 12. Roles y permisos
+
+- `0` **Usuario**, `1` **Administrador**, `2` **Propietario**
+  (`villadeciria@gmail.com`, no degradable).
+- El **propietario** gestiona usuarios y roles; el **administrador** gestiona
+  contenido (eventos, actividades, galería, comunidad, avisos, reportes, pagos);
+  el **usuario** participa y gestiona lo suyo.
+- Los eventos muestran **quién los creó** y cada foto de evento **quién la subió**.
+

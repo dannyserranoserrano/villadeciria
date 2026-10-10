@@ -30,6 +30,12 @@ abajo).
 | `events` | id, activity_id, name, description, price, user_create_id, date_activity, `icon`, `notified`, `reminded` | Eventos |
 | `reserves` | id, event_id, user_id, created_at, UNIQUE(event_id,user_id) | Inscripciones |
 | `event_images` | id, event_id, image, user_id, created_at | Imágenes de eventos |
+| `payment_methods` | id, name, type, details, active, position | Métodos de pago |
+| `lottery_offers` | id, user_id, title, description, price, deadline, active | Ofertas de lotería |
+| `lottery_entries` | id, offer_id, user_id, name, reference, quantity, amount, payment_method_id, paid, notes | Apuntes de lotería |
+
+Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
+(`villadeciria@gmail.com`). `is_admin()` = `role >= 1`; `is_owner()` = `role = 2`.
 
 ## Políticas RLS (resumen)
 
