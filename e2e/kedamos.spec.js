@@ -6,6 +6,11 @@ test.describe("Kedamos (eventos y actividades)", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
+  test("la lotería requiere login (anónimo redirige)", async ({ page }) => {
+    await page.goto("/loteria");
+    await expect(page).toHaveURL(/\/login/);
+  });
+
   test("la página de login carga", async ({ page }) => {
     await page.goto("/login");
     await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();

@@ -13,6 +13,7 @@ const MOBILE_NAV = [
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
   { to: "/comunidad", label: "Comunidad" },
+  { to: "/loteria", label: "Lotería" },
 ];
 
 const PUEBLO = [
@@ -65,6 +66,7 @@ export default function Header() {
           <Link to="/comunidad" className={`${linkCls} !px-2`} aria-label="Comunidad" title="Comunidad (WhatsApp)">
             <i className="ri-whatsapp-line text-xl" />
           </Link>
+          <Link to="/loteria" className={linkCls}>Lotería</Link>
 
           <Link
             to="/eventos"

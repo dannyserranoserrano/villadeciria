@@ -25,6 +25,7 @@ import MyReserves from "@/apps/kedamos/pages/MyReserves";
 import Profile from "@/apps/kedamos/pages/Profile";
 import Activities from "@/apps/kedamos/pages/Activities";
 import Users from "@/apps/kedamos/pages/Users";
+import Loteria from "@/apps/kedamos/pages/Loteria";
 import AdminGallery from "@/apps/kedamos/pages/AdminGallery";
 import AdminNotices from "@/apps/kedamos/pages/AdminNotices";
 import AdminCommunity from "@/apps/kedamos/pages/AdminCommunity";
@@ -86,6 +87,7 @@ export default function App() {
               <Route path="eventos/:eventId/editar" element={<EditEvent />} />
               <Route path="mis-reservas" element={<MyReserves />} />
               <Route path="perfil" element={<Profile />} />
+              <Route path="loteria" element={<Loteria />} />
             </Route>
             <Route element={<ProtectedRoute admin />}>
               <Route path="admin" element={<AdminDashboard />} />

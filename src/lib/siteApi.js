@@ -256,6 +256,56 @@ export async function deletePaymentMethod(id) {
   if (error) throw error;
 }
 
+// Lotería: ofertas y apuntes
+export async function getLotteryOffers() {
+  const { data, error } = await client()
+    .from("lottery_offers")
+    .select("*, profiles(name, surname)")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addLotteryOffer(offer) {
+  const { error } = await client().from("lottery_offers").insert(offer);
+  if (error) throw error;
+}
+
+export async function updateLotteryOffer(id, fields) {
+  const { error } = await client().from("lottery_offers").update(fields).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteLotteryOffer(id) {
+  const { error } = await client().from("lottery_offers").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getLotteryEntries(offerId) {
+  const { data, error } = await client()
+    .from("lottery_entries")
+    .select("*, payment_methods(name)")
+    .eq("offer_id", offerId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addLotteryEntry(entry) {
+  const { error } = await client().from("lottery_entries").insert(entry);
+  if (error) throw error;
+}
+
+export async function updateLotteryEntry(id, fields) {
+  const { error } = await client().from("lottery_entries").update(fields).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteLotteryEntry(id) {
+  const { error } = await client().from("lottery_entries").delete().eq("id", id);
+  if (error) throw error;
+}
+
 // Estadísticas del pueblo (contadores)
 export async function getStats() {
   const [ev, ph, us] = await Promise.all([

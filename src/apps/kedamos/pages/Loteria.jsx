@@ -1,0 +1,237 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/authContext";
+import {
+  addLotteryEntry,
+  addLotteryOffer,
+  deleteLotteryEntry,
+  deleteLotteryOffer,
+  getLotteryEntries,
+  getLotteryOffers,
+  getPaymentMethods,
+  updateLotteryEntry,
+} from "@/lib/siteApi";
+
+function OfferCard({ offer, user, isAdmin, methods }) {
+  const [entries, setEntries] = useState([]);
+  const [form, setForm] = useState({ name: "", reference: "", quantity: 1, payment_method_id: "", notes: "" });
+  const [error, setError] = useState("");
+  const canManage = isAdmin || (user && offer.user_id === user.id);
+
+  const load = () => getLotteryEntries(offer.id).then(setEntries).catch(() => {});
+  useEffect(() => {
+    load();
+  }, [offer.id]);
+  useEffect(() => {
+    setForm((f) => ({ ...f, name: f.name || user?.user_metadata?.name || "" }));
+  }, [user]);
+
+  const totalQty = entries.reduce((n, e) => n + (e.quantity || 0), 0);
+  const totalAmount = entries.reduce((n, e) => n + Number(e.amount || 0), 0);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+      await addLotteryEntry({
+        offer_id: offer.id,
+        user_id: user.id,
+        name: form.name,
+        reference: form.reference || null,
+        quantity: Number(form.quantity) || 1,
+        amount: Number(offer.price) * (Number(form.quantity) || 1),
+        payment_method_id: form.payment_method_id || null,
+        notes: form.notes || null,
+      });
+      setForm((f) => ({ ...f, reference: "", quantity: 1, notes: "" }));
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const togglePaid = async (en) => {
+    try {
+      await updateLotteryEntry(en.id, { paid: !en.paid });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+  const removeEntry = async (id) => {
+    if (!window.confirm("¿Quitar este apunte?")) return;
+    try {
+      await deleteLotteryEntry(id);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+  const removeOffer = async () => {
+    if (!window.confirm("¿Eliminar esta oferta y sus apuntes?")) return;
+    try {
+      await deleteLotteryOffer(offer.id);
+      window.location.reload();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <div className="card p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl">{offer.title}</h2>
+          <p className="text-sm text-gray-500">
+            Ofrecido por {offer.profiles?.name ?? "—"} · {Number(offer.price) > 0 ? `${Number(offer.price).toFixed(2)} €/participación` : "Gratis"}
+            {offer.deadline ? ` · hasta ${new Date(offer.deadline).toLocaleDateString("es")}` : ""}
+          </p>
+          {offer.description && <p className="mt-1 text-sm text-gray-600">{offer.description}</p>}
+        </div>
+        {canManage && (
+          <button className="btn btn-danger" onClick={removeOffer}>Borrar oferta</button>
+        )}
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-4 text-sm">
+        <span className="font-medium text-gray-700">Total participaciones: {totalQty}</span>
+        {Number(offer.price) > 0 && <span className="font-medium text-gray-700">Importe: {totalAmount.toFixed(2)} €</span>}
+      </div>
+
+      {/* Lista de apuntes */}
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-gray-50 text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+            <tr>
+              <th className="p-2">Nombre</th>
+              <th className="p-2">Referencia</th>
+              <th className="p-2">Cant.</th>
+              <th className="p-2">Importe</th>
+              <th className="p-2">Pago</th>
+              <th className="p-2"></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+            {entries.map((en) => (
+              <tr key={en.id}>
+                <td className="p-2">{en.name}</td>
+                <td className="p-2 text-gray-500">{en.reference || "—"}</td>
+                <td className="p-2">{en.quantity}</td>
+                <td className="p-2">{Number(en.amount || 0).toFixed(2)} €</td>
+                <td className="p-2">
+                  {en.paid ? (
+                    <span className="text-emerald-600">Pagado</span>
+                  ) : (
+                    <span className="text-amber-600">Pendiente</span>
+                  )}
+                  {en.payment_methods?.name && <span className="ml-1 text-xs text-gray-400">({en.payment_methods.name})</span>}
+                </td>
+                <td className="p-2">
+                  <div className="flex gap-2">
+                    {canManage && (
+                      <button className="btn btn-outline" onClick={() => togglePaid(en)}>
+                        {en.paid ? "Marcar pendiente" : "Marcar pagado"}
+                      </button>
+                    )}
+                    {(canManage || en.user_id === user.id) && (
+                      <button className="btn btn-danger" onClick={() => removeEntry(en.id)}>Quitar</button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {entries.length === 0 && (
+              <tr><td className="p-2 text-gray-400" colSpan={6}>Nadie se ha apuntado todavía.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Apuntarse */}
+      <form onSubmit={submit} className="mt-4 grid gap-2 sm:grid-cols-5">
+        <input className="input" placeholder="Nombre" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        <input className="input" placeholder="Referencia (p. ej. familia Polo)" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} />
+        <input className="input" type="number" min="1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />
+        {Number(offer.price) > 0 && (
+          <select className="input" value={form.payment_method_id} onChange={(e) => setForm({ ...form, payment_method_id: e.target.value })}>
+            <option value="">Método de pago…</option>
+            {methods.filter((m) => m.active).map((m) => (
+              <option key={m.id} value={m.id}>{m.name}</option>
+            ))}
+          </select>
+        )}
+        <button type="submit" className="btn btn-success">Apuntarme</button>
+      </form>
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+export default function Loteria() {
+  const { user, isAdmin } = useAuth();
+  const [offers, setOffers] = useState([]);
+  const [methods, setMethods] = useState([]);
+  const [form, setForm] = useState({ title: "", description: "", price: "", deadline: "" });
+  const [error, setError] = useState("");
+  const [showForm, setShowForm] = useState(false);
+
+  const load = () => getLotteryOffers().then(setOffers).catch((e) => setError(e.message));
+  useEffect(() => {
+    load();
+    getPaymentMethods().then(setMethods).catch(() => {});
+  }, []);
+
+  const createOffer = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+      await addLotteryOffer({
+        user_id: user.id,
+        title: form.title,
+        description: form.description || null,
+        price: Number(form.price) || 0,
+        deadline: form.deadline || null,
+        active: true,
+      });
+      setForm({ title: "", description: "", price: "", deadline: "" });
+      setShowForm(false);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl">Lotería</h1>
+          <p className="text-gray-600">Apúntate a las participaciones que ofrecen los vecinos.</p>
+        </div>
+        <button className="btn btn-primary" onClick={() => setShowForm((v) => !v)}>
+          {showForm ? "Cancelar" : "+ Ofrecer números"}
+        </button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={createOffer} className="card mb-6 grid gap-3 p-6 sm:grid-cols-2">
+          <input className="input sm:col-span-2" placeholder="Título (p. ej. Lotería de Navidad 2026)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+          <input className="input sm:col-span-2" placeholder="Descripción" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <input className="input" type="number" step="0.01" min="0" placeholder="Precio por participación (€)" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+          <input className="input" type="date" placeholder="Fecha límite" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
+          <div className="sm:col-span-2">
+            <button type="submit" className="btn btn-success">Publicar oferta</button>
+          </div>
+        </form>
+      )}
+
+      {error && <p className="mb-4 text-red-600">{error}</p>}
+
+      <div className="space-y-6">
+        {offers.map((o) => (
+          <OfferCard key={o.id} offer={o} user={user} isAdmin={isAdmin} methods={methods} />
+        ))}
+        {offers.length === 0 && <p className="text-gray-400">No hay ofertas de lotería todavía.</p>}
+      </div>
+    </div>
+  );
+}
