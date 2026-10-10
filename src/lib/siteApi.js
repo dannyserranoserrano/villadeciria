@@ -374,3 +374,57 @@ export async function getStats() {
   return data ?? { events: 0, photos: 0, users: 0 };
 }
 
+// Encuestas
+export async function getPolls({ includeInactive = false } = {}) {
+  let q = client().from("polls").select("id,question,options,active,created_at").order("created_at", { ascending: false });
+  if (!includeInactive) q = q.eq("active", true);
+  const { data, error } = await q;
+  if (error) throw error;
+  return data || [];
+}
+
+export async function addPoll(poll) {
+  const { error } = await client().from("polls").insert(poll);
+  if (error) throw error;
+}
+
+export async function deletePoll(id) {
+  const { error } = await client().from("polls").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getPollVotes(pollId) {
+  const { data, error } = await client().from("poll_votes").select("option_index,user_id").eq("poll_id", pollId);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function votePoll(pollId, userId, optionIndex) {
+  const { error } = await client()
+    .from("poll_votes")
+    .upsert({ poll_id: pollId, user_id: userId, option_index: optionIndex }, { onConflict: "poll_id,user_id" });
+  if (error) throw error;
+}
+
+// Vecinos por el mundo
+export async function getNeighbors() {
+  const { data, error } = await client().from("world_neighbors").select("*").order("country").order("city");
+  if (error) throw error;
+  return data || [];
+}
+
+export async function addNeighbor(row) {
+  const { error } = await client().from("world_neighbors").insert(row);
+  if (error) throw error;
+}
+
+export async function updateNeighbor(id, patch) {
+  const { error } = await client().from("world_neighbors").update(patch).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteNeighbor(id) {
+  const { error } = await client().from("world_neighbors").delete().eq("id", id);
+  if (error) throw error;
+}
+

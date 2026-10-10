@@ -69,7 +69,8 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **Notificaciones push** (PWA) además de email.
 - [x] Más ideas amenas: quiz "¿Cuánto sabes de Ciria?", refrán del día y
       "foto de la semana".
-- [ ] Otras ideas amenas: encuestas, "vecinos por el mundo".
+- [x] Otras ideas amenas: **encuestas** (`/encuestas`) y **"Vecinos por el
+      mundo"** (`/vecinos`).
 - [ ] Ampliar/organizar fotos antiguas.
 
 ## Notas

@@ -15,6 +15,8 @@ const MOBILE_NAV = [
   { to: "/comunidad", label: "Comunidad" },
   { to: "/loteria", label: "Lotería" },
   { to: "/chat", label: "Chat" },
+  { to: "/encuestas", label: "Encuestas" },
+  { to: "/vecinos", label: "Vecinos por el mundo" },
 ];
 
 const PUEBLO = [
@@ -64,11 +66,19 @@ export default function Header() {
 
           <Link to="/#galeria" className={linkCls}>Galería</Link>
           <Link to="/#mapa" className={linkCls}>Mapa</Link>
-          <Link to="/comunidad" className={`${linkCls} !px-2`} aria-label="Comunidad" title="Comunidad (WhatsApp)">
-            <i className="ri-whatsapp-line text-xl" />
-          </Link>
-          <Link to="/loteria" className={linkCls}>Lotería</Link>
-          <Link to="/chat" className={linkCls}>Chat</Link>
+
+          <div className="group relative">
+            <button className={`${linkCls} inline-flex items-center gap-1`}>
+              Comunidad <i className="ri-arrow-down-s-line" />
+            </button>
+            <div className="invisible absolute left-0 mt-1 w-52 rounded-lg bg-gray-900/95 py-2 opacity-0 shadow-xl backdrop-blur transition-all group-hover:visible group-hover:opacity-100">
+              <Link to="/comunidad" className={dropdownItem}><i className="ri-whatsapp-line mr-1" /> Grupos de WhatsApp</Link>
+              <Link to="/chat" className={dropdownItem}><i className="ri-chat-3-line mr-1" /> Chat</Link>
+              <Link to="/encuestas" className={dropdownItem}><i className="ri-bar-chart-2-line mr-1" /> Encuestas</Link>
+              <Link to="/vecinos" className={dropdownItem}><i className="ri-earth-line mr-1" /> Vecinos por el mundo</Link>
+              <Link to="/loteria" className={dropdownItem}><i className="ri-gift-line mr-1" /> Lotería</Link>
+            </div>
+          </div>
 
           <Link
             to="/eventos"

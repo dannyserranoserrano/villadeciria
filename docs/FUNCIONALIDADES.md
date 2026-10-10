@@ -134,3 +134,18 @@ Todas las características de la web y de AppKedamos, por módulo.
 - Cada uno puede **borrar sus** mensajes; el **admin** puede borrar cualquiera.
 - El autor se muestra por su **nombre** (perfil); límite de 1000 caracteres.
 
+## 14. Encuestas
+
+- Página **`/encuestas`** y **encuesta destacada en la portada**.
+- El **admin** crea encuestas (pregunta + opciones, una por línea) y puede
+  borrarlas; los usuarios **votan** (requiere sesión) y pueden **cambiar su
+  voto**. Se muestran **barras con porcentajes** y total de votos.
+
+## 15. Vecinos por el mundo
+
+- Página **`/vecinos`**: cirianos y amigos repartidos por el mundo.
+- Cualquiera puede **añadir su rincón** (nombre, país, ciudad, mensaje y
+  coordenadas opcionales; requiere sesión).
+- Listado **agrupado por país**; si hay coordenadas, enlace a **Google Maps**.
+- Cada uno puede borrar su entrada; el **admin** puede borrar cualquiera.
+

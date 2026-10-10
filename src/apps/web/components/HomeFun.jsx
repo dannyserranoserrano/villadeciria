@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/lib/authContext";
+import { useAuthGate } from "@/lib/useAuthGate";
+import { getPollVotes, getPolls, votePoll } from "@/lib/siteApi";
+import PollCard from "@/apps/web/components/PollCard";
 
 const REFRANES = [
   "En abril, aguas mil.",
@@ -91,6 +95,35 @@ function Quiz({ places }) {
   );
 }
 
+function PollWidget() {
+  const { user } = useAuth();
+  const gate = useAuthGate();
+  const [poll, setPoll] = useState(null);
+  const [votes, setVotes] = useState([]);
+
+  const load = async () => {
+    const list = await getPolls();
+    const p = list[0];
+    if (!p) return;
+    setPoll(p);
+    setVotes(await getPollVotes(p.id));
+  };
+
+  useEffect(() => {
+    load().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!poll) return null;
+  const vote = (i) =>
+    gate(async () => {
+      await votePoll(poll.id, user.id, i);
+      await load();
+    });
+
+  return <PollCard poll={poll} votes={votes} userId={user?.id} onVote={vote} />;
+}
+
 export default function HomeFun({ places = [], gallery = [] }) {
   const [refran, setRefran] = useState(0);
   const [foto] = useState(() => (gallery.length ? gallery[Math.floor(Math.random() * gallery.length)].image : null));
@@ -124,6 +157,10 @@ export default function HomeFun({ places = [], gallery = [] }) {
               </p>
               <p className="mt-2 text-lg italic text-gray-700">{REFRANES[refran]}</p>
             </div>
+          </div>
+
+          <div className="md:col-span-2">
+            <PollWidget />
           </div>
 
           <div className="md:col-span-2">

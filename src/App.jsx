@@ -8,6 +8,8 @@ import { AuthProvider } from "@/lib/authContext";
 const WebHome = lazy(() => import("@/apps/web/pages/WebHome"));
 const Comunidad = lazy(() => import("@/apps/web/pages/Comunidad"));
 const Legal = lazy(() => import("@/apps/web/pages/Legal"));
+const Encuestas = lazy(() => import("@/apps/web/pages/Encuestas"));
+const Vecinos = lazy(() => import("@/apps/web/pages/Vecinos"));
 
 // Kedamos
 const Login = lazy(() => import("@/apps/kedamos/pages/Login"));
@@ -69,6 +71,8 @@ export default function App() {
             <Route path="servicios" element={<Navigate to="/#servicios" replace />} />
             <Route path="actividades" element={<Navigate to="/#actividades" replace />} />
             <Route path="comunidad" element={<Comunidad />} />
+            <Route path="encuestas" element={<Encuestas />} />
+            <Route path="vecinos" element={<Vecinos />} />
             <Route path="legal/:slug" element={<Legal />} />
 
             {/* Auth */}
