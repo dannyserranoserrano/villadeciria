@@ -235,6 +235,7 @@ Para la API de chat fallback, se pueden configurar estas variables:
 export OLLAMA_URL=http://localhost:11434    # URL de Ollama
 export QDRANT_URL=http://localhost:6333     # URL de Qdrant
 export CHAT_PORT=8099                        # Puerto del servidor
+export CHAT_HOST=127.0.0.1                   # Interfaz de escucha (solo local)
 ```
 
 ### 5. Configurar servicios Docker
@@ -609,6 +610,7 @@ Si n8n no responde en 5 segundos, el frontend usa la API Python (`api/chat_api.p
 | `OLLAMA_URL` | `http://localhost:11434` | URL de Ollama |
 | `QDRANT_URL` | `http://localhost:6333` | URL de Qdrant |
 | `CHAT_PORT` | `8099` | Puerto del servidor |
+| `CHAT_HOST` | `127.0.0.1` | Interfaz de escucha (por defecto solo local; antes `0.0.0.0`) |
 
 ---
 
