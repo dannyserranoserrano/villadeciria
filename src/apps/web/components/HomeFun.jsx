@@ -5,16 +5,7 @@ import { getPollVotes, getPolls, votePoll } from "@/lib/siteApi";
 import PollCarousel from "@/apps/web/components/PollCarousel";
 import Modal from "@/components/site/Modal";
 import { QUIZ_BANK } from "../quizData";
-
-const REFRANES = [
-  "En abril, aguas mil.",
-  "A quien madruga, Dios le ayuda.",
-  "Más vale tarde que nunca.",
-  "No por mucho madrugar amanece más temprano.",
-  "Quien tiene un amigo tiene un tesoro.",
-  "El que siembra vientos recoge tempestades.",
-  "En boca cerrada no entran moscas.",
-];
+import { REFRANES, refranDelDia } from "../refranes";
 
 const SEEN_KEY = "villa-quiz-seen";
 
@@ -206,15 +197,10 @@ function PollWidget() {
 
 export default function HomeFun({ places = [], gallery = [] }) {
   const gate = useAuthGate();
-  const [refran, setRefran] = useState(0);
+  const [refran] = useState(() => refranDelDia());
   const [foto] = useState(() => (gallery.length ? gallery[Math.floor(Math.random() * gallery.length)].image : null));
   const [openQuiz, setOpenQuiz] = useState(false);
   const [openPolls, setOpenPolls] = useState(false);
-
-  useEffect(() => {
-    const t = setInterval(() => setRefran((r) => (r + 1) % REFRANES.length), 6000);
-    return () => clearInterval(t);
-  }, []);
 
   return (
     <section className="py-10">

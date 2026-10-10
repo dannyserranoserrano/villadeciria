@@ -17,10 +17,11 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
   - **Información** (historia, arquitectura, gastronomía), **Servicios** y
     **Actividades y Eventos** (con filtros).
-  - **"Juegos y curiosidades"**: **foto de la semana** y **refrán del día**,
-    con botones (requieren sesión) que abren en **modal** el **quiz "¿Cuánto
-    sabes de Ciria?"** (banco de preguntas + descripciones de lugares, sin
-    repetir las últimas vistas) y las **encuestas**.
+  - **"Juegos y curiosidades"**: **foto de la semana** y **refrán del día**
+    (cambia cada día; refranes del campo, el tiempo y el trabajo), con botones
+    (requieren sesión) que abren en **modal** el **quiz "¿Cuánto sabes de
+    Ciria?"** (banco de preguntas + descripciones de lugares, sin repetir las
+    últimas vistas) y las **encuestas**.
 - **Galería/Mapa/Información/Servicios/Actividades**: antiguas páginas
   independientes, ahora **redirigen** a las secciones de la portada
   (`/#galeria`, `/#mapa`, `/#informacion`, `/#servicios`, `/#actividades`).
