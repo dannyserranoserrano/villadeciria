@@ -54,7 +54,7 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] Quitar `unsafe-inline` de la CSP (`script-src`).
 - [ ] Valorar cookies httpOnly para la sesión (evaluado: **no viable** en SPA
       estática con cliente Supabase en navegador; se mantiene CSP estricta).
-- [ ] Revisar Portainer (restringir/deshabilitar).
+- [x] Revisar Portainer (restringido a `127.0.0.1`).
 
 ### Rendimiento / técnico
 - [x] **Code-splitting** (rutas con `lazy()`).

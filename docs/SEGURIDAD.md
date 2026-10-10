@@ -44,15 +44,18 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 - **Impacto:** uso abusivo del modelo (coste/DoS).
 - **Recomendación:** rate limiting en Apache/n8n, CAPTCHA, o exigir sesión.
 
-### H3 — 🟠 Servicios escuchando en 0.0.0.0
-- **Evidencia:** Qdrant (6333/6334), Ollama (11434), Postgres (5432),
-  chat_api (8099), n8n (5678) y Portainer (8000/9443) escuchaban en todas las
-  interfaces.
-- **Estado:** **Qdrant y n8n ya bindeados a `127.0.0.1`** (verificado).
-  Ollama y PostgreSQL se corrigen con `deploy/hardening.sh` (sudo).
-  `ufw` está **activo** y el servidor está tras NAT (solo 80/443 reenviados).
-- **Recomendación restante:** ejecutar `sudo ./deploy/hardening.sh` y revisar
-  Portainer (restringir o deshabilitar si no se usa).
+### H3 — ✅ Servicios escuchando en 0.0.0.0 — RESUELTO
+- **Era:** Qdrant (6333/6334), Ollama (11434), Postgres (5432), chat_api
+  (8099), n8n (5678) y Portainer (8000/9443) escuchaban en todas las interfaces.
+- **Estado verificado:** **Qdrant, Ollama, Postgres y n8n** escuchan ya en
+  `127.0.0.1`. **Portainer** recreado con `-p 127.0.0.1:9443:9443` (solo local).
+  **chat_api** pasa a `127.0.0.1` en código (`CHAT_HOST`, por defecto
+  `127.0.0.1`) — pendiente de desplegar con `villaDeCiriaPRO/deploy/deploy-ai.sh`.
+- **Nota:** `ufw` activo y el servidor tras NAT (solo 80/443 reenviados); además
+  hay **Tailscale** para acceso privado. Otros servicios del host (Samba/Plex/
+  Synergy) son de uso doméstico y se dejan como están a propósito.
+- **Recomendación restante:** ejecutar `sudo ./deploy/hardening.sh` si aún no se
+  hizo (deja constancia en ufw/Ollama/Postgres).
 
 ### H4 — 🟠 Sesión de Supabase en localStorage — EVALUADO (no aplicable httpOnly)
 - **Evidencia:** `src/lib/supabase.js` usa el almacenamiento por defecto
@@ -115,7 +118,7 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 
 | Prioridad | Acción | Estado |
 |---|---|---|
-| Alta | Bindear Qdrant/Ollama/Postgres/chat/n8n/Portainer a localhost | Qdrant+n8n ✅ · Ollama/Postgres en `hardening.sh` |
+| Alta | Bindear Qdrant/Ollama/Postgres/chat/n8n/Portainer a localhost | ✅ (chat: deploy-ai.sh) |
 | Alta | Rate limiting en media-service y chat | ✅ |
 | Media | Restringir la lectura pública de perfiles (PII) | ✅ (`public_stats`) |
 | Media | CORS acotado en media-service | ✅ |
