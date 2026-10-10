@@ -138,6 +138,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 ## 14. Encuestas
 
 - Página **`/encuestas`** y **encuesta destacada en la portada**.
+- Si hay **varias encuestas**, se muestran en **carrusel** (una a la vez, con
+  flechas e indicadores); con una sola, se muestra directamente.
 - El **admin** crea encuestas (pregunta + opciones, una por línea) y puede
   borrarlas; los usuarios **votan** (requiere sesión) y pueden **cambiar su
   voto**. Se muestran **barras con porcentajes** y total de votos.

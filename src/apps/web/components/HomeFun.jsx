@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/authContext";
 import { useAuthGate } from "@/lib/useAuthGate";
 import { getPollVotes, getPolls, votePoll } from "@/lib/siteApi";
-import PollCard from "@/apps/web/components/PollCard";
+import PollCarousel from "@/apps/web/components/PollCarousel";
 
 const REFRANES = [
   "En abril, aguas mil.",
@@ -98,15 +98,14 @@ function Quiz({ places }) {
 function PollWidget() {
   const { user } = useAuth();
   const gate = useAuthGate();
-  const [poll, setPoll] = useState(null);
-  const [votes, setVotes] = useState([]);
+  const [polls, setPolls] = useState([]);
+  const [votes, setVotes] = useState({});
 
   const load = async () => {
     const list = await getPolls();
-    const p = list[0];
-    if (!p) return;
-    setPoll(p);
-    setVotes(await getPollVotes(p.id));
+    setPolls(list);
+    const entries = await Promise.all(list.map(async (p) => [p.id, await getPollVotes(p.id)]));
+    setVotes(Object.fromEntries(entries));
   };
 
   useEffect(() => {
@@ -114,14 +113,14 @@ function PollWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!poll) return null;
-  const vote = (i) =>
+  if (polls.length === 0) return null;
+  const vote = (pollId, i) =>
     gate(async () => {
-      await votePoll(poll.id, user.id, i);
+      await votePoll(pollId, user.id, i);
       await load();
     });
 
-  return <PollCard poll={poll} votes={votes} userId={user?.id} onVote={vote} />;
+  return <PollCarousel polls={polls} votes={votes} userId={user?.id} onVote={vote} />;
 }
 
 export default function HomeFun({ places = [], gallery = [] }) {

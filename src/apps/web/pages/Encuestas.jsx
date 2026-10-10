@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
 import { useAuthGate } from "@/lib/useAuthGate";
 import { addPoll, deletePoll, getPollVotes, getPolls, votePoll } from "@/lib/siteApi";
-import PollCard from "@/apps/web/components/PollCard";
+import PollCarousel from "@/apps/web/components/PollCarousel";
 
 export default function Encuestas() {
   const { user, isAdmin } = useAuth();
@@ -95,19 +95,18 @@ export default function Encuestas() {
 
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-6">
         {loading && <p className="text-sm text-gray-400">Cargando…</p>}
         {!loading && polls.length === 0 && <p className="text-sm text-gray-400">Todavía no hay encuestas.</p>}
-        {polls.map((p) => (
-          <PollCard
-            key={p.id}
-            poll={p}
-            votes={votes[p.id] || []}
+        {!loading && polls.length > 0 && (
+          <PollCarousel
+            polls={polls}
+            votes={votes}
             userId={user?.id}
-            onVote={(i) => vote(p.id, i)}
+            onVote={(pollId, i) => vote(pollId, i)}
             onDelete={isAdmin ? remove : null}
           />
-        ))}
+        )}
       </div>
     </div>
   );
