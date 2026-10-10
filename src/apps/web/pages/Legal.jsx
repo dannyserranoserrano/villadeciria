@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getLegal } from "@/lib/siteApi";
+import { LEGAL_EXTRA } from "../legalTexts";
 
 export default function Legal() {
   const { slug } = useParams();
@@ -10,7 +11,8 @@ export default function Legal() {
     getLegal().then(setTexts).catch(() => {});
   }, []);
 
-  const current = texts.find((t) => t.key === slug) || texts[0];
+  const all = [...texts, ...LEGAL_EXTRA];
+  const current = all.find((t) => t.key === slug) || all[0];
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:py-12">

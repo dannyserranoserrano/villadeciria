@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
+import LegalNotice from "@/components/site/LegalNotice";
 import {
   addLotteryEntry,
   addLotteryOffer,
@@ -204,6 +205,12 @@ export default function Loteria() {
         <button className="btn btn-primary" onClick={() => setShowForm((v) => !v)}>
           {showForm ? "Cancelar" : "+ Ofrecer números"}
         </button>
+      </div>
+
+      <div className="mb-6">
+        <LegalNotice>
+          Villa de Ciria <b>no vende lotería ni recoge dinero</b>: es solo un punto de contacto entre particulares. Los pagos se acuerdan directamente entre las personas.
+        </LegalNotice>
       </div>
 
       {showForm && (

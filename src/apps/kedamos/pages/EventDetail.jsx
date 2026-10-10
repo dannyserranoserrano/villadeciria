@@ -6,6 +6,7 @@ import { uploadEventImage } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
 import ImageLightbox from "@/components/site/ImageLightbox";
+import LegalNotice from "@/components/site/LegalNotice";
 import { confetti } from "@/lib/confetti";
 
 export default function EventDetail() {
@@ -159,6 +160,15 @@ export default function EventDetail() {
             </div>
           )}
         </dl>
+
+        {Number(event.price) > 0 && (
+          <div className="mt-4">
+            <LegalNotice>
+              Evento de pago: la web <b>no recoge dinero</b>. El pago se hace directamente con el organizador
+              {event.payment_methods?.name ? ` (${event.payment_methods.name})` : ""}.
+            </LegalNotice>
+          </div>
+        )}
 
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
         {message && <p className="mt-4 text-sm text-emerald-600">{message}</p>}

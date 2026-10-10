@@ -133,4 +133,10 @@ test.describe("Páginas independientes", () => {
     await page.goto("/legal/privacidad");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
+
+  test("el aviso legal de lotería y pagos carga", async ({ page }) => {
+    await page.goto("/legal/loteria");
+    await expect(page.getByRole("heading", { level: 1, name: /Lotería y pagos/i })).toBeVisible();
+    await expect(page.getByText(/no recoge/i).first()).toBeVisible();
+  });
 });

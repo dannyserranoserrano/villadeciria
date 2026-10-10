@@ -26,7 +26,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   independientes, ahora **redirigen** a las secciones de la portada
   (`/#galeria`, `/#mapa`, `/#informacion`, `/#servicios`, `/#actividades`).
 - **Comunidad (`/comunidad`)**: grupos/canales (WhatsApp) con botón "Unirse".
-- **Legal (`/legal/:slug`)**: privacidad, términos, aviso.
+- **Legal (`/legal/:slug`)**: privacidad, términos, aviso y **aviso de lotería
+  y pagos** (la web no recoge dinero).
 - **Widgets**: asistente IA (chat), modo oscuro, animaciones al hacer scroll,
   aviso **instalar app** (PWA), **confeti**.
 
@@ -113,6 +114,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - Página **`/loteria`** (requiere sesión): ofertas de lotería que ofrecen los
   vecinos ("traigo números de…").
+- **Aviso legal** visible: la web **no vende lotería ni recoge dinero**; es solo
+  un punto de contacto y los pagos se acuerdan entre particulares
+  (`/legal/loteria`).
 - Cada oferta: título, descripción, precio por participación, fecha límite,
   **método de pago** (lo elige quien ofrece los números) y quién la ofrece.
 - **Apuntarse** con: **nombre**, **referencia del pueblo** (p. ej. "familia
@@ -125,7 +129,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - Catálogo gestionable por admin (`/admin/pagos`): **En mano**, **Bizum**
   (teléfono configurable), **Transferencia** (IBAN), etc.
-- En eventos **de pago** se elige el método y se muestra en el detalle.
+- En eventos **de pago** se elige el método y se muestra en el detalle, junto a
+  un **aviso legal** de que la web no recoge dinero y el pago es directo con el
+  organizador.
 
 ## 12. Roles y permisos
 

@@ -92,6 +92,9 @@ export default function Footer() {
             <Link to="/legal/aviso" className="text-xs text-gray-400 transition-colors hover:text-primary md:text-sm">
               Aviso Legal
             </Link>
+            <Link to="/legal/loteria" className="text-xs text-gray-400 transition-colors hover:text-primary md:text-sm">
+              Lotería y pagos
+            </Link>
           </div>
         </div>
       </div>
