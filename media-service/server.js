@@ -127,6 +127,20 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
+// Rate limiting sencillo en memoria (por usuario o IP)
+const buckets = new Map();
+function rateLimit({ windowMs = 60000, max = 30 } = {}) {
+  return (req, res, next) => {
+    const key = req.userId || req.ip;
+    const now = Date.now();
+    const arr = (buckets.get(key) || []).filter((t) => now - t < windowMs);
+    if (arr.length >= max) return res.status(429).json({ error: "Demasiadas solicitudes, inténtalo más tarde." });
+    arr.push(now);
+    buckets.set(key, arr);
+    next();
+  };
+}
+
 app.get("/health", (_req, res) => res.json({ ok: true, bucket: R2_BUCKET }));
 
 async function storeImage(file, prefix) {
@@ -153,7 +167,7 @@ async function storeImage(file, prefix) {
   return { url: `${R2_PUBLIC_URL}/${key}`, key };
 }
 
-app.post("/upload", requireAdmin, upload.single("file"), async (req, res) => {
+app.post("/upload", requireAdmin, rateLimit({ max: 40 }), upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No se ha enviado ningún archivo" });
     const folder = (req.body.folder || "general").replace(/[^a-zA-Z0-9/_-]/g, "");
@@ -165,7 +179,7 @@ app.post("/upload", requireAdmin, upload.single("file"), async (req, res) => {
 });
 
 // Imágenes de eventos (cualquier usuario autenticado; se convierten a WebP)
-app.post("/upload-event", requireAuth, upload.single("file"), async (req, res) => {
+app.post("/upload-event", requireAuth, rateLimit({ max: 20 }), upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No se ha enviado ningún archivo" });
     const eventId = String(req.body.eventId || "").replace(/[^0-9]/g, "");
@@ -204,7 +218,7 @@ app.get("/list", requireAdmin, async (req, res) => {
   }
 });
 
-app.post("/notify", requireAdmin, async (req, res) => {
+app.post("/notify", requireAdmin, rateLimit({ max: 5 }), async (req, res) => {
   try {
     const { subject, message } = req.body || {};
     if (!subject || !message) return res.status(400).json({ error: "Faltan 'subject' o 'message'" });

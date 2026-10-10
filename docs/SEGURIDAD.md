@@ -47,13 +47,13 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 
 ### H3 — 🟠 Servicios escuchando en 0.0.0.0
 - **Evidencia:** Qdrant (6333/6334), Ollama (11434), Postgres (5432),
-  chat_api (8099), n8n (5678) y Portainer (8000/9443) escuchan en todas las
+  chat_api (8099), n8n (5678) y Portainer (8000/9443) escuchaban en todas las
   interfaces.
-- **Impacto:** expuestos en la red local/LAN; Qdrant y Ollama **sin
-  autenticación**. (Comprobado: no accesibles por la IP pública → el NAT solo
-  reenvía 80/443, lo que reduce el riesgo.)
-- **Recomendación:** bindear a `127.0.0.1` (Docker `-p 127.0.0.1:...`) y/o
-  firewall (ufw) denegando esos puertos salvo localhost.
+- **Estado:** **Qdrant y n8n ya bindeados a `127.0.0.1`** (verificado).
+  Ollama y PostgreSQL se corrigen con `deploy/hardening.sh` (sudo).
+  `ufw` está **activo** y el servidor está tras NAT (solo 80/443 reenviados).
+- **Recomendación restante:** ejecutar `sudo ./deploy/hardening.sh` y revisar
+  Portainer (restringir o deshabilitar si no se usa).
 
 ### H4 — 🟠 Sesión de Supabase en localStorage
 - **Evidencia:** `src/lib/supabase.js` usa el almacenamiento por defecto
@@ -71,9 +71,9 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 
 ### H6 — 🟡 media-service sin rate limiting y CORS abierto
 - **Evidencia:** `app.use(cors())` y sin límite de peticiones.
-- **Impacto:** un usuario autenticado podría subir muchos archivos (coste R2).
-- **Recomendación:** limitar subidas por usuario/tiempo y restringir CORS al
-  dominio.
+- **Estado:** **rate limiting añadido** (`/upload` 40/min, `/upload-event`
+  20/min, `/notify` 5/min). CORS sigue abierto (bajo riesgo: exige JWT).
+- **Recomendación:** acotar CORS al dominio si se desea.
 
 ### H7 — 🟡 Registro abierto en Supabase
 - **Evidencia:** `disable_signup: false`.
@@ -101,16 +101,15 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 
 ## 5. Recomendaciones priorizadas
 
-| Prioridad | Acción |
-|---|---|
-| Alta | Bindear Qdrant/Ollama/Postgres/chat/n8n/Portainer a localhost + firewall |
-| Alta | Rate limiting en los endpoints de chat (n8n incluido) |
-| Media | Restringir la lectura pública de perfiles (vista limitada) |
-| Media | RLS/consulta pública de perfiles y minimizar PII |
-| Media | Rate limiting y CORS acotado en media-service |
-| Baja | Quitar `unsafe-inline` de la CSP |
-| Baja | Valorar cookies httpOnly para la sesión |
-| — | **Rotar credenciales** que pasaron por chat (Supabase secret, BD, R2, Gmail, Zen) |
+| Prioridad | Acción | Estado |
+|---|---|---|
+| Alta | Bindear Qdrant/Ollama/Postgres/chat/n8n/Portainer a localhost | Qdrant+n8n ✅ · Ollama/Postgres en `hardening.sh` |
+| Alta | Rate limiting en media-service y chat | media ✅ · chat Python ✅ (20/60s) |
+| Media | Restringir la lectura pública de perfiles (PII) | pendiente |
+| Media | CORS acotado en media-service | pendiente |
+| Baja | Quitar `unsafe-inline` de la CSP | pendiente |
+| Baja | Valorar cookies httpOnly para la sesión | pendiente |
+| — | **Rotar credenciales** que pasaron por chat | pendiente (usuario) |
 
 ## 6. Conclusión
 
