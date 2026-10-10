@@ -68,6 +68,20 @@ test.describe("Flujos autenticados (usuario)", () => {
     await first.locator("button").first().click();
     await expect(first.getByText("%").first()).toBeVisible({ timeout: 15000 });
   });
+
+  test("el perfil tiene secciones plegables", async ({ page }) => {
+    await login(page, email, password);
+    await page.goto("/perfil");
+
+    const datos = page.getByRole("button", { name: /Datos personales/ });
+    await expect(datos).toBeVisible();
+    await expect(datos).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByLabel("Nombre")).toHaveCount(0);
+
+    await datos.click();
+    await expect(datos).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByLabel("Nombre")).toBeVisible();
+  });
 });
 
 test.describe("Flujos de administrador", () => {

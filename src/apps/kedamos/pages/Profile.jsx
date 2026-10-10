@@ -3,6 +3,7 @@ import { updateProfile } from "@/lib/api";
 import { getMySubscription, getMyPushSubscription, setSubscription } from "@/lib/siteApi";
 import { disablePush, enablePush, pushSupported } from "@/lib/push";
 import { useAuth } from "@/lib/authContext";
+import Collapsible from "@/components/site/Collapsible";
 
 export default function Profile() {
   const { user, profile, refreshProfile, updatePassword } = useAuth();
@@ -125,97 +126,105 @@ export default function Profile() {
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
       <h1 className="mb-6 text-3xl">Mi perfil</h1>
-      <form onSubmit={onSubmit} className="card space-y-4 p-6">
-        <div>
-          <label className="label">Email</label>
-          <input className="input bg-gray-100" value={user?.email ?? ""} disabled />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="label" htmlFor="name">Nombre</label>
-            <input id="name" name="name" className="input" value={form.name} onChange={onChange} />
-          </div>
-          <div>
-            <label className="label" htmlFor="surname">Apellido</label>
-            <input id="surname" name="surname" className="input" value={form.surname} onChange={onChange} />
-          </div>
-        </div>
-        <div>
-          <label className="label" htmlFor="city">Ciudad</label>
-          <input id="city" name="city" className="input" value={form.city} onChange={onChange} />
-        </div>
-        <p className="text-sm text-gray-500">
-          Rol: {profile?.role === 2 ? "Propietario" : profile?.role === 1 ? "Administrador" : "Usuario"}
-        </p>
-        {message && <p className="text-sm text-emerald-600">{message}</p>}
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button type="submit" className="btn btn-primary">Guardar</button>
-      </form>
 
-      <form onSubmit={onChangePassword} className="card mt-6 space-y-4 p-6">
-        <h2 className="text-xl">Cambiar contraseña</h2>
-        <div>
-          <label className="label" htmlFor="current">Contraseña actual</label>
-          <input id="current" name="current" type="password" className="input"
-            value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="label" htmlFor="password">Nueva contraseña</label>
-            <input id="password" name="password" type="password" className="input"
-              value={pw.password} onChange={(e) => setPw({ ...pw, password: e.target.value })} />
-          </div>
-          <div>
-            <label className="label" htmlFor="confirm">Repetir</label>
-            <input id="confirm" name="confirm" type="password" className="input"
-              value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
-          </div>
-        </div>
-        {pwMsg && <p className="text-sm text-emerald-600">{pwMsg}</p>}
-        {pwErr && <p className="text-sm text-red-600">{pwErr}</p>}
-        <button type="submit" className="btn btn-outline">Cambiar contraseña</button>
-      </form>
+      <div className="space-y-4">
+        <Collapsible title="Datos personales" icon="ri-user-3-line">
+          <form onSubmit={onSubmit} className="space-y-4">
+            <div>
+              <label className="label">Email</label>
+              <input className="input bg-gray-100" value={user?.email ?? ""} disabled />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label" htmlFor="name">Nombre</label>
+                <input id="name" name="name" className="input" value={form.name} onChange={onChange} />
+              </div>
+              <div>
+                <label className="label" htmlFor="surname">Apellido</label>
+                <input id="surname" name="surname" className="input" value={form.surname} onChange={onChange} />
+              </div>
+            </div>
+            <div>
+              <label className="label" htmlFor="city">Ciudad</label>
+              <input id="city" name="city" className="input" value={form.city} onChange={onChange} />
+            </div>
+            <p className="text-sm text-gray-500">
+              Rol: {profile?.role === 2 ? "Propietario" : profile?.role === 1 ? "Administrador" : "Usuario"}
+            </p>
+            {message && <p className="text-sm text-emerald-600">{message}</p>}
+            {error && <p className="text-sm text-red-600">{error}</p>}
+            <button type="submit" className="btn btn-primary">Guardar</button>
+          </form>
+        </Collapsible>
 
-      <div className="card mt-6 space-y-3 p-6">
-        <h2 className="text-xl">Avisos por email</h2>
-        <label className="flex cursor-pointer items-center gap-3">
-          <input type="checkbox" className="h-5 w-5" checked={prefs.enabled} onChange={() => togglePref("enabled")} />
-          <span className="text-gray-700">Quiero recibir correos de Villa de Ciria.</span>
-        </label>
-        <div className={`space-y-2 pl-8 ${prefs.enabled ? "" : "opacity-50"}`}>
-          {[
-            ["event_notices", "Avisos de nuevos eventos"],
-            ["new_activities", "Nuevas actividades"],
-            ["new_gallery", "Nuevas galerías / categorías"],
-            ["reminders", "Recordatorios (día antes del evento)"],
-          ].map(([k, label]) => (
-            <label key={k} className="flex cursor-pointer items-center gap-3">
-              <input
-                type="checkbox"
-                className="h-4 w-4"
-                checked={prefs[k]}
-                disabled={!prefs.enabled}
-                onChange={() => togglePref(k)}
-              />
-              <span className="text-sm text-gray-700">{label}</span>
+        <Collapsible title="Cambiar contraseña" icon="ri-lock-password-line">
+          <form onSubmit={onChangePassword} className="space-y-4">
+            <div>
+              <label className="label" htmlFor="current">Contraseña actual</label>
+              <input id="current" name="current" type="password" className="input"
+                value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label" htmlFor="password">Nueva contraseña</label>
+                <input id="password" name="password" type="password" className="input"
+                  value={pw.password} onChange={(e) => setPw({ ...pw, password: e.target.value })} />
+              </div>
+              <div>
+                <label className="label" htmlFor="confirm">Repetir</label>
+                <input id="confirm" name="confirm" type="password" className="input"
+                  value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
+              </div>
+            </div>
+            {pwMsg && <p className="text-sm text-emerald-600">{pwMsg}</p>}
+            {pwErr && <p className="text-sm text-red-600">{pwErr}</p>}
+            <button type="submit" className="btn btn-outline">Cambiar contraseña</button>
+          </form>
+        </Collapsible>
+
+        <Collapsible title="Avisos por email" icon="ri-mail-line">
+          <div className="space-y-3">
+            <label className="flex cursor-pointer items-center gap-3">
+              <input type="checkbox" className="h-5 w-5" checked={prefs.enabled} onChange={() => togglePref("enabled")} />
+              <span className="text-gray-700">Quiero recibir correos de Villa de Ciria.</span>
             </label>
-          ))}
-        </div>
-        {subMsg && <p className="text-sm text-emerald-600">{subMsg}</p>}
-      </div>
+            <div className={`space-y-2 pl-8 ${prefs.enabled ? "" : "opacity-50"}`}>
+              {[
+                ["event_notices", "Avisos de nuevos eventos"],
+                ["new_activities", "Nuevas actividades"],
+                ["new_gallery", "Nuevas galerías / categorías"],
+                ["reminders", "Recordatorios (día antes del evento)"],
+              ].map(([k, label]) => (
+                <label key={k} className="flex cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4"
+                    checked={prefs[k]}
+                    disabled={!prefs.enabled}
+                    onChange={() => togglePref(k)}
+                  />
+                  <span className="text-sm text-gray-700">{label}</span>
+                </label>
+              ))}
+            </div>
+            {subMsg && <p className="text-sm text-emerald-600">{subMsg}</p>}
+          </div>
+        </Collapsible>
 
-      {pushSupported() && (
-        <div className="card mt-6 space-y-3 p-6">
-          <h2 className="text-xl">Notificaciones push</h2>
-          <p className="text-sm text-gray-500">
-            Recibe avisos en el móvil aunque no tengas la web abierta (requiere tener instalada la app).
-          </p>
-          <button className={pushOn ? "btn btn-outline" : "btn btn-primary"} onClick={togglePush}>
-            {pushOn ? "Desactivar notificaciones push" : "Activar notificaciones push"}
-          </button>
-          {pushMsg && <p className="text-sm text-emerald-600">{pushMsg}</p>}
-        </div>
-      )}
+        {pushSupported() && (
+          <Collapsible title="Notificaciones push" icon="ri-notification-3-line">
+            <div className="space-y-3">
+              <p className="text-sm text-gray-500">
+                Recibe avisos en el móvil aunque no tengas la web abierta (requiere tener instalada la app).
+              </p>
+              <button className={pushOn ? "btn btn-outline" : "btn btn-primary"} onClick={togglePush}>
+                {pushOn ? "Desactivar notificaciones push" : "Activar notificaciones push"}
+              </button>
+              {pushMsg && <p className="text-sm text-emerald-600">{pushMsg}</p>}
+            </div>
+          </Collapsible>
+        )}
+      </div>
     </div>
   );
 }

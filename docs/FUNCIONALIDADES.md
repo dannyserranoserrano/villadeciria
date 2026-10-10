@@ -46,7 +46,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   (con confeti), **compartir por WhatsApp**, **imágenes del evento**.
 - **Iconos** representativos por evento.
 - **Mis reservas** (`/mis-reservas`): ver y cancelar.
-- **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**.
+- **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**
+  y **notificaciones push**, organizados en **secciones plegables** (acordeón).
 - **Actividades** (catálogo) y **usuarios** (admin).
 
 ## 4. Galería multimedia
