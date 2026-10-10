@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
 import { useAuthGate } from "@/lib/useAuthGate";
 import { getPollVotes, getPolls, votePoll } from "@/lib/siteApi";
 import PollCarousel from "@/apps/web/components/PollCarousel";
+import Modal from "@/components/site/Modal";
+import { QUIZ_BANK } from "../quizData";
 
 const REFRANES = [
   "En abril, aguas mil.",
@@ -14,42 +16,85 @@ const REFRANES = [
   "En boca cerrada no entran moscas.",
 ];
 
-function buildQuiz(places) {
-  const pool = places.filter((p) => p.description && p.name);
+const SEEN_KEY = "villa-quiz-seen";
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+// Preguntas generadas a partir de las descripciones de los lugares.
+function placeQuestions(places) {
+  const pool = (places || []).filter((p) => p.description && p.name);
   if (pool.length < 4) return [];
-  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 5);
-  return shuffled.map((p) => {
-    const others = pool
-      .filter((x) => x.id !== p.id)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3)
-      .map((x) => x.name);
-    return {
-      question: p.description,
-      answer: p.name,
-      options: [p.name, ...others].sort(() => Math.random() - 0.5),
-    };
-  });
+  return pool.map((p) => ({
+    question: p.description,
+    answer: p.name,
+    isPlace: true,
+    options: shuffle([
+      p.name,
+      ...shuffle(pool.filter((x) => x.id !== p.id))
+        .slice(0, 3)
+        .map((x) => x.name),
+    ]),
+  }));
+}
+
+function readSeen() {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+// Construye una tanda de preguntas combinando el banco fijo y los lugares,
+// evitando repetir las ya vistas (memoria en localStorage).
+function buildQuiz(places, count = 6) {
+  const staticQs = QUIZ_BANK.map((q) => ({ ...q, options: shuffle(q.options) }));
+  const all = [...staticQs, ...placeQuestions(places)];
+  if (all.length === 0) return [];
+
+  const seen = new Set(readSeen());
+  const unseen = all.filter((q) => !seen.has(q.question));
+  const source = unseen.length >= count ? unseen : all;
+  const picked = shuffle(source).slice(0, Math.min(count, source.length));
+
+  try {
+    const keep = Math.max(count, Math.floor(all.length * 0.5));
+    const merged = [...readSeen(), ...picked.map((q) => q.question)].slice(-keep);
+    localStorage.setItem(SEEN_KEY, JSON.stringify(merged));
+  } catch {
+    // localStorage no disponible: se sigue sin memoria de vistas.
+  }
+  return picked;
 }
 
 function Quiz({ places }) {
-  const questions = useMemo(() => buildQuiz(places), [places]);
+  const [questions, setQuestions] = useState(() => buildQuiz(places));
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
 
-  if (questions.length === 0) return null;
+  if (questions.length === 0) {
+    return <p className="text-sm text-gray-500">Todavía no hay preguntas disponibles.</p>;
+  }
+
+  const reset = () => {
+    setQuestions(buildQuiz(places));
+    setIdx(0);
+    setScore(0);
+    setSelected(null);
+    setDone(false);
+  };
+
   if (done) {
     return (
-      <div className="card p-6 text-center">
-        <h3 className="text-xl">¿Cuánto sabes de Ciria?</h3>
-        <p className="mt-3 text-lg">
+      <div className="text-center">
+        <p className="text-lg">
           Has acertado <b className="text-primary">{score}</b> de {questions.length}.
         </p>
-        <button className="btn btn-primary mt-4" onClick={() => { setIdx(0); setScore(0); setSelected(null); setDone(false); }}>
-          Jugar otra vez
-        </button>
+        <button className="btn btn-primary mt-4" onClick={reset}>Jugar otra vez</button>
       </div>
     );
   }
@@ -69,13 +114,18 @@ function Quiz({ places }) {
   };
 
   return (
-    <div className="card p-6">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xl">¿Cuánto sabes de Ciria?</h3>
+    <div>
+      <div className="flex items-center justify-end">
         <span className="text-sm text-gray-500">{idx + 1}/{questions.length}</span>
       </div>
-      <p className="mt-3 text-gray-700">¿A qué lugar de Ciria corresponde esta descripción?</p>
-      <p className="mt-1 italic text-gray-600">"{q.question}"</p>
+      {q.isPlace ? (
+        <>
+          <p className="mt-1 text-gray-700">¿A qué lugar de Ciria corresponde esta descripción?</p>
+          <p className="mt-1 italic text-gray-600">"{q.question}"</p>
+        </>
+      ) : (
+        <p className="mt-1 text-lg font-medium text-gray-800 dark:text-gray-100">{q.question}</p>
+      )}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {q.options.map((opt) => {
           const state = !selected ? "" : opt === q.answer ? "border-emerald-500 bg-emerald-50" : opt === selected ? "border-red-400 bg-red-50" : "";
@@ -100,6 +150,7 @@ function PollWidget() {
   const gate = useAuthGate();
   const [polls, setPolls] = useState([]);
   const [votes, setVotes] = useState({});
+  const [loaded, setLoaded] = useState(false);
 
   const load = async () => {
     const list = await getPolls();
@@ -109,11 +160,15 @@ function PollWidget() {
   };
 
   useEffect(() => {
-    load().catch(() => {});
+    load()
+      .catch(() => {})
+      .finally(() => setLoaded(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (polls.length === 0) return null;
+  if (!loaded) return <p className="text-sm text-gray-400">Cargando…</p>;
+  if (polls.length === 0) return <p className="text-sm text-gray-500">Todavía no hay encuestas.</p>;
+
   const vote = (pollId, i) =>
     gate(async () => {
       await votePoll(pollId, user.id, i);
@@ -124,8 +179,11 @@ function PollWidget() {
 }
 
 export default function HomeFun({ places = [], gallery = [] }) {
+  const gate = useAuthGate();
   const [refran, setRefran] = useState(0);
   const [foto] = useState(() => (gallery.length ? gallery[Math.floor(Math.random() * gallery.length)].image : null));
+  const [openQuiz, setOpenQuiz] = useState(false);
+  const [openPolls, setOpenPolls] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setRefran((r) => (r + 1) % REFRANES.length), 6000);
@@ -156,17 +214,25 @@ export default function HomeFun({ places = [], gallery = [] }) {
               </p>
               <p className="mt-2 text-base italic text-gray-700">{REFRANES[refran]}</p>
             </div>
-          </div>
 
-          <div className="md:col-span-2">
-            <PollWidget />
-          </div>
-
-          <div className="md:col-span-2">
-            <Quiz places={places} />
+            <div className="grid grid-cols-2 gap-3">
+              <button className="btn btn-primary" onClick={() => gate(() => setOpenQuiz(true))}>
+                <i className="ri-question-line" /> Jugar al quiz
+              </button>
+              <button className="btn btn-outline" onClick={() => gate(() => setOpenPolls(true))}>
+                <i className="ri-bar-chart-2-line" /> Ver encuestas
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      <Modal open={openQuiz} title="¿Cuánto sabes de Ciria?" onClose={() => setOpenQuiz(false)}>
+        <Quiz places={places} />
+      </Modal>
+      <Modal open={openPolls} title="Encuestas del pueblo" onClose={() => setOpenPolls(false)}>
+        <PollWidget />
+      </Modal>
     </section>
   );
 }

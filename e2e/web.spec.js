@@ -49,6 +49,14 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
+  test("el quiz y las encuestas requieren login (anónimo redirige)", async ({ page }) => {
+    await page.goto("/");
+    const quiz = page.getByRole("button", { name: "Jugar al quiz" });
+    await quiz.scrollIntoViewIfNeeded();
+    await quiz.click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
   test("visor de fotos con flechas (logueado)", async ({ page }) => {
     const email = process.env.E2E_EMAIL;
     const password = process.env.E2E_PASSWORD;
