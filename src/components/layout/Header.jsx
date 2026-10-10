@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import AppKedamos from "@/components/AppKedamos";
@@ -32,6 +32,17 @@ export default function Header() {
   const { user, profile, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+
+  // Bloquea el scroll del body mientras el menú móvil está abierto, para que
+  // no se desplace la página de debajo (el propio menú tiene su scroll).
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -133,7 +144,7 @@ export default function Header() {
 
       {/* Menú móvil */}
       {open && (
-        <div className="bg-gray-900/95 backdrop-blur lg:hidden">
+        <div data-testid="mobile-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain bg-gray-900/95 backdrop-blur lg:hidden">
           <nav className="flex flex-col px-6 py-2">
             <div className="flex items-center justify-between border-b border-white/10 py-2">
               <span className="text-sm text-white/60">Modo oscuro</span>

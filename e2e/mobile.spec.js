@@ -25,6 +25,24 @@ test.describe("Móvil (390px)", () => {
     await expect(page.getByRole("link", { name: "Galería" }).last()).toBeVisible();
   });
 
+  test("el menú móvil bloquea el scroll de la página y scrollea por sí mismo", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menú" }).click();
+    const menu = page.getByTestId("mobile-menu");
+    await expect(menu).toBeVisible();
+    // El body queda bloqueado mientras el menú está abierto.
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe("hidden");
+    // El propio menú tiene scroll interno (no desplaza la página de debajo).
+    const { scrollTop, canScroll } = await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="mobile-menu"]');
+      el.scrollTop = el.scrollHeight;
+      return { scrollTop: el.scrollTop, canScroll: el.scrollHeight > el.clientHeight };
+    });
+    expect(canScroll).toBe(true);
+    expect(scrollTop).toBeGreaterThan(0);
+  });
+
   test("la portada y el hero son legibles", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /Villa de Ciria/i })).toBeVisible();
