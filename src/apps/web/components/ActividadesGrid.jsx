@@ -23,7 +23,7 @@ export default function ActividadesGrid({ activities, festivities }) {
     <section id="actividades" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
         <h2 className="font-pacifico mb-8 text-center text-4xl">Actividades y Eventos</h2>
-        <p className="mx-auto mb-8 md:mb-16 max-w-3xl text-center text-gray-700">
+        <p className="mx-auto mb-8 md:mb-16 max-w-3xl text-center text-gray-700 dark:text-gray-300">
           Descubre todas las experiencias que puedes disfrutar durante tu visita a la Villa de Ciria
         </p>
 
@@ -33,7 +33,9 @@ export default function ActividadesGrid({ activities, festivities }) {
               key={cat}
               onClick={() => setFilter(cat)}
               className={`whitespace-nowrap rounded-xl px-6 py-3 font-medium shadow-sm transition-colors ${
-                filter === cat ? "bg-gray-800 text-white" : "bg-white text-gray-700 hover:bg-gray-100"
+                filter === cat
+                  ? "bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900"
+                  : "bg-white text-gray-700 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
               }`}
             >
               {FILTER_LABELS[cat] || cat.charAt(0).toUpperCase() + cat.slice(1)}
@@ -57,7 +59,7 @@ export default function ActividadesGrid({ activities, festivities }) {
                     <span className="text-sm text-gray-500">{item.season}</span>
                   </div>
                   <h3 className="mb-2 text-lg font-bold">{item.name}</h3>
-                  <p className="line-clamp-3 mb-3 text-sm text-gray-700">{item.description}</p>
+                  <p className="line-clamp-3 mb-3 text-sm text-gray-700 dark:text-gray-300">{item.description}</p>
                   <div className="text-center">
                     <button
                       onClick={() => gate(() => setSelected(item))}
@@ -82,12 +84,12 @@ export default function ActividadesGrid({ activities, festivities }) {
         </span>
         <p className="whitespace-pre-line">{selected?.description}</p>
         {selected?.kind === "actividad" && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             <strong>Dificultad:</strong> {selected.difficulty} · <strong>Temporada:</strong> {selected.season}
           </p>
         )}
         {selected?.kind === "festividad" && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             <strong>Lugar:</strong> {selected.place} · <strong>Fecha:</strong> {selected.date}
           </p>
         )}

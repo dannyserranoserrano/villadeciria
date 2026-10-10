@@ -132,7 +132,7 @@ export default function Profile() {
           <form onSubmit={onSubmit} className="space-y-4">
             <div>
               <label className="label">Email</label>
-              <input className="input bg-gray-100" value={user?.email ?? ""} disabled />
+              <input className="input bg-gray-100 dark:bg-gray-700" value={user?.email ?? ""} disabled />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -148,7 +148,7 @@ export default function Profile() {
               <label className="label" htmlFor="city">Ciudad</label>
               <input id="city" name="city" className="input" value={form.city} onChange={onChange} />
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Rol: {profile?.role === 2 ? "Propietario" : profile?.role === 1 ? "Administrador" : "Usuario"}
             </p>
             {message && <p className="text-sm text-emerald-600">{message}</p>}
@@ -186,7 +186,7 @@ export default function Profile() {
           <div className="space-y-3">
             <label className="flex cursor-pointer items-center gap-3">
               <input type="checkbox" className="h-5 w-5" checked={prefs.enabled} onChange={() => togglePref("enabled")} />
-              <span className="text-gray-700">Quiero recibir correos de Villa de Ciria.</span>
+              <span className="text-gray-700 dark:text-gray-300">Quiero recibir correos de Villa de Ciria.</span>
             </label>
             <div className={`space-y-2 pl-8 ${prefs.enabled ? "" : "opacity-50"}`}>
               {[
@@ -203,7 +203,7 @@ export default function Profile() {
                     disabled={!prefs.enabled}
                     onChange={() => togglePref(k)}
                   />
-                  <span className="text-sm text-gray-700">{label}</span>
+                  <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
                 </label>
               ))}
             </div>
@@ -214,7 +214,7 @@ export default function Profile() {
         {pushSupported() && (
           <Collapsible title="Notificaciones push" icon="ri-notification-3-line">
             <div className="space-y-3">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Recibe avisos en el móvil aunque no tengas la web abierta (requiere tener instalada la app).
               </p>
               <button className={pushOn ? "btn btn-outline" : "btn btn-primary"} onClick={togglePush}>

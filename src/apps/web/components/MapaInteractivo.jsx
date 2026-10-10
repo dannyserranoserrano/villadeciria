@@ -88,7 +88,7 @@ export default function MapaInteractivo({ places }) {
       <Modal open={!!selected} title={selected?.name} image={selected?.image} onClose={() => setSelected(null)}>
         <p>{selected?.description}</p>
         {selected?.service_contact && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             <i className="ri-phone-line" /> {selected.service_contact}
           </p>
         )}

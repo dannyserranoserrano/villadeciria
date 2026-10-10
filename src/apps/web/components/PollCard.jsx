@@ -34,14 +34,14 @@ export default function PollCard({ poll, votes = [], userId, onVote, onDelete })
                   {mine && <i className="ri-check-line text-primary" />}
                   {opt}
                 </span>
-                {voted && <span className="text-gray-500">{pct}% · {counts[i]}</span>}
+                {voted && <span className="text-gray-500 dark:text-gray-400">{pct}% · {counts[i]}</span>}
               </span>
             </button>
           );
         })}
       </div>
 
-      <p className="mt-3 text-xs text-gray-400">
+      <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
         {total} voto{total === 1 ? "" : "s"}
         {voted ? " · puedes cambiar tu voto" : ""}
       </p>

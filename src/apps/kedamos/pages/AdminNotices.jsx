@@ -27,7 +27,7 @@ export default function AdminNotices() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
       <h1 className="mb-2 text-3xl">Avisos por email</h1>
-      <p className="mb-6 text-gray-600">
+      <p className="mb-6 text-gray-600 dark:text-gray-400">
         Envía un correo informativo (novedades, eventos, notificaciones) a los usuarios suscritos.
       </p>
 

@@ -81,12 +81,12 @@ function OfferCard({ offer, user, isAdmin }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-xl">{offer.title}</h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Ofrecido por {offer.profiles?.name ?? "—"} · {Number(offer.price) > 0 ? `${Number(offer.price).toFixed(2)} €/participación` : "Gratis"}
             {Number(offer.price) > 0 && offer.payment_methods?.name ? ` · Pago: ${offer.payment_methods.name}` : ""}
             {offer.deadline ? ` · hasta ${new Date(offer.deadline).toLocaleDateString("es")}` : ""}
           </p>
-          {offer.description && <p className="mt-1 text-sm text-gray-600">{offer.description}</p>}
+          {offer.description && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{offer.description}</p>}
         </div>
         {canManage && (
           <button className="btn btn-danger" onClick={removeOffer}>Borrar oferta</button>
@@ -94,8 +94,8 @@ function OfferCard({ offer, user, isAdmin }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-4 text-sm">
-        <span className="font-medium text-gray-700">Total participaciones: {totalQty}</span>
-        {Number(offer.price) > 0 && <span className="font-medium text-gray-700">Importe: {totalAmount.toFixed(2)} €</span>}
+        <span className="font-medium text-gray-700 dark:text-gray-300">Total participaciones: {totalQty}</span>
+        {Number(offer.price) > 0 && <span className="font-medium text-gray-700 dark:text-gray-300">Importe: {totalAmount.toFixed(2)} €</span>}
       </div>
 
       {/* Lista de apuntes */}
@@ -115,7 +115,7 @@ function OfferCard({ offer, user, isAdmin }) {
             {entries.map((en) => (
               <tr key={en.id}>
                 <td className="p-2">{en.name}</td>
-                <td className="p-2 text-gray-500">{en.reference || "—"}</td>
+                <td className="p-2 text-gray-500 dark:text-gray-400">{en.reference || "—"}</td>
                 <td className="p-2">{en.quantity}</td>
                 <td className="p-2">{Number(en.amount || 0).toFixed(2)} €</td>
                 <td className="p-2">
@@ -199,7 +199,7 @@ export default function Loteria() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl">Lotería</h1>
-          <p className="text-gray-600">Apúntate a las participaciones que ofrecen los vecinos.</p>
+          <p className="text-gray-600 dark:text-gray-400">Apúntate a las participaciones que ofrecen los vecinos.</p>
         </div>
         <button className="btn btn-primary" onClick={() => setShowForm((v) => !v)}>
           {showForm ? "Cancelar" : "+ Ofrecer números"}

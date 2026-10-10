@@ -22,7 +22,7 @@ export default function AdminDashboard() {
           <Link key={i.to} to={i.to} className="activity-card card p-6">
             <i className={`${i.icon} text-3xl text-primary`} />
             <h2 className="mt-3 text-xl">{i.title}</h2>
-            <p className="text-sm text-gray-500">{i.text}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{i.text}</p>
           </Link>
         ))}
       </div>

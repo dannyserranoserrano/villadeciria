@@ -67,7 +67,7 @@ export default function Login() {
     <div className="mx-auto max-w-md px-4 py-12">
       <h1 className="mb-6 text-center text-3xl">{title}</h1>
       {!isConfigured && (
-        <p className="mb-4 rounded-button bg-amber-50 p-3 text-sm text-amber-700">
+        <p className="mb-4 rounded-button bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
           Supabase no está configurado. Rellena <code>.env</code>.
         </p>
       )}
@@ -94,7 +94,7 @@ export default function Login() {
 
       <form onSubmit={handleSubmit} className="card space-y-4 p-6">
         {mode !== "login" && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {mode === "reset"
               ? "Escribe tu email y te enviaremos un enlace para restablecer la contraseña."
               : "Escribe tu email y te enviaremos un enlace para entrar sin contraseña."}
@@ -134,7 +134,7 @@ export default function Login() {
         </div>
 
         {mode === "login" && (
-          <p className="text-center text-sm text-gray-500">
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400">
             ¿No tienes cuenta?{" "}
             <Link to="/registro" className="text-primary hover:underline">Regístrate</Link>
           </p>

@@ -109,7 +109,7 @@ export default function EventDetail() {
   if (!event) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-gray-500">Evento no encontrado.</p>
+        <p className="text-gray-500 dark:text-gray-400">Evento no encontrado.</p>
         <Link to="/eventos" className="btn btn-primary mt-4">Volver</Link>
       </div>
     );
@@ -130,19 +130,19 @@ export default function EventDetail() {
         </h1>
         <dl className="mt-4 grid gap-2 text-sm">
           <div className="flex gap-2">
-            <dt className="w-40 font-medium text-gray-500">Fecha</dt>
+            <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Fecha</dt>
             <dd>{formatDate(event.date_activity)}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="w-40 font-medium text-gray-500">Precio</dt>
+            <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Precio</dt>
             <dd>{formatPrice(event.price)}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="w-40 font-medium text-gray-500">Descripción</dt>
+            <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Descripción</dt>
             <dd>{event.description}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="w-40 font-medium text-gray-500">Creado por</dt>
+            <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Creado por</dt>
             <dd>
               {event.profiles
                 ? `${event.profiles.name} ${event.profiles.surname || ""}`.trim()
@@ -151,7 +151,7 @@ export default function EventDetail() {
           </div>
           {Number(event.price) > 0 && event.payment_methods && (
             <div className="flex gap-2">
-              <dt className="w-40 font-medium text-gray-500">Método de pago</dt>
+              <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Método de pago</dt>
               <dd>
                 {event.payment_methods.name}
                 {event.payment_methods.details ? ` — ${event.payment_methods.details}` : ""}
@@ -166,7 +166,7 @@ export default function EventDetail() {
         <div className="mt-6 flex flex-wrap gap-2">
           {user ? (
             isReserved ? (
-              <span className="rounded-button bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+              <span className="rounded-button bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
                 Ya estás inscrito
               </span>
             ) : (
@@ -211,7 +211,7 @@ export default function EventDetail() {
         <h2 className="mb-3 text-xl">Imágenes del evento ({images.length})</h2>
         {canManage && (
           <div className="mb-4 space-y-2">
-            <label className="flex items-start gap-2 text-sm text-gray-700">
+            <label className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input type="checkbox" className="mt-1 h-4 w-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span>
                 Confirmo que tengo permiso de los padres/tutores si aparecen menores de edad en las imágenes que subo.
@@ -225,7 +225,7 @@ export default function EventDetail() {
               onChange={handleUploadImages}
               disabled={uploading || !consent}
             />
-            {uploading && <p className="mt-1 text-sm text-gray-500">Subiendo y convirtiendo a WebP…</p>}
+            {uploading && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Subiendo y convirtiendo a WebP…</p>}
           </div>
         )}
         {images.length === 0 ? (

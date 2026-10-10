@@ -72,9 +72,9 @@ export default function AdminCommunity() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="mb-2 text-3xl">Comunidad</h1>
-      <p className="mb-6 text-gray-600">Gestiona los grupos/canales (pega la URL de invitación de WhatsApp).</p>
-      {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
-      {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <p className="mb-6 text-gray-600 dark:text-gray-400">Gestiona los grupos/canales (pega la URL de invitación de WhatsApp).</p>
+      {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{message}</p>}
+      {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">{error}</p>}
 
       <form onSubmit={onSubmit} className="card mb-6 grid gap-3 p-6 sm:grid-cols-2">
         <input className="input" placeholder="Nombre del grupo" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
@@ -83,7 +83,7 @@ export default function AdminCommunity() {
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           {ICONS.map((ic) => (
             <button type="button" key={ic} onClick={() => setForm({ ...form, icon: ic })}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg border text-xl ${form.icon === ic ? "border-primary bg-primary/10 text-primary" : "border-gray-200 text-gray-600"}`}>
+              className={`flex h-10 w-10 items-center justify-center rounded-lg border text-xl ${form.icon === ic ? "border-primary bg-primary/10 text-primary" : "border-gray-200 text-gray-600 dark:text-gray-400"}`}>
               <i className={ic} />
             </button>
           ))}
@@ -104,7 +104,7 @@ export default function AdminCommunity() {
             <div className="flex items-center gap-3">
               <i className={`${l.icon || "ri-whatsapp-line"} text-2xl text-emerald-600`} />
               <div>
-                <p className="font-medium text-gray-800">{l.name}</p>
+                <p className="font-medium text-gray-800 dark:text-gray-100">{l.name}</p>
                 <p className="text-xs text-gray-400">{l.url || "sin enlace"}</p>
               </div>
             </div>

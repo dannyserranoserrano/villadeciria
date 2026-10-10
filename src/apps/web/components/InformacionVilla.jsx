@@ -26,7 +26,7 @@ export default function InformacionVilla({ info }) {
                 <i className={`${ICONS[s.key] || "ri-information-line"} ri-2x text-primary`} />
               </div>
               <h3 className="mb-4 text-center text-2xl font-bold md:text-3xl">{s.title}</h3>
-              <p className="mb-6 line-clamp-3 text-gray-700">{s.description}</p>
+              <p className="mb-6 line-clamp-3 text-gray-700 dark:text-gray-300">{s.description}</p>
               <div className="text-center">
                 <button
                   onClick={() => gate(() => setSelected(s))}

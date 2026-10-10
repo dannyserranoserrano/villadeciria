@@ -32,8 +32,8 @@ export default function Events() {
           <h3 className="mt-1 flex items-center gap-2 text-lg">
             {ev.icon && <i className={`${ev.icon} text-primary`} />} {ev.name}
           </h3>
-          <p className="mt-2 text-sm text-gray-500">{formatDate(ev.date_activity)}</p>
-          <p className="mt-2 font-semibold text-gray-800">{formatPrice(ev.price)}</p>
+          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{formatDate(ev.date_activity)}</p>
+          <p className="mt-2 font-semibold text-gray-800 dark:text-gray-100">{formatPrice(ev.price)}</p>
           <p className="mt-1 text-xs text-gray-400">Creado por {ev.profiles?.name ?? "—"}</p>
         </Link>
       ))}
@@ -47,7 +47,7 @@ export default function Events() {
           <h1>
             <AppKedamos className="text-4xl md:text-5xl" />
           </h1>
-          <p className="mt-1 text-gray-600">Eventos y quedadas de Villa de Ciria</p>
+          <p className="mt-1 text-gray-600 dark:text-gray-400">Eventos y quedadas de Villa de Ciria</p>
         </div>
         {user && (
           <Link to="/eventos/nuevo" className="btn btn-primary">

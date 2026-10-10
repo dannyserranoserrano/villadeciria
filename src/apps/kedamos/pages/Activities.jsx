@@ -84,12 +84,12 @@ export default function Activities() {
         {activities.map((a) => (
           <div key={a.id} className="flex items-center justify-between p-4">
             <div>
-              <p className="font-medium text-gray-800">{a.name}</p>
+              <p className="font-medium text-gray-800 dark:text-gray-100">{a.name}</p>
               <button
                 type="button"
                 onClick={() => togglePay(a)}
                 className={`mt-1 rounded-full px-2 py-0.5 text-xs ${
-                  a.pay === "Gratis" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+                  a.pay === "Gratis" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
                 }`}
               >
                 {a.pay}

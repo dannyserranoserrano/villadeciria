@@ -8,7 +8,7 @@ function Unit({ value, label }) {
   return (
     <div className="rounded-lg bg-white/60 px-2 py-1 text-center shadow-sm dark:bg-gray-700/40">
       <div className="text-xl font-bold text-primary">{String(value).padStart(2, "0")}</div>
-      <div className="text-[10px] uppercase tracking-wide text-gray-500">{label}</div>
+      <div className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</div>
     </div>
   );
 }
@@ -57,12 +57,13 @@ export default function HomeExtras({ facts = [] }) {
             <Link
               key={s.label}
               to={s.to}
+              aria-label={`Ver ${s.label.toLowerCase()}`}
               className="card block px-3 py-4 text-center transition-shadow hover:shadow-md"
               title={`Ir a ${s.label.toLowerCase()}`}
             >
               <i className={`${s.icon} text-2xl text-primary`} />
-              <div className="mt-1 text-2xl font-bold text-gray-900">{s.value}</div>
-              <div className="text-xs uppercase tracking-wide text-gray-500">{s.label}</div>
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{s.value}</div>
+              <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{s.label}</div>
             </Link>
           ))}
         </div>
@@ -96,7 +97,7 @@ export default function HomeExtras({ facts = [] }) {
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                 <i className="ri-lightbulb-flash-line mr-1" /> ¿Sabías que…?
               </p>
-              <p className="mt-2 text-base text-gray-700">{fact}</p>
+              <p className="mt-2 text-base text-gray-700 dark:text-gray-200">{fact}</p>
             </div>
           )}
         </div>

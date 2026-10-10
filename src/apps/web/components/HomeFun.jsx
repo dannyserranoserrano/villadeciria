@@ -70,14 +70,23 @@ function buildQuiz(places, count = 6) {
 }
 
 function Quiz({ places }) {
+  const { user } = useAuth();
+  const bestKey = `villa-quiz-best-${user?.id ?? "anon"}`;
   const [questions, setQuestions] = useState(() => buildQuiz(places));
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
+  const [best, setBest] = useState(() => {
+    try {
+      return Number(localStorage.getItem(bestKey)) || 0;
+    } catch {
+      return 0;
+    }
+  });
 
   if (questions.length === 0) {
-    return <p className="text-sm text-gray-500">Todavía no hay preguntas disponibles.</p>;
+    return <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay preguntas disponibles.</p>;
   }
 
   const reset = () => {
@@ -94,6 +103,9 @@ function Quiz({ places }) {
         <p className="text-lg">
           Has acertado <b className="text-primary">{score}</b> de {questions.length}.
         </p>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <i className="ri-trophy-line text-amber-500" /> Mejor marca: {best}/{questions.length}
+        </p>
         <button className="btn btn-primary mt-4" onClick={reset}>Jugar otra vez</button>
       </div>
     );
@@ -106,8 +118,17 @@ function Quiz({ places }) {
     if (opt === q.answer) setScore((s) => s + 1);
   };
   const next = () => {
-    if (idx + 1 >= questions.length) setDone(true);
-    else {
+    if (idx + 1 >= questions.length) {
+      setDone(true);
+      if (score > best) {
+        setBest(score);
+        try {
+          localStorage.setItem(bestKey, String(score));
+        } catch {
+          // localStorage no disponible: no se guarda la marca.
+        }
+      }
+    } else {
       setIdx((i) => i + 1);
       setSelected(null);
     }
@@ -115,20 +136,25 @@ function Quiz({ places }) {
 
   return (
     <div>
-      <div className="flex items-center justify-end">
-        <span className="text-sm text-gray-500">{idx + 1}/{questions.length}</span>
+      <div className="flex items-center justify-between">
+        {best > 0 && (
+          <span className="text-sm text-gray-500 dark:text-gray-400">
+            <i className="ri-trophy-line text-amber-500" /> Mejor: {best}
+          </span>
+        )}
+        <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{idx + 1}/{questions.length}</span>
       </div>
       {q.isPlace ? (
         <>
-          <p className="mt-1 text-gray-700">¿A qué lugar de Ciria corresponde esta descripción?</p>
-          <p className="mt-1 italic text-gray-600">"{q.question}"</p>
+          <p className="mt-1 text-gray-700 dark:text-gray-300">¿A qué lugar de Ciria corresponde esta descripción?</p>
+          <p className="mt-1 italic text-gray-600 dark:text-gray-400">"{q.question}"</p>
         </>
       ) : (
         <p className="mt-1 text-lg font-medium text-gray-800 dark:text-gray-100">{q.question}</p>
       )}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {q.options.map((opt) => {
-          const state = !selected ? "" : opt === q.answer ? "border-emerald-500 bg-emerald-50" : opt === selected ? "border-red-400 bg-red-50" : "";
+          const state = !selected ? "" : opt === q.answer ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/40" : opt === selected ? "border-red-400 bg-red-50 dark:bg-red-900/40" : "";
           return (
             <button key={opt} onClick={() => pick(opt)} className={`rounded-button border px-4 py-2 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${state}`}>
               {opt}
@@ -166,8 +192,8 @@ function PollWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!loaded) return <p className="text-sm text-gray-400">Cargando…</p>;
-  if (polls.length === 0) return <p className="text-sm text-gray-500">Todavía no hay encuestas.</p>;
+  if (!loaded) return <p className="text-sm text-gray-400 dark:text-gray-500">Cargando…</p>;
+  if (polls.length === 0) return <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay encuestas.</p>;
 
   const vote = (pollId, i) =>
     gate(async () => {
@@ -212,7 +238,7 @@ export default function HomeFun({ places = [], gallery = [] }) {
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                 <i className="ri-quill-pen-line mr-1" /> Refrán del día
               </p>
-              <p className="mt-2 text-base italic text-gray-700">{REFRANES[refran]}</p>
+              <p className="mt-2 text-base italic text-gray-700 dark:text-gray-200">{REFRANES[refran]}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

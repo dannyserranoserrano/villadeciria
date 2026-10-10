@@ -53,7 +53,7 @@ export default function Register() {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
         <h1 className="mb-3 text-3xl">¡Casi listo!</h1>
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-400">
           Te hemos enviado un correo para confirmar tu cuenta. Confírmalo y luego inicia sesión.
         </p>
         <Link to="/login" className="btn btn-primary mt-6">
@@ -67,7 +67,7 @@ export default function Register() {
     <div className="mx-auto max-w-md px-4 py-12">
       <h1 className="mb-6 text-center text-3xl">Crear cuenta</h1>
       {!isConfigured && (
-        <p className="mb-4 rounded-button bg-amber-50 p-3 text-sm text-amber-700">
+        <p className="mb-4 rounded-button bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
           Supabase no está configurado. Rellena <code>.env</code>.
         </p>
       )}
@@ -108,7 +108,7 @@ export default function Register() {
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>
           {loading ? "Creando…" : "Registrarme"}
         </button>
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-gray-500 dark:text-gray-400">
           ¿Ya tienes cuenta?{" "}
           <Link to="/login" className="text-primary hover:underline">
             Entra

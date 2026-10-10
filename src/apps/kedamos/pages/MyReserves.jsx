@@ -36,8 +36,8 @@ export default function MyReserves() {
               <Link to={`/eventos/${r.event_id}`} className="font-medium text-gray-800 hover:text-primary">
                 {r.events?.name ?? "Evento"}
               </Link>
-              <p className="text-sm text-gray-500">{formatDate(r.events?.date_activity)}</p>
-              <p className="text-sm text-gray-500">{formatPrice(r.events?.price)}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(r.events?.date_activity)}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{formatPrice(r.events?.price)}</p>
             </div>
             <button type="button" onClick={() => handleDelete(r.id)} className="btn btn-danger">
               Cancelar

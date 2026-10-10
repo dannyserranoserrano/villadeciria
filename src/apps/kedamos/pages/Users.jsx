@@ -25,7 +25,7 @@ export default function Users() {
       {error && <p className="mb-4 text-red-600">{error}</p>}
       <div className="card overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-gray-500">
+          <thead className="bg-gray-50 text-gray-500 dark:bg-gray-700 dark:text-gray-300">
             <tr>
               <th className="p-3">Nombre</th>
               <th className="p-3">Ciudad</th>
@@ -36,7 +36,7 @@ export default function Users() {
             {users.map((u) => (
               <tr key={u.id}>
                 <td className="p-3">{u.name} {u.surname}</td>
-                <td className="p-3 text-gray-500">{u.city}</td>
+                <td className="p-3 text-gray-500 dark:text-gray-400">{u.city}</td>
                 <td className="p-3">
                   {u.role === 2 ? (
                     <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Propietario</span>
