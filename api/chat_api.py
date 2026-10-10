@@ -12,6 +12,7 @@ ZEN_API_URL = "https://opencode.ai/zen/v1/chat/completions"
 ZEN_API_KEY = os.environ.get("ZEN_API_KEY", "")
 ZEN_MODEL = os.environ.get("ZEN_MODEL", "space-bunny-free")
 PORT = int(os.environ.get("CHAT_PORT", "8099"))
+HOST = os.environ.get("CHAT_HOST", "127.0.0.1")
 SCORE_THRESHOLD = float(os.environ.get("CHAT_SCORE_THRESHOLD", "0.35"))
 TOP_K = int(os.environ.get("CHAT_TOP_K", "6"))
 
@@ -149,6 +150,6 @@ class ChatHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("0.0.0.0", PORT), ChatHandler)
-    print(f"Chat API corriendo en http://0.0.0.0:{PORT} (modelo {ZEN_MODEL})")
+    server = HTTPServer((HOST, PORT), ChatHandler)
+    print(f"Chat API corriendo en http://{HOST}:{PORT} (modelo {ZEN_MODEL})")
     server.serve_forever()
