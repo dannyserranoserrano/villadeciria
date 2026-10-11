@@ -57,6 +57,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 ## 3. AppKedamos (eventos y actividades)
 
 - **Eventos** (`/eventos`): lista de próximos y pasados; crear/editar/borrar.
+  Se puede fijar una **fecha de fin de inscripción**: pasada esa fecha ya no se
+  admite a nadie (bloqueado también en la base de datos). Cuando el evento ya ha
+  pasado, se **elimina solo** y se **avisa por correo al organizador**.
 - **Detalle** (`/eventos/:id`): datos, **participantes**, **inscribirse**
   (con confeti), **compartir por WhatsApp**, **imágenes del evento**.
 - **Iconos** representativos por evento.
@@ -154,6 +157,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   motivo.
 - El oferente (o admin) borra la oferta. Cualquier usuario logueado puede crear
   una oferta.
+- Pasada la **fecha límite** ya no se admiten más apuntes (bloqueado también en
+  la base de datos) y la oferta se **elimina sola**, avisando por correo al
+  organizador.
 - **Avisos al oferente**: recibe por **email** (y push, si la tiene activada) un
   **resumen diario** con las solicitudes nuevas —comprador, nº de boletos,
   importe y estado del pago—. Se envía una vez al día (por defecto a las 20:00)

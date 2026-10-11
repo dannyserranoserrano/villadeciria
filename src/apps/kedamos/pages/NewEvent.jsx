@@ -19,6 +19,8 @@ export default function NewEvent() {
       paymentMethodId: form.payment_method_id,
       paymentLink: form.payment_link,
       paymentDetails: form.payment_details,
+      signupDeadline: form.signup_deadline,
+      contactEmail: user.email,
     });
     navigate(`/eventos/${created.id}`);
   };

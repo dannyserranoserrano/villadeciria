@@ -56,7 +56,7 @@ export async function getEvent(id) {
   return data;
 }
 
-export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId, paymentLink, paymentDetails }) {
+export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId, paymentLink, paymentDetails, signupDeadline, contactEmail }) {
   const { data, error } = await client()
     .from("events")
     .insert({
@@ -70,6 +70,8 @@ export async function createEvent({ activityId, name, description, price, dateAc
       payment_method_id: paymentMethodId || null,
       payment_link: paymentLink || null,
       payment_details: paymentDetails || null,
+      signup_deadline: signupDeadline || null,
+      contact_email: contactEmail || null,
     })
     .select()
     .single();
@@ -85,10 +87,10 @@ export async function createEvent({ activityId, name, description, price, dateAc
   return data;
 }
 
-export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id, payment_link, payment_details }) {
+export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id, payment_link, payment_details, signup_deadline }) {
   const { error } = await client()
     .from("events")
-    .update({ activity_id, name, description, price, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null, payment_details: payment_details || null })
+    .update({ activity_id, name, description, price, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null, payment_details: payment_details || null, signup_deadline: signup_deadline || null })
     .eq("id", id);
   if (error) throw error;
 }

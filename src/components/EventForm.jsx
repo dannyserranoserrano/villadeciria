@@ -13,6 +13,7 @@ const empty = {
   payment_method_id: "",
   payment_details: "",
   payment_link: "",
+  signup_deadline: "",
 };
 
 export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }) {
@@ -110,6 +111,18 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
             onChange={onChange}
           />
         </div>
+      </div>
+      <div>
+        <label className="label" htmlFor="signup_deadline">Fin de inscripciones (opcional)</label>
+        <input
+          id="signup_deadline"
+          name="signup_deadline"
+          type="date"
+          className="input"
+          value={form.signup_deadline ? String(form.signup_deadline).slice(0, 10) : ""}
+          onChange={onChange}
+        />
+        <p className="mt-1 text-xs text-gray-400">Pasada esta fecha ya no se podrá inscribir nadie.</p>
       </div>
       {Number(form.price) > 0 && (
         <>

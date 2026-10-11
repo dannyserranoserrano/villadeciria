@@ -349,7 +349,66 @@ async function notifyLotteryRemovals() {
   }
 }
 
+// Elimina eventos/loterías ya pasados y avisa al organizador.
+async function emailByUserIds(userIds) {
+  const out = {};
+  if (!userIds.length) return out;
+  const rr = await sb(`newsletter_subscriptions?user_id=in.(${userIds.join(",")})&select=user_id,email`);
+  const subs = await rr.json();
+  (Array.isArray(subs) ? subs : []).forEach((s) => {
+    if (s.email) out[s.user_id] = s.email;
+  });
+  return out;
+}
+
+async function cleanupExpiredEvents() {
+  const r = await sb(
+    `events?date_activity=lt.${new Date().toISOString()}&select=id,name,date_activity,user_create_id,contact_email&limit=50`,
+  );
+  const events = await r.json();
+  if (!Array.isArray(events) || events.length === 0) return;
+  const emails = await emailByUserIds([...new Set(events.map((e) => e.user_create_id).filter(Boolean))]);
+  for (const ev of events) {
+    const to = ev.contact_email || emails[ev.user_create_id];
+    if (to) {
+      await sendTo(
+        [to],
+        `Tu evento "${ev.name}" se ha eliminado`,
+        wrap(`<h2 style="margin:0 0 8px">Evento eliminado</h2>
+          <p>El evento <b>${ev.name}</b> (${new Date(ev.date_activity).toLocaleDateString("es")}) ya ha pasado, así que se ha eliminado de la web.</p>`),
+      );
+    }
+    await sb(`events?id=eq.${ev.id}`, { method: "DELETE" });
+    console.log(`Evento ${ev.id} "${ev.name}" eliminado (ya pasado).`);
+  }
+}
+
+async function cleanupExpiredLotteries() {
+  const today = new Date().toISOString().slice(0, 10);
+  const r = await sb(
+    `lottery_offers?deadline=lt.${today}&select=id,title,deadline,user_id,contact_email&limit=50`,
+  );
+  const offers = await r.json();
+  if (!Array.isArray(offers) || offers.length === 0) return;
+  const emails = await emailByUserIds([...new Set(offers.map((o) => o.user_id).filter(Boolean))]);
+  for (const o of offers) {
+    const to = o.contact_email || emails[o.user_id];
+    if (to) {
+      await sendTo(
+        [to],
+        `Tu venta de lotería "${o.title}" se ha eliminado`,
+        wrap(`<h2 style="margin:0 0 8px">Venta de lotería eliminada</h2>
+          <p>La venta <b>${o.title}</b> (fecha límite ${o.deadline}) ya ha pasado, así que se ha eliminado de la web.</p>`),
+      );
+    }
+    await sb(`lottery_offers?id=eq.${o.id}`, { method: "DELETE" });
+    console.log(`Lotería ${o.id} "${o.title}" eliminada (ya pasada).`);
+  }
+}
+
 async function main() {
+  await cleanupExpiredEvents();
+  await cleanupExpiredLotteries();
   await notifyLotteryRemovals();
   await notifyLotteryDigest();
   const subs = await getSubscribers();

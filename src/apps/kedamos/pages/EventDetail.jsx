@@ -46,6 +46,9 @@ export default function EventDetail() {
 
   const isReserved = Boolean(user && reserves.some((r) => r.user_id === user.id));
   const canManage = isAdmin || (user && event?.user_create_id === user.id);
+  const signupClosed = event?.signup_deadline
+    ? String(event.signup_deadline).slice(0, 10) < new Date().toISOString().slice(0, 10)
+    : false;
 
   const handleReserve = async () => {
     setError("");
@@ -134,6 +137,12 @@ export default function EventDetail() {
             <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Fecha</dt>
             <dd>{formatDate(event.date_activity)}</dd>
           </div>
+          {event.signup_deadline && (
+            <div className="flex gap-2">
+              <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Fin de inscripciones</dt>
+              <dd>{new Date(event.signup_deadline).toLocaleDateString("es")}</dd>
+            </div>
+          )}
           <div className="flex gap-2">
             <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Precio</dt>
             <dd>{formatPrice(event.price)}</dd>
@@ -179,11 +188,19 @@ export default function EventDetail() {
               <span className="rounded-button bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
                 Ya estás inscrito
               </span>
+            ) : signupClosed ? (
+              <span className="rounded-button bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+                Inscripciones cerradas
+              </span>
             ) : (
               <button type="button" onClick={handleReserve} className="btn btn-success">
                 Inscribirme
               </button>
             )
+          ) : signupClosed ? (
+            <span className="rounded-button bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+              Inscripciones cerradas
+            </span>
           ) : (
             <Link to="/login" className="btn btn-primary">Entra para inscribirte</Link>
           )}

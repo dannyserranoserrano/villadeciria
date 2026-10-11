@@ -45,6 +45,7 @@ function OfferCard({ offer, user, isAdmin }) {
 
   const totalAmount = entries.reduce((n, e) => n + Number(e.amount || 0), 0);
   const myEntries = entries.filter((e) => e.user_id === user?.id);
+  const closed = offer.deadline ? String(offer.deadline).slice(0, 10) < new Date().toISOString().slice(0, 10) : false;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -221,12 +222,18 @@ function OfferCard({ offer, user, isAdmin }) {
       )}
 
       {/* Apuntarse */}
-      <form onSubmit={submit} className="mt-4 grid gap-2 sm:grid-cols-4">
-        <input className="input" placeholder="Nombre" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-        <input className="input" placeholder="Referencia (p. ej. familia Polo)" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} />
-        <input className="input" type="number" min="1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />
-        <button type="submit" className="btn btn-success">Apuntarme</button>
-      </form>
+      {closed ? (
+        <p className="mt-4 rounded-button bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+          Inscripciones cerradas (se pasó la fecha límite).
+        </p>
+      ) : (
+        <form onSubmit={submit} className="mt-4 grid gap-2 sm:grid-cols-4">
+          <input className="input" placeholder="Nombre" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+          <input className="input" placeholder="Referencia (p. ej. familia Polo)" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} />
+          <input className="input" type="number" min="1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />
+          <button type="submit" className="btn btn-success">Apuntarme</button>
+        </form>
+      )}
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
       <Modal open={!!removeTarget} title="Retirar compra" onClose={() => setRemoveTarget(null)}>
