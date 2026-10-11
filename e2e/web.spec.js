@@ -147,6 +147,19 @@ test.describe("Páginas independientes", () => {
     await expect(page.getByPlaceholder(/Longitud/i)).toHaveCount(0);
   });
 
+  test("el login permite ver la contraseña al mantener pulsado el ojo", async ({ page }) => {
+    await page.goto("/login");
+    const input = page.locator("#password");
+    await input.fill("secreta");
+    await expect(input).toHaveAttribute("type", "password");
+
+    const btn = page.getByTestId("password-toggle");
+    await btn.dispatchEvent("mousedown");
+    await expect(input).toHaveAttribute("type", "text");
+    await btn.dispatchEvent("mouseup");
+    await expect(input).toHaveAttribute("type", "password");
+  });
+
   test("el calendario carga con navegación de meses", async ({ page }) => {
     await page.goto("/calendario");
     await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();

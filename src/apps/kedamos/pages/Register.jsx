@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
+import PasswordInput from "@/components/site/PasswordInput";
 
 const PROVIDERS = [
   { id: "google", label: "Google", icon: "ri-google-fill" },
@@ -102,7 +103,7 @@ export default function Register() {
         </div>
         <div>
           <label className="label" htmlFor="password">Contraseña</label>
-          <input id="password" name="password" type="password" minLength={6} required className="input" value={form.password} onChange={onChange} />
+          <PasswordInput id="password" name="password" minLength={6} required value={form.password} onChange={onChange} />
         </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>

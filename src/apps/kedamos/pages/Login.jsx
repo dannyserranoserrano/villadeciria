@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
+import PasswordInput from "@/components/site/PasswordInput";
 
 const PROVIDERS = [
   { id: "google", label: "Google", icon: "ri-google-fill" },
@@ -107,7 +108,7 @@ export default function Login() {
         {mode === "login" && (
           <div>
             <label className="label" htmlFor="password">Contraseña</label>
-            <input id="password" name="password" type="password" required className="input" value={form.password} onChange={onChange} />
+            <PasswordInput id="password" name="password" required value={form.password} onChange={onChange} />
           </div>
         )}
         {info && <p className="text-sm text-emerald-600">{info}</p>}

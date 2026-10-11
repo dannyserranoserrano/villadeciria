@@ -40,6 +40,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Login social**: **Google** y **GitHub** (OAuth).
 - **Enlace mágico** (acceso sin contraseña por email).
 - **Recuperación de contraseña**; **cambio de contraseña** (pide la actual).
+- Los campos de contraseña permiten **verla al mantener pulsado** el icono del
+  ojo (se oculta al soltar), para comprobar que está bien escrita.
 - **Gating**: sin sesión solo se ve lo básico (hero, destacados, galería-resumen,
   mapa, info); **los modales y la sección de eventos requieren login**.
 - Roles: `0` usuario, `1` administrador.

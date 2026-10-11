@@ -4,6 +4,7 @@ import { getMySubscription, getMyPushSubscription, setSubscription } from "@/lib
 import { disablePush, enablePush, pushSupported } from "@/lib/push";
 import { useAuth } from "@/lib/authContext";
 import Collapsible from "@/components/site/Collapsible";
+import PasswordInput from "@/components/site/PasswordInput";
 
 export default function Profile() {
   const { user, profile, refreshProfile, updatePassword } = useAuth();
@@ -161,18 +162,18 @@ export default function Profile() {
           <form onSubmit={onChangePassword} className="space-y-4">
             <div>
               <label className="label" htmlFor="current">Contraseña actual</label>
-              <input id="current" name="current" type="password" className="input"
+              <PasswordInput id="current" name="current"
                 value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="label" htmlFor="password">Nueva contraseña</label>
-                <input id="password" name="password" type="password" className="input"
+                <PasswordInput id="password" name="password"
                   value={pw.password} onChange={(e) => setPw({ ...pw, password: e.target.value })} />
               </div>
               <div>
                 <label className="label" htmlFor="confirm">Repetir</label>
-                <input id="confirm" name="confirm" type="password" className="input"
+                <PasswordInput id="confirm" name="confirm"
                   value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
               </div>
             </div>
