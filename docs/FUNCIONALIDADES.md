@@ -82,6 +82,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - Envío **automático** (cada 2 min) al crear eventos/actividades/galerías y
   **recordatorio** el día antes del evento.
 - **Envío manual** de avisos desde el admin.
+- **Lotería**: quien publica una oferta recibe un **resumen diario** (email y
+  push) con las solicitudes nuevas (comprador, boletos, importe y pago).
 - **Notificaciones push (PWA)**: el usuario las activa en su perfil; el
   `service worker` (`public/sw.js`) muestra el aviso aunque la web esté cerrada.
   El envío usa **VAPID** (`web-push`) desde `notify-events.mjs` a las
@@ -127,6 +129,10 @@ Todas las características de la web y de AppKedamos, por módulo.
   fijó quien publicó la oferta.
 - El oferente (o admin) marca **pagado/pendiente**, quita apuntes y borra la
   oferta. Cualquier usuario logueado puede crear una oferta.
+- **Avisos al oferente**: recibe por **email** (y push, si la tiene activada) un
+  **resumen diario** con las solicitudes nuevas —comprador, nº de boletos,
+  importe y estado del pago—. Se envía una vez al día (por defecto a las 20:00)
+  solo si ese día ha habido apuntes.
 
 ## 11. Métodos de pago
 

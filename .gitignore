@@ -17,6 +17,9 @@ dist-ssr
 .env.local
 .env.*.local
 
+# Estado del resumen diario de lotería (media-service)
+media-service/.lottery-digest
+
 # Tests
 /playwright-report
 /test-results

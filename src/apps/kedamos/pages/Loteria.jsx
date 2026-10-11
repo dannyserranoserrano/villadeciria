@@ -185,6 +185,7 @@ export default function Loteria() {
         price: Number(form.price) || 0,
         deadline: form.deadline || null,
         payment_method_id: form.payment_method_id ? Number(form.payment_method_id) : null,
+        contact_email: user.email || null,
         active: true,
       });
       setForm({ title: "", description: "", price: "", deadline: "", payment_method_id: "" });

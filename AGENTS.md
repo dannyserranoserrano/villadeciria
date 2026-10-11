@@ -22,7 +22,9 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   subida a **R2** con conversión a **WebP** (`sharp`), envío de correo
   (`nodemailer`, Gmail) y endpoint de avisos. Expuesto en `/api/media` (Apache).
 - **Avisos automáticos**: `media-service/notify-events.mjs` + systemd timer
-  `villadeciria-notify.timer` (cada 2 min).
+  `villadeciria-notify.timer` (cada 2 min). Incluye el **resumen diario de
+  solicitudes de lotería** al oferente (email + push), una vez al día
+  (`LOTTERY_DIGEST_HOUR`, por defecto 20:00).
 - **IA**: Ollama (`nomic-embed-text`) + Qdrant (`villadeciria`) + n8n
   (webhook `/api/chat-n8n`) con respaldo Python (`/api/chat`, `chat_api.py`).
   El widget usa **Python primero**, n8n como respaldo.

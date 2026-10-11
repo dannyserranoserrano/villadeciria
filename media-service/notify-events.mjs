@@ -11,6 +11,9 @@
 import "dotenv/config";
 import nodemailer from "nodemailer";
 import webpush from "web-push";
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 
 const {
   SUPABASE_URL,
@@ -32,6 +35,10 @@ if (!SUPABASE_URL || !key || !MAIL_USER || !MAIL_PSSWD) {
 
 const pushEnabled = Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
 if (pushEnabled) webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+
+// Hora (0-23) a la que se envía el resumen diario de lotería.
+const LOTTERY_DIGEST_HOUR = Number(process.env.LOTTERY_DIGEST_HOUR ?? 20);
+const DIGEST_STATE = join(dirname(fileURLToPath(import.meta.url)), ".lottery-digest");
 
 async function sb(path, opts = {}) {
   return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -194,7 +201,117 @@ async function sendReminders(subs) {
   }
 }
 
+// Resumen diario de solicitudes de lotería para quien publicó la oferta.
+// Se envía una vez al día (a partir de LOTTERY_DIGEST_HOUR) solo si hay apuntes
+// nuevos sin avisar, con estado del pago, número de boletos y comprador.
+function readDigestDate() {
+  try {
+    return JSON.parse(readFileSync(DIGEST_STATE, "utf8")).date;
+  } catch {
+    return null;
+  }
+}
+
+function writeDigestDate(date) {
+  try {
+    writeFileSync(DIGEST_STATE, JSON.stringify({ date }));
+  } catch (e) {
+    console.error("No se pudo guardar el estado del resumen de lotería:", e.message);
+  }
+}
+
+const money = (n) => Number(n || 0).toFixed(2);
+
+async function notifyLotteryDigest() {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  if (readDigestDate() === today) return;
+  if (now.getHours() < LOTTERY_DIGEST_HOUR) return;
+
+  const r = await sb(
+    `lottery_entries?notified=eq.false&select=id,offer_id,name,reference,quantity,amount,paid,` +
+      `lottery_offers(title,user_id,contact_email),payment_methods(name)&order=created_at.asc&limit=500`,
+  );
+  const entries = await r.json();
+  if (!Array.isArray(entries) || entries.length === 0) {
+    writeDigestDate(today);
+    return;
+  }
+
+  // Agrupa las solicitudes nuevas por oferta.
+  const offers = {};
+  for (const e of entries) {
+    const o = e.lottery_offers;
+    if (!o) continue;
+    (offers[e.offer_id] ||= { title: o.title, user_id: o.user_id, contact_email: o.contact_email, items: [] }).items.push(e);
+  }
+
+  const userIds = [...new Set(Object.values(offers).map((o) => o.user_id).filter(Boolean))];
+  const emailByUser = {};
+  if (userIds.length) {
+    const rr = await sb(`newsletter_subscriptions?user_id=in.(${userIds.join(",")})&select=user_id,email`);
+    const rows = await rr.json();
+    (Array.isArray(rows) ? rows : []).forEach((s) => {
+      if (s.email) emailByUser[s.user_id] = s.email;
+    });
+  }
+
+  for (const offer of Object.values(offers)) {
+    const to = offer.contact_email || emailByUser[offer.user_id];
+    if (!to) continue;
+
+    const totalBoletos = offer.items.reduce((n, e) => n + (e.quantity || 0), 0);
+    const totalImporte = offer.items.reduce((n, e) => n + Number(e.amount || 0), 0);
+    const rows = offer.items
+      .map(
+        (e) => `<tr>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee">${e.name}${e.reference ? ` <span style="color:#888">(${e.reference})</span>` : ""}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center">${e.quantity}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${money(e.amount)} €</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee">${e.paid ? "Pagado" : "Pendiente"}${e.payment_methods?.name ? ` (${e.payment_methods.name})` : ""}</td>
+        </tr>`,
+      )
+      .join("");
+
+    const html = wrap(`<h2 style="margin:0 0 8px">Nuevas solicitudes de tu lotería</h2>
+      <p><b>${offer.title}</b></p>
+      <table style="border-collapse:collapse;width:100%;font-size:14px">
+        <thead><tr>
+          <th style="text-align:left;padding:6px 8px;border-bottom:2px solid #ddd">Comprador</th>
+          <th style="padding:6px 8px;border-bottom:2px solid #ddd">Boletos</th>
+          <th style="text-align:right;padding:6px 8px;border-bottom:2px solid #ddd">Importe</th>
+          <th style="text-align:left;padding:6px 8px;border-bottom:2px solid #ddd">Pago</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p style="margin-top:12px">Total: <b>${totalBoletos}</b> boleto(s) · <b>${money(totalImporte)} €</b></p>
+      <p><a href="${SITE_URL}/loteria" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Ver la oferta</a></p>`);
+
+    await sendTo([to], `Solicitudes de lotería: ${offer.title}`, html);
+    await sb(`lottery_entries?id=in.(${offer.items.map((e) => e.id).join(",")})`, {
+      method: "PATCH",
+      body: JSON.stringify({ notified: true }),
+    });
+    console.log(`Lotería "${offer.title}": ${offer.items.length} solicitud(es) avisadas a ${to}`);
+
+    if (pushEnabled && offer.user_id) {
+      const pr = await sb(`push_subscriptions?user_id=eq.${offer.user_id}&select=user_id,subscription`);
+      const pushRows = await pr.json();
+      if (Array.isArray(pushRows) && pushRows.length) {
+        await sendPush(pushRows, {
+          title: "Nuevas solicitudes de lotería",
+          body: `${offer.items.length} solicitud(es) en "${offer.title}"`,
+          url: `${SITE_URL}/loteria`,
+        });
+      }
+    }
+  }
+
+  writeDigestDate(today);
+}
+
 async function main() {
+  await notifyLotteryDigest();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
   if (subs.length === 0 && pushSubs.length === 0) {
