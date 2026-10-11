@@ -7,7 +7,7 @@ import { getEventsWithImages, getSubcategories } from "@/lib/siteApi";
 
 function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
   return (
-    <div className="gallery-item group relative h-64 overflow-hidden rounded-lg shadow-md md:h-80">
+    <div className="gallery-item group relative h-80 overflow-hidden rounded-lg shadow-md md:h-[30rem]">
       <img
         src={image}
         alt={title}
@@ -74,8 +74,8 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
       <div className="container mx-auto px-4">
         <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Galería Multimedia</h2>
 
-        {/* Carrusel: una tarjeta a la vez */}
-        <div className="relative overflow-hidden rounded-lg">
+        {/* Carrusel: una tarjeta a la vez (mitad de ancho, más alto) */}
+        <div className="relative mx-auto max-w-2xl overflow-hidden rounded-lg">
           <button
             type="button"
             aria-label="Tarjeta anterior"

@@ -31,7 +31,7 @@ export default function ActividadesGrid({ activities, festivities }) {
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setFilter(cat)}
+              onClick={() => setFilter((f) => (f === cat ? null : cat))}
               className={`whitespace-nowrap rounded-xl px-6 py-3 font-medium shadow-sm transition-colors ${
                 filter === cat
                   ? "bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900"

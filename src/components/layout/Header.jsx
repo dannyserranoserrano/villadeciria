@@ -10,7 +10,6 @@ const MOBILE_NAV = [
   { to: "/#galeria", label: "Galería" },
   { to: "/#mapa", label: "Mapa" },
   { to: "/calendario", label: "Calendario" },
-  { to: "/ayuda", label: "Ayuda" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
@@ -23,6 +22,7 @@ const MOBILE_NAV = [
 
 const PUEBLO = [
   { to: "/#destacados", label: "Destacados" },
+  { to: "/calendario", label: "Calendario" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
@@ -79,8 +79,6 @@ export default function Header() {
 
           <Link to="/#galeria" className={linkCls}>Galería</Link>
           <Link to="/#mapa" className={linkCls}>Mapa</Link>
-          <Link to="/calendario" className={linkCls}>Calendario</Link>
-          <Link to="/ayuda" className={linkCls}>Ayuda</Link>
 
           <div className="group relative">
             <button className={`${linkCls} inline-flex items-center gap-1`}>
@@ -139,6 +137,12 @@ export default function Header() {
               <Link to="/login" className="rounded-button bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-dark">Entrar</Link>
             </>
           )}
+          <Link
+            to="/ayuda"
+            className="inline-flex items-center gap-1 rounded-button border border-white/30 px-3 py-2 text-sm text-white/90 hover:bg-white/10"
+          >
+            <i className="ri-question-line" /> Ayuda
+          </Link>
         </div>
 
         <button className="text-2xl text-white lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menú">
@@ -187,6 +191,9 @@ export default function Header() {
                   <Link to="/login" className="flex-1 rounded-button bg-primary px-3 py-2 text-center text-sm text-white" onClick={() => setOpen(false)}>Entrar</Link>
                 </div>
               )}
+              <Link to="/ayuda" className="mt-2 flex items-center justify-center gap-1 rounded-button border border-white/30 py-2 text-sm text-white/90" onClick={() => setOpen(false)}>
+                <i className="ri-question-line" /> Ayuda
+              </Link>
             </div>
           </nav>
         </div>

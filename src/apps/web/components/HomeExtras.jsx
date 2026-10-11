@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
-import { getStats } from "@/lib/siteApi";
+import { getNeighbors, getStats } from "@/lib/siteApi";
 import { formatDate } from "@/lib/format";
+import { flagOf } from "../flags";
 
 function Unit({ value, label }) {
   return (
@@ -10,6 +11,45 @@ function Unit({ value, label }) {
       <div className="text-xl font-bold text-primary">{String(value).padStart(2, "0")}</div>
       <div className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</div>
     </div>
+  );
+}
+
+function NeighborsWall() {
+  const [neighbors, setNeighbors] = useState([]);
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    getNeighbors().then(setNeighbors).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (neighbors.length <= 1) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % neighbors.length), 5000);
+    return () => clearInterval(t);
+  }, [neighbors.length]);
+
+  const n = neighbors[idx % Math.max(neighbors.length, 1)];
+
+  return (
+    <Link to="/vecinos" className="card flex flex-col p-5 transition-shadow hover:shadow-md" title="Ver el muro de vecinos">
+      <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+        <i className="ri-earth-line mr-1" /> Vecinos por el mundo
+      </p>
+      {n ? (
+        <>
+          <p className="mt-2 font-semibold">
+            <span aria-hidden>{flagOf(n.country)}</span> {n.name}
+            {n.city ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.city}</span> : null}
+          </p>
+          <p className="mt-1 flex-1 text-sm italic text-gray-600 dark:text-gray-300">
+            <i className="ri-double-quotes-l text-primary/60" /> {n.message || "Un saludo desde aquí."}
+          </p>
+          <p className="mt-3 text-xs font-medium text-primary">Ver el muro →</p>
+        </>
+      ) : (
+        <p className="mt-2 flex-1 text-sm text-gray-400">Todavía no hay mensajes.</p>
+      )}
+    </Link>
   );
 }
 
@@ -61,32 +101,45 @@ export default function HomeExtras() {
           ))}
         </div>
 
-        {/* Cuenta atrás al próximo evento */}
-        {nextEvent && (
-          <Link
-            to={`/eventos/${nextEvent.id}`}
-            className="card mt-4 block p-5 transition-shadow hover:shadow-md"
-            title="Ver el evento"
-          >
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
-            <h3 className="mt-1 text-lg">{nextEvent.name}</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(nextEvent.date_activity)}</p>
-            {cd ? (
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <Unit value={cd.d} label="Días" />
-                <Unit value={cd.h} label="Horas" />
-                <Unit value={cd.m} label="Min" />
-              </div>
-            ) : (
-              <p className="mt-3 text-sm text-gray-400 dark:text-gray-500">¡Ya casi es hoy!</p>
-            )}
-          </Link>
-        )}
+        {/* Próximo evento · Calendario · Muro de vecinos */}
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {nextEvent ? (
+            <Link
+              to={`/eventos/${nextEvent.id}`}
+              className="card flex flex-col p-5 transition-shadow hover:shadow-md"
+              title="Ver el evento"
+            >
+              <p className="text-sm font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
+              <h3 className="mt-1 text-lg">{nextEvent.name}</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(nextEvent.date_activity)}</p>
+              {cd ? (
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <Unit value={cd.d} label="Días" />
+                  <Unit value={cd.h} label="Horas" />
+                  <Unit value={cd.m} label="Min" />
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-gray-400 dark:text-gray-500">¡Ya casi es hoy!</p>
+              )}
+            </Link>
+          ) : (
+            <div className="card flex flex-col p-5">
+              <p className="text-sm font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
+              <p className="mt-2 flex-1 text-sm text-gray-400">No hay eventos próximos.</p>
+            </div>
+          )}
 
-        <div className="mt-3 text-center">
-          <Link to="/calendario" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-            <i className="ri-calendar-2-line" /> Ver calendario de eventos y fiestas
+          <Link to="/calendario" className="card flex flex-col p-5 transition-shadow hover:shadow-md" title="Ver calendario">
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+              <i className="ri-calendar-2-line mr-1" /> Calendario
+            </p>
+            <p className="mt-2 flex-1 text-sm text-gray-600 dark:text-gray-300">
+              Consulta los próximos eventos y las fiestas del pueblo.
+            </p>
+            <span className="btn btn-outline mt-3 self-start">Ver calendario</span>
           </Link>
+
+          <NeighborsWall />
         </div>
       </div>
     </section>

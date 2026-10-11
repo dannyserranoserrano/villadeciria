@@ -1,13 +1,46 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import Modal from "@/components/site/Modal";
 import { CHANGELOG, HELP_SECTIONS } from "../helpContent";
 
+function Novedades() {
+  return (
+    <div className="space-y-6">
+      {CHANGELOG.map((release) => (
+        <div key={release.date}>
+          <h4 className="flex items-center gap-2 text-base font-semibold text-gray-800 dark:text-gray-100">
+            <i className="ri-megaphone-line text-primary" />
+            <time dateTime={release.date}>
+              {new Date(release.date).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}
+            </time>
+          </h4>
+          <ul className="mt-2 list-disc space-y-1 pl-6 text-sm text-gray-700 dark:text-gray-300">
+            {release.items.map((it) => (
+              <li key={it}>{it}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Ayuda() {
+  const [openNews, setOpenNews] = useState(false);
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:py-12">
-      <h1 className="font-pacifico text-4xl">Ayuda</h1>
-      <p className="mt-2 text-gray-600 dark:text-gray-400">
-        Una guía rápida de cada parte de la web y de AppKedamos. Pulsa en cualquiera para ir a esa sección.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-pacifico text-4xl">Ayuda</h1>
+          <p className="mt-2 text-gray-600 dark:text-gray-400">
+            Una guía rápida de cada parte de la web y de AppKedamos. Pulsa en cualquiera para ir a esa sección.
+          </p>
+        </div>
+        <button className="btn btn-outline" onClick={() => setOpenNews(true)}>
+          <i className="ri-megaphone-line" /> Ver novedades
+        </button>
+      </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {HELP_SECTIONS.map((s) => {
@@ -31,26 +64,9 @@ export default function Ayuda() {
         })}
       </div>
 
-      <h2 className="mt-10 font-pacifico text-3xl">Novedades</h2>
-      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Lo último que hemos añadido a la web y a AppKedamos.</p>
-
-      <div className="mt-5 space-y-6">
-        {CHANGELOG.map((release) => (
-          <div key={release.date}>
-            <h3 className="flex items-center gap-2 text-lg">
-              <i className="ri-megaphone-line text-primary" />
-              <time dateTime={release.date}>
-                {new Date(release.date).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}
-              </time>
-            </h3>
-            <ul className="mt-2 list-disc space-y-1 pl-6 text-sm text-gray-700 dark:text-gray-300">
-              {release.items.map((it) => (
-                <li key={it}>{it}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <Modal open={openNews} title="Novedades" onClose={() => setOpenNews(false)}>
+        <Novedades />
+      </Modal>
     </div>
   );
 }

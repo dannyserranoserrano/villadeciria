@@ -9,14 +9,16 @@ Todas las características de la web y de AppKedamos, por módulo.
     tiempo** (Open-Meteo).
   - **Banner AppKedamos** con contador de eventos y CTAs.
   - **Estadísticas** enlazables (eventos → AppKedamos, fotos → galería,
-    miembros → chat) y **cuenta atrás** al próximo evento (lleva a su detalle).
+    miembros → chat) y una fila de tres tarjetas: **próximo evento** (con cuenta
+    atrás), **calendario** (botón «Ver calendario») y **muro de vecinos por el
+    mundo** (carrusel automático).
   - **Destacados** (carrusel con flechas e indicadores).
   - **Galería Multimedia** en **carrusel** (tarjetas por categoría + Vídeos +
     Eventos realizados).
   - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
   - **Información** (historia, arquitectura, gastronomía), **Servicios** y
     **Actividades y Eventos** (se muestran al elegir un filtro: Todos,
-    Senderismo, Festividades…).
+    Senderismo, Festividades…; al volver a pulsar el filtro se ocultan).
   - **"Juegos y curiosidades"**: **foto de la semana**, **refrán del día**
     (cambia cada día; refranes del campo, el tiempo y el trabajo) y
     **"¿Sabías que…?"** rotativo, con botones
@@ -193,4 +195,5 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - Página **`/ayuda`**: guía de **cada sección de la web y de AppKedamos**, con
   enlaces directos a cada parte.
-- **Novedades**: registro de lo añadido con **fecha** (historial de cambios).
+- Botón **«Ver novedades»** que abre en **modal** el registro de lo añadido con
+  **fecha** (historial de cambios).
