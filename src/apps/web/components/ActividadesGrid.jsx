@@ -56,7 +56,7 @@ export default function ActividadesGrid({ activities, festivities }) {
                 <div className="p-4">
                   <div className="mb-2 flex items-center justify-between">
                     <span className={`${cat.bg} ${cat.text} rounded px-2.5 py-0.5 text-xs font-medium`}>{cat.label}</span>
-                    <span className="text-sm text-gray-500">{item.season}</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">{item.season}</span>
                   </div>
                   <h3 className="mb-2 text-lg font-bold">{item.name}</h3>
                   <p className="line-clamp-3 mb-3 text-sm text-gray-700 dark:text-gray-300">{item.description}</p>

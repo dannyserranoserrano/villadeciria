@@ -91,7 +91,7 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
             step="0.01"
             required
             disabled={isFree}
-            className="input disabled:bg-gray-100"
+            className="input disabled:bg-gray-100 dark:disabled:bg-gray-700"
             value={isFree ? "0" : form.price}
             onChange={onChange}
           />
@@ -138,7 +138,7 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
               className={`flex h-10 w-10 items-center justify-center rounded-lg border text-xl transition-colors ${
                 form.icon === ic
                   ? "border-primary bg-primary/10 text-primary"
-                  : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                  : "border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
               }`}
             >
               <i className={ic} />

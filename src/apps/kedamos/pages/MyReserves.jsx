@@ -33,7 +33,7 @@ export default function MyReserves() {
         {reserves.map((r) => (
           <div key={r.id} className="card flex items-center justify-between p-4">
             <div>
-              <Link to={`/eventos/${r.event_id}`} className="font-medium text-gray-800 hover:text-primary">
+              <Link to={`/eventos/${r.event_id}`} className="font-medium text-gray-800 hover:text-primary dark:text-gray-100">
                 {r.events?.name ?? "Evento"}
               </Link>
               <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(r.events?.date_activity)}</p>

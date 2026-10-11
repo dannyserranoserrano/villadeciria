@@ -183,7 +183,7 @@ function PollWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!loaded) return <p className="text-sm text-gray-400 dark:text-gray-500">Cargando…</p>;
+  if (!loaded) return <p className="text-sm text-gray-400 dark:text-gray-500 dark:text-gray-400">Cargando…</p>;
   if (polls.length === 0) return <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay encuestas.</p>;
 
   const vote = (pollId, i) =>
@@ -222,7 +222,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
                 <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                   <i className="ri-camera-lens-line mr-1" /> Foto de la semana
                 </p>
-                <p className="text-sm text-gray-500">Un rincón de Ciria.</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Un rincón de Ciria.</p>
               </div>
             </div>
           )}

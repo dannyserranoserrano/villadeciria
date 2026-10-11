@@ -71,7 +71,7 @@ export default function Encuestas() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:py-12">
       <h1 className="font-pacifico text-4xl">Encuestas</h1>
-      <p className="mt-1 text-sm text-gray-500">Opina sobre las cosas del pueblo. Votar requiere iniciar sesión.</p>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Opina sobre las cosas del pueblo. Votar requiere iniciar sesión.</p>
 
       {isAdmin && (
         <form onSubmit={create} className="card mt-6 space-y-3 p-6">

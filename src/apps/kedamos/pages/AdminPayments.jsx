@@ -82,7 +82,7 @@ export default function AdminPayments() {
           ))}
         </select>
         <input className="input sm:col-span-2" placeholder="Datos (teléfono de Bizum, IBAN, instrucciones…)" value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} />
-        <label className="flex items-center gap-2 text-sm text-gray-700 sm:col-span-2">
+        <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2">
           <input type="checkbox" className="h-4 w-4" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
           Activo (disponible para nuevos eventos)
         </label>

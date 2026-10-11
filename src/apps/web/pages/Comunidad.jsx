@@ -22,7 +22,7 @@ export default function Comunidad() {
               </span>
               <h3 className="text-lg">{l.name}</h3>
             </div>
-            <p className="mt-3 text-sm text-gray-500">{l.description}</p>
+            <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">{l.description}</p>
             <div className="mt-4">
               {l.url ? (
                 <a href={l.url} target="_blank" rel="noopener" className="btn btn-success">
@@ -37,7 +37,7 @@ export default function Comunidad() {
         {links.length === 0 && <p className="text-gray-400">Aún no hay grupos.</p>}
       </div>
 
-      <p className="mt-8 text-sm text-gray-500">
+      <p className="mt-8 text-sm text-gray-500 dark:text-gray-400">
         ¿Falta un grupo? Escríbenos a <a href="mailto:villadeciria@gmail.com" className="text-primary hover:underline">villadeciria@gmail.com</a> y lo añadimos.
       </p>
     </div>

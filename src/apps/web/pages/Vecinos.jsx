@@ -68,7 +68,7 @@ export default function Vecinos() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
       <h1 className="font-pacifico text-4xl">Vecinos por el mundo</h1>
-      <p className="mt-1 text-sm text-gray-500">
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
         Cirianos y amigos repartidos por el mundo. Añade tu rincón (requiere iniciar sesión).
       </p>
 
@@ -102,7 +102,7 @@ export default function Vecinos() {
                   <div className="flex items-start justify-between">
                     <p className="font-semibold">
                       {n.name}
-                      {n.city ? <span className="font-normal text-gray-500"> · {n.city}</span> : null}
+                      {n.city ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.city}</span> : null}
                     </p>
                     {(isAdmin || n.user_id === user?.id) && (
                       <button className="text-gray-400 hover:text-red-500" onClick={() => remove(n.id)} title="Quitar">

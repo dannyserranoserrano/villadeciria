@@ -23,7 +23,7 @@ export default function ProtectedRoute({ admin = false, owner = false }) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h2 className="mb-2 text-2xl">Acceso restringido</h2>
-        <p className="text-gray-500">No tienes permisos suficientes para ver esta página.</p>
+        <p className="text-gray-500 dark:text-gray-400">No tienes permisos suficientes para ver esta página.</p>
       </div>
     );
   }
