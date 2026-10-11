@@ -136,7 +136,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - El oferente puede añadir un **enlace de pago** opcional (Bizum del banco,
   Revolut…) para que el comprador pague **sin ver su teléfono**.
 - Cada oferta: título, descripción, precio por participación, fecha límite,
-  **método de pago** (lo elige quien ofrece los números) y quién la ofrece.
+  **método de pago** y **datos de pago** (los pone quien ofrece los números) y
+  quién la ofrece.
 - **Apuntarse** con: **nombre**, **referencia del pueblo** (p. ej. "familia
   Polo"), **cantidad** y notas; importe calculado. El método de pago es el que
   fijó quien publicó la oferta.
@@ -159,8 +160,12 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 ## 11. Métodos de pago
 
-- Catálogo gestionable por admin (`/admin/pagos`): **En mano**, **Bizum**
-  (teléfono configurable), **Transferencia** (IBAN), etc.
+- Catálogo gestionable por admin (`/admin/pagos`): solo los **tipos** de pago
+  (**En mano**, **Bizum**, **Transferencia**, **Otro**), **sin datos
+  personales**.
+- Los **datos de pago** concretos (teléfono de Bizum, IBAN…) los añade **quien
+  crea el evento o la oferta de lotería** (son suyos y privados) y se muestran
+  al comprador en el detalle.
 - En eventos **de pago** se elige el método y se muestra en el detalle, junto a
   un **aviso legal** de que la web no recoge dinero y el pago es directo con el
   organizador.

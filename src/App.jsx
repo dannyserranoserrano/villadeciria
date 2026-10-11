@@ -44,17 +44,28 @@ function NotFound() {
 }
 
 function ScrollToHash() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   useEffect(() => {
-    if (hash) {
-      const el = document.getElementById(hash.slice(1));
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const id = hash.slice(1);
+    let tries = 0;
+    let timer;
+    // La sección puede tardar en montarse (los datos cargan por efecto): si aún
+    // no existe, se reintenta hasta ~6 s antes de rendirse.
+    const tryScroll = () => {
+      const el = document.getElementById(id);
       if (el) {
         el.scrollIntoView({ behavior: "smooth" });
         return;
       }
-    }
-    window.scrollTo(0, 0);
-  }, [pathname, hash]);
+      if (tries++ < 60) timer = setTimeout(tryScroll, 100);
+    };
+    tryScroll();
+    return () => clearTimeout(timer);
+  }, [pathname, hash, key]);
   return null;
 }
 

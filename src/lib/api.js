@@ -36,7 +36,7 @@ export async function deleteActivity(id) {
 }
 
 // ---------- Eventos ----------
-const EVENT_SELECT = "*, activities(id, name, pay), profiles(name, surname), payment_methods(id, name, type, details)";
+const EVENT_SELECT = "*, activities(id, name, pay), profiles(name, surname), payment_methods(id, name, type)";
 
 export async function listEvents({ onlyUpcoming = false } = {}) {
   let query = client().from("events").select(EVENT_SELECT).order("date_activity", { ascending: true });
@@ -56,7 +56,7 @@ export async function getEvent(id) {
   return data;
 }
 
-export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId, paymentLink }) {
+export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId, paymentLink, paymentDetails }) {
   const { data, error } = await client()
     .from("events")
     .insert({
@@ -69,6 +69,7 @@ export async function createEvent({ activityId, name, description, price, dateAc
       icon,
       payment_method_id: paymentMethodId || null,
       payment_link: paymentLink || null,
+      payment_details: paymentDetails || null,
     })
     .select()
     .single();
@@ -84,10 +85,10 @@ export async function createEvent({ activityId, name, description, price, dateAc
   return data;
 }
 
-export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id, payment_link }) {
+export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id, payment_link, payment_details }) {
   const { error } = await client()
     .from("events")
-    .update({ activity_id, name, description, price, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null })
+    .update({ activity_id, name, description, price, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null, payment_details: payment_details || null })
     .eq("id", id);
   if (error) throw error;
 }

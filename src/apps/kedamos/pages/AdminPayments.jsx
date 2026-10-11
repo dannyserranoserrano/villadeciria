@@ -13,7 +13,7 @@ const TYPES = [
   { value: "otro", label: "Otro" },
 ];
 
-const empty = { name: "", type: "en_mano", details: "", active: true };
+const empty = { name: "", type: "en_mano", active: true };
 
 export default function AdminPayments() {
   const [methods, setMethods] = useState([]);
@@ -54,7 +54,7 @@ export default function AdminPayments() {
 
   const handleEdit = (m) => {
     setEditId(m.id);
-    setForm({ name: m.name, type: m.type || "otro", details: m.details || "", active: m.active });
+    setForm({ name: m.name, type: m.type || "otro", active: m.active });
   };
 
   const handleDelete = async (id) => {
@@ -70,7 +70,11 @@ export default function AdminPayments() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="mb-2 text-3xl">Métodos de pago</h1>
-      <p className="mb-6 text-gray-600 dark:text-gray-400">Configura cómo se paga en los eventos de pago (Bizum, transferencia, en mano…).</p>
+      <p className="mb-6 text-gray-600 dark:text-gray-400">
+        Configura los <b>tipos</b> de pago disponibles (en mano, Bizum, transferencia…). Los <b>datos concretos</b>
+        (teléfono de Bizum, IBAN, instrucciones) los añade cada persona al crear su evento o su venta de lotería, porque
+        son datos suyos y privados.
+      </p>
       {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{message}</p>}
       {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">{error}</p>}
 
@@ -81,7 +85,6 @@ export default function AdminPayments() {
             <option key={t.value} value={t.value}>{t.label}</option>
           ))}
         </select>
-        <input className="input sm:col-span-2" placeholder="Datos (teléfono de Bizum, IBAN, instrucciones…)" value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} />
         <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2">
           <input type="checkbox" className="h-4 w-4" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
           Activo (disponible para nuevos eventos)
@@ -94,14 +97,14 @@ export default function AdminPayments() {
         </div>
       </form>
 
-      <div className="card divide-y divide-gray-100">
+      <div className="card divide-y divide-gray-100 dark:divide-gray-700">
         {methods.map((m) => (
           <div key={m.id} className="flex items-center justify-between gap-3 p-4">
             <div>
               <p className="font-medium text-gray-800 dark:text-gray-100">
                 {m.name} {!m.active && <span className="ml-1 text-xs text-gray-400">(inactivo)</span>}
               </p>
-              <p className="text-xs text-gray-400">{m.details}</p>
+              <p className="text-xs text-gray-400">{TYPES.find((t) => t.value === m.type)?.label || m.type}</p>
             </div>
             <div className="flex gap-2">
               <button className="btn btn-outline" onClick={() => handleEdit(m)}>Editar</button>

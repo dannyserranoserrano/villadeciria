@@ -65,6 +65,20 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByRole("link", { name: "YouTube" })).toBeVisible();
   });
 
+  test("el enlace a Destacados lleva a la sección aunque tarde en cargar", async ({ page }) => {
+    await page.goto("/#destacados");
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const el = document.getElementById("destacados");
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          return r.top < window.innerHeight && r.bottom > 0;
+        }),
+      )
+      .toBe(true);
+  });
+
   test("el chat de la portada avisa si no estás logueado", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("No estás logueado.")).toBeVisible();

@@ -27,11 +27,11 @@ más abajo).
 |---|---|---|
 | `profiles` | id (=auth.users), name, surname, city, role (0/1) | Se crea por trigger al registrarse |
 | `activities` | id, name, pay ('Gratis'/'Pago') | Catálogo de tipos de actividad |
-| `events` | id, activity_id, name, description, price, user_create_id, date_activity, `icon`, `notified`, `reminded`, `payment_method_id`, `payment_link` | Eventos |
+| `events` | id, activity_id, name, description, price, user_create_id, date_activity, `icon`, `notified`, `reminded`, `payment_method_id`, `payment_details`, `payment_link` | Eventos |
 | `reserves` | id, event_id, user_id, created_at, UNIQUE(event_id,user_id) | Inscripciones |
 | `event_images` | id, event_id, image, user_id, created_at | Imágenes de eventos |
-| `payment_methods` | id, name, type, details, active, position | Métodos de pago |
-| `lottery_offers` | id, user_id, title, description, price, deadline, `payment_method_id`, `payment_link`, `contact_email`, active | Ofertas de lotería |
+| `payment_methods` | id, name, type, active, position | Tipos de pago (catálogo del panel) |
+| `lottery_offers` | id, user_id, title, description, price, deadline, `payment_method_id`, `payment_details`, `payment_link`, `contact_email`, active | Ofertas de lotería |
 | `lottery_entries` | id, offer_id, user_id, name, reference, quantity, amount, payment_method_id, paid, `notified`, `buyer_email`, notes | Apuntes de lotería |
 | `lottery_removals` | id, `offer_id`, offer_title, buyer_user_id, buyer_email, buyer_name, quantity, amount, reason, sent, created_at | Retiradas pendientes de avisar |
 | `push_subscriptions` | id, user_id (UNIQUE), subscription (jsonb), created_at | Suscripciones push (PWA) |

@@ -18,6 +18,7 @@ export default function NewEvent() {
       icon: form.icon,
       paymentMethodId: form.payment_method_id,
       paymentLink: form.payment_link,
+      paymentDetails: form.payment_details,
     });
     navigate(`/eventos/${created.id}`);
   };

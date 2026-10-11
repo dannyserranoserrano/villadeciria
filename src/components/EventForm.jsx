@@ -11,6 +11,7 @@ const empty = {
   date_activity: "",
   icon: "",
   payment_method_id: "",
+  payment_details: "",
   payment_link: "",
 };
 
@@ -126,6 +127,18 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
                 <option key={m.id} value={m.id}>{m.name}</option>
               ))}
             </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="payment_details">Datos de pago (tus datos)</label>
+            <input
+              id="payment_details"
+              name="payment_details"
+              placeholder="Ej.: Bizum 600 000 000 / IBAN ES12 3456…"
+              className="input"
+              value={form.payment_details}
+              onChange={onChange}
+            />
+            <p className="mt-1 text-xs text-gray-400">Tus datos de pago (Bizum, IBAN…); solo los verá quien se apunte.</p>
           </div>
           <div>
             <label className="label" htmlFor="payment_link">Enlace de pago (opcional)</label>

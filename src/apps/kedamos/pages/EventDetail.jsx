@@ -155,7 +155,7 @@ export default function EventDetail() {
               <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Método de pago</dt>
               <dd>
                 {event.payment_methods.name}
-                {event.payment_link ? "" : event.payment_methods.details ? ` — ${event.payment_methods.details}` : ""}
+                {event.payment_link ? "" : event.payment_details ? ` — ${event.payment_details}` : ""}
               </dd>
             </div>
           )}

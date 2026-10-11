@@ -129,6 +129,7 @@ function OfferCard({ offer, user, isAdmin }) {
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Ofrecido por {offer.profiles?.name ?? "—"} · {Number(offer.price) > 0 ? `${Number(offer.price).toFixed(2)} €/participación` : "Gratis"}
             {Number(offer.price) > 0 && offer.payment_methods?.name ? ` · Pago: ${offer.payment_methods.name}` : ""}
+            {Number(offer.price) > 0 && !offer.payment_link && offer.payment_details ? ` · ${offer.payment_details}` : ""}
             {offer.deadline ? ` · hasta ${new Date(offer.deadline).toLocaleDateString("es")}` : ""}
           </p>
           {offer.description && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{offer.description}</p>}
@@ -254,7 +255,7 @@ export default function Loteria() {
   const { user, isAdmin } = useAuth();
   const [offers, setOffers] = useState([]);
   const [methods, setMethods] = useState([]);
-  const [form, setForm] = useState({ title: "", description: "", price: "", deadline: "", payment_method_id: "", payment_link: "" });
+  const [form, setForm] = useState({ title: "", description: "", price: "", deadline: "", payment_method_id: "", payment_details: "", payment_link: "" });
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
 
@@ -275,11 +276,12 @@ export default function Loteria() {
         price: Number(form.price) || 0,
         deadline: form.deadline || null,
         payment_method_id: form.payment_method_id ? Number(form.payment_method_id) : null,
+        payment_details: form.payment_details || null,
         payment_link: form.payment_link || null,
         contact_email: user.email || null,
         active: true,
       });
-      setForm({ title: "", description: "", price: "", deadline: "", payment_method_id: "", payment_link: "" });
+      setForm({ title: "", description: "", price: "", deadline: "", payment_method_id: "", payment_details: "", payment_link: "" });
       setShowForm(false);
       await load();
     } catch (err) {
@@ -319,6 +321,7 @@ export default function Loteria() {
                   <option key={m.id} value={m.id}>{m.name}</option>
                 ))}
               </select>
+              <input className="input sm:col-span-2" placeholder="Tus datos de pago (Bizum, IBAN…) — solo los verá quien se apunte" value={form.payment_details} onChange={(e) => setForm({ ...form, payment_details: e.target.value })} />
               <input className="input sm:col-span-2" type="url" placeholder="Enlace de pago (opcional): Bizum del banco, Revolut…" value={form.payment_link} onChange={(e) => setForm({ ...form, payment_link: e.target.value })} />
             </>
           )}
