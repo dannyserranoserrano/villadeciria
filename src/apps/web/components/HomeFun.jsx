@@ -214,10 +214,10 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
     <section className="py-10">
       <div className="mx-auto max-w-6xl px-4">
         <h2 className="font-pacifico mb-5 text-center text-4xl">Juegos y curiosidades</h2>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           {foto && (
             <div className="card overflow-hidden">
-              <img src={foto} alt="Foto de la semana" className="h-44 w-full object-cover" />
+              <img src={foto} alt="Foto de la semana" className="h-44 w-full object-cover md:h-full md:min-h-[14rem]" />
               <div className="p-3">
                 <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                   <i className="ri-camera-lens-line mr-1" /> Foto de la semana
@@ -246,7 +246,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
           </div>
 
           {fact && (
-            <div className="card bg-primary/5 p-5 md:col-span-2">
+            <div className="card flex flex-col justify-center bg-primary/5 p-5">
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                 <i className="ri-lightbulb-flash-line mr-1" /> ¿Sabías que…?
               </p>

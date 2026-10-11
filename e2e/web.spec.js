@@ -21,8 +21,8 @@ test.describe("Portada de Villa de Ciria", () => {
 
   test("lugares destacados es un carrusel con flechas", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Anterior" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Siguiente" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Anterior", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Siguiente", exact: true })).toBeVisible();
   });
 
   test("la galería multimedia es un carrusel de tarjetas", async ({ page }) => {
