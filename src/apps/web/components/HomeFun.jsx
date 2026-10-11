@@ -183,7 +183,7 @@ function PollWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!loaded) return <p className="text-sm text-gray-400 dark:text-gray-500 dark:text-gray-400">Cargando…</p>;
+  if (!loaded) return <p className="text-sm text-gray-400 dark:text-gray-500">Cargando…</p>;
   if (polls.length === 0) return <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay encuestas.</p>;
 
   const vote = (pollId, i) =>
@@ -198,7 +198,6 @@ function PollWidget() {
 export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   const gate = useAuthGate();
   const [refran] = useState(() => refranDelDia());
-  const [foto] = useState(() => (gallery.length ? gallery[Math.floor(Math.random() * gallery.length)].image : null));
   const [factIdx, setFactIdx] = useState(0);
   const [openQuiz, setOpenQuiz] = useState(false);
   const [openPolls, setOpenPolls] = useState(false);
@@ -209,6 +208,10 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   }, []);
 
   const fact = facts.length ? facts[factIdx % facts.length] : null;
+  // Foto de la semana: derivada del prop (gallery llega por efecto en WebHome),
+  // con índice estable según el día para que no cambie en cada render.
+  const fotoItems = gallery.filter((g) => g.image);
+  const foto = fotoItems.length ? fotoItems[refran % fotoItems.length].image : null;
 
   return (
     <section className="py-10">

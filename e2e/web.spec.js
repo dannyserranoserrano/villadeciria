@@ -57,6 +57,11 @@ test.describe("Portada de Villa de Ciria", () => {
     expect(ff).toContain("Pacifico");
   });
 
+  test("la foto de la semana aparece en juegos y curiosidades", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("Foto de la semana")).toBeVisible({ timeout: 15000 });
+  });
+
   test("el widget del tiempo está centrado en el hero", async ({ page }) => {
     await page.goto("/");
     const w = page.getByTestId("weather-widget");
