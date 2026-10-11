@@ -34,6 +34,7 @@ más abajo).
 | `lottery_offers` | id, user_id, title, description, price, deadline, `payment_method_id`, `payment_details`, `payment_link`, `contact_email`, active | Ofertas de lotería |
 | `lottery_entries` | id, offer_id, user_id, name, reference, quantity, amount, payment_method_id, paid, `notified`, `buyer_email`, notes | Apuntes de lotería |
 | `lottery_removals` | id, `offer_id`, offer_title, buyer_user_id, buyer_email, buyer_name, quantity, amount, reason, sent, created_at | Retiradas pendientes de avisar |
+| `email_queue` | id, to_email, subject, html, sent, created_at | Cola de correos de confirmación |
 | `push_subscriptions` | id, user_id (UNIQUE), subscription (jsonb), created_at | Suscripciones push (PWA) |
 | `messages` | id, user_id, content, created_at | Chat de la comunidad (Realtime) |
 | `polls` | id, question, options (jsonb), active, created_by, created_at | Encuestas |

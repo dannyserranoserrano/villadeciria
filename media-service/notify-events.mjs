@@ -406,7 +406,24 @@ async function cleanupExpiredLotteries() {
   }
 }
 
+// Correos de confirmación encolados por la web (reservas y apuntes).
+async function processEmailQueue() {
+  const r = await sb(`email_queue?sent=eq.false&select=id,to_email,subject,html&order=created_at.asc&limit=100`);
+  const rows = await r.json();
+  if (Array.isArray(rows) && rows.length) {
+    for (const row of rows) {
+      const sent = await sendTo([row.to_email], row.subject, wrap(row.html));
+      await sb(`email_queue?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ sent: true }) });
+      console.log(`Confirmación ${row.id} a ${row.to_email} (${sent})`);
+    }
+  }
+  // Limpieza: borra los correos enviados de hace más de 7 días.
+  const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+  await sb(`email_queue?sent=eq.true&created_at=lt.${cutoff}`, { method: "DELETE" });
+}
+
 async function main() {
+  await processEmailQueue();
   await cleanupExpiredEvents();
   await cleanupExpiredLotteries();
   await notifyLotteryRemovals();

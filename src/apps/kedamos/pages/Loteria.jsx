@@ -12,6 +12,7 @@ import {
   getLotteryOffers,
   getLotteryTotal,
   getPaymentMethods,
+  queueEmail,
   updateLotteryEntry,
 } from "@/lib/siteApi";
 
@@ -51,18 +52,30 @@ function OfferCard({ offer, user, isAdmin }) {
     e.preventDefault();
     setError("");
     try {
+      const qty = Number(form.quantity) || 1;
       await addLotteryEntry({
         offer_id: offer.id,
         user_id: user.id,
         name: form.name,
         reference: form.reference || null,
-        quantity: Number(form.quantity) || 1,
-        amount: Number(offer.price) * (Number(form.quantity) || 1),
+        quantity: qty,
+        amount: Number(offer.price) * qty,
         payment_method_id: offer.payment_method_id || null,
         buyer_email: user.email || null,
         notes: form.notes || null,
       });
       setForm((f) => ({ ...f, reference: "", quantity: 1, notes: "" }));
+      // Correo de confirmación (no bloquea el apunte si falla).
+      if (user.email) {
+        const importe = Number(offer.price) > 0 ? `, ${(Number(offer.price) * qty).toFixed(2)} €` : "";
+        queueEmail({
+          to_email: user.email,
+          subject: `Confirmación: apunte en "${offer.title}"`,
+          html: `<h2 style="margin:0 0 8px">Apunte confirmado</h2>
+            <p>Te has apuntado a <b>${offer.title}</b>: ${qty} boleto(s)${importe}.</p>
+            <p><a href="${window.location.origin}/loteria">Ver la lotería</a></p>`,
+        }).catch(() => {});
+      }
       await load();
     } catch (err) {
       setError(err.message);

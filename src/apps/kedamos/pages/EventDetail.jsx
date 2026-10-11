@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createReserve, deleteEvent, getEvent, listReservesForEvent } from "@/lib/api";
-import { addEventImage, deleteEventImage, getEventImages } from "@/lib/siteApi";
+import { addEventImage, deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
 import { uploadEventImage } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -57,6 +57,16 @@ export default function EventDetail() {
       await createReserve(eventId, user.id);
       confetti();
       setMessage("¡Te has inscrito! Nos vemos allí.");
+      // Correo de confirmación (no bloquea la inscripción si falla).
+      if (user.email) {
+        queueEmail({
+          to_email: user.email,
+          subject: `Confirmación: te has inscrito en "${event.name}"`,
+          html: `<h2 style="margin:0 0 8px">Inscripción confirmada</h2>
+            <p>Te has inscrito en <b>${event.name}</b> (${formatDate(event.date_activity)}).</p>
+            <p><a href="${window.location.origin}/eventos/${eventId}">Ver el evento</a></p>`,
+        }).catch(() => {});
+      }
       await load();
     } catch (e) {
       setError(e.message);

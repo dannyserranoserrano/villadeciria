@@ -121,6 +121,7 @@ export const CHANGELOG = [
       "Pantalla única de Notificaciones en el panel, con envío de prueba.",
       "Se puede fijar una fecha de fin de inscripción en eventos y loterías; pasada la fecha ya no se admite a nadie.",
       "Los eventos y loterías ya pasados se eliminan solos y se avisa por correo al organizador.",
+      "Recibes un correo de confirmación al apuntarte a un evento o al comprar lotería.",
       "Sección de ayuda y novedades.",
     ],
   },

@@ -99,6 +99,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Envío manual** de avisos desde el admin.
 - **Lotería**: quien publica una oferta recibe un **resumen diario** (email y
   push) con las solicitudes nuevas (comprador, boletos, importe y pago).
+- **Confirmaciones**: al **inscribirse en un evento** o **apuntarse a una
+  lotería** se recibe un **correo de confirmación**.
 - **Notificaciones push (PWA)**: el usuario las activa en su perfil; el
   `service worker` (`public/sw.js`) muestra el aviso aunque la web esté cerrada.
   El envío usa **VAPID** (`web-push`) desde `notify-events.mjs` a las

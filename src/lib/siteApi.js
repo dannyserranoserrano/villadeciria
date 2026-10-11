@@ -398,6 +398,12 @@ export async function getNotifyStats() {
   return data ?? { subscribers: 0, subscribers_total: 0, push: 0 };
 }
 
+// Encola un correo de confirmación al propio usuario (lo envía notify-events.mjs).
+export async function queueEmail({ to_email, subject, html }) {
+  const { error } = await client().from("email_queue").insert({ to_email, subject, html });
+  if (error) throw error;
+}
+
 // Encuestas
 export async function getPolls({ includeInactive = false } = {}) {
   let q = client().from("polls").select("id,question,options,active,created_at").order("created_at", { ascending: false });
