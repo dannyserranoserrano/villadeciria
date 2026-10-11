@@ -4,6 +4,7 @@ import { listEvents } from "@/lib/api";
 import { getNeighbors, getStats } from "@/lib/siteApi";
 import { formatDate } from "@/lib/format";
 import { flagOf } from "../flags";
+import CommunityChat from "@/components/site/CommunityChat";
 
 function Unit({ value, label }) {
   return (
@@ -31,7 +32,7 @@ function NeighborsWall() {
   const n = neighbors[idx % Math.max(neighbors.length, 1)];
 
   return (
-    <Link to="/vecinos" className="card flex flex-col p-5 transition-shadow hover:shadow-md" title="Ver el muro de vecinos">
+    <Link to="/vecinos" className="card flex flex-1 flex-col justify-center p-5 transition-shadow hover:shadow-md" title="Ver el muro de vecinos">
       <p className="text-sm font-semibold uppercase tracking-wide text-primary">
         <i className="ri-earth-line mr-1" /> Vecinos por el mundo
       </p>
@@ -41,13 +42,13 @@ function NeighborsWall() {
             <span aria-hidden>{flagOf(n.country)}</span> {n.name}
             {n.city ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.city}</span> : null}
           </p>
-          <p className="mt-1 flex-1 text-sm italic text-gray-600 dark:text-gray-300">
+          <p className="mt-1 text-sm italic text-gray-600 dark:text-gray-300">
             <i className="ri-double-quotes-l text-primary/60" /> {n.message || "Un saludo desde aquí."}
           </p>
           <p className="mt-3 text-xs font-medium text-primary">Ver el muro →</p>
         </>
       ) : (
-        <p className="mt-2 flex-1 text-sm text-gray-400">Todavía no hay mensajes.</p>
+        <p className="mt-2 text-sm text-gray-400">Todavía no hay mensajes.</p>
       )}
     </Link>
   );
@@ -81,11 +82,10 @@ export default function HomeExtras() {
     <section className="py-10">
       <div className="mx-auto max-w-6xl px-4">
         {/* Estadísticas */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {[
             { icon: "ri-calendar-event-line", value: stats?.events ?? 0, label: "Eventos", to: "/eventos" },
             { icon: "ri-image-2-line", value: stats?.photos ?? 0, label: "Fotos", to: "/#galeria" },
-            { icon: "ri-group-line", value: stats?.users ?? 0, label: "Miembros", to: "/chat" },
           ].map((s) => (
             <Link
               key={s.label}
@@ -101,8 +101,8 @@ export default function HomeExtras() {
           ))}
         </div>
 
-        {/* Próximo evento · Calendario · Muro de vecinos */}
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        {/* Próximo evento · Calendario */}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           {nextEvent ? (
             <Link
               to={`/eventos/${nextEvent.id}`}
@@ -138,8 +138,24 @@ export default function HomeExtras() {
             </p>
             <span className="btn btn-outline mt-3 self-start">Ver calendario</span>
           </Link>
+        </div>
 
-          <NeighborsWall />
+        {/* Miembros + Vecinos (izquierda) · Chat de la comunidad (derecha, 2 filas) */}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4">
+            <Link
+              to="/chat"
+              aria-label="Ver el chat de la comunidad"
+              className="card flex flex-col justify-center p-5 text-center transition-shadow hover:shadow-md"
+              title="Ir al chat"
+            >
+              <i className="ri-group-line text-2xl text-primary" />
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{stats?.users ?? 0}</div>
+              <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Miembros</div>
+            </Link>
+            <NeighborsWall />
+          </div>
+          <CommunityChat heightClass="h-full min-h-[22rem]" />
         </div>
       </div>
     </section>

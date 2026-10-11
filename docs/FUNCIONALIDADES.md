@@ -8,10 +8,12 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Hero** a pantalla completa con imagen del castillo (R2) y **widget del
     tiempo** (Open-Meteo).
   - **Banner AppKedamos** con contador de eventos y CTAs.
-  - **Estadísticas** enlazables (eventos → AppKedamos, fotos → galería,
-    miembros → chat) y una fila de tres tarjetas: **próximo evento** (con cuenta
-    atrás), **calendario** (botón «Ver calendario») y **muro de vecinos por el
-    mundo** (carrusel automático).
+  - **Estadísticas** enlazables (eventos → AppKedamos, fotos → galería) y una
+    fila con **próximo evento** (cuenta atrás) y **calendario** (botón «Ver
+    calendario»).
+  - Bloque de comunidad: **Miembros** y **muro de vecinos por el mundo**
+    (carrusel automático) a la izquierda, y el **chat de la comunidad** a la
+    derecha ocupando las dos filas (se puede escribir desde la portada).
   - **Destacados** (carrusel con flechas e indicadores).
   - **Galería Multimedia** en **carrusel** (tarjetas por categoría + Vídeos +
     Eventos realizados). El **título se ve siempre**; al pasar el ratón
@@ -178,7 +180,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 ## 13. Chat de la comunidad
 
-- Página **`/chat`** (requiere sesión): sala única para vecinos y amigos.
+- Página **`/chat`** (requiere sesión) y **chat en la portada**: sala única para
+  vecinos y amigos. Si no has iniciado sesión, los mensajes se muestran
+  **encriptados** con el aviso «No estás logueado».
 - Mensajes en **tiempo real** (Supabase Realtime): aparecen sin recargar.
 - Cada uno puede **borrar sus** mensajes; el **administrador** y el
   **propietario** pueden borrar cualquiera (moderación de mensajes

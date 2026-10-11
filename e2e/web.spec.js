@@ -65,6 +65,11 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByRole("link", { name: "YouTube" })).toBeVisible();
   });
 
+  test("el chat de la portada avisa si no estás logueado", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("No estás logueado.")).toBeVisible();
+  });
+
   test("la imagen del día aparece en juegos y curiosidades", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("Imagen del Día")).toBeVisible({ timeout: 15000 });
