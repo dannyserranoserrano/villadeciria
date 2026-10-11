@@ -139,6 +139,14 @@ test.describe("Páginas independientes", () => {
     expect(apple.ok()).toBeTruthy();
   });
 
+  test("vecinos es un muro sin latitud/longitud", async ({ page }) => {
+    await page.goto("/vecinos");
+    await expect(page.getByRole("heading", { level: 1, name: "Vecinos por el mundo" })).toBeVisible();
+    await expect(page.getByPlaceholder("País")).toBeVisible();
+    await expect(page.getByPlaceholder(/Latitud/i)).toHaveCount(0);
+    await expect(page.getByPlaceholder(/Longitud/i)).toHaveCount(0);
+  });
+
   test("el calendario carga con navegación de meses", async ({ page }) => {
     await page.goto("/calendario");
     await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();

@@ -172,9 +172,11 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 ## 15. Vecinos por el mundo
 
-- Página **`/vecinos`**: cirianos y amigos repartidos por el mundo.
-- Cualquiera puede **añadir su rincón** (nombre, país, ciudad, mensaje y
-  coordenadas opcionales; requiere sesión).
-- Listado **agrupado por país**; si hay coordenadas, enlace a **Google Maps**.
-- Cada uno puede borrar su entrada; el **admin** puede borrar cualquiera.
+- Página **`/vecinos`**: un **muro de mensajes** de cirianos y amigos
+  repartidos por el mundo.
+- Cualquiera puede **clavar su mensaje** (nombre, país, ciudad y saludo;
+  requiere sesión). Sin coordenadas.
+- El muro se agrupa por **país** (con bandera) y muestra contadores de vecinos y
+  países; los mensajes se ven como postales.
+- Cada uno puede borrar su mensaje; el **admin** puede borrar cualquiera.
 

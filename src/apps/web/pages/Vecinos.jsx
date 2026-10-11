@@ -3,7 +3,27 @@ import { useAuth } from "@/lib/authContext";
 import { useAuthGate } from "@/lib/useAuthGate";
 import { addNeighbor, deleteNeighbor, getNeighbors } from "@/lib/siteApi";
 
-const EMPTY = { name: "", city: "", country: "", message: "", lat: "", lng: "" };
+const EMPTY = { name: "", city: "", country: "", message: "" };
+
+// Banderas para los países más habituales (por nombre en español/inglés).
+const FLAGS = {
+  "españa": "🇪🇸", espana: "🇪🇸", spain: "🇪🇸",
+  francia: "🇫🇷", france: "🇫🇷",
+  alemania: "🇩🇪", germany: "🇩🇪",
+  italia: "🇮🇹", italy: "🇮🇹",
+  "reino unido": "🇬🇧", inglaterra: "🇬🇧", "united kingdom": "🇬🇧",
+  portugal: "🇵🇹",
+  "estados unidos": "🇺🇸", eeuu: "🇺🇸", "usa": "🇺🇸",
+  méxico: "🇲🇽", mexico: "🇲🇽",
+  argentina: "🇦🇷", colombia: "🇨🇴", chile: "🇨🇱", perú: "🇵🇪", peru: "🇵🇪",
+  brasil: "🇧🇷", brazil: "🇧🇷", uruguay: "🇺🇾",
+  suiza: "🇨🇭", "países bajos": "🇳🇱", "paises bajos": "🇳🇱", holanda: "🇳🇱",
+  bélgica: "🇧🇪", belgica: "🇧🇪", irlanda: "🇮🇪", austria: "🇦🇹",
+  suecia: "🇸🇪", noruega: "🇳🇴", dinamarca: "🇩🇰", "república checa": "🇨🇿",
+  australia: "🇦🇺", canadá: "🇨🇦", canada: "🇨🇦", japón: "🇯🇵", japon: "🇯🇵",
+};
+
+const flagOf = (country) => FLAGS[(country || "").trim().toLowerCase()] || "🌍";
 
 export default function Vecinos() {
   const { user, isAdmin } = useAuth();
@@ -43,8 +63,6 @@ export default function Vecinos() {
           city: form.city.trim() || null,
           country: form.country.trim(),
           message: form.message.trim() || null,
-          lat: form.lat ? Number(form.lat) : null,
-          lng: form.lng ? Number(form.lng) : null,
         });
         setForm(EMPTY);
         setError("");
@@ -56,7 +74,7 @@ export default function Vecinos() {
   };
 
   const remove = async (id) => {
-    if (!confirm("¿Quitar este vecino de la lista?")) return;
+    if (!confirm("¿Quitar este mensaje del muro?")) return;
     try {
       await deleteNeighbor(id);
       await load();
@@ -69,58 +87,58 @@ export default function Vecinos() {
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
       <h1 className="font-pacifico text-4xl">Vecinos por el mundo</h1>
       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-        Cirianos y amigos repartidos por el mundo. Añade tu rincón (requiere iniciar sesión).
+        El muro de los cirianos y amigos repartidos por el mundo. Deja tu rincón y un saludo (requiere iniciar sesión).
       </p>
+
+      {!loading && list.length > 0 && (
+        <p className="mt-4 flex flex-wrap gap-4 text-sm font-medium text-primary">
+          <span><i className="ri-group-line" /> {list.length} vecino{list.length !== 1 ? "s" : ""}</span>
+          <span><i className="ri-earth-line" /> {grouped.length} país{grouped.length !== 1 ? "es" : ""}</span>
+        </p>
+      )}
 
       <form onSubmit={submit} className="card mt-6 grid gap-3 p-6 sm:grid-cols-2">
         <input className="input" placeholder="Nombre" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
         <input className="input" placeholder="País" value={form.country} onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))} />
         <input className="input" placeholder="Ciudad (opcional)" value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} />
-        <input className="input" placeholder="Mensaje (opcional)" value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} />
-        <input className="input" placeholder="Latitud (opcional)" value={form.lat} onChange={(e) => setForm((f) => ({ ...f, lat: e.target.value }))} />
-        <input className="input" placeholder="Longitud (opcional)" value={form.lng} onChange={(e) => setForm((f) => ({ ...f, lng: e.target.value }))} />
+        <input className="input" placeholder="Tu mensaje o saludo (opcional)" value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} />
         <div className="sm:col-span-2">
-          <button className="btn btn-primary">Añadirme</button>
+          <button className="btn btn-primary"><i className="ri-pushpin-2-line" /> Clavar en el muro</button>
         </div>
       </form>
 
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
 
       {loading && <p className="mt-6 text-sm text-gray-400">Cargando…</p>}
-      {!loading && list.length === 0 && <p className="mt-6 text-sm text-gray-400">Todavía no hay nadie en la lista. ¡Sé el primero!</p>}
+      {!loading && list.length === 0 && (
+        <p className="mt-6 text-sm text-gray-400">El muro está vacío. ¡Sé el primero en clavar tu mensaje!</p>
+      )}
 
       <div className="mt-6 space-y-6 md:space-y-8">
         {grouped.map(([country, people]) => (
           <div key={country}>
             <h2 className="flex items-center gap-2 text-xl">
-              <i className="ri-earth-line text-primary" /> {country}
+              <span aria-hidden>{flagOf(country)}</span> {country}
               <span className="text-sm font-normal text-gray-400">({people.length})</span>
             </h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {people.map((n) => (
                 <div key={n.id} className="card p-4">
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-2">
                     <p className="font-semibold">
+                      <i className="ri-map-pin-2-line mr-1 text-primary" />
                       {n.name}
                       {n.city ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.city}</span> : null}
                     </p>
                     {(isAdmin || n.user_id === user?.id) && (
-                      <button className="text-gray-400 hover:text-red-500" onClick={() => remove(n.id)} title="Quitar">
+                      <button className="text-gray-400 hover:text-red-500" onClick={() => remove(n.id)} title="Quitar del muro">
                         <i className="ri-close-line" />
                       </button>
                     )}
                   </div>
-                  {n.message && <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{n.message}</p>}
-                  {n.lat != null && n.lng != null && (
-                    <a
-                      className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                      href={`https://www.google.com/maps?q=${n.lat},${n.lng}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <i className="ri-map-pin-line" /> Ver en el mapa
-                    </a>
-                  )}
+                  <p className="mt-2 text-sm italic text-gray-600 dark:text-gray-300">
+                    <i className="ri-double-quotes-l text-primary/60" /> {n.message || "Un saludo desde aquí."}
+                  </p>
                 </div>
               ))}
             </div>
