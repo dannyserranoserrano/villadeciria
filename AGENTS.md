@@ -19,8 +19,9 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
 - **Frontend**: Vite 8, React 19, React Router 7, Tailwind 3 (`darkMode: "class"`).
 - **Datos/Auth**: Supabase (`@supabase/supabase-js`) — RLS en todas las tablas.
 - **Servicios** (en `media-service/`, Node/Express, systemd `villadeciria-media`):
-  subida a **R2** con conversión a **WebP** (`sharp`), envío de correo
-  (`nodemailer`, Gmail) y endpoint de avisos. Expuesto en `/api/media` (Apache).
+  subida a **R2** con conversión a **WebP** (`sharp`, reescalado a máx. 1920 px y
+  verificado), envío de correo (`nodemailer`, Gmail) y endpoint de avisos.
+  Expuesto en `/api/media` (Apache).
 - **Avisos automáticos**: `media-service/notify-events.mjs` + systemd timer
   `villadeciria-notify.timer` (cada 2 min). Incluye el **resumen diario de
   solicitudes de lotería** al oferente (email + push), una vez al día

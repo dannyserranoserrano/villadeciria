@@ -5,7 +5,6 @@
 // ============================================================
 import "dotenv/config";
 import crypto from "node:crypto";
-import path from "node:path";
 import express from "express";
 import cors from "cors";
 import multer from "multer";
@@ -151,15 +150,24 @@ function rateLimit({ windowMs = 60000, max = 30 } = {}) {
 app.get("/health", (_req, res) => res.json({ ok: true, bucket: R2_BUCKET }));
 
 async function storeImage(file, prefix) {
-  let buffer = file.buffer;
-  let contentType = file.mimetype;
-  let ext = (path.extname(file.originalname) || ".webp").toLowerCase();
+  let buffer;
+  let contentType = "image/webp";
+  const ext = ".webp";
   try {
-    buffer = await sharp(file.buffer).rotate().webp({ quality: 82 }).toBuffer();
-    contentType = "image/webp";
-    ext = ".webp";
-  } catch {
-    /* si sharp falla, se guarda el original */
+    // Reescala imágenes muy grandes (mejoran el peso y la compatibilidad) y
+    // convierte a WebP.
+    buffer = await sharp(file.buffer)
+      .rotate()
+      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+    // Verifica que el resultado es un WebP decodificable antes de subirlo.
+    const meta = await sharp(buffer).metadata();
+    if (meta.format !== "webp") throw new Error("la conversión no produjo un WebP válido");
+  } catch (e) {
+    console.error("Conversión a WebP fallida:", e.message);
+    // No guardamos un archivo que el navegador no podrá mostrar.
+    throw new Error("No se pudo procesar la imagen. Prueba con JPG, PNG o WebP.");
   }
   const key = `${prefix}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
   await s3.send(
