@@ -55,8 +55,8 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
 
   const catCards =
     categories && categories.length
-      ? categories.map((c) => ({ kind: "gallery", key: c.key, title: c.title, text: c.description, image: c.cover_image, objectTop: true }))
-      : GALLERY_CARDS.map((c) => ({ kind: "gallery", key: c.key, title: c.title, text: c.text, image: c.image, objectTop: true }));
+      ? categories.map((c) => ({ kind: "gallery", key: c.key, title: c.title, text: c.description, image: c.cover_image, objectTop: true, isPublic: !!c.is_public }))
+      : GALLERY_CARDS.map((c) => ({ kind: "gallery", key: c.key, title: c.title, text: c.text, image: c.image, objectTop: true, isPublic: false }));
 
   const allCards = [
     ...catCards,
@@ -66,11 +66,15 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
       : []),
   ];
 
-  const openCard = (c) =>
-    gate(() => {
-      if (c.kind === "gallery") setModal({ type: "gallery", key: c.key });
+  const openCard = (c) => {
+    const open = () => {
+      if (c.kind === "gallery") setModal({ type: "gallery", key: c.key, isPublic: c.isPublic });
       else setModal({ type: c.kind });
-    });
+    };
+    // Las categorías marcadas como públicas se abren sin exigir sesión.
+    if (c.isPublic) open();
+    else gate(open);
+  };
 
   const total = allCards.length;
   const go = (i) => setIndex(((i % total) + total) % total);
@@ -137,7 +141,7 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
         items={(gallery || []).filter((g) => g.category === modal?.key)}
         subcovers={subcovers}
         onClose={() => setModal(null)}
-        onImage={(img) => gate(() => setLightbox(img))}
+        onImage={(img) => (modal?.isPublic ? setLightbox(img) : gate(() => setLightbox(img)))}
       />
       <VideoModal open={modal?.type === "video"} videos={videos || []} onClose={() => setModal(null)} />
       <EventsGalleryModal

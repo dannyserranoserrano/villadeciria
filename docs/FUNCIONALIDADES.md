@@ -68,7 +68,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 ## 4. Galería multimedia
 
 - **Categorías** y **subcategorías** gestionables desde el admin
-  (crear/editar/borrar; miniatura por URL o archivo).
+  (crear/editar/borrar; miniatura por URL o archivo). El **propietario** puede
+  marcar cada categoría como **pública** (se ve sin iniciar sesión) o
+  **requiere login** (por defecto).
 - Al abrir una categoría con subcategorías → **tarjetas de subcategoría** (con
   miniatura) → dentro, solo las imágenes de esa subcategoría.
 - **Visor** con flechas (prev/next), teclado, contador y botón **Reportar**.

@@ -17,6 +17,7 @@ import {
   updateSubcategory,
 } from "@/lib/siteApi";
 import { uploadImage } from "@/lib/media";
+import { useAuth } from "@/lib/authContext";
 
 function slugify(text) {
   return text
@@ -56,6 +57,7 @@ function Section({ title, count, children, defaultOpen = false }) {
 }
 
 export default function AdminGallery() {
+  const { isOwner } = useAuth();
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [gallery, setGallery] = useState([]);
@@ -64,9 +66,9 @@ export default function AdminGallery() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const [catForm, setCatForm] = useState({ title: "", description: "", cover_image: "" });
+  const [catForm, setCatForm] = useState({ title: "", description: "", cover_image: "", is_public: false });
   const [catFiles, setCatFiles] = useState([]);
-  const [editCat, setEditCat] = useState(null); // { key, title, description, cover_image }
+  const [editCat, setEditCat] = useState(null); // { key, title, description, cover_image, is_public }
 
   const [subForm, setSubForm] = useState({ category: "", title: "" });
   const [subCat, setSubCat] = useState("");
@@ -138,12 +140,13 @@ export default function AdminGallery() {
         title: catForm.title,
         description: catForm.description,
         cover_image: cover,
+        is_public: catForm.is_public,
         position: categories.length,
       });
       // El resto de archivos se añaden como imágenes de la categoría
       const rest = catForm.cover_image ? uploads : uploads.slice(1);
       for (const url of rest) await addGalleryImage({ category: key, image: url });
-      setCatForm({ title: "", description: "", cover_image: "" });
+      setCatForm({ title: "", description: "", cover_image: "", is_public: false });
       setCatFiles([]);
       flash(`Categoría creada${uploads.length ? ` con ${uploads.length} imagen(es)` : ""}.`);
       await load();
@@ -160,6 +163,7 @@ export default function AdminGallery() {
         title: editCat.title,
         description: editCat.description,
         cover_image: editCat.cover_image,
+        is_public: editCat.is_public,
       });
       setEditCat(null);
       flash("Categoría actualizada.");
@@ -299,6 +303,12 @@ export default function AdminGallery() {
             <input className="input" placeholder="Imagen de portada (URL)" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })} />
             <input type="file" accept="image/*" multiple className="input" onChange={(e) => setCatFiles(Array.from(e.target.files || []))} />
           </div>
+          {isOwner && (
+            <label className="mt-3 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <input type="checkbox" className="h-4 w-4" checked={catForm.is_public} onChange={(e) => setCatForm({ ...catForm, is_public: e.target.checked })} />
+              Visible sin iniciar sesión (pública)
+            </label>
+          )}
           <div className="mt-3">
             <button type="submit" className="btn btn-success" disabled={busy}>Crear categoría</button>
           </div>
@@ -311,6 +321,12 @@ export default function AdminGallery() {
                   <input className="input" value={editCat.title} onChange={(e) => setEditCat({ ...editCat, title: e.target.value })} />
                   <input className="input" value={editCat.description || ""} onChange={(e) => setEditCat({ ...editCat, description: e.target.value })} />
                   <input className="input" value={editCat.cover_image || ""} onChange={(e) => setEditCat({ ...editCat, cover_image: e.target.value })} placeholder="Portada (URL)" />
+                  {isOwner && (
+                    <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-3">
+                      <input type="checkbox" className="h-4 w-4" checked={!!editCat.is_public} onChange={(e) => setEditCat({ ...editCat, is_public: e.target.checked })} />
+                      Visible sin iniciar sesión (pública)
+                    </label>
+                  )}
                   <div className="flex gap-2 sm:col-span-3">
                     <button className="btn btn-primary" onClick={handleSaveCategory}>Guardar</button>
                     <button className="btn btn-outline" onClick={() => setEditCat(null)}>Cancelar</button>
@@ -321,12 +337,19 @@ export default function AdminGallery() {
                   <div className="flex items-center gap-3">
                     {c.cover_image && <img src={c.cover_image} alt="" className="h-10 w-16 rounded object-cover" />}
                     <div>
-                      <p className="font-medium text-gray-800 dark:text-gray-100">{c.title}</p>
+                      <p className="font-medium text-gray-800 dark:text-gray-100">
+                        {c.title}
+                        {c.is_public ? (
+                          <span className="ml-2 rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Pública</span>
+                        ) : (
+                          <span className="ml-2 rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500 dark:bg-gray-700 dark:text-gray-300">Requiere login</span>
+                        )}
+                      </p>
                       <p className="text-xs text-gray-400">{c.key}</p>
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button className="btn btn-outline" onClick={() => setEditCat({ key: c.key, title: c.title, description: c.description, cover_image: c.cover_image })}>Editar</button>
+                    <button className="btn btn-outline" onClick={() => setEditCat({ key: c.key, title: c.title, description: c.description, cover_image: c.cover_image, is_public: !!c.is_public })}>Editar</button>
                     <button className="btn btn-danger" onClick={() => handleDeleteCategory(c.key)}>Borrar</button>
                   </div>
                 </div>
