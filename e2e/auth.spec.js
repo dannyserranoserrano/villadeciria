@@ -57,7 +57,7 @@ test.describe("Flujos autenticados (usuario)", () => {
     await expect(page.locator("div.group", { hasText: msg })).toHaveCount(0, { timeout: 15000 });
   });
 
-  test("votar en una encuesta", async ({ page }) => {
+  test("votar y cambiar el voto en una encuesta", async ({ page }) => {
     await login(page, email, password);
     await page.goto("/encuestas");
 
@@ -65,8 +65,16 @@ test.describe("Flujos autenticados (usuario)", () => {
     test.skip((await cards.count()) === 0, "No hay encuestas creadas");
 
     const first = cards.first();
-    await first.locator("button").first().click();
+    const options = first.locator("button");
+    test.skip((await options.count()) < 2, "La encuesta necesita al menos 2 opciones");
+
+    await options.nth(0).click();
     await expect(first.getByText("%").first()).toBeVisible({ timeout: 15000 });
+    await expect(options.nth(0).locator(".ri-check-line")).toBeVisible();
+
+    // Cambiar el voto a la segunda opción.
+    await options.nth(1).click();
+    await expect(options.nth(1).locator(".ri-check-line")).toBeVisible({ timeout: 15000 });
   });
 
   test("el perfil tiene secciones plegables", async ({ page }) => {

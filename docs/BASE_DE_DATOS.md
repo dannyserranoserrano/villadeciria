@@ -56,7 +56,7 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 | `push_subscriptions` | propio (`auth.uid()=user_id`) | propio |
 | `messages` | autenticados | insert: propio; delete: propio o admin |
 | `polls` | pública | admin |
-| `poll_votes` | pública | insert: propio; delete: propio o admin |
+| `poll_votes` | pública | insert: propio; **update: propio** (cambiar voto); delete: propio o admin |
 | `world_neighbors` | pública | insert: propio; update/delete: propio o admin |
 | `content_reports` | admin | insert: autenticado; gestión: admin |
 
