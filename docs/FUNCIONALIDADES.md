@@ -189,3 +189,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   países; los mensajes se ven como postales.
 - Cada uno puede borrar su mensaje; el **admin** puede borrar cualquiera.
 
+## 16. Ayuda y novedades
+
+- Página **`/ayuda`**: guía de **cada sección de la web y de AppKedamos**, con
+  enlaces directos a cada parte.
+- **Novedades**: registro de lo añadido con **fecha** (historial de cambios).

@@ -172,6 +172,13 @@ test.describe("Páginas independientes", () => {
     await expect(page.getByText("Fiestas y tradiciones")).toBeVisible();
   });
 
+  test("la sección de ayuda carga con guía y novedades", async ({ page }) => {
+    await page.goto("/ayuda");
+    await expect(page.getByRole("heading", { level: 1, name: "Ayuda" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Novedades" })).toBeVisible();
+    await expect(page.getByText("AppKedamos (eventos)")).toBeVisible();
+  });
+
   test("la página legal carga", async ({ page }) => {
     await page.goto("/legal/privacidad");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

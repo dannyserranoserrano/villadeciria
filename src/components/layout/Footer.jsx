@@ -12,6 +12,7 @@ const QUICK = [
   { to: "/#galeria", label: "Galería" },
   { to: "/#mapa", label: "Mapa" },
   { to: "/calendario", label: "Calendario" },
+  { to: "/ayuda", label: "Ayuda" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
