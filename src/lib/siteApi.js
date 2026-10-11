@@ -391,6 +391,13 @@ export async function getStats() {
   return data ?? { events: 0, photos: 0, users: 0 };
 }
 
+// Estadísticas de avisos (suscriptores y push) para el panel.
+export async function getNotifyStats() {
+  const { data, error } = await client().rpc("notify_stats");
+  if (error) throw error;
+  return data ?? { subscribers: 0, subscribers_total: 0, push: 0 };
+}
+
 // Encuestas
 export async function getPolls({ includeInactive = false } = {}) {
   let q = client().from("polls").select("id,question,options,active,created_at").order("created_at", { ascending: false });

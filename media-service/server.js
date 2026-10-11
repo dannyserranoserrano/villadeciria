@@ -86,6 +86,7 @@ async function verifyUser(req, res) {
       issuer: `${SUPABASE_URL}/auth/v1`,
       audience: "authenticated",
     });
+    req.userEmail = payload.email || null;
     return payload.sub;
   } catch {
     res.status(401).json({ error: "Token inválido" });
@@ -103,11 +104,15 @@ async function requireAuth(req, res, next) {
 async function requireAdmin(req, res, next) {
   const uid = await verifyUser(req, res);
   if (!uid) return;
+  // Con la clave de servicio se evita que la RLS de `profiles` bloquee la
+  // lectura del rol (con la clave anónima no hay usuario y devolvía 0 filas).
+  const key = SUPABASE_SECRET_KEY || SUPABASE_ANON_KEY;
   const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${uid}&select=role`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
   });
   const rows = await r.json();
-  if (!Array.isArray(rows) || rows[0]?.role !== 1) {
+  // Administrador o propietario (role >= 1).
+  if (!Array.isArray(rows) || !(Number(rows[0]?.role) >= 1)) {
     return res.status(403).json({ error: "Se requieren permisos de administrador" });
   }
   req.userId = uid;
@@ -242,6 +247,26 @@ app.post("/notify", requireAdmin, rateLimit({ max: 5 }), async (req, res) => {
       }
     }
     return res.json({ ok: true, total: emails.length, sent });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// Envía un correo de prueba solo a quien lo pide (para comprobar la entrega).
+app.post("/notify-test", requireAdmin, rateLimit({ max: 3 }), async (req, res) => {
+  try {
+    if (!mailer) return res.status(500).json({ error: "Correo no configurado (MAIL_USER/MAIL_PSSWD)" });
+    if (!req.userEmail) return res.status(400).json({ error: "No se pudo obtener tu email" });
+    await mailer.sendMail({
+      from: `Villa de Ciria <${MAIL_USER}>`,
+      to: req.userEmail,
+      subject: "Prueba de avisos — Villa de Ciria",
+      html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">
+        <p>Este es un correo de <b>prueba</b> del sistema de avisos de Villa de Ciria.</p>
+        <p>Si lo recibes, el envío de correos funciona correctamente.</p>
+      </div>`,
+    });
+    return res.json({ ok: true, to: req.userEmail });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }

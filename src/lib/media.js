@@ -57,3 +57,16 @@ export async function sendNotice(subject, message) {
   }
   return res.json();
 }
+
+export async function sendTestNotice() {
+  const t = await token();
+  const res = await fetch(`${BASE}/notify-test`, {
+    method: "POST",
+    headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+  });
+  if (!res.ok) {
+    const msg = await res.json().catch(() => ({}));
+    throw new Error(msg.error || "Error al enviar la prueba");
+  }
+  return res.json();
+}
