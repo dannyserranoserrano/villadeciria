@@ -89,8 +89,8 @@ export default function WebHome() {
       {/* CONTENIDO con degradado original */}
       <main className="bg-gradient-to-b from-white to-gray-500 dark:from-gray-900 dark:to-gray-950">
         <Reveal><AppKedamosPromo eventsCount={eventsCount} /></Reveal>
-        <Reveal><HomeExtras facts={facts} /></Reveal>
-        <Reveal><HomeFun places={places} gallery={gallery} /></Reveal>
+        <Reveal><HomeExtras /></Reveal>
+        <Reveal><HomeFun places={places} gallery={gallery} facts={facts} /></Reveal>
         <Reveal><DestacadosCarousel places={places} onImage={setLightbox} /></Reveal>
         <Reveal><GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} /></Reveal>
         <Reveal><MapaInteractivo places={places} /></Reveal>

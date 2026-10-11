@@ -195,12 +195,20 @@ function PollWidget() {
   return <PollCarousel polls={polls} votes={votes} userId={user?.id} onVote={vote} />;
 }
 
-export default function HomeFun({ places = [], gallery = [] }) {
+export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   const gate = useAuthGate();
   const [refran] = useState(() => refranDelDia());
   const [foto] = useState(() => (gallery.length ? gallery[Math.floor(Math.random() * gallery.length)].image : null));
+  const [factIdx, setFactIdx] = useState(0);
   const [openQuiz, setOpenQuiz] = useState(false);
   const [openPolls, setOpenPolls] = useState(false);
+
+  useEffect(() => {
+    const f = setInterval(() => setFactIdx((i) => i + 1), 9000);
+    return () => clearInterval(f);
+  }, []);
+
+  const fact = facts.length ? facts[factIdx % facts.length] : null;
 
   return (
     <section className="py-10">
@@ -236,6 +244,15 @@ export default function HomeFun({ places = [], gallery = [] }) {
               </button>
             </div>
           </div>
+
+          {fact && (
+            <div className="card bg-primary/5 p-5 md:col-span-2">
+              <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+                <i className="ri-lightbulb-flash-line mr-1" /> ¿Sabías que…?
+              </p>
+              <p className="mt-2 text-base text-gray-700 dark:text-gray-200">{fact}</p>
+            </div>
+          )}
         </div>
       </div>
 

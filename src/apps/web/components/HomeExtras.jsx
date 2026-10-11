@@ -13,21 +13,16 @@ function Unit({ value, label }) {
   );
 }
 
-export default function HomeExtras({ facts = [] }) {
+export default function HomeExtras() {
   const [stats, setStats] = useState(null);
   const [nextEvent, setNextEvent] = useState(null);
   const [now, setNow] = useState(Date.now());
-  const [factIdx, setFactIdx] = useState(0);
 
   useEffect(() => {
     getStats().then(setStats).catch(() => {});
     listEvents({ onlyUpcoming: true }).then((e) => setNextEvent(e[0] || null)).catch(() => {});
     const t = setInterval(() => setNow(Date.now()), 60000);
-    const f = setInterval(() => setFactIdx((i) => i + 1), 9000);
-    return () => {
-      clearInterval(t);
-      clearInterval(f);
-    };
+    return () => clearInterval(t);
   }, []);
 
   let cd = null;
@@ -41,8 +36,6 @@ export default function HomeExtras({ facts = [] }) {
       };
     }
   }
-
-  const fact = facts.length ? facts[factIdx % facts.length] : null;
 
   return (
     <section className="py-10">
@@ -68,39 +61,27 @@ export default function HomeExtras({ facts = [] }) {
           ))}
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {/* Cuenta atrás */}
-          {nextEvent && (
-            <Link
-              to={`/eventos/${nextEvent.id}`}
-              className="card block p-5 transition-shadow hover:shadow-md"
-              title="Ver el evento"
-            >
-              <p className="text-sm font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
-              <h3 className="mt-1 text-lg">{nextEvent.name}</h3>
-              <p className="text-sm text-gray-500">{formatDate(nextEvent.date_activity)}</p>
-              {cd ? (
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  <Unit value={cd.d} label="Días" />
-                  <Unit value={cd.h} label="Horas" />
-                  <Unit value={cd.m} label="Min" />
-                </div>
-              ) : (
-                <p className="mt-3 text-sm text-gray-400">¡Ya casi es hoy!</p>
-              )}
-            </Link>
-          )}
-
-          {/* ¿Sabías que...? */}
-          {fact && (
-            <div className="card flex flex-col justify-center bg-primary/5 p-5">
-              <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-                <i className="ri-lightbulb-flash-line mr-1" /> ¿Sabías que…?
-              </p>
-              <p className="mt-2 text-base text-gray-700 dark:text-gray-200">{fact}</p>
-            </div>
-          )}
-        </div>
+        {/* Cuenta atrás al próximo evento */}
+        {nextEvent && (
+          <Link
+            to={`/eventos/${nextEvent.id}`}
+            className="card mt-4 block p-5 transition-shadow hover:shadow-md"
+            title="Ver el evento"
+          >
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
+            <h3 className="mt-1 text-lg">{nextEvent.name}</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(nextEvent.date_activity)}</p>
+            {cd ? (
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <Unit value={cd.d} label="Días" />
+                <Unit value={cd.h} label="Horas" />
+                <Unit value={cd.m} label="Min" />
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-gray-400 dark:text-gray-500">¡Ya casi es hoy!</p>
+            )}
+          </Link>
+        )}
       </div>
     </section>
   );
