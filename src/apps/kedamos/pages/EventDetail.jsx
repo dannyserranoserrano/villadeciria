@@ -155,7 +155,7 @@ export default function EventDetail() {
               <dt className="w-40 font-medium text-gray-500 dark:text-gray-400">Método de pago</dt>
               <dd>
                 {event.payment_methods.name}
-                {event.payment_methods.details ? ` — ${event.payment_methods.details}` : ""}
+                {event.payment_link ? "" : event.payment_methods.details ? ` — ${event.payment_methods.details}` : ""}
               </dd>
             </div>
           )}
@@ -199,6 +199,11 @@ export default function EventDetail() {
           <button type="button" onClick={share} className="btn btn-outline">
             <i className="ri-share-line" /> Compartir
           </button>
+          {Number(event.price) > 0 && event.payment_link && (
+            <a href={event.payment_link} target="_blank" rel="noopener noreferrer" className="btn btn-success">
+              <i className="ri-secure-payment-line" /> Pagar online
+            </a>
+          )}
         </div>
       </div>
 

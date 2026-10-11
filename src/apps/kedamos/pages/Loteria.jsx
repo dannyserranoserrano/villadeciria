@@ -99,6 +99,12 @@ function OfferCard({ offer, user, isAdmin }) {
         {Number(offer.price) > 0 && <span className="font-medium text-gray-700 dark:text-gray-300">Importe: {totalAmount.toFixed(2)} €</span>}
       </div>
 
+      {Number(offer.price) > 0 && offer.payment_link && (
+        <a href={offer.payment_link} target="_blank" rel="noopener noreferrer" className="btn btn-success mt-3">
+          <i className="ri-secure-payment-line" /> Pagar online
+        </a>
+      )}
+
       {/* Lista de apuntes */}
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -164,7 +170,7 @@ export default function Loteria() {
   const { user, isAdmin } = useAuth();
   const [offers, setOffers] = useState([]);
   const [methods, setMethods] = useState([]);
-  const [form, setForm] = useState({ title: "", description: "", price: "", deadline: "", payment_method_id: "" });
+  const [form, setForm] = useState({ title: "", description: "", price: "", deadline: "", payment_method_id: "", payment_link: "" });
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
 
@@ -185,10 +191,11 @@ export default function Loteria() {
         price: Number(form.price) || 0,
         deadline: form.deadline || null,
         payment_method_id: form.payment_method_id ? Number(form.payment_method_id) : null,
+        payment_link: form.payment_link || null,
         contact_email: user.email || null,
         active: true,
       });
-      setForm({ title: "", description: "", price: "", deadline: "", payment_method_id: "" });
+      setForm({ title: "", description: "", price: "", deadline: "", payment_method_id: "", payment_link: "" });
       setShowForm(false);
       await load();
     } catch (err) {
@@ -221,12 +228,15 @@ export default function Loteria() {
           <input className="input" type="number" step="0.01" min="0" placeholder="Precio por participación (€)" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
           <input className="input" type="date" placeholder="Fecha límite" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
           {Number(form.price) > 0 && (
-            <select className="input sm:col-span-2" value={form.payment_method_id} onChange={(e) => setForm({ ...form, payment_method_id: e.target.value })}>
-              <option value="">Método de pago (cómo te pagan)…</option>
-              {methods.filter((m) => m.active).map((m) => (
-                <option key={m.id} value={m.id}>{m.name}</option>
-              ))}
-            </select>
+            <>
+              <select className="input sm:col-span-2" value={form.payment_method_id} onChange={(e) => setForm({ ...form, payment_method_id: e.target.value })}>
+                <option value="">Método de pago (cómo te pagan)…</option>
+                {methods.filter((m) => m.active).map((m) => (
+                  <option key={m.id} value={m.id}>{m.name}</option>
+                ))}
+              </select>
+              <input className="input sm:col-span-2" type="url" placeholder="Enlace de pago (opcional): Bizum del banco, Revolut…" value={form.payment_link} onChange={(e) => setForm({ ...form, payment_link: e.target.value })} />
+            </>
           )}
           <div className="sm:col-span-2">
             <button type="submit" className="btn btn-success">Publicar oferta</button>

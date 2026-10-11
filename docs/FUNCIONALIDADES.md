@@ -124,6 +124,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Aviso legal** visible: la web **no vende lotería ni recoge dinero**; es solo
   un punto de contacto y los pagos se acuerdan entre particulares
   (`/legal/loteria`).
+- El oferente puede añadir un **enlace de pago** opcional (Bizum del banco,
+  Revolut…) para que el comprador pague **sin ver su teléfono**.
 - Cada oferta: título, descripción, precio por participación, fecha límite,
   **método de pago** (lo elige quien ofrece los números) y quién la ofrece.
 - **Apuntarse** con: **nombre**, **referencia del pueblo** (p. ej. "familia
@@ -143,6 +145,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 - En eventos **de pago** se elige el método y se muestra en el detalle, junto a
   un **aviso legal** de que la web no recoge dinero y el pago es directo con el
   organizador.
+- **Enlace de pago opcional** (Bizum del banco, Revolut, transferencia…): si el
+  organizador o el oferente lo rellena, el comprador ve un botón **«Pagar
+  online»** y **no se muestra el teléfono** ni los datos personales. La web no
+  gestiona el cobro.
 
 ## 12. Roles y permisos
 

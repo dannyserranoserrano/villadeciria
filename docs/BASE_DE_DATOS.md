@@ -27,11 +27,11 @@ más abajo).
 |---|---|---|
 | `profiles` | id (=auth.users), name, surname, city, role (0/1) | Se crea por trigger al registrarse |
 | `activities` | id, name, pay ('Gratis'/'Pago') | Catálogo de tipos de actividad |
-| `events` | id, activity_id, name, description, price, user_create_id, date_activity, `icon`, `notified`, `reminded` | Eventos |
+| `events` | id, activity_id, name, description, price, user_create_id, date_activity, `icon`, `notified`, `reminded`, `payment_method_id`, `payment_link` | Eventos |
 | `reserves` | id, event_id, user_id, created_at, UNIQUE(event_id,user_id) | Inscripciones |
 | `event_images` | id, event_id, image, user_id, created_at | Imágenes de eventos |
 | `payment_methods` | id, name, type, details, active, position | Métodos de pago |
-| `lottery_offers` | id, user_id, title, description, price, deadline, `payment_method_id`, `contact_email`, active | Ofertas de lotería |
+| `lottery_offers` | id, user_id, title, description, price, deadline, `payment_method_id`, `payment_link`, `contact_email`, active | Ofertas de lotería |
 | `lottery_entries` | id, offer_id, user_id, name, reference, quantity, amount, payment_method_id, paid, `notified`, notes | Apuntes de lotería |
 | `push_subscriptions` | id, user_id (UNIQUE), subscription (jsonb), created_at | Suscripciones push (PWA) |
 | `messages` | id, user_id, content, created_at | Chat de la comunidad (Realtime) |

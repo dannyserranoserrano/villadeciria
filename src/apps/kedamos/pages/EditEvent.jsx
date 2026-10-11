@@ -24,6 +24,7 @@ export default function EditEvent() {
       date_activity: form.date_activity,
       icon: form.icon,
       payment_method_id: form.payment_method_id,
+      payment_link: form.payment_link,
     });
     navigate(`/eventos/${eventId}`);
   };
@@ -43,6 +44,7 @@ export default function EditEvent() {
           date_activity: event.date_activity ?? "",
           icon: event.icon ?? "",
           payment_method_id: event.payment_method_id ?? "",
+          payment_link: event.payment_link ?? "",
         }}
         onSubmit={handleSubmit}
         submitLabel="Guardar cambios"

@@ -17,6 +17,7 @@ export default function NewEvent() {
       userId: user.id,
       icon: form.icon,
       paymentMethodId: form.payment_method_id,
+      paymentLink: form.payment_link,
     });
     navigate(`/eventos/${created.id}`);
   };

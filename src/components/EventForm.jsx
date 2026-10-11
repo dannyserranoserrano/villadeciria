@@ -11,6 +11,7 @@ const empty = {
   date_activity: "",
   icon: "",
   payment_method_id: "",
+  payment_link: "",
 };
 
 export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }) {
@@ -110,21 +111,36 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
         </div>
       </div>
       {Number(form.price) > 0 && (
-        <div>
-          <label className="label" htmlFor="payment_method_id">Método de pago</label>
-          <select
-            id="payment_method_id"
-            name="payment_method_id"
-            className="input"
-            value={form.payment_method_id}
-            onChange={onChange}
-          >
-            <option value="">Selecciona…</option>
-            {methods.filter((m) => m.active).map((m) => (
-              <option key={m.id} value={m.id}>{m.name}</option>
-            ))}
-          </select>
-        </div>
+        <>
+          <div>
+            <label className="label" htmlFor="payment_method_id">Método de pago</label>
+            <select
+              id="payment_method_id"
+              name="payment_method_id"
+              className="input"
+              value={form.payment_method_id}
+              onChange={onChange}
+            >
+              <option value="">Selecciona…</option>
+              {methods.filter((m) => m.active).map((m) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="payment_link">Enlace de pago (opcional)</label>
+            <input
+              id="payment_link"
+              name="payment_link"
+              type="url"
+              placeholder="https://… (Bizum del banco, Revolut, transferencia…)"
+              className="input"
+              value={form.payment_link}
+              onChange={onChange}
+            />
+            <p className="mt-1 text-xs text-gray-400">Si lo rellenas, el comprador verá un botón «Pagar online» sin ver tus datos.</p>
+          </div>
+        </>
       )}
       <div>
         <label className="label">Icono del evento</label>
