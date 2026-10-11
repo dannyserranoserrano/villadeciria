@@ -14,16 +14,22 @@ function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
         loading="lazy"
         className={`h-full w-full object-cover ${objectTop ? "object-top" : "object-center"}`}
       />
-      <div className="gallery-overlay absolute inset-0 flex flex-col items-center justify-center p-6 opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100">
-        {isVideo && <i className="ri-play-circle-fill mb-2 text-5xl text-white drop-shadow-lg" />}
-        <h3 className="mb-2 text-xl font-bold text-white">{title}</h3>
-        <p className="mb-4 text-center text-white">{text}</p>
-        <button
-          onClick={onOpen}
-          className="whitespace-nowrap rounded-xl bg-white/20 px-4 py-2 text-white backdrop-blur-sm transition-colors hover:bg-white/30"
-        >
-          Ver más
-        </button>
+      {isVideo && (
+        <i className="ri-play-circle-fill absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl text-white drop-shadow-lg" />
+      )}
+      {/* El título se ve siempre; la descripción y el botón aparecen al pasar el
+          ratón (en móvil se ve todo siempre). */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4">
+        <h3 className="text-xl font-bold text-white">{title}</h3>
+        <div className="transition-all duration-300 md:max-h-0 md:overflow-hidden md:opacity-0 md:group-hover:max-h-60 md:group-hover:opacity-100">
+          <p className="mt-1 text-sm text-white/90">{text}</p>
+          <button
+            onClick={onOpen}
+            className="mt-3 whitespace-nowrap rounded-xl bg-white/20 px-4 py-2 text-white backdrop-blur-sm transition-colors hover:bg-white/30"
+          >
+            Ver más
+          </button>
+        </div>
       </div>
     </div>
   );

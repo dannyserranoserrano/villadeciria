@@ -14,12 +14,14 @@ Todas las características de la web y de AppKedamos, por módulo.
     mundo** (carrusel automático).
   - **Destacados** (carrusel con flechas e indicadores).
   - **Galería Multimedia** en **carrusel** (tarjetas por categoría + Vídeos +
-    Eventos realizados).
+    Eventos realizados). El **título se ve siempre**; al pasar el ratón
+    aparecen la descripción y «Ver más» (en móvil se ve todo siempre).
   - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
   - **Información** (historia, arquitectura, gastronomía), **Servicios** y
     **Actividades y Eventos** (se muestran al elegir un filtro: Todos,
     Senderismo, Festividades…; al volver a pulsar el filtro se ocultan).
-  - **"Juegos y curiosidades"**: **foto de la semana**, **refrán del día**
+  - **"Juegos y curiosidades"**: **imagen del día** (con rótulo sobre la foto),
+    **refrán del día**
     (cambia cada día; refranes del campo, el tiempo y el trabajo) y
     **"¿Sabías que…?"** rotativo, con botones
     (requieren sesión) que abren en **modal** el **quiz "¿Cuánto sabes de

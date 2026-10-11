@@ -219,12 +219,14 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
         <h2 className="font-pacifico mb-5 text-center text-4xl">Juegos y curiosidades</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {foto && (
-            <div className="card overflow-hidden">
-              <img src={foto} alt="Foto de la semana" className="h-44 w-full object-cover md:h-full md:min-h-[14rem]" />
+            <div className="card flex flex-col overflow-hidden">
+              <div className="relative flex-1">
+                <img src={foto} alt="Imagen del día" className="h-44 w-full object-cover md:h-full" />
+                <span className="absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur">
+                  <i className="ri-camera-lens-line mr-1" /> Imagen del Día
+                </span>
+              </div>
               <div className="p-3">
-                <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-                  <i className="ri-camera-lens-line mr-1" /> Foto de la semana
-                </p>
                 <p className="text-sm text-gray-500 dark:text-gray-400">Un rincón de Ciria.</p>
               </div>
             </div>
