@@ -8,12 +8,11 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Hero** a pantalla completa con imagen del castillo (R2) y **widget del
     tiempo** (Open-Meteo).
   - **Banner AppKedamos** con contador de eventos y CTAs.
-  - **Estadísticas** enlazables (eventos → AppKedamos, fotos → galería) y una
-    fila con **próximo evento** (cuenta atrás) y **calendario** (botón «Ver
-    calendario»).
-  - Bloque de comunidad: **Miembros** y **muro de vecinos por el mundo**
-    (carrusel automático) a la izquierda, y el **chat de la comunidad** a la
-    derecha ocupando las dos filas (se puede escribir desde la portada).
+  - Rejilla de **4 columnas**: tarjetas de **eventos**, **fotos**, **miembros**,
+    **próximo evento** (cuenta atrás), **calendario** («Ver calendario») y
+    **vecinos por el mundo** (carrusel), con el **chat de la comunidad** en la
+    última columna ocupando **toda la altura** (se puede escribir desde la
+    portada).
   - **Destacados** (carrusel con flechas e indicadores).
   - **Galería Multimedia** en **carrusel** (tarjetas por categoría + Vídeos +
     Eventos realizados). El **título se ve siempre**; al pasar el ratón

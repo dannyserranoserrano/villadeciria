@@ -15,6 +15,21 @@ function Unit({ value, label }) {
   );
 }
 
+function StatCard({ icon, value, label, to }) {
+  return (
+    <Link
+      to={to}
+      aria-label={`Ver ${label.toLowerCase()}`}
+      className="card flex flex-col items-center justify-center p-4 text-center transition-shadow hover:shadow-md"
+      title={`Ir a ${label.toLowerCase()}`}
+    >
+      <i className={`${icon} text-2xl text-primary`} />
+      <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{value}</div>
+      <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</div>
+    </Link>
+  );
+}
+
 function NeighborsWall() {
   const [neighbors, setNeighbors] = useState([]);
   const [idx, setIdx] = useState(0);
@@ -32,20 +47,19 @@ function NeighborsWall() {
   const n = neighbors[idx % Math.max(neighbors.length, 1)];
 
   return (
-    <Link to="/vecinos" className="card flex flex-1 flex-col justify-center p-5 transition-shadow hover:shadow-md" title="Ver el muro de vecinos">
-      <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+    <Link to="/vecinos" className="card flex h-full flex-col justify-center p-4 transition-shadow hover:shadow-md" title="Ver el muro de vecinos">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-earth-line mr-1" /> Vecinos por el mundo
       </p>
       {n ? (
         <>
-          <p className="mt-2 font-semibold">
+          <p className="mt-2 text-sm font-semibold">
             <span aria-hidden>{flagOf(n.country)}</span> {n.name}
             {n.city ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.city}</span> : null}
           </p>
           <p className="mt-1 text-sm italic text-gray-600 dark:text-gray-300">
             <i className="ri-double-quotes-l text-primary/60" /> {n.message || "Un saludo desde aquí."}
           </p>
-          <p className="mt-3 text-xs font-medium text-primary">Ver el muro →</p>
         </>
       ) : (
         <p className="mt-2 text-sm text-gray-400">Todavía no hay mensajes.</p>
@@ -81,36 +95,20 @@ export default function HomeExtras() {
   return (
     <section className="py-10">
       <div className="mx-auto max-w-6xl px-4">
-        {/* Estadísticas */}
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            { icon: "ri-calendar-event-line", value: stats?.events ?? 0, label: "Eventos", to: "/eventos" },
-            { icon: "ri-image-2-line", value: stats?.photos ?? 0, label: "Fotos", to: "/#galeria" },
-          ].map((s) => (
-            <Link
-              key={s.label}
-              to={s.to}
-              aria-label={`Ver ${s.label.toLowerCase()}`}
-              className="card block px-3 py-4 text-center transition-shadow hover:shadow-md"
-              title={`Ir a ${s.label.toLowerCase()}`}
-            >
-              <i className={`${s.icon} text-2xl text-primary`} />
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{s.value}</div>
-              <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{s.label}</div>
-            </Link>
-          ))}
-        </div>
+        {/* Tarjetas en 4 columnas; el chat ocupa la última columna y toda la altura */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard icon="ri-calendar-event-line" value={stats?.events ?? 0} label="Eventos" to="/eventos" />
+          <StatCard icon="ri-image-2-line" value={stats?.photos ?? 0} label="Fotos" to="/#galeria" />
+          <StatCard icon="ri-group-line" value={stats?.users ?? 0} label="Miembros" to="/chat" />
 
-        {/* Próximo evento · Calendario */}
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
           {nextEvent ? (
             <Link
               to={`/eventos/${nextEvent.id}`}
-              className="card flex flex-col p-5 transition-shadow hover:shadow-md"
+              className="card flex h-full flex-col p-4 transition-shadow hover:shadow-md"
               title="Ver el evento"
             >
-              <p className="text-sm font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
-              <h3 className="mt-1 text-lg">{nextEvent.name}</h3>
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
+              <h3 className="mt-1 text-base">{nextEvent.name}</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(nextEvent.date_activity)}</p>
               {cd ? (
                 <div className="mt-3 grid grid-cols-3 gap-2">
@@ -123,14 +121,14 @@ export default function HomeExtras() {
               )}
             </Link>
           ) : (
-            <div className="card flex flex-col p-5">
-              <p className="text-sm font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
+            <div className="card flex h-full flex-col p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">Próximo evento</p>
               <p className="mt-2 flex-1 text-sm text-gray-400">No hay eventos próximos.</p>
             </div>
           )}
 
-          <Link to="/calendario" className="card flex flex-col p-5 transition-shadow hover:shadow-md" title="Ver calendario">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+          <Link to="/calendario" className="card flex h-full flex-col p-4 transition-shadow hover:shadow-md" title="Ver calendario">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
               <i className="ri-calendar-2-line mr-1" /> Calendario
             </p>
             <p className="mt-2 flex-1 text-sm text-gray-600 dark:text-gray-300">
@@ -138,24 +136,12 @@ export default function HomeExtras() {
             </p>
             <span className="btn btn-outline mt-3 self-start">Ver calendario</span>
           </Link>
-        </div>
 
-        {/* Miembros + Vecinos (izquierda) · Chat de la comunidad (derecha, 2 filas) */}
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="grid gap-4">
-            <Link
-              to="/chat"
-              aria-label="Ver el chat de la comunidad"
-              className="card flex flex-col justify-center p-5 text-center transition-shadow hover:shadow-md"
-              title="Ir al chat"
-            >
-              <i className="ri-group-line text-2xl text-primary" />
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{stats?.users ?? 0}</div>
-              <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Miembros</div>
-            </Link>
-            <NeighborsWall />
+          <NeighborsWall />
+
+          <div className="sm:col-span-2 lg:col-span-1 lg:col-start-4 lg:row-start-1 lg:row-span-2">
+            <CommunityChat heightClass="h-full min-h-[24rem]" />
           </div>
-          <CommunityChat heightClass="h-full min-h-[22rem]" />
         </div>
       </div>
     </section>
