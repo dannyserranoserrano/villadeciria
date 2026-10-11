@@ -131,8 +131,9 @@ Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
    página de la web, Montserrat en el texto, azul `#2563eb`, navbar oscuro).
 6. Contenido/negocio en español; mantener la coherencia de rutas.
 7. Al añadir una tabla/política, documentarla en `docs/BASE_DE_DATOS.md`.
-8. Al añadir una feature, actualizar `docs/FUNCIONALIDADES.md` y, si aplica,
-   `AGENTS.md`.
+8. Al añadir una feature, actualizar `docs/FUNCIONALIDADES.md`, la lista de
+   **Novedades** (`src/apps/web/helpContent.js`, con fecha y sin tecnicismos) y,
+   si aplica, `AGENTS.md`.
 9. **Seguridad**: no introducir `innerHTML`/`eval`; usar el cliente Supabase
    (parametrizado); respetar RLS; no exponer PII.
 
