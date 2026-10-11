@@ -306,6 +306,19 @@ export async function deleteLotteryEntry(id) {
   if (error) throw error;
 }
 
+// Total de boletos vendidos de una oferta (agregado público, sin compradores).
+export async function getLotteryTotal(offerId) {
+  const { data, error } = await client().rpc("lottery_total", { p_offer_id: offerId });
+  if (error) throw error;
+  return data ?? 0;
+}
+
+// Aviso de retirada de una compra (lo envía por email notify-events.mjs).
+export async function addLotteryRemoval(row) {
+  const { error } = await client().from("lottery_removals").insert(row);
+  if (error) throw error;
+}
+
 // Notificaciones push
 export async function savePushSubscription(userId, subscription) {
   const { error } = await client()

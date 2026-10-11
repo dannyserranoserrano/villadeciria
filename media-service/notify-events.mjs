@@ -310,7 +310,47 @@ async function notifyLotteryDigest() {
   writeDigestDate(today);
 }
 
+// Avisa al comprador cuando el organizador retira su compra de lotería.
+async function notifyLotteryRemovals() {
+  const r = await sb(
+    `lottery_removals?sent=eq.false&select=id,offer_title,buyer_user_id,buyer_email,buyer_name,quantity,amount,reason&order=created_at.asc&limit=100`,
+  );
+  const rows = await r.json();
+  if (!Array.isArray(rows) || rows.length === 0) return;
+
+  // Respaldo del correo del comprador si no se guardó en el apunte.
+  const missing = [...new Set(rows.filter((x) => !x.buyer_email && x.buyer_user_id).map((x) => x.buyer_user_id))];
+  const emailByUser = {};
+  if (missing.length) {
+    const rr = await sb(`newsletter_subscriptions?user_id=in.(${missing.join(",")})&select=user_id,email`);
+    const subs = await rr.json();
+    (Array.isArray(subs) ? subs : []).forEach((s) => {
+      if (s.email) emailByUser[s.user_id] = s.email;
+    });
+  }
+
+  for (const row of rows) {
+    const to = row.buyer_email || emailByUser[row.buyer_user_id];
+    if (to) {
+      const detalle = `${row.quantity ?? 1} boleto(s)${Number(row.amount) > 0 ? ` · ${money(row.amount)} €` : ""}`;
+      const sent = await sendTo(
+        [to],
+        `Se ha retirado tu compra de lotería: ${row.offer_title || ""}`,
+        wrap(`<h2 style="margin:0 0 8px">Compra retirada</h2>
+          <p>Tu apunte en <b>${row.offer_title || "la lotería"}</b> (${detalle}) ha sido retirado por el organizador.</p>
+          <p><b>Motivo:</b> ${row.reason}</p>
+          <p><a href="${SITE_URL}/loteria">Ver la lotería</a></p>`),
+      );
+      console.log(`Retirada lotería ${row.id} avisada a ${to} (${sent})`);
+    } else {
+      console.log(`Retirada lotería ${row.id}: sin correo del comprador`);
+    }
+    await sb(`lottery_removals?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ sent: true }) });
+  }
+}
+
 async function main() {
+  await notifyLotteryRemovals();
   await notifyLotteryDigest();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();

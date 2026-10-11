@@ -1,24 +1,41 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
 import LegalNotice from "@/components/site/LegalNotice";
+import Modal from "@/components/site/Modal";
 import {
   addLotteryEntry,
   addLotteryOffer,
+  addLotteryRemoval,
   deleteLotteryEntry,
   deleteLotteryOffer,
   getLotteryEntries,
   getLotteryOffers,
+  getLotteryTotal,
   getPaymentMethods,
   updateLotteryEntry,
 } from "@/lib/siteApi";
 
 function OfferCard({ offer, user, isAdmin }) {
   const [entries, setEntries] = useState([]);
+  const [total, setTotal] = useState(0);
   const [form, setForm] = useState({ name: "", reference: "", quantity: 1, notes: "" });
   const [error, setError] = useState("");
-  const canManage = isAdmin || (user && offer.user_id === user.id);
+  const [removeTarget, setRemoveTarget] = useState(null);
+  const [reason, setReason] = useState("");
 
-  const load = () => getLotteryEntries(offer.id).then(setEntries).catch(() => {});
+  const isOrganizer = Boolean(user && offer.user_id === user.id);
+  // La lista de compradores solo la ven el organizador, el propietario y los admins.
+  const canSeeList = isAdmin || isOrganizer;
+  const canDeleteOffer = isAdmin || isOrganizer;
+
+  const load = () =>
+    Promise.all([getLotteryEntries(offer.id), getLotteryTotal(offer.id)])
+      .then(([list, tot]) => {
+        setEntries(list);
+        setTotal(tot);
+      })
+      .catch(() => {});
+
   useEffect(() => {
     load();
   }, [offer.id]);
@@ -26,8 +43,8 @@ function OfferCard({ offer, user, isAdmin }) {
     setForm((f) => ({ ...f, name: f.name || user?.user_metadata?.name || "" }));
   }, [user]);
 
-  const totalQty = entries.reduce((n, e) => n + (e.quantity || 0), 0);
   const totalAmount = entries.reduce((n, e) => n + Number(e.amount || 0), 0);
+  const myEntries = entries.filter((e) => e.user_id === user?.id);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -41,6 +58,7 @@ function OfferCard({ offer, user, isAdmin }) {
         quantity: Number(form.quantity) || 1,
         amount: Number(offer.price) * (Number(form.quantity) || 1),
         payment_method_id: offer.payment_method_id || null,
+        buyer_email: user.email || null,
         notes: form.notes || null,
       });
       setForm((f) => ({ ...f, reference: "", quantity: 1, notes: "" }));
@@ -58,15 +76,41 @@ function OfferCard({ offer, user, isAdmin }) {
       setError(err.message);
     }
   };
-  const removeEntry = async (id) => {
-    if (!window.confirm("¿Quitar este apunte?")) return;
+
+  const doRemove = async (en, why) => {
+    setError("");
     try {
-      await deleteLotteryEntry(id);
+      if (why) {
+        await addLotteryRemoval({
+          offer_id: offer.id,
+          offer_title: offer.title,
+          buyer_user_id: en.user_id,
+          buyer_email: en.buyer_email || null,
+          buyer_name: en.name,
+          quantity: en.quantity,
+          amount: en.amount,
+          reason: why,
+        });
+      }
+      await deleteLotteryEntry(en.id);
+      setRemoveTarget(null);
+      setReason("");
       await load();
     } catch (err) {
       setError(err.message);
     }
   };
+
+  // El comprador quita su apunte sin motivo; el organizador debe indicar uno.
+  const askRemove = (en) => {
+    if (en.user_id === user.id) {
+      if (window.confirm("¿Quitar tu apunte?")) doRemove(en, null);
+    } else {
+      setRemoveTarget(en);
+      setReason("");
+    }
+  };
+
   const removeOffer = async () => {
     if (!window.confirm("¿Eliminar esta oferta y sus apuntes?")) return;
     try {
@@ -89,14 +133,16 @@ function OfferCard({ offer, user, isAdmin }) {
           </p>
           {offer.description && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{offer.description}</p>}
         </div>
-        {canManage && (
+        {canDeleteOffer && (
           <button className="btn btn-danger" onClick={removeOffer}>Borrar oferta</button>
         )}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-4 text-sm">
-        <span className="font-medium text-gray-700 dark:text-gray-300">Total participaciones: {totalQty}</span>
-        {Number(offer.price) > 0 && <span className="font-medium text-gray-700 dark:text-gray-300">Importe: {totalAmount.toFixed(2)} €</span>}
+        <span className="font-medium text-gray-700 dark:text-gray-300">Boletos vendidos: {total}</span>
+        {canSeeList && Number(offer.price) > 0 && (
+          <span className="font-medium text-gray-700 dark:text-gray-300">Importe: {totalAmount.toFixed(2)} €</span>
+        )}
       </div>
 
       {Number(offer.price) > 0 && offer.payment_link && (
@@ -105,54 +151,73 @@ function OfferCard({ offer, user, isAdmin }) {
         </a>
       )}
 
-      {/* Lista de apuntes */}
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-gray-500 dark:bg-gray-700 dark:text-gray-300">
-            <tr>
-              <th className="p-2">Nombre</th>
-              <th className="p-2">Referencia</th>
-              <th className="p-2">Cant.</th>
-              <th className="p-2">Importe</th>
-              <th className="p-2">Pago</th>
-              <th className="p-2"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-            {entries.map((en) => (
-              <tr key={en.id}>
-                <td className="p-2">{en.name}</td>
-                <td className="p-2 text-gray-500 dark:text-gray-400">{en.reference || "—"}</td>
-                <td className="p-2">{en.quantity}</td>
-                <td className="p-2">{Number(en.amount || 0).toFixed(2)} €</td>
-                <td className="p-2">
-                  {en.paid ? (
-                    <span className="text-emerald-600">Pagado</span>
-                  ) : (
-                    <span className="text-amber-600">Pendiente</span>
-                  )}
-                  {en.payment_methods?.name && <span className="ml-1 text-xs text-gray-400">({en.payment_methods.name})</span>}
-                </td>
-                <td className="p-2">
-                  <div className="flex gap-2">
-                    {canManage && (
-                      <button className="btn btn-outline" onClick={() => togglePaid(en)}>
-                        {en.paid ? "Marcar pendiente" : "Marcar pagado"}
-                      </button>
-                    )}
-                    {(canManage || en.user_id === user.id) && (
-                      <button className="btn btn-danger" onClick={() => removeEntry(en.id)}>Quitar</button>
-                    )}
-                  </div>
-                </td>
+      {/* Lista completa: solo organizador, propietario y admins */}
+      {canSeeList ? (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-gray-50 text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+              <tr>
+                <th className="p-2">Nombre</th>
+                <th className="p-2">Referencia</th>
+                <th className="p-2">Cant.</th>
+                <th className="p-2">Importe</th>
+                <th className="p-2">Pago</th>
+                <th className="p-2"></th>
               </tr>
-            ))}
-            {entries.length === 0 && (
-              <tr><td className="p-2 text-gray-400" colSpan={6}>Nadie se ha apuntado todavía.</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+              {entries.map((en) => (
+                <tr key={en.id}>
+                  <td className="p-2">{en.name}</td>
+                  <td className="p-2 text-gray-500 dark:text-gray-400">{en.reference || "—"}</td>
+                  <td className="p-2">{en.quantity}</td>
+                  <td className="p-2">{Number(en.amount || 0).toFixed(2)} €</td>
+                  <td className="p-2">
+                    {en.paid ? (
+                      <span className="text-emerald-600 dark:text-emerald-400">Pagado</span>
+                    ) : (
+                      <span className="text-amber-600 dark:text-amber-400">Pendiente</span>
+                    )}
+                    {en.payment_methods?.name && <span className="ml-1 text-xs text-gray-400">({en.payment_methods.name})</span>}
+                  </td>
+                  <td className="p-2">
+                    <div className="flex gap-2">
+                      {isOrganizer && (
+                        <button className="btn btn-outline" onClick={() => togglePaid(en)}>
+                          {en.paid ? "Marcar pendiente" : "Marcar pagado"}
+                        </button>
+                      )}
+                      {(isOrganizer || en.user_id === user.id) && (
+                        <button className="btn btn-danger" onClick={() => askRemove(en)}>Quitar</button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {entries.length === 0 && (
+                <tr><td className="p-2 text-gray-400" colSpan={6}>Nadie se ha apuntado todavía.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        myEntries.length > 0 && (
+          <div className="mt-4">
+            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Mis apuntes</p>
+            <ul className="mt-2 space-y-1 text-sm">
+              {myEntries.map((en) => (
+                <li key={en.id} className="flex items-center justify-between gap-2">
+                  <span>
+                    {en.quantity} boleto(s) · {Number(en.amount || 0).toFixed(2)} € ·{" "}
+                    {en.paid ? "Pagado" : "Pendiente"}
+                  </span>
+                  <button className="btn btn-danger" onClick={() => askRemove(en)}>Quitar</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      )}
 
       {/* Apuntarse */}
       <form onSubmit={submit} className="mt-4 grid gap-2 sm:grid-cols-4">
@@ -162,6 +227,25 @@ function OfferCard({ offer, user, isAdmin }) {
         <button type="submit" className="btn btn-success">Apuntarme</button>
       </form>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+
+      <Modal open={!!removeTarget} title="Retirar compra" onClose={() => setRemoveTarget(null)}>
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          Vas a retirar el apunte de <b>{removeTarget?.name}</b>. Indica el motivo: se avisará por correo al comprador.
+        </p>
+        <textarea
+          className="input mt-3"
+          rows={3}
+          placeholder="Motivo de la retirada"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+        <div className="mt-3 flex gap-2">
+          <button className="btn btn-danger" disabled={!reason.trim()} onClick={() => doRemove(removeTarget, reason.trim())}>
+            Retirar y avisar
+          </button>
+          <button className="btn btn-outline" onClick={() => setRemoveTarget(null)}>Cancelar</button>
+        </div>
+      </Modal>
     </div>
   );
 }

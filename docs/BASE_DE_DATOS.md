@@ -32,7 +32,8 @@ más abajo).
 | `event_images` | id, event_id, image, user_id, created_at | Imágenes de eventos |
 | `payment_methods` | id, name, type, details, active, position | Métodos de pago |
 | `lottery_offers` | id, user_id, title, description, price, deadline, `payment_method_id`, `payment_link`, `contact_email`, active | Ofertas de lotería |
-| `lottery_entries` | id, offer_id, user_id, name, reference, quantity, amount, payment_method_id, paid, `notified`, notes | Apuntes de lotería |
+| `lottery_entries` | id, offer_id, user_id, name, reference, quantity, amount, payment_method_id, paid, `notified`, `buyer_email`, notes | Apuntes de lotería |
+| `lottery_removals` | id, `offer_id`, offer_title, buyer_user_id, buyer_email, buyer_name, quantity, amount, reason, sent, created_at | Retiradas pendientes de avisar |
 | `push_subscriptions` | id, user_id (UNIQUE), subscription (jsonb), created_at | Suscripciones push (PWA) |
 | `messages` | id, user_id, content, created_at | Chat de la comunidad (Realtime) |
 | `polls` | id, question, options (jsonb), active, created_by, created_at | Encuestas |
@@ -62,6 +63,13 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 
 `public.is_admin()`: función `SECURITY DEFINER` que comprueba
 `profiles.role = 1` para `auth.uid()`.
+
+**Privacidad de la lotería:** la lista de apuntes (`lottery_entries`) solo la
+leen el **organizador** de la oferta, el **propietario/administradores**
+(`is_admin()`) y el **propio comprador** (sus apuntes). El resto solo ve el
+total de boletos vendidos con `public.lottery_total(offer_id)` (SECURITY
+DEFINER). `lottery_removals` (avisos de retirada) solo la leen los admins; la
+escribe cualquier autenticado y la procesa `notify-events.mjs`.
 
 ## Relaciones
 

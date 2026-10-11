@@ -134,8 +134,18 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Apuntarse** con: **nombre**, **referencia del pueblo** (p. ej. "familia
   Polo"), **cantidad** y notas; importe calculado. El método de pago es el que
   fijó quien publicó la oferta.
-- El oferente (o admin) marca **pagado/pendiente**, quita apuntes y borra la
-  oferta. Cualquier usuario logueado puede crear una oferta.
+- **Privacidad**: la **lista de compradores** (nombre, referencia, boletos,
+  importe y pago) solo la ven el **organizador**, el **propietario** y los
+  **administradores**. El resto solo ve el **total de boletos vendidos** y sus
+  propios apuntes.
+- **Marcar pagado/pendiente** solo lo puede hacer el **organizador** (quien
+  cobra). El **organizador** o el **propio comprador** pueden **quitar** un
+  apunte.
+- Si el **organizador retira** la compra de otra persona, debe indicar un
+  **motivo**; el comprador recibe un **correo** avisándole de la retirada y el
+  motivo.
+- El oferente (o admin) borra la oferta. Cualquier usuario logueado puede crear
+  una oferta.
 - **Avisos al oferente**: recibe por **email** (y push, si la tiene activada) un
   **resumen diario** con las solicitudes nuevas —comprador, nº de boletos,
   importe y estado del pago—. Se envía una vez al día (por defecto a las 20:00)
