@@ -21,7 +21,7 @@ export default function InstallPrompt() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-[950] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-gray-900/95 p-4 text-white shadow-2xl backdrop-blur sm:left-auto">
+    <div className="fixed left-4 right-4 top-20 z-[950] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-gray-900/95 p-4 text-white shadow-2xl backdrop-blur sm:left-auto sm:right-4 sm:mx-0">
       <i className="ri-download-2-line text-2xl text-primary-light" />
       <div className="flex-1 text-sm">
         <b>Instala Villa de Ciria</b>
