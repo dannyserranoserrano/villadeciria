@@ -82,6 +82,12 @@ export default function HomeExtras() {
             )}
           </Link>
         )}
+
+        <div className="mt-3 text-center">
+          <Link to="/calendario" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            <i className="ri-calendar-2-line" /> Ver calendario de eventos y fiestas
+          </Link>
+        </div>
       </div>
     </section>
   );

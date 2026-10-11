@@ -67,6 +67,7 @@ docs/               documentación
 |---|---|
 | `/` | Portada |
 | `/galeria`, `/mapa`, `/informacion`, `/servicios`, `/actividades`, `/comunidad` | Secciones |
+| `/calendario` | Calendario de eventos y fiestas |
 | `/chat`, `/encuestas`, `/vecinos` | Comunidad (chat, encuestas, vecinos por el mundo) |
 | `/eventos`, `/eventos/:id` | AppKedamos (requiere sesión) |
 | `/mis-reservas`, `/perfil`, `/eventos/nuevo`, `/loteria` | Usuario |

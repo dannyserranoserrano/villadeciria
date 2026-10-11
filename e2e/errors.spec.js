@@ -14,6 +14,7 @@ const PATHS = [
   "/comunidad",
   "/encuestas",
   "/vecinos",
+  "/calendario",
 ];
 
 test.describe("Registro de errores", () => {

@@ -139,6 +139,14 @@ test.describe("Páginas independientes", () => {
     expect(apple.ok()).toBeTruthy();
   });
 
+  test("el calendario carga con navegación de meses", async ({ page }) => {
+    await page.goto("/calendario");
+    await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mes anterior" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeVisible();
+    await expect(page.getByText("Fiestas y tradiciones")).toBeVisible();
+  });
+
   test("la página legal carga", async ({ page }) => {
     await page.goto("/legal/privacidad");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

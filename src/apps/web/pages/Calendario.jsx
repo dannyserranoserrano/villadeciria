@@ -1,0 +1,157 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { listEvents } from "@/lib/api";
+import { getFestivities } from "@/lib/siteApi";
+
+const MONTHS = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
+
+const toKey = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+export default function Calendario() {
+  const [events, setEvents] = useState([]);
+  const [festivities, setFestivities] = useState([]);
+  const [cursor, setCursor] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    listEvents({}).then(setEvents).catch(() => {});
+    getFestivities().then(setFestivities).catch(() => {});
+  }, []);
+
+  const byDay = useMemo(() => {
+    const map = {};
+    events.forEach((e) => {
+      const key = toKey(new Date(e.date_activity));
+      (map[key] ||= []).push(e);
+    });
+    return map;
+  }, [events]);
+
+  const year = cursor.getFullYear();
+  const month = cursor.getMonth();
+  const startOffset = (new Date(year, month, 1).getDay() + 6) % 7; // lunes = 0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < startOffset; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d));
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  const todayKey = toKey(new Date());
+  const selectedKey = selected ? toKey(selected) : null;
+  const selectedEvents = selectedKey ? byDay[selectedKey] || [] : [];
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8 md:py-12">
+      <h1 className="font-pacifico text-4xl">Calendario</h1>
+      <p className="mt-2 text-gray-600 dark:text-gray-400">
+        Próximos eventos de AppKedamos y fiestas del pueblo.
+      </p>
+
+      <div className="card mt-6 p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <button
+            type="button"
+            className="btn btn-outline"
+            aria-label="Mes anterior"
+            onClick={() => setCursor(new Date(year, month - 1, 1))}
+          >
+            ‹
+          </button>
+          <h2 className="text-xl capitalize">{MONTHS[month]} {year}</h2>
+          <button
+            type="button"
+            className="btn btn-outline"
+            aria-label="Mes siguiente"
+            onClick={() => setCursor(new Date(year, month + 1, 1))}
+          >
+            ›
+          </button>
+        </div>
+
+        <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-gray-400">
+          {WEEKDAYS.map((w, i) => (
+            <div key={i}>{w}</div>
+          ))}
+        </div>
+
+        <div className="mt-1 grid grid-cols-7 gap-1">
+          {cells.map((d, i) => {
+            if (!d) return <div key={i} />;
+            const key = toKey(d);
+            const hasEvents = (byDay[key] || []).length > 0;
+            const isToday = key === todayKey;
+            const isSelected = key === selectedKey;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setSelected(d)}
+                aria-label={`Día ${d.getDate()}${hasEvents ? " (con eventos)" : ""}`}
+                className={`relative flex h-10 flex-col items-center justify-center rounded-lg text-sm transition-colors ${
+                  isSelected
+                    ? "bg-primary text-white"
+                    : isToday
+                      ? "bg-primary/10 text-primary"
+                      : "hover:bg-gray-100 dark:hover:bg-gray-700"
+                }`}
+              >
+                {d.getDate()}
+                {hasEvents && (
+                  <span className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-primary"}`} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {selected && (
+          <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-700">
+            <p className="text-sm font-medium capitalize">
+              {selected.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}
+            </p>
+            {selectedEvents.length === 0 ? (
+              <p className="mt-1 text-sm text-gray-400">Sin eventos este día.</p>
+            ) : (
+              <ul className="mt-2 space-y-2">
+                {selectedEvents.map((e) => (
+                  <li key={e.id}>
+                    <Link to={`/eventos/${e.id}`} className="flex items-center gap-2 text-sm text-primary hover:underline">
+                      {e.icon && <i className={e.icon} />} {e.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="card mt-6 p-6">
+        <h2 className="text-xl">Fiestas y tradiciones</h2>
+        {festivities.length === 0 ? (
+          <p className="mt-2 text-sm text-gray-400">Todavía no hay fiestas registradas.</p>
+        ) : (
+          <ul className="mt-3 space-y-3">
+            {festivities.map((f) => (
+              <li key={f.id} className="border-b border-gray-100 pb-2 last:border-0 dark:border-gray-700">
+                <p className="font-medium">{f.name}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {f.date}
+                  {f.place ? ` · ${f.place}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}

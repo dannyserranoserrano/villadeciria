@@ -9,6 +9,7 @@ const MOBILE_NAV = [
   { to: "/#destacados", label: "Destacados" },
   { to: "/#galeria", label: "Galería" },
   { to: "/#mapa", label: "Mapa" },
+  { to: "/calendario", label: "Calendario" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
@@ -77,6 +78,7 @@ export default function Header() {
 
           <Link to="/#galeria" className={linkCls}>Galería</Link>
           <Link to="/#mapa" className={linkCls}>Mapa</Link>
+          <Link to="/calendario" className={linkCls}>Calendario</Link>
 
           <div className="group relative">
             <button className={`${linkCls} inline-flex items-center gap-1`}>
