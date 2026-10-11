@@ -25,12 +25,13 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByRole("button", { name: "Siguiente" })).toBeVisible();
   });
 
-  test("la galería multimedia muestra las 4 tarjetas", async ({ page }) => {
+  test("la galería multimedia es un carrusel de tarjetas", async ({ page }) => {
     await page.goto("/#galeria");
     await expect(page.getByRole("heading", { name: "Calles Empinadas" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Paisajes Naturales" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Festividades Locales" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Videos" })).toBeVisible();
+    const next = page.getByRole("button", { name: "Tarjeta siguiente" });
+    await expect(next).toBeVisible();
+    await next.click();
+    await expect(page.getByRole("button", { name: "Tarjeta anterior" })).toBeVisible();
   });
 
   test("el mapa tiene lista de puntos y botón 360", async ({ page }) => {

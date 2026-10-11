@@ -7,7 +7,7 @@ import { getEventsWithImages, getSubcategories } from "@/lib/siteApi";
 
 function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
   return (
-    <div className="gallery-item group relative h-80 overflow-hidden rounded-lg shadow-md">
+    <div className="gallery-item group relative h-64 overflow-hidden rounded-lg shadow-md md:h-80">
       <img
         src={image}
         alt={title}
@@ -32,6 +32,7 @@ function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
 export default function GaleriaMultimedia({ gallery, videos, categories }) {
   const [modal, setModal] = useState(null); // { type:'gallery'|'video'|'events', key? }
   const [lightbox, setLightbox] = useState(null);
+  const [index, setIndex] = useState(0);
   const [eventsWithImages, setEventsWithImages] = useState([]);
   const [subcats, setSubcats] = useState([]);
   const gate = useAuthGate();
@@ -65,22 +66,62 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
       else setModal({ type: c.kind });
     });
 
+  const total = allCards.length;
+  const go = (i) => setIndex(((i % total) + total) % total);
+
   return (
     <section id="galeria" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
         <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Galería Multimedia</h2>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {allCards.map((c, i) => (
-            <CategoryCard
-              key={c.key || i}
-              title={c.title}
-              text={c.text}
-              image={c.image}
-              objectTop={c.objectTop}
-              isVideo={c.isVideo}
-              onOpen={() => openCard(c)}
-            />
-          ))}
+
+        {/* Carrusel: una tarjeta a la vez */}
+        <div className="relative overflow-hidden rounded-lg">
+          <button
+            type="button"
+            aria-label="Tarjeta anterior"
+            onClick={() => go(index - 1)}
+            className="absolute left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/30 text-2xl text-white backdrop-blur-sm transition-colors hover:bg-white/50"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            aria-label="Tarjeta siguiente"
+            onClick={() => go(index + 1)}
+            className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/30 text-2xl text-white backdrop-blur-sm transition-colors hover:bg-white/50"
+          >
+            ›
+          </button>
+
+          <div
+            className="flex w-full transition-transform duration-500"
+            style={{ transform: `translateX(-${index * 100}%)` }}
+          >
+            {allCards.map((c, i) => (
+              <div key={c.key || i} className="w-full shrink-0">
+                <CategoryCard
+                  title={c.title}
+                  text={c.text}
+                  image={c.image}
+                  objectTop={c.objectTop}
+                  isVideo={c.isVideo}
+                  onOpen={() => openCard(c)}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+            {allCards.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Ir a la tarjeta ${i + 1}`}
+                onClick={() => go(i)}
+                className={`h-2.5 w-2.5 rounded-full transition-colors ${i === index ? "bg-white" : "bg-white/50"}`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 

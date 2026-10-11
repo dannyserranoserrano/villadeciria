@@ -11,8 +11,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Estadísticas** enlazables (eventos → AppKedamos, fotos → galería,
     miembros → chat) y **cuenta atrás** al próximo evento (lleva a su detalle).
   - **Destacados** (carrusel con flechas e indicadores).
-  - **Galería Multimedia** (tarjetas por categoría + Vídeos + Eventos
-    realizados).
+  - **Galería Multimedia** en **carrusel** (tarjetas por categoría + Vídeos +
+    Eventos realizados).
   - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
   - **Información** (historia, arquitectura, gastronomía), **Servicios** y
     **Actividades y Eventos** (con filtros).
