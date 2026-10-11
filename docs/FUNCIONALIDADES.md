@@ -29,6 +29,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   independientes, ahora **redirigen** a las secciones de la portada
   (`/#galeria`, `/#mapa`, `/#informacion`, `/#servicios`, `/#actividades`).
 - **Comunidad (`/comunidad`)**: grupos/canales (WhatsApp) con botón "Unirse".
+  El menú de **Comunidad** de la cabecera incluye además las **redes sociales**
+  (Facebook, X, Instagram y YouTube) con sus iconos.
 - **Calendario (`/calendario`)**: vista mensual de los próximos eventos (marca
   los días con eventos y muestra el detalle al pulsar) y listado de **fiestas y
   tradiciones**.

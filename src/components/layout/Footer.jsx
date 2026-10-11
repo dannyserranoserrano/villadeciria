@@ -1,11 +1,5 @@
 import { Link } from "react-router-dom";
-
-const SOCIAL = [
-  { href: "https://www.facebook.com/profile.php?id=61579043974161", icon: "ri-facebook-fill" },
-  { href: "https://x.com/VillaDeCiria", icon: "ri-twitter-x-fill" },
-  { href: "https://www.instagram.com/villadeciria/", icon: "ri-instagram-fill" },
-  { href: "https://www.youtube.com/@VillaDeCiria", icon: "ri-youtube-fill" },
-];
+import { SOCIAL } from "@/lib/social";
 
 const QUICK = [
   { to: "/#destacados", label: "Destacados" },

@@ -57,6 +57,14 @@ test.describe("Portada de Villa de Ciria", () => {
     expect(ff).toContain("Pacifico");
   });
 
+  test("el menú de Comunidad incluye las redes sociales", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Comunidad/ }).hover();
+    await expect(page.getByRole("link", { name: "Instagram" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Facebook" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "YouTube" })).toBeVisible();
+  });
+
   test("la foto de la semana aparece en juegos y curiosidades", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("Foto de la semana")).toBeVisible({ timeout: 15000 });

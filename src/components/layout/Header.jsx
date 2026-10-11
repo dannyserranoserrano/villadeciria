@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import AppKedamos from "@/components/AppKedamos";
 import ThemeToggle from "@/components/ThemeToggle";
+import { SOCIAL } from "@/lib/social";
 
 const MOBILE_NAV = [
   { to: "/", label: "Inicio" },
@@ -89,6 +90,13 @@ export default function Header() {
               <Link to="/encuestas" className={dropdownItem}><i className="ri-bar-chart-2-line mr-1" /> Encuestas</Link>
               <Link to="/vecinos" className={dropdownItem}><i className="ri-earth-line mr-1" /> Vecinos por el mundo</Link>
               <Link to="/loteria" className={dropdownItem}><i className="ri-gift-line mr-1" /> Lotería</Link>
+              <div className="my-1 border-t border-white/10" />
+              <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-white/40">Redes sociales</p>
+              {SOCIAL.map((s) => (
+                <a key={s.href} href={s.href} target="_blank" rel="noopener" className={dropdownItem}>
+                  <i className={`${s.icon} mr-1`} /> {s.label}
+                </a>
+              ))}
             </div>
           </div>
 
@@ -165,6 +173,24 @@ export default function Header() {
             <Link to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
               <AppKedamos className="text-xl" />
             </Link>
+
+            <div className="border-b border-white/10 py-3">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/40">Redes sociales</p>
+              <div className="flex gap-3">
+                {SOCIAL.map((s) => (
+                  <a
+                    key={s.href}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={s.label}
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-lg text-white hover:bg-primary"
+                  >
+                    <i className={s.icon} />
+                  </a>
+                ))}
+              </div>
+            </div>
 
             <div className="pt-3">
               {user ? (
