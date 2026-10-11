@@ -15,7 +15,8 @@ Todas las características de la web y de AppKedamos, por módulo.
     Eventos realizados).
   - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
   - **Información** (historia, arquitectura, gastronomía), **Servicios** y
-    **Actividades y Eventos** (con filtros).
+    **Actividades y Eventos** (se muestran al elegir un filtro: Todos,
+    Senderismo, Festividades…).
   - **"Juegos y curiosidades"**: **foto de la semana**, **refrán del día**
     (cambia cada día; refranes del campo, el tiempo y el trabajo) y
     **"¿Sabías que…?"** rotativo, con botones

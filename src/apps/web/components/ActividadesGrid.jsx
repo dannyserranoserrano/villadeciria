@@ -4,7 +4,7 @@ import { categoryOf, FILTER_LABELS } from "../config";
 import { useAuthGate } from "@/lib/useAuthGate";
 
 export default function ActividadesGrid({ activities, festivities }) {
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(null);
   const [selected, setSelected] = useState(null);
   const gate = useAuthGate();
 
@@ -17,7 +17,7 @@ export default function ActividadesGrid({ activities, festivities }) {
   );
 
   const categories = useMemo(() => ["all", ...new Set(all.map((a) => a.type).filter(Boolean))], [all]);
-  const items = filter === "all" ? all : all.filter((a) => a.type === filter);
+  const items = filter === null ? [] : filter === "all" ? all : all.filter((a) => a.type === filter);
 
   return (
     <section id="actividades" className="py-12 md:py-20">
@@ -43,8 +43,13 @@ export default function ActividadesGrid({ activities, festivities }) {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          {items.map((item) => {
+        {filter === null ? (
+          <p className="text-center text-gray-500 dark:text-gray-400">
+            Elige una categoría para ver el contenido.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            {items.map((item) => {
             const cat = categoryOf(item.type);
             return (
               <div key={`${item.kind}-${item.id}`} className="activity-card overflow-hidden rounded-lg bg-white shadow-md dark:bg-gray-800">
@@ -75,7 +80,8 @@ export default function ActividadesGrid({ activities, festivities }) {
               </div>
             );
           })}
-        </div>
+          </div>
+        )}
       </div>
 
       <Modal open={!!selected} title={selected?.name} image={selected?.image} onClose={() => setSelected(null)}>

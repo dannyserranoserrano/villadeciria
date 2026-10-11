@@ -113,9 +113,12 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByTestId("lightbox-report")).toBeVisible();
   });
 
-  test("actividades tiene filtros y tarjetas", async ({ page }) => {
+  test("actividades: se muestra tras elegir un filtro", async ({ page }) => {
     await page.goto("/#actividades");
     await expect(page.getByRole("button", { name: "Todos" })).toBeVisible();
+    await expect(page.getByText("Elige una categoría")).toBeVisible();
+    await page.getByRole("button", { name: "Todos" }).click();
+    await expect(page.getByText("Elige una categoría")).toHaveCount(0);
   });
 });
 
