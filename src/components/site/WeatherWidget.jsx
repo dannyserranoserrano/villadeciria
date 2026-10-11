@@ -41,6 +41,7 @@ export default function WeatherWidget({ dark = false }) {
 
   return (
     <div
+      data-testid="weather-widget"
       className={`inline-flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-lg backdrop-blur md:gap-4 md:px-5 md:py-4 ${
         dark ? "border-white/10 bg-black/30 text-white" : "border-gray-100 bg-white text-gray-800"
       }`}
