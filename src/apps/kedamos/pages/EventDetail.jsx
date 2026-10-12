@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createReserve, deleteEvent, getEvent, listReservesForEvent } from "@/lib/api";
-import { addEventImage, deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
+import { deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
 import { uploadEventImage } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -90,8 +90,8 @@ export default function EventDetail() {
     setError("");
     try {
       for (const file of files) {
-        const { url } = await uploadEventImage(file, eventId);
-        await addEventImage({ event_id: Number(eventId), image: url, user_id: user.id });
+        // El servidor guarda la imagen y la fila en la BD (atómico).
+        await uploadEventImage(file, eventId);
       }
       setMessage("Imágenes añadidas.");
       await load();

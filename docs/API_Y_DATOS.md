@@ -36,7 +36,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | POST | `/api/media/upload` | admin (JWT) | Sube imagen (→WebP→R2) |
-| POST | `/api/media/upload-event` | sesión (JWT) | Imagen de evento (→WebP→R2) |
+| POST | `/api/media/upload-event` | sesión (JWT) | Imagen de evento (→WebP→R2) y crea la fila en `event_images` |
 | POST | `/api/media/notify` | admin (JWT) | Envía correo a suscriptores |
 | GET | `/api/media/list` | admin (JWT) | Lista objetos de R2 |
 | DELETE | `/api/media/object` | admin (JWT) | Borra objeto de R2 |

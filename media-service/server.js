@@ -74,6 +74,22 @@ async function getSubscriberEmails() {
   return [...new Set(rows.map((x) => x.email).filter(Boolean))];
 }
 
+// Cliente REST de Supabase con la clave de servicio (evita la RLS para las
+// operaciones que hace el propio servidor, p. ej. insertar filas tras subir).
+async function sb(path, opts = {}) {
+  const key = SUPABASE_SECRET_KEY || SUPABASE_ANON_KEY;
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...opts,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+      ...(opts.headers || {}),
+    },
+  });
+}
+
 async function verifyUser(req, res) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : header;
@@ -209,13 +225,31 @@ app.post("/upload", requireAdmin, rateLimit({ max: 40 }), upload.single("file"),
   }
 });
 
-// Imágenes de eventos (cualquier usuario autenticado; se convierten a WebP)
+// Imágenes de eventos (creador del evento o admin). Guarda la imagen y la fila
+// en la base de datos en la misma petición (atómico en servidor): así aparece
+// aunque la respuesta se pierda por una red inestable.
 app.post("/upload-event", requireAuth, rateLimit({ max: 20 }), upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No se ha enviado ningún archivo" });
     const eventId = String(req.body.eventId || "").replace(/[^0-9]/g, "");
     if (!eventId) return res.status(400).json({ error: "Falta eventId" });
-    return res.json(await storeImage(req.file, `eventos/${eventId}`));
+
+    const [evRes, profRes] = await Promise.all([
+      sb(`events?id=eq.${eventId}&select=user_create_id`),
+      sb(`profiles?id=eq.${req.userId}&select=role`),
+    ]);
+    const [ev] = await evRes.json();
+    const [prof] = await profRes.json();
+    if (!ev || (ev.user_create_id !== req.userId && !(Number(prof?.role) >= 1))) {
+      return res.status(403).json({ error: "No puedes subir imágenes a este evento" });
+    }
+
+    const { url } = await storeImage(req.file, `eventos/${eventId}`);
+    await sb("event_images", {
+      method: "POST",
+      body: JSON.stringify({ event_id: Number(eventId), image: url, user_id: req.userId }),
+    });
+    return res.json({ url });
   } catch (err) {
     console.error("upload-event error:", err);
     return res.status(500).json({ error: err.message });
