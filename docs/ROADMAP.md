@@ -83,6 +83,20 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
       mundo"** (`/vecinos`).
 - [ ] Ampliar/organizar fotos antiguas.
 
+### Redes sociales y community manager (n8n)
+
+Plan detallado en [`REDES_SOCIALES.md`](REDES_SOCIALES.md).
+
+- [ ] **Fase 1**: capturar fotos/vídeos del grupo de WhatsApp (OpenWA) a R2 +
+      **bandeja de aprobación** en el panel y publicación en la galería.
+- [ ] **Fase 2**: botones **«Compartir»** en redes (Facebook/X/WhatsApp, sin
+      APIs) y n8n redactando el texto con el LLM.
+- [ ] **Fase 3**: auto-publicar con **n8n** (Página de Facebook; Instagram
+      Creator/Business), calendario e informe semanal de métricas.
+- [ ] **Fase 4**: feed de Instagram en la web, métricas y A/B de textos/horas.
+- Nota: las cuentas actuales son **personales**; para automatizar hacen falta una
+  **Página de Facebook** y, para Instagram, cuenta **Creator/Business**.
+
 ## Notas
 
 - Un cambio = un commit, con tests (lint + unit + E2E) antes de publicar.
