@@ -7,10 +7,12 @@ OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
 COLLECTION = "villadeciria"
 EMBED_MODEL = "nomic-embed-text"
-ZEN_API_URL = "https://opencode.ai/zen/v1/chat/completions"
-# La clave se lee del entorno (nunca hardcodeada).
-ZEN_API_KEY = os.environ.get("ZEN_API_KEY", "")
-ZEN_MODEL = os.environ.get("ZEN_MODEL", "space-bunny-free")
+# Proveedor del LLM (OpenAI-compatible). Por defecto, Google AI Studio (Gemini).
+# Antes era Zen; para volver a Zen: LLM_API_URL=https://opencode.ai/zen/v1/chat/completions
+LLM_API_URL = os.environ.get("LLM_API_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
+# La clave se lee del entorno (nunca hardcodeada). Acepta LLM_API_KEY o ZEN_API_KEY.
+LLM_API_KEY = os.environ.get("LLM_API_KEY") or os.environ.get("ZEN_API_KEY", "")
+LLM_MODEL = os.environ.get("LLM_MODEL") or os.environ.get("ZEN_MODEL", "gemini-flash-lite-latest")
 PORT = int(os.environ.get("CHAT_PORT", "8099"))
 HOST = os.environ.get("CHAT_HOST", "127.0.0.1")
 SCORE_THRESHOLD = float(os.environ.get("CHAT_SCORE_THRESHOLD", "0.35"))
@@ -117,7 +119,7 @@ class ChatHandler(BaseHTTPRequestHandler):
     def _generate(self, system_msg, question):
         """Llama al modelo con un reintento; si falla, devuelve un mensaje de respaldo."""
         payload = {
-            "model": ZEN_MODEL,
+            "model": LLM_MODEL,
             "temperature": 0.2,
             "max_tokens": 350,
             "messages": [
@@ -128,8 +130,8 @@ class ChatHandler(BaseHTTPRequestHandler):
         for _ in range(2):
             try:
                 r = _http.post(
-                    ZEN_API_URL, json=payload,
-                    headers={"Authorization": f"Bearer {ZEN_API_KEY}"}, timeout=40,
+                    LLM_API_URL, json=payload,
+                    headers={"Authorization": f"Bearer {LLM_API_KEY}"}, timeout=40,
                 ).json()
                 content = r["choices"][0]["message"]["content"]
                 if content:
@@ -151,5 +153,5 @@ class ChatHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = HTTPServer((HOST, PORT), ChatHandler)
-    print(f"Chat API corriendo en http://{HOST}:{PORT} (modelo {ZEN_MODEL})")
+    print(f"Chat API corriendo en http://{HOST}:{PORT} (modelo {LLM_MODEL})")
     server.serve_forever()
