@@ -67,7 +67,7 @@ export default function ImageLightbox({ src, alt, title, images, index = 0, onCl
         onClick={(e) => e.stopPropagation()}
       >
         <ShareButtons
-          url={window.location.href}
+          url={current}
           text={title ? `Foto de Villa de Ciria: ${title}` : "Foto de Villa de Ciria"}
           compact
         />
