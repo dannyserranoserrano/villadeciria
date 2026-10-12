@@ -118,6 +118,9 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
   (token a Supabase Auth), en el **buzón de sugerencias** y en el **chat sin
   sesión** (verificación en servidor con la Secret Key, `siteverify`). El CSP
   permite `challenges.cloudflare.com`.
+- ✅ **Webhook de n8n no público**: el respaldo del chat (`/api/media/chat-n8n`)
+  lo llama el `media-service` a `127.0.0.1:5678` y Apache **bloquea `/webhook`
+  desde fuera** (`deploy/n8n-protect.sh`).
 - ✅ **Sin secretos versionados** (`.env` en `.gitignore`; solo `.env.example`).
 - ✅ **Cabeceras**: HSTS (preload), CSP, X-Frame-Options, X-Content-Type-Options,
   Referrer-Policy, Permissions-Policy.

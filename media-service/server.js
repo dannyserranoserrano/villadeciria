@@ -46,6 +46,8 @@ const {
   MEDIA_PORT = "8100",
   SITE_URL = "https://villadeciria.com",
   TURNSTILE_SECRET_KEY,
+  N8N_CHAT_URL = "http://127.0.0.1:5678/webhook/villa-chat",
+  N8N_CHAT_KEY,
 } = process.env;
 
 if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_PUBLIC_URL) {
@@ -447,6 +449,41 @@ app.post("/suggest", rateLimit({ windowMs: 3600000, max: 5 }), async (req, res) 
   } catch (err) {
     console.error("suggest error:", err);
     return res.status(500).json({ error: "No se pudo enviar la sugerencia." });
+  }
+});
+
+// Respaldo del chat (n8n) a través del servidor: el webhook de n8n deja de ser
+// público y solo se llama desde aquí. Exige sesión válida o captcha.
+async function hasValidSession(req) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : header;
+  if (!token) return false;
+  try {
+    await jwtVerify(token, JWKS, { issuer: `${SUPABASE_URL}/auth/v1`, audience: "authenticated" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+app.post("/chat-n8n", rateLimit({ max: 30 }), async (req, res) => {
+  try {
+    if (!(await hasValidSession(req)) && !(await verifyTurnstile(req.body?.captchaToken, req.ip))) {
+      return res.status(403).json({ error: "Verificación de seguridad requerida." });
+    }
+    const r = await fetch(N8N_CHAT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(N8N_CHAT_KEY ? { "X-Villa-Chat-Key": N8N_CHAT_KEY } : {}),
+      },
+      body: JSON.stringify({ pregunta: String(req.body?.pregunta || "").slice(0, 1000) }),
+    });
+    const data = await r.json().catch(() => ({}));
+    return res.json(data);
+  } catch (err) {
+    console.error("chat-n8n error:", err.message);
+    return res.status(502).json({ error: "El respaldo no está disponible." });
   }
 });
 

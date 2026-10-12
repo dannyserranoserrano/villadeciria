@@ -59,8 +59,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto al grupo configurado |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |
 | POST | `/api/media/wa-webhook` | firma HMAC | Recepción de mensajes del grupo (OpenWA) |
-| POST | `/api/chat` | público | Asistente IA (Python, respaldo/principal) |
-| POST | `/api/chat-n8n` | público | Asistente IA (n8n) |
+| POST | `/api/media/chat-n8n` | captcha o sesión | Respaldo del asistente (n8n) vía media-service |
+| POST | `/api/chat` | público (captcha si sin sesión) | Asistente IA (Python, principal) |
 
 Auth del media-service: **JWT de Supabase** verificado con **JWKS** +
 comprobación de `role=1` (admin) o sesión válida.

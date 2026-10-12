@@ -123,6 +123,16 @@ Igual que en GastosControl. Pasos (una vez):
    (chat). El CSP ya permite `challenges.cloudflare.com`.
    Sin claves, el CAPTCHA queda desactivado (no rompe nada).
 
+## n8n (respaldo del chat)
+
+El webhook de n8n (`/webhook/villa-chat`) ya **no es público**: el respaldo del
+chat lo llama el `media-service` a `127.0.0.1:5678` (con captcha o sesión) y
+Apache bloquea `/webhook` desde fuera. Aplicar una vez:
+
+```bash
+./deploy/n8n-protect.sh   # añade el bloqueo y recarga Apache
+```
+
 ## WhatsApp (grupo del pueblo, OpenWA)
 
 Gateway de WhatsApp **autoalojado** ([OpenWA](https://www.open-wa.org)) para

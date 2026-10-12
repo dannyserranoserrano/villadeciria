@@ -34,14 +34,14 @@ export default function ChatWidget() {
     setTyping(true);
     // Registro de la pregunta (para saber qué se pide más); no bloquea.
     logChatQuestion(pregunta).catch(() => {});
+    const headers = { "Content-Type": "application/json" };
+    if (user) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.access_token) headers.Authorization = `Bearer ${data.session.access_token}`;
+    }
+    const body = JSON.stringify({ pregunta, ...(captchaToken ? { captchaToken } : {}) });
     try {
-      const headers = { "Content-Type": "application/json" };
-      if (user) {
-        const { data } = await supabase.auth.getSession();
-        if (data.session?.access_token) headers.Authorization = `Bearer ${data.session.access_token}`;
-      }
-      const body = JSON.stringify({ pregunta, ...(captchaToken ? { captchaToken } : {}) });
-      let res = await fetch("/api/chat", { method: "POST", headers, body });
+      const res = await fetch("/api/chat", { method: "POST", headers, body });
       if (res.status === 403) throw new CaptchaError();
       if (!res.ok) throw new Error("chat");
       const data = await res.json();
@@ -52,11 +52,8 @@ export default function ChatWidget() {
         addBot("La verificación de seguridad falló o caducó. Vuelve a intentarlo.");
       } else {
         try {
-          const res2 = await fetch("/api/chat-n8n", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ pregunta }),
-          });
+          // Respaldo vía el servidor (el webhook de n8n ya no es público).
+          const res2 = await fetch("/api/media/chat-n8n", { method: "POST", headers, body });
           const data2 = await res2.json();
           addBot(data2.respuesta || "No he podido responder.");
         } catch {
