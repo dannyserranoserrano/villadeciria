@@ -12,6 +12,7 @@ const Encuestas = lazy(() => import("@/apps/web/pages/Encuestas"));
 const Vecinos = lazy(() => import("@/apps/web/pages/Vecinos"));
 const Calendario = lazy(() => import("@/apps/web/pages/Calendario"));
 const Ayuda = lazy(() => import("@/apps/web/pages/Ayuda"));
+const Sugerencias = lazy(() => import("@/apps/web/pages/Sugerencias"));
 
 // Kedamos
 const Login = lazy(() => import("@/apps/kedamos/pages/Login"));
@@ -90,6 +91,7 @@ export default function App() {
             <Route path="vecinos" element={<Vecinos />} />
             <Route path="calendario" element={<Calendario />} />
             <Route path="ayuda" element={<Ayuda />} />
+            <Route path="sugerencias" element={<Sugerencias />} />
             <Route path="legal/:slug" element={<Legal />} />
 
             {/* Auth */}

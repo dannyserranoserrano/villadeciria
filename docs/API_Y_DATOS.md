@@ -31,6 +31,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - `uploadEventImageDirect(file, eventId)` → firma + **subida directa a R2** + registro (recomendado).
 - `deleteEventImageObject(url)` / `deleteR2Object(url)` → borran el objeto de R2.
 - `sendNotice(subject, message)` → `POST /api/media/notify` (admin).
+- `sendSuggestion({ name, email, message })` → `POST /api/media/suggest` (buzón, público).
 - `deleteAccount()` → `POST /api/media/delete-account`.
 - **WhatsApp**: `getWhatsappStatus()`, `getWhatsappGroups()`,
   `getWhatsappMessages(limit)`, `sendWhatsappMessage(text)`,
@@ -48,6 +49,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/register-event-image` | sesión (JWT) | Tras la subida directa: convierte a WebP, mueve el objeto y crea la fila |
 | POST | `/api/media/delete-event-image` | sesión (JWT) | Borra una imagen de evento de R2 (creador/admin) |
 | POST | `/api/media/notify` | admin (JWT) | Envía correo a suscriptores |
+| POST | `/api/media/suggest` | público | Buzón de sugerencias → correo al pueblo (rate limit + anti-bot) |
 | GET | `/api/media/list` | admin (JWT) | Lista objetos de R2 |
 | DELETE | `/api/media/object` | admin (JWT) | Borra objeto de R2 |
 | GET | `/api/media/health` | público | Estado del servicio |

@@ -25,6 +25,8 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
   WhatsApp** del pueblo (gateway autoalojado **OpenWA**).
 - **Comunidad**: grupos de WhatsApp, **chat interno** en tiempo real (Realtime),
   **encuestas** y **"Vecinos por el mundo"**.
+- **Buzón de sugerencias** (`/sugerencias`): los vecinos proponen mejoras o
+  avisan de errores sin registrarse; llega por correo al pueblo.
 - **Lotería** (ofertas y apuntes), **métodos de pago** y **roles**
   (usuario/admin/propietario).
 - **Asistente IA** (RAG: Ollama + Qdrant + LLM) con respaldo Python y n8n.

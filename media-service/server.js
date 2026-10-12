@@ -396,6 +396,38 @@ app.post("/notify-test", requireAdmin, rateLimit({ max: 3 }), async (req, res) =
   }
 });
 
+// Buzón de sugerencias: cualquiera puede escribirnos y el mensaje llega al
+// correo del pueblo. Límite por IP y campo trampa para frenar bots.
+const escapeHtml = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+app.post("/suggest", rateLimit({ windowMs: 3600000, max: 5 }), async (req, res) => {
+  try {
+    const { name, email, message, website } = req.body || {};
+    if (website) return res.json({ ok: true }); // campo trampa: ignorar bots
+    const text = String(message || "").trim().slice(0, 4000);
+    if (text.length < 5) return res.status(400).json({ error: "El mensaje es demasiado corto." });
+    if (!mailer) return res.status(503).json({ error: "El buzón no está disponible ahora mismo." });
+    const from = String(email || "").trim().slice(0, 120);
+    const who = String(name || "").trim().slice(0, 80);
+    await mailer.sendMail({
+      from: `Buzón Villa de Ciria <${MAIL_USER}>`,
+      to: MAIL_USER,
+      replyTo: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(from) ? from : undefined,
+      subject: "Nueva sugerencia desde la web",
+      html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2937">
+        <p><b>De:</b> ${who ? escapeHtml(who) : "Anónimo"}${from ? ` &lt;${escapeHtml(from)}&gt;` : ""}</p>
+        <p style="white-space:pre-wrap">${escapeHtml(text)}</p>
+      </div>`,
+    });
+    console.log(`suggest: mensaje de ${who || "Anónimo"}${from ? ` <${from}>` : ""}`);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("suggest error:", err);
+    return res.status(500).json({ error: "No se pudo enviar la sugerencia." });
+  }
+});
+
 // Comprueba que el usuario puede gestionar las imágenes de un evento.
 async function canManageEvent(eventId, userId) {
   const [evRes, profRes] = await Promise.all([

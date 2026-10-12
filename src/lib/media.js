@@ -90,6 +90,20 @@ export async function sendNotice(subject, message) {
   return res.json();
 }
 
+// Envía una sugerencia al buzón del pueblo (público; llega al correo).
+export async function sendSuggestion({ name = "", email = "", message, website = "" } = {}) {
+  const res = await fetch(`${BASE}/suggest`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, message, website }),
+  });
+  if (!res.ok) {
+    const msg = await res.json().catch(() => ({}));
+    throw new Error(msg.error || "No se pudo enviar la sugerencia");
+  }
+  return res.json();
+}
+
 export async function sendTestNotice() {
   const t = await token();
   const res = await fetch(`${BASE}/notify-test`, {

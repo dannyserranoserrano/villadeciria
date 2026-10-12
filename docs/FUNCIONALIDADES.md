@@ -39,6 +39,11 @@ Todas las características de la web y de AppKedamos, por módulo.
   por nombre y listado de **fiestas y tradiciones**.
 - **Legal (`/legal/:slug`)**: privacidad, términos, aviso y **aviso de lotería
   y pagos** (la web no recoge dinero).
+- **Buzón de sugerencias (`/sugerencias`)**: cualquiera puede escribirnos (sin
+  registro) para proponer mejoras, avisar de errores o hacer consultas; el
+  mensaje llega por correo a `villadeciria@gmail.com` (con campo opcional de
+  nombre y correo de contacto, y protección anti-bots). Enlazado desde el pie y
+  desde Ayuda.
 - **Widgets**: asistente IA (chat), modo oscuro, animaciones al hacer scroll,
   aviso **instalar app** (PWA), **confeti**.
 

@@ -92,6 +92,12 @@ export const HELP_SECTIONS = [
     to: null,
     text: "El botón de chat flotante responde preguntas sobre el pueblo (historia, rutas, gastronomía, servicios…) usando el contenido de la web.",
   },
+  {
+    icon: "ri-lightbulb-line",
+    title: "Buzón de sugerencias",
+    to: "/sugerencias",
+    text: "Cuéntanos qué mejorarías, qué falla o qué se te ocurre. Nos llega directamente por correo y lo leemos con gusto.",
+  },
 ];
 
 export const CHANGELOG = [
@@ -112,6 +118,7 @@ export const CHANGELOG = [
       "Moderación automática de imágenes con IA: las potencialmente sensibles se avisan al administrador.",
       "Nuevo apartado «WhatsApp» en el panel: estado de la conexión, envío de mensajes al grupo del pueblo y registro de los mensajes recibidos.",
       "Los avisos de nuevos eventos, actividades y galerías se publican también en el grupo de WhatsApp del pueblo.",
+      "Nuevo buzón de sugerencias: cuéntanos desde la web qué mejorarías, qué falla o qué se te ocurre (nos llega por correo).",
     ],
   },
   {
