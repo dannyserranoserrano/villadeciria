@@ -41,13 +41,20 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByRole("button", { name: /360/i })).toBeVisible();
   });
 
-  test("los modales de la galería requieren login (anónimo redirige)", async ({ page }) => {
+  test("el modal de la galería respeta la visibilidad de la categoría (anónimo)", async ({ page }) => {
     await page.goto("/#galeria");
     const card = page.locator(".gallery-item").first();
     await card.scrollIntoViewIfNeeded();
+    const isPublic = (await card.getAttribute("data-public")) === "1";
     await card.hover();
     await card.getByRole("button", { name: "Ver más" }).click();
-    await expect(page).toHaveURL(/\/login/);
+    if (isPublic) {
+      // Categoría pública: abre el modal sin exigir sesión.
+      await expect(page).toHaveURL(/#galeria/);
+    } else {
+      // Categoría con login requerido: redirige al login.
+      await expect(page).toHaveURL(/\/login/);
+    }
   });
 
   test("los títulos de sección usan la tipografía rústica (Pacifico)", async ({ page }) => {

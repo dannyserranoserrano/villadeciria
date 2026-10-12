@@ -5,9 +5,9 @@ import ImageLightbox from "@/components/site/ImageLightbox";
 import { useAuthGate } from "@/lib/useAuthGate";
 import { getEventsWithImages, getSubcategories } from "@/lib/siteApi";
 
-function CategoryCard({ onOpen, title, text, image, objectTop, isVideo }) {
+function CategoryCard({ onOpen, title, text, image, objectTop, isVideo, isPublic }) {
   return (
-    <div className="gallery-item group relative h-80 overflow-hidden rounded-lg shadow-md md:h-[30rem]">
+    <div data-public={isPublic ? "1" : "0"} className="gallery-item group relative h-80 overflow-hidden rounded-lg shadow-md md:h-[30rem]">
       <img
         src={image}
         alt={title}
@@ -85,7 +85,17 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
         <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Galería Multimedia</h2>
 
         {/* Carrusel: una tarjeta a la vez (mitad de ancho, más alto) */}
-        <div className="relative mx-auto max-w-2xl overflow-hidden rounded-lg">
+        <div
+          className="relative mx-auto max-w-2xl overflow-hidden rounded-lg outline-none focus:ring-2 focus:ring-primary/40"
+          tabIndex={0}
+          role="region"
+          aria-roledescription="carrusel"
+          aria-label="Galería Multimedia"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") go(index - 1);
+            else if (e.key === "ArrowRight") go(index + 1);
+          }}
+        >
           <button
             type="button"
             aria-label="Tarjeta anterior"
@@ -115,6 +125,7 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
                   image={c.image}
                   objectTop={c.objectTop}
                   isVideo={c.isVideo}
+                  isPublic={c.isPublic}
                   onOpen={() => openCard(c)}
                 />
               </div>

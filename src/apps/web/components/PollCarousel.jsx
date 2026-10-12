@@ -27,7 +27,17 @@ export default function PollCarousel({ polls = [], votes = {}, userId, onVote, o
   const go = (i) => setIndex(((i % total) + total) % total);
 
   return (
-    <div>
+    <div
+      tabIndex={0}
+      role="region"
+      aria-roledescription="carrusel"
+      aria-label="Encuestas"
+      className="outline-none focus:ring-2 focus:ring-primary/40"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") go(current - 1);
+        else if (e.key === "ArrowRight") go(current + 1);
+      }}
+    >
       <div className="relative">
         <button
           type="button"
