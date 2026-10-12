@@ -245,10 +245,15 @@ app.post("/upload-event", requireAuth, rateLimit({ max: 20 }), upload.single("fi
     }
 
     const { url } = await storeImage(req.file, `eventos/${eventId}`);
-    await sb("event_images", {
+    const ins = await sb("event_images", {
       method: "POST",
       body: JSON.stringify({ event_id: Number(eventId), image: url, user_id: req.userId }),
     });
+    if (!ins.ok) {
+      console.error(`upload-event: no se pudo registrar la fila (${ins.status})`, await ins.text());
+      return res.status(500).json({ error: "La imagen se guardó pero no se pudo registrar." });
+    }
+    console.log(`upload-event: evento ${eventId} imagen ${url}`);
     return res.json({ url });
   } catch (err) {
     console.error("upload-event error:", err);
