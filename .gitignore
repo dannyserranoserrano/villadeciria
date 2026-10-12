@@ -19,6 +19,8 @@ dist-ssr
 
 # Estado del resumen diario de lotería (media-service)
 media-service/.lottery-digest
+# Estado del saludo diario con la previsión (media-service)
+media-service/.daily-weather
 
 # Tests
 /playwright-report
