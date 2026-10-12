@@ -109,6 +109,11 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 - ✅ `newsletter_subscriptions` y `content_reports` **no** legibles por anon.
 - ✅ **Media-service** exige JWT y rol admin (`/upload`, `/notify`, `/list`);
   `/upload-event` exige sesión. Sin token → 401.
+- ✅ **WhatsApp (OpenWA)**: gateway en **`127.0.0.1:2785`** (no expuesto a
+  Internet), protegido con **API key**; los endpoints `wa-*` exigen admin (JWT) y
+  el **webhook** entrante se verifica con **HMAC-SHA256** (`X-OpenWA-Signature`,
+  `timingSafeEqual`). Los mensajes se guardan en `whatsapp_messages` (RLS: solo
+  admin lee).
 - ✅ **Sin secretos versionados** (`.env` en `.gitignore`; solo `.env.example`).
 - ✅ **Cabeceras**: HSTS (preload), CSP, X-Frame-Options, X-Content-Type-Options,
   Referrer-Policy, Permissions-Policy.

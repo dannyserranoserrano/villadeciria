@@ -32,6 +32,9 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - `deleteEventImageObject(url)` / `deleteR2Object(url)` → borran el objeto de R2.
 - `sendNotice(subject, message)` → `POST /api/media/notify` (admin).
 - `deleteAccount()` → `POST /api/media/delete-account`.
+- **WhatsApp**: `getWhatsappStatus()`, `getWhatsappGroups()`,
+  `getWhatsappMessages(limit)`, `sendWhatsappMessage(text)`,
+  `setupWhatsappWebhook()` → endpoints `/api/media/wa-*` (admin).
 
 ## Endpoints de los servicios (vía Apache)
 
@@ -48,6 +51,12 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | GET | `/api/media/list` | admin (JWT) | Lista objetos de R2 |
 | DELETE | `/api/media/object` | admin (JWT) | Borra objeto de R2 |
 | GET | `/api/media/health` | público | Estado del servicio |
+| GET | `/api/media/wa-status` | admin (JWT) | Estado de la sesión de WhatsApp (OpenWA) |
+| GET | `/api/media/wa-groups` | admin (JWT) | Grupos de la cuenta de WhatsApp |
+| GET | `/api/media/wa-messages` | admin (JWT) | Últimos mensajes del grupo guardados |
+| POST | `/api/media/wa-send` | admin (JWT) | Envía un texto al grupo configurado |
+| POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |
+| POST | `/api/media/wa-webhook` | firma HMAC | Recepción de mensajes del grupo (OpenWA) |
 | POST | `/api/chat` | público | Asistente IA (Python, respaldo/principal) |
 | POST | `/api/chat-n8n` | público | Asistente IA (n8n) |
 

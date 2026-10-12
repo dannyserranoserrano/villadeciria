@@ -21,7 +21,8 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
 - **Panel de control (admin)**: actividades, usuarios, galería, avisos,
   comunidad, reportes, métodos de pago y **encuestas**.
 - **Avisos automáticos** por email y **notificaciones push (PWA)**, con
-  **preferencias por usuario**.
+  **preferencias por usuario**, y publicación opcional en el **grupo de
+  WhatsApp** del pueblo (gateway autoalojado **OpenWA**).
 - **Comunidad**: grupos de WhatsApp, **chat interno** en tiempo real (Realtime),
   **encuestas** y **"Vecinos por el mundo"**.
 - **Lotería** (ofertas y apuntes), **métodos de pago** y **roles**
@@ -39,6 +40,7 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
 | Imágenes | Cloudflare R2 (S3) + `sharp` (WebP) |
 | Correo | nodemailer (Gmail) |
 | Push | web-push (VAPID) + service worker |
+| WhatsApp | OpenWA (gateway autoalojado, Docker) + webhook HMAC |
 | IA | Ollama (`nomic-embed-text`) + Qdrant + n8n/LLM |
 | Servidor | Apache (HTTPS) + systemd |
 
@@ -53,7 +55,7 @@ src/
 │   └── kedamos/    app de eventos (Events, EventDetail, Perfil, Admin…)
 ├── styles/villa.css
 └── App.jsx         rutas
-media-service/      servicio Node (R2 + WebP + correo + avisos + push)
+media-service/      servicio Node (R2 + WebP + correo + avisos + push + WhatsApp/OpenWA)
 supabase/           migraciones SQL (migrations/) + histórico (archive/)
 scripts/            smoke y runner de migraciones (migrate.mjs)
 e2e/ · src/**/*.test   tests (Playwright + Vitest)

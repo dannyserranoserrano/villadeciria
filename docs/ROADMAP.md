@@ -36,6 +36,8 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
       "foto de la semana".
 - [x] **Notificaciones push** (PWA): service worker + VAPID + `push_subscriptions`.
 - [x] **Chat interno** de la comunidad (Supabase Realtime, `/chat`).
+- [x] **Grupo de WhatsApp**: avisos automáticos y recepción de mensajes con el
+  gateway autoalojado **OpenWA** (`deploy/openwa/`, panel `/admin/whatsapp`).
 
 ## Pendiente
 

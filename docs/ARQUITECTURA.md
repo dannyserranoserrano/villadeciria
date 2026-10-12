@@ -15,13 +15,20 @@
                                  ▲                          ▲
                                  │                          │
                         (cliente supabase-js)      media-service (sharp → WebP)
+                                 ▲
+                                 │  HTTP (127.0.0.1:2785)
+                        OpenWA (Docker) ──▶ WhatsApp (grupo del pueblo)
 ```
+
+- **WhatsApp**: gateway **OpenWA** autoalojado (Docker, `127.0.0.1:2785`,
+  `deploy/openwa/`). El `media-service` le envía los avisos al grupo y recibe
+  sus mensajes por **webhook** (firmado con HMAC) → tabla `whatsapp_messages`.
 
 - **SPA** estática servida por Apache. Habla **directamente con Supabase**
   (Auth + datos con RLS) y con R2 (imágenes públicas).
 - **media-service** (Node/Express, localhost:8100) hace lo que requiere secreto
   de servidor: subir a **R2** (con conversión **WebP**), **enviar correo**
-  (nodemailer/Gmail) y los **avisos**.
+  (nodemailer/Gmail), los **avisos** y la integración de **WhatsApp** (OpenWA).
 - **Asistente IA**: RAG con **Ollama** (embeddings `nomic-embed-text`) +
   **Qdrant** (colección `villadeciria`) + LLM. Dos caminos: **Python**
   (`/api/chat`, principal) y **n8n** (`/api/chat-n8n`, respaldo).
@@ -43,9 +50,14 @@
   - `POST /upload-event` (sesión): imágenes de eventos → R2 (`eventos/<id>/`).
   - `POST /notify` (admin): correo a suscriptores (nodemailer/Gmail).
   - `GET /list`, `DELETE /object` (admin).
+  - **WhatsApp** (admin): `GET /wa-status`, `GET /wa-groups`, `GET /wa-messages`,
+    `POST /wa-send`, `POST /wa-setup`, y `POST /wa-webhook` (recepción con firma
+    HMAC `X-OpenWA-Signature`).
   - Auth por **JWT de Supabase** (JWKS) + comprobación de rol.
 - `notify-events.mjs`: avisos automáticos (eventos, actividades, galerías,
-  recordatorios) según preferencias. Lo ejecuta un **systemd timer** cada 2 min.
+  recordatorios) según preferencias, y publicación en el **grupo de WhatsApp**
+  si `WHATSAPP_NOTIFY_GROUP=true`. Lo ejecuta un **systemd timer** cada 2 min.
+- `whatsapp.js`: cliente del gateway **OpenWA** (envío al grupo).
 - `import-old-photos.mjs`: importación masiva (fotos antiguas) a R2 + galería.
 
 ### Asistente IA
@@ -61,7 +73,8 @@
 
 - **Supabase** (PostgreSQL): contenido del sitio (`site_*`), app
   (`profiles/activities/events/reserves/event_images`), comunidad, avisos,
-  reportes. **RLS en todas las tablas**.
+  reportes y **mensajes del grupo de WhatsApp** (`whatsapp_messages`). **RLS en
+  todas las tablas**.
 - **Cloudflare R2**: bucket `villadeciria-web` (almacenamiento). Las imágenes se
   sirven **desde el propio dominio** (`https://villadeciria.com/media-img/…`),
   con Apache proxy al `media-service` (`/image`) que lee de R2 por su API S3;
@@ -76,4 +89,5 @@
 - Apache sirve la SPA y hace de proxy a los servicios locales.
 - `systemd`: `villadeciria-media` (media-service), `villadeciria-notify.timer`
   (avisos), `chat-api` (Python).
+- **Docker**: contenedor `openwa` (gateway de WhatsApp, `deploy/openwa/`).
 - Scripts en `deploy/` (ver [DESPLIEGUE.md](DESPLIEGUE.md)).
