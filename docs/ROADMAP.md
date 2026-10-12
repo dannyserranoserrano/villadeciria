@@ -87,7 +87,7 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 
 Plan detallado en [`REDES_SOCIALES.md`](REDES_SOCIALES.md).
 
-- [ ] **Fase 1**: capturar fotos/vídeos del grupo de WhatsApp (OpenWA) a R2 +
+- [x] **Fase 1**: capturar fotos/vídeos del grupo de WhatsApp (OpenWA) a R2 +
       **bandeja de aprobación** en el panel y publicación en la galería.
 - [ ] **Fase 2**: botones **«Compartir»** en redes (Facebook/X/WhatsApp, sin
       APIs) y n8n redactando el texto con el LLM.

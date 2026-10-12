@@ -1,0 +1,198 @@
+import { useEffect, useState } from "react";
+import {
+  getWhatsappMedia,
+  approveWhatsappMedia,
+  rejectWhatsappMedia,
+} from "@/lib/media";
+import { getGalleryCategories, getSubcategories } from "@/lib/siteApi";
+
+const TABS = [
+  { id: "pending", label: "Pendientes" },
+  { id: "approved", label: "Publicadas" },
+  { id: "rejected", label: "Rechazadas" },
+];
+
+export default function AdminWhatsappMedia() {
+  const [tab, setTab] = useState("pending");
+  const [items, setItems] = useState([]);
+  const [cats, setCats] = useState([]);
+  const [subs, setSubs] = useState({}); // { [categoryKey]: [{id,title}] }
+  const [sel, setSel] = useState({}); // { [mediaId]: { category, group_title } }
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+
+  const load = () => getWhatsappMedia(tab).then(setItems).catch((e) => setError(e.message));
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const cs = await getGalleryCategories();
+        setCats(cs);
+        const entries = await Promise.all(
+          cs.map((c) => getSubcategories(c.key).then((s) => [c.key, s || []])),
+        );
+        setSubs(Object.fromEntries(entries));
+      } catch (e) {
+        setError(e.message);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  const setItemSel = (id, patch) =>
+    setSel((s) => ({ ...s, [id]: { ...s[id], ...patch } }));
+
+  const onApprove = async (m) => {
+    const s = sel[m.id] || {};
+    if (!s.category) return setError("Elige una categoría antes de publicar.");
+    setError("");
+    setMsg("");
+    setBusy(true);
+    try {
+      await approveWhatsappMedia(m.id, s.category, s.group_title || "");
+      setMsg("Publicada en la galería.");
+      load();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onReject = async (m) => {
+    if (!window.confirm("¿Rechazar esta imagen? No se publicará.")) return;
+    setError("");
+    setMsg("");
+    try {
+      await rejectWhatsappMedia(m.id);
+      setMsg("Rechazada.");
+      load();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <h1 className="mb-2 text-3xl">Fotos del grupo</h1>
+      <p className="mb-6 text-gray-600 dark:text-gray-400">
+        Fotos y vídeos que la gente envía al grupo de WhatsApp. Revísalos y publícalos en la galería
+        (o recházalos).
+      </p>
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`btn ${tab === t.id ? "btn-primary" : "btn-outline"}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {msg && <p className="mb-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
+      {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+      {items.length === 0 && (
+        <p className="card p-6 text-sm text-gray-500 dark:text-gray-400">
+          No hay imágenes {tab === "pending" ? "pendientes" : tab === "approved" ? "publicadas" : "rechazadas"}.
+        </p>
+      )}
+
+      <div className="space-y-4">
+        {items.map((m) => {
+          const isImage = m.media_type === "image";
+          const s = sel[m.id] || {};
+          const catSubs = s.category ? subs[s.category] || [] : [];
+          return (
+            <div key={m.id} className="card flex flex-col gap-4 p-4 sm:flex-row">
+              <div className="sm:w-48 sm:shrink-0">
+                {isImage ? (
+                  <img
+                    src={m.media_url}
+                    alt=""
+                    loading="lazy"
+                    className="h-40 w-full rounded-lg object-cover"
+                  />
+                ) : (
+                  <div className="flex h-40 w-full items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
+                    <i className={`${m.media_type === "video" ? "ri-video-line" : "ri-file-line"} text-4xl`} />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                  <i className="ri-user-line" />
+                  <span className="truncate">{m.author_name || m.author || "Desconocido"}</span>
+                  <span>·</span>
+                  <span>
+                    {new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                  </span>
+                  {!isImage && <span className="rounded bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800">{m.media_type}</span>}
+                </div>
+                {m.caption && (
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">
+                    {m.caption}
+                  </p>
+                )}
+
+                {tab === "pending" && isImage && (
+                  <div className="mt-3 flex flex-wrap items-end gap-2">
+                    <div>
+                      <label className="label" htmlFor={`cat-${m.id}`}>Categoría</label>
+                      <select
+                        id={`cat-${m.id}`}
+                        className="input"
+                        value={s.category || ""}
+                        onChange={(e) => setItemSel(m.id, { category: e.target.value, group_title: "" })}
+                      >
+                        <option value="">— Elegir —</option>
+                        {cats.map((c) => (
+                          <option key={c.key} value={c.key}>{c.title}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="label" htmlFor={`sub-${m.id}`}>Subcategoría</label>
+                      <select
+                        id={`sub-${m.id}`}
+                        className="input"
+                        value={s.group_title || ""}
+                        onChange={(e) => setItemSel(m.id, { group_title: e.target.value })}
+                        disabled={!s.category}
+                      >
+                        <option value="">— Ninguna —</option>
+                        {catSubs.map((sc) => (
+                          <option key={sc.id} value={sc.title}>{sc.title}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onApprove(m)}>
+                      <i className="ri-check-line" /> Publicar
+                    </button>
+                    <button type="button" className="btn btn-outline" onClick={() => onReject(m)}>
+                      <i className="ri-close-line" /> Rechazar
+                    </button>
+                  </div>
+                )}
+                {tab === "pending" && !isImage && (
+                  <p className="mt-3 text-sm text-amber-600 dark:text-amber-400">
+                    De momento solo se publican imágenes en la galería. Puedes rechazarlo o publicarlo a mano.
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

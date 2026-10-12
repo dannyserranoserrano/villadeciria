@@ -35,6 +35,7 @@ const AdminReports = lazy(() => import("@/apps/kedamos/pages/AdminReports"));
 const AdminPayments = lazy(() => import("@/apps/kedamos/pages/AdminPayments"));
 const AdminChatLogs = lazy(() => import("@/apps/kedamos/pages/AdminChatLogs"));
 const AdminWhatsapp = lazy(() => import("@/apps/kedamos/pages/AdminWhatsapp"));
+const AdminWhatsappMedia = lazy(() => import("@/apps/kedamos/pages/AdminWhatsappMedia"));
 
 function NotFound() {
   return (
@@ -115,6 +116,7 @@ export default function App() {
               <Route path="admin/galeria" element={<AdminGallery />} />
               <Route path="admin/avisos" element={<AdminNotices />} />
               <Route path="admin/whatsapp" element={<AdminWhatsapp />} />
+              <Route path="admin/fotos-grupo" element={<AdminWhatsappMedia />} />
               <Route path="admin/comunidad" element={<AdminCommunity />} />
               <Route path="admin/reportes" element={<AdminReports />} />
               <Route path="admin/pagos" element={<AdminPayments />} />

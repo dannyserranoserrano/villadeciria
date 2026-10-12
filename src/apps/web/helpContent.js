@@ -121,6 +121,7 @@ export const CHANGELOG = [
       "Nuevo buzón de sugerencias: cuéntanos desde la web qué mejorarías, qué falla o qué se te ocurre (nos llega por correo).",
       "Verificación de seguridad (captcha) en el acceso, el buzón y el chat, para evitar el spam.",
       "Cada mañana se publica en el grupo de WhatsApp un saludo con la previsión del tiempo en Ciria.",
+      "Las fotos y vídeos que se envían al grupo de WhatsApp del pueblo se pueden publicar en la galería tras revisarlas (Panel → Fotos del grupo).",
     ],
   },
   {

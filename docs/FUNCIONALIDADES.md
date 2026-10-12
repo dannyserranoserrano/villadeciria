@@ -137,6 +137,11 @@ Todas las características de la web y de AppKedamos, por módulo.
   de `DAILY_WEATHER_HOUR`, por defecto 8:00) se publica en el grupo un saludo
   con la **previsión de Ciria** (estado del cielo, temperaturas mín./máx.,
   probabilidad de lluvia y viento fuerte si procede), usando **Open-Meteo**.
+- **Fotos del grupo** (bandeja): las **fotos/vídeos** que los vecinos envían a
+  los grupos indicados (`WHATSAPP_MEDIA_CHAT_IDS`, p. ej. «Fotos y Vídeos de
+  Ciria») se descargan a **R2** y quedan en **Panel → Fotos del grupo** como
+  *pendientes*. El admin las **publica en la galería** (eligiendo categoría y
+  subcategoría) o las **rechaza**. Las imágenes se convierten a WebP.
 
 ## 7. Moderación
 

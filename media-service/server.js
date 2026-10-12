@@ -48,6 +48,7 @@ const {
   TURNSTILE_SECRET_KEY,
   N8N_CHAT_URL = "http://127.0.0.1:5678/webhook/villa-chat",
   N8N_CHAT_KEY,
+  WHATSAPP_MEDIA_CHAT_IDS = "",
 } = process.env;
 
 if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_PUBLIC_URL) {
@@ -710,6 +711,97 @@ function verifyWaSignature(req) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// Chats (grupos) de los que se capturan fotos/vídeos para la bandeja.
+const WA_MEDIA_CHAT_IDS = String(WHATSAPP_MEDIA_CHAT_IDS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const WA_MEDIA_MAX_BYTES = 30 * 1024 * 1024;
+
+// Descarga el medio de un mensaje desde OpenWA (base64 inline o por el endpoint).
+async function downloadWaMedia(chatId, messageId, inline) {
+  if (inline) return Buffer.from(inline, "base64");
+  const r = await fetch(
+    `${process.env.OPENWA_URL}/api/sessions/${process.env.OPENWA_SESSION_ID}/messages/` +
+      `${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}/media`,
+    { headers: { "X-API-Key": process.env.OPENWA_API_KEY } },
+  );
+  if (!r.ok) throw new Error(`descarga ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
+// Guarda un medio en R2 (imágenes → WebP; el resto tal cual) → { url, key }.
+async function storeWaMedia(buffer, mimetype, kind) {
+  let out = buffer;
+  let contentType = mimetype || "application/octet-stream";
+  let ext = EXT_BY_TYPE[mimetype] || ".bin";
+  if (kind === "image" || /^image\//.test(mimetype || "")) {
+    try {
+      out = await sharp(buffer)
+        .rotate()
+        .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toBuffer();
+      contentType = "image/webp";
+      ext = ".webp";
+    } catch (e) {
+      console.error("wa-media webp:", e.message);
+    }
+  }
+  const key = `whatsapp/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: R2_BUCKET,
+      Key: key,
+      Body: out,
+      ContentType: contentType,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+  return { url: `${R2_PUBLIC_URL}/${key}`, key };
+}
+
+// Captura una foto/vídeo entrante del grupo y lo deja en la bandeja (pendiente).
+async function captureWaMedia(data) {
+  const kind = data.type;
+  if (data.fromMe || !data.isGroup) return;
+  if (!["image", "video", "sticker"].includes(kind)) return;
+  const chatId = data.chatId || data.from;
+  if (WA_MEDIA_CHAT_IDS.length && !WA_MEDIA_CHAT_IDS.includes(chatId)) return;
+  const media = data.media || {};
+  if (media.omitted && (media.sizeBytes || 0) > WA_MEDIA_MAX_BYTES) {
+    console.log(`wa-media: omitido por tamaño (${media.sizeBytes} bytes) ${data.id}`);
+    return;
+  }
+  try {
+    const buffer = await downloadWaMedia(chatId, data.id, media.data);
+    if (buffer.length > WA_MEDIA_MAX_BYTES) {
+      console.log("wa-media: demasiado grande, se ignora");
+      return;
+    }
+    const { url, key } = await storeWaMedia(buffer, media.mimetype, kind);
+    await sb("whatsapp_media", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({
+        wa_message_id: data.id || null,
+        chat_id: chatId,
+        author: data.author || data.from || null,
+        author_name: data.contact?.name || null,
+        media_type: kind,
+        mimetype: media.mimetype || null,
+        r2_key: key,
+        media_url: url,
+        caption: typeof data.body === "string" ? data.body.slice(0, 1000) : null,
+      }),
+    });
+    console.log(`wa-media: guardado ${data.id} (${kind}) -> ${url}`);
+  } catch (e) {
+    console.error("wa-media:", e.message);
+  }
+}
+
 // Recibe eventos del gateway. Responde 2xx enseguida (OpenWA reintenta si no) y
 // guarda en segundo plano los mensajes entrantes del grupo.
 app.post("/wa-webhook", async (req, res) => {
@@ -734,6 +826,7 @@ app.post("/wa-webhook", async (req, res) => {
         direction: data.fromMe ? "out" : "in",
       }),
     });
+    await captureWaMedia(data);
   } catch (e) {
     console.error("wa-webhook: no se pudo guardar el mensaje:", e.message);
   }
@@ -767,6 +860,82 @@ app.get("/wa-messages", requireAdmin, async (req, res) => {
     );
     const rows = await r.json();
     res.json(Array.isArray(rows) ? rows : []);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Bandeja de fotos/vídeos del grupo (para revisar y publicar en la galería).
+app.get("/wa-media", requireAdmin, async (req, res) => {
+  try {
+    const status = ["pending", "approved", "rejected"].includes(req.query.status)
+      ? req.query.status
+      : "pending";
+    const r = await sb(
+      `whatsapp_media?status=eq.${status}` +
+        `&select=id,author,author_name,media_type,mimetype,media_url,caption,status,created_at` +
+        `&order=created_at.desc&limit=200`,
+    );
+    const rows = await r.json();
+    res.json(Array.isArray(rows) ? rows : []);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Aprueba un medio y lo publica en la galería (categoría + subcategoría).
+app.post("/wa-media-approve", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const mid = Number(req.body?.id);
+    const cat = String(req.body?.category || "").replace(/[^a-zA-Z0-9_-]/g, "");
+    const group = req.body?.group_title ? String(req.body.group_title).slice(0, 120) : null;
+    if (!mid || !cat) return res.status(400).json({ error: "Faltan datos (id, category)" });
+    const r = await sb(`whatsapp_media?id=eq.${mid}&select=id,media_url,media_type`);
+    const [row] = await r.json();
+    if (!row) return res.status(404).json({ error: "No encontrada" });
+    if (row.media_type !== "image") {
+      return res.status(400).json({ error: "Por ahora solo se publican imágenes en la galería." });
+    }
+    const posRes = await sb(`site_gallery?select=position&order=position.desc&limit=1`);
+    const [last] = await posRes.json();
+    const position = (Number(last?.position) || 0) + 1;
+    const ins = await sb("site_gallery", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ category: cat, group_title: group, image: row.media_url, position }),
+    });
+    const [created] = await ins.json();
+    await sb(`whatsapp_media?id=eq.${mid}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: "approved",
+        approved_by: req.userId,
+        approved_at: new Date().toISOString(),
+        gallery_id: created?.id || null,
+      }),
+    });
+    console.log(`wa-media: aprobada ${mid} → galería ${created?.id}`);
+    res.json({ ok: true, gallery_id: created?.id || null });
+  } catch (err) {
+    console.error("wa-media-approve:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Rechaza un medio (no se publica).
+app.post("/wa-media-reject", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const mid = Number(req.body?.id);
+    if (!mid) return res.status(400).json({ error: "Falta id" });
+    await sb(`whatsapp_media?id=eq.${mid}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: "rejected",
+        approved_by: req.userId,
+        approved_at: new Date().toISOString(),
+      }),
+    });
+    res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

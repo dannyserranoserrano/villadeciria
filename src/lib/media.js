@@ -199,3 +199,10 @@ export const getWhatsappMessages = (limit = 50) => waFetch(`/wa-messages?limit=$
 export const setupWhatsappWebhook = () => waFetch("/wa-setup", { method: "POST" });
 export const sendWhatsappMessage = (text) =>
   waFetch("/wa-send", { method: "POST", body: JSON.stringify({ text }) });
+
+// Bandeja de fotos/vídeos enviados al grupo.
+export const getWhatsappMedia = (status = "pending") => waFetch(`/wa-media?status=${status}`);
+export const approveWhatsappMedia = (id, category, group_title) =>
+  waFetch("/wa-media-approve", { method: "POST", body: JSON.stringify({ id, category, group_title }) });
+export const rejectWhatsappMedia = (id) =>
+  waFetch("/wa-media-reject", { method: "POST", body: JSON.stringify({ id }) });

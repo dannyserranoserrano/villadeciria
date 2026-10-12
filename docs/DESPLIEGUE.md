@@ -105,7 +105,7 @@ journalctl -u villadeciria-media -n 30 --no-pager
   **moderación IA** (`VISION_API_KEY` de Google AI Studio, `VISION_MODEL`),
   **WhatsApp** (`OPENWA_URL`, `OPENWA_API_KEY`, `OPENWA_SESSION_ID`,
   `WHATSAPP_GROUP_ID`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_NOTIFY_GROUP`,
-  `WHATSAPP_DAILY_WEATHER`, `DAILY_WEATHER_HOUR`) y
+  `WHATSAPP_MEDIA_CHAT_IDS`, `WHATSAPP_DAILY_WEATHER`, `DAILY_WEATHER_HOUR`) y
   **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado).
 
 ## CAPTCHA (Cloudflare Turnstile)
