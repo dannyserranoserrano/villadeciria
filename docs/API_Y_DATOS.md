@@ -28,6 +28,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 
 ### `src/lib/media.js` — servicio de medios
 - `uploadImage(file, folder)` → `POST /api/media/upload` (admin).
+- `uploadImageDirect(file, folder)` → firma + **subida directa a R2** + registro (galería; recomendado).
 - `uploadEventImage(file, eventId)` → `POST /api/media/upload-event` (sesión).
 - `uploadEventImageDirect(file, eventId)` → firma + **subida directa a R2** + registro (recomendado).
 - `deleteEventImageObject(url)` / `deleteR2Object(url)` → borran el objeto de R2.
@@ -38,6 +39,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | POST | `/api/media/upload` | admin (JWT) | Sube imagen (→WebP→R2) |
+| POST | `/api/media/sign-upload` | admin (JWT) | URL firmada para subir imagen de **galería** directo a R2 |
+| POST | `/api/media/register-upload` | admin (JWT) | Tras la subida directa: convierte a WebP y mueve el objeto |
 | POST | `/api/media/upload-event` | sesión (JWT) | Imagen de evento (→WebP→R2) y crea la fila en `event_images` |
 | POST | `/api/media/sign-upload-event` | sesión (JWT) | URL firmada para subir **directo a R2** (sin pasar por el servidor) |
 | POST | `/api/media/register-event-image` | sesión (JWT) | Tras la subida directa: convierte a WebP, mueve el objeto y crea la fila |

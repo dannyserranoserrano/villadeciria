@@ -18,7 +18,7 @@ import {
   updateGalleryImage,
   updateSubcategory,
 } from "@/lib/siteApi";
-import { deleteEventImageObject, deleteR2Object, uploadImage } from "@/lib/media";
+import { deleteEventImageObject, deleteR2Object, uploadImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 
 function slugify(text) {
@@ -138,7 +138,7 @@ export default function AdminGallery() {
     try {
       const key = slugify(catForm.title);
       const uploads = [];
-      for (const f of catFiles) uploads.push((await uploadImage(f, "categorias")).url);
+      for (const f of catFiles) uploads.push((await uploadImageDirect(f, "categorias")).url);
       const cover = catForm.cover_image || uploads[0] || "";
       await addGalleryCategory({
         key,
@@ -214,7 +214,7 @@ export default function AdminGallery() {
   const handleUpdateSub = async () => {
     try {
       let cover = editSub.cover_image;
-      if (editSubFile) cover = (await uploadImage(editSubFile, "subcategorias")).url;
+      if (editSubFile) cover = (await uploadImageDirect(editSubFile, "subcategorias")).url;
       await updateSubcategory(editSub.id, { title: editSub.title, cover_image: cover || null });
       setEditSub(null);
       setEditSubFile(null);
@@ -232,7 +232,7 @@ export default function AdminGallery() {
     if (!imgForm.category) return setError("Selecciona una categoría.");
     setBusy(true);
     try {
-      const { url } = await uploadImage(imgFile, imgForm.category);
+      const { url } = await uploadImageDirect(imgFile, imgForm.category);
       await addGalleryImage({ category: imgForm.category, group_title: imgForm.group_title, image: url });
       setImgFile(null);
       setImgForm((f) => ({ ...f, group_title: "" }));

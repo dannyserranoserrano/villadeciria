@@ -131,6 +131,14 @@ async function uploadEventImage(jwt, eventId) {
   return { ok: reg.ok, url: reg.data?.url, key: sign.data.key };
 }
 
+async function uploadGalleryImage(jwt, folder) {
+  const sign = await media("sign-upload", { method: "POST", jwt, body: { folder, contentType: "image/png" } });
+  if (!sign.ok) return { ok: false, data: sign.data };
+  await fetch(sign.data.uploadUrl, { method: "PUT", headers: { "Content-Type": "image/png" }, body: PNG });
+  const reg = await media("register-upload", { method: "POST", jwt, body: { key: sign.data.key } });
+  return { ok: reg.ok, url: reg.data?.url, key: sign.data.key };
+}
+
 async function main() {
   await createUser("usuario", 0);
   await createUser("usuario2", 0);
@@ -215,6 +223,18 @@ async function main() {
   const logs = await rest(`chat_logs?question=eq.${encodeURIComponent("QA pregunta " + ts)}&select=id`, { jwt: A.jwt });
   rec("Registro de preguntas del asistente", logs.data?.length === 1);
   for (const l of logs.data || []) created.chatLogs.push(l.id);
+
+  // Galería: subida directa a R2 (admin) + fila
+  const gup = await uploadGalleryImage(A.jwt, "qa-categoria");
+  if (gup.ok) {
+    const row = await rest("site_gallery", { method: "POST", jwt: A.jwt, body: { category: "qa-categoria", image: gup.url }, prefer: "return=representation" });
+    const gid = row.data?.[0]?.id;
+    created.gallery.push(gid);
+    created.r2.push(gup.url.split("/media-img/")[1]);
+    rec("Galería: subida directa a R2 + fila", row.ok && Boolean(gid), `url=${gup.url}`);
+  } else {
+    rec("Galería: subida directa a R2", false, JSON.stringify(gup.data));
+  }
 
   const ev2 = await rest("events", { method: "POST", jwt: U2.jwt, body: { name: `QA Evento2 ${ts}`, description: "x", price: 0, date_activity: new Date().toISOString(), user_create_id: U2.uid }, prefer: "return=representation" });
   const event2Id = ev2.data?.[0]?.id;

@@ -437,6 +437,61 @@ app.post("/register-event-image", requireAuth, rateLimit({ max: 60 }), async (re
   }
 });
 
+// Subida directa a R2 de imágenes de galería (admin): URL firmada + registro.
+app.post("/sign-upload", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const { folder, contentType } = req.body || {};
+    const f = String(folder || "general").replace(/[^a-zA-Z0-9/_-]/g, "");
+    const ext = EXT_BY_TYPE[contentType] || ".jpg";
+    const key = `uploads/${f}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+    const uploadUrl = await getSignedUrl(
+      s3,
+      new PutObjectCommand({ Bucket: R2_BUCKET, Key: key, ContentType: contentType || "application/octet-stream" }),
+      { expiresIn: 300 },
+    );
+    return res.json({ uploadUrl, key });
+  } catch (err) {
+    console.error("sign-upload error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/register-upload", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  const { key } = req.body || {};
+  try {
+    if (!key || !String(key).startsWith("uploads/")) return res.status(400).json({ error: "Datos no válidos" });
+    const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    const buf = Buffer.from(await out.Body.transformToByteArray());
+    const webp = await sharp(buf)
+      .rotate()
+      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+    const newKey = `${key.replace(/\.[a-z0-9]+$/i, "")}.webp`;
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: R2_BUCKET,
+        Key: newKey,
+        Body: webp,
+        ContentType: "image/webp",
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    );
+    await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    return res.json({ url: `${R2_PUBLIC_URL}/${newKey}` });
+  } catch (err) {
+    console.error("register-upload error:", err);
+    if (key && String(key).startsWith("uploads/")) {
+      try {
+        await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+      } catch {
+        /* ignore */
+      }
+    }
+    return res.status(500).json({ error: "No se pudo procesar la imagen." });
+  }
+});
+
 // Borra una imagen de evento de R2 (creador del evento o admin). El frontend// la llama al quitar una imagen para no dejar huérfanos en el bucket.
 app.post("/delete-event-image", requireAuth, rateLimit({ max: 60 }), async (req, res) => {
   try {
