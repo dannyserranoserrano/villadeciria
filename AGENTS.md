@@ -31,7 +31,9 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   eventos/loterías ya pasados avisando al organizador.
 - **IA**: Ollama (`nomic-embed-text`) + Qdrant (`villadeciria`) + n8n
   (webhook `/api/chat-n8n`) con respaldo Python (`/api/chat`, `chat_api.py`).
-  El widget usa **Python primero**, n8n como respaldo.
+  El widget usa **Python primero**, n8n como respaldo. El LLM se configura con
+  `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL` (por defecto **Google AI Studio**,
+  `gemini-flash-lite-latest`).
 - **Servidor**: Apache (HTTPS, CSP), certbot.
 
 ## 3. Comandos

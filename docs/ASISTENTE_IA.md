@@ -11,7 +11,7 @@ Usuario → widget (/api/chat  ó  /api/chat-n8n)
    ├─ /api/chat  (chat_api.py, :8099)   ← PRINCIPAL
    │     1) embedding (Ollama nomic-embed-text)
    │     2) búsqueda en Qdrant (colección "villadeciria", umbral 0.35, top 6)
-   │     3) prompt + LLM (OpenCode Zen, space-bunny-free) con reintento
+   │     3) prompt + LLM (Google AI Studio, gemini-flash-lite-latest) con reintento
    │     4) respuesta en texto plano (sin markdown)
    │
    └─ /api/chat-n8n (n8n webhook :5678) ← RESPALDO
@@ -48,12 +48,20 @@ PROJECT_DIR=/ruta/al/proyecto python3 api/ingest_knowledge.py --recreate --no-so
 
 ## Modelo
 
-- OpenCode Zen (`https://opencode.ai/zen/v1/chat/completions`), modelo
-  **`space-bunny-free`** (único gratuito disponible; los de pago sin fondos).
-- Clave en variable de entorno `ZEN_API_KEY` (servicio `chat-api`).
+- **Google AI Studio (Gemini)** vía su endpoint **OpenAI-compatible**:
+  `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`,
+  modelo **`gemini-flash-lite-latest`** (capa gratuita, buena calidad en español).
+- Clave en variable de entorno **`LLM_API_KEY`** (servicio `chat-api`); el
+  proveedor es configurable con **`LLM_API_URL`** y **`LLM_MODEL`** (con respaldo
+  a `ZEN_*`).
 - Ajustes: `temperature 0.2`, `max_tokens 350`, reintento + mensaje de respaldo.
 - Alternativa local: `qwen2.5:14b` (mejor calidad) pero **~200 s sin GPU** →
   descartado para producción.
+
+> Histórico: se usó **OpenCode Zen** (`space-bunny-free`). Sus modelos gratuitos
+> **solo funcionan dentro del cliente OpenCode** (`FreeTierError` al llamarlos
+> desde una integración), por eso se cambió a Google AI Studio. Para volver a
+> Zen: `LLM_API_URL=https://opencode.ai/zen/v1/chat/completions`.
 
 ## n8n (respaldo)
 

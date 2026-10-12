@@ -58,9 +58,10 @@ El smoke y un test E2E comprueban el asistente contra:
 Si el modelo o los servicios están caídos, el test **falla indicando el
 detalle** (p. ej. `{"error":"'choices'"}` = modelo no disponible).
 
-> Nota: el modelo `deepseek-v4-flash-free` dejó de estar disponible; se ha
-> cambiado a `space-bunny-free` en `api/chat_api.py`. El workflow de n8n debe
-> actualizarse al mismo modelo desde su editor.
+> Nota: el asistente usa **Google AI Studio** (`gemini-flash-lite-latest`) vía
+> `LLM_API_KEY` en `api/chat_api.py` (antes OpenCode Zen, cuyos modelos gratuitos
+> solo funcionan dentro del cliente OpenCode). El workflow de n8n debe apuntar
+> al mismo proveedor desde su editor.
 
 ## CI (GitHub Actions)
 
