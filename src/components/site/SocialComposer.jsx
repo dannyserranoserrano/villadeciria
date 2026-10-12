@@ -77,7 +77,7 @@ export default function SocialComposer({ title = "", description = "", url, imag
             <button type="button" className="btn btn-outline" onClick={copy}>
               <i className="ri-file-copy-line" /> {copied ? "¡Copiado!" : "Copiar texto"}
             </button>
-            <ShareButtons url={url} text={caption} />
+            <ShareButtons url={imageUrl || url} text={caption} />
           </div>
         </>
       )}
