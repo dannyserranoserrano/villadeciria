@@ -88,3 +88,28 @@ export async function deleteEventImageObject(url) {
   }
   return res.json();
 }
+
+function keyFromUrl(url) {
+  const m = String(url || "").match(/\/media-img\/(.+)$/) || String(url || "").match(/r2\.dev\/(.+)$/);
+  return m ? m[1] : null;
+}
+
+// Borra un objeto de R2 a partir de su URL (solo admin).
+export async function deleteR2Object(url) {
+  const key = keyFromUrl(url);
+  if (!key) return { ok: true, skipped: true };
+  const t = await token();
+  const res = await fetch(`${BASE}/object`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      ...(t ? { Authorization: `Bearer ${t}` } : {}),
+    },
+    body: JSON.stringify({ key }),
+  });
+  if (!res.ok) {
+    const msg = await res.json().catch(() => ({}));
+    throw new Error(msg.error || "Error al borrar el objeto de R2");
+  }
+  return res.json();
+}

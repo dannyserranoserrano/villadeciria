@@ -175,8 +175,9 @@ export async function getEventsWithImages() {
   for (const r of data ?? []) {
     const ev = r.events;
     if (!ev) continue;
-    map[ev.id] = map[ev.id] || { id: ev.id, name: ev.name, images: [] };
+    map[ev.id] = map[ev.id] || { id: ev.id, name: ev.name, images: [], items: [] };
     map[ev.id].images.push(r.image);
+    map[ev.id].items.push({ id: r.id, image: r.image });
   }
   return Object.values(map);
 }

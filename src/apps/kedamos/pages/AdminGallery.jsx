@@ -6,8 +6,10 @@ import {
   addVideo,
   deleteGalleryCategory,
   deleteGalleryImage,
+  deleteEventImage,
   deleteSubcategory,
   deleteVideo,
+  getEventsWithImages,
   getGallery,
   getGalleryCategories,
   getSubcategories,
@@ -16,7 +18,7 @@ import {
   updateGalleryImage,
   updateSubcategory,
 } from "@/lib/siteApi";
-import { uploadImage } from "@/lib/media";
+import { deleteEventImageObject, deleteR2Object, uploadImage } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 
 function slugify(text) {
@@ -62,6 +64,7 @@ export default function AdminGallery() {
   const [subcategories, setSubcategories] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [videos, setVideos] = useState([]);
+  const [eventsWithImages, setEventsWithImages] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -83,16 +86,18 @@ export default function AdminGallery() {
 
   const load = async () => {
     try {
-      const [c, s, g, v] = await Promise.all([
+      const [c, s, g, v, evs] = await Promise.all([
         getGalleryCategories(),
         getSubcategories(),
         getGallery(),
         getVideos(),
+        getEventsWithImages().catch(() => []),
       ]);
       setCategories(c);
       setSubcategories(s);
       setGallery(g);
       setVideos(v);
+      setEventsWithImages(evs);
       setImgForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
       setSubForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
       setSubCat((v) => v || c[0]?.key || "");
@@ -251,10 +256,24 @@ export default function AdminGallery() {
     }
   };
 
-  const handleDeleteImage = async (id) => {
+  const handleDeleteImage = async (im) => {
     if (!window.confirm("¿Quitar esta imagen de la galería?")) return;
     try {
-      await deleteGalleryImage(id);
+      // Borra también el objeto de R2 (sin bloquear si falla).
+      await deleteR2Object(im.image).catch(() => {});
+      await deleteGalleryImage(im.id);
+      await load();
+    } catch (err) {
+      fail(err);
+    }
+  };
+
+  // Imágenes de "Eventos realizados" (se crean al subir fotos en un evento).
+  const handleDeleteEventImage = async (im) => {
+    if (!window.confirm("¿Quitar esta imagen del evento? Se borra también de Cloudflare.")) return;
+    try {
+      await deleteEventImageObject(im.image).catch(() => {});
+      await deleteEventImage(im.id);
       await load();
     } catch (err) {
       fail(err);
@@ -492,7 +511,7 @@ export default function AdminGallery() {
                           ) : (
                             <div className="mt-1 flex gap-1">
                               <button onClick={() => setEditImg({ id: it.id, category: it.category, group_title: it.group_title || "" })} className="btn btn-outline text-xs">Editar</button>
-                              <button onClick={() => handleDeleteImage(it.id)} className="btn btn-danger text-xs">Quitar</button>
+                              <button onClick={() => handleDeleteImage(it)} className="btn btn-danger text-xs">Quitar</button>
                             </div>
                           )}
                         </div>
@@ -505,6 +524,33 @@ export default function AdminGallery() {
           ))}
           {gallery.length === 0 && <p className="text-sm text-gray-400">No hay imágenes.</p>}
         </div>
+      </Section>
+
+      {/* EVENTOS REALIZADOS */}
+      <Section title="Eventos realizados" count={eventsWithImages.length}>
+        {eventsWithImages.length === 0 ? (
+          <p className="text-sm text-gray-400">
+            No hay imágenes de eventos. Se crean al subir fotos desde la ficha de un evento (aparecen en la portada, en «Eventos realizados»).
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {eventsWithImages.map((ev) => (
+              <div key={ev.id} className="rounded border border-gray-100 p-3 dark:border-gray-700">
+                <p className="font-medium capitalize">
+                  {ev.name} <span className="text-sm font-normal text-gray-400">({ev.items.length})</span>
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {ev.items.map((im) => (
+                    <div key={im.id} className="rounded-lg border border-gray-100 p-1 dark:border-gray-700">
+                      <img src={im.image} alt="" className="h-28 w-full rounded object-cover" />
+                      <button onClick={() => handleDeleteEventImage(im)} className="btn btn-danger mt-1 w-full text-xs">Quitar</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </Section>
     </div>
   );

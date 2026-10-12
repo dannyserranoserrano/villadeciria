@@ -20,6 +20,7 @@ export default function EventDetail() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(null);
   const [lightbox, setLightbox] = useState(null);
   const [consent, setConsent] = useState(false);
 
@@ -88,20 +89,32 @@ export default function EventDetail() {
     if (!files.length) return;
     setUploading(true);
     setError("");
-    try {
-      for (const file of files) {
-        // El servidor guarda la imagen y la fila en la BD (atómico).
+    setMessage("");
+    setProgress({ done: 0, total: files.length, errors: 0 });
+    let done = 0;
+    let errors = 0;
+    for (const file of files) {
+      try {
+        // El servidor guarda la imagen (→WebP) y la fila en la BD (atómico).
         await uploadEventImage(file, eventId);
+        done++;
+      } catch {
+        errors++;
       }
-      setMessage("Imágenes añadidas.");
-    } catch {
-      // La respuesta puede perderse por una red inestable, pero el servidor ya
-      // ha guardado la imagen y su fila. Recargamos y avisamos sin alarmar.
-      setMessage("Imágenes enviadas. Si no aparecen, recarga la página.");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
-      await load();
+      setProgress({ done, total: files.length, errors });
+    }
+    setUploading(false);
+    setProgress(null);
+    e.target.value = "";
+    // Refrescamos: las imágenes guardadas en el servidor aparecen aunque se
+    // haya perdido alguna respuesta por red.
+    await load();
+    if (errors === 0) {
+      setMessage(`${done} imagen${done !== 1 ? "es" : ""} subida${done !== 1 ? "s" : ""} y convertida${done !== 1 ? "s" : ""} a WebP.`);
+    } else if (done === 0) {
+      setError(`No se pudo subir ninguna imagen (${errors} con error). Revisa tu conexión e inténtalo de nuevo.`);
+    } else {
+      setMessage(`${done} subida(s) correctamente, ${errors} con error.`);
     }
   };
 
@@ -271,7 +284,12 @@ export default function EventDetail() {
               onChange={handleUploadImages}
               disabled={uploading || !consent}
             />
-            {uploading && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Subiendo y convirtiendo a WebP…</p>}
+            {uploading && (
+              <p className="mt-1 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                Subiendo {progress?.done ?? 0}/{progress?.total ?? 0}… (convirtiendo a WebP)
+              </p>
+            )}
           </div>
         )}
         {images.length === 0 ? (
