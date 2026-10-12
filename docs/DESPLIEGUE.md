@@ -102,6 +102,20 @@ journalctl -u villadeciria-media -n 30 --no-pager
   (incl. `SUPABASE_SECRET_KEY`), `MAIL_USER`, `MAIL_PSSWD` (contraseña de app de
   Gmail) y **VAPID** (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
 
+## Imágenes (R2): dominio propio
+
+El bucket se sirve por defecto en `pub-….r2.dev`, que es **solo para
+desarrollo** y Cloudflare puede limitarlo o bloquearlo. Para producción se
+recomienda un **dominio personalizado** (gratis):
+
+1. En Cloudflare → R2 → tu bucket → **Settings → Custom Domains** →
+   *Connect Domain* → `cdn.villadeciria.com`.
+2. En `media-service/.env`: `R2_PUBLIC_URL=https://cdn.villadeciria.com` y
+   `sudo systemctl restart villadeciria-media`.
+3. Migrar las URLs antiguas de la base de datos:
+   `psql "$DATABASE_URL" -f scripts/r2-custom-domain.sql`.
+4. La CSP del vhost ya incluye `https://cdn.villadeciria.com` en `img-src`.
+
 ## Revertir
 
 Copias de seguridad de vhosts: `/etc/apache2/sites-available/*.bak.prod`.

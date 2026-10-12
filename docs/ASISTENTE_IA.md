@@ -66,13 +66,11 @@ PROJECT_DIR=/ruta/al/proyecto python3 api/ingest_knowledge.py --recreate --no-so
 ## n8n (respaldo)
 
 - Editor: `https://n8n.villadeciria.com` (requiere login).
-- Workflow: **Chat Villa de Ciria - DeepSeek** (`CYh7U8T7M6MTrUO6`), nodo Code
-  con el prompt y la llamada al LLM.
-- **Reparación aplicada**: el contenedor fallaba por permisos del volumen
-  (`/home/chronosdrift01/n8n/data` de `usbmux:lxd`, contenedor como `node`). Se
-  recreó con `--group-add 101` (lxd) y `N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=false`.
-  Además se cambió el modelo `deepseek-v4-flash-free` (inexistente) por
-  `space-bunny-free` y se añadió la regla de texto plano.
+- Workflow: **Chat Villa de Ciria** (`CYh7U8T7M6MTrUO6`), nodo Code con el prompt
+  y la llamada al LLM.
+- Usa **Google AI Studio** (mismo endpoint OpenAI-compatible y modelo
+  `gemini-flash-lite-latest`). La clave está en el propio nodo Code del workflow
+  (conviene rotarla y, si se puede, usar una credencial/entorno en n8n).
 
 ## Diagnóstico
 
