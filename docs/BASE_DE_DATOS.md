@@ -86,8 +86,8 @@ escribe cualquier autenticado y la procesa `notify-events.mjs`.
   eventos **no se puede borrar** hasta reasignar esos eventos a otra actividad.
 - Al **borrar un evento**, un trigger (`move_event_images_to_gallery`) **mueve
   sus `event_images` a `site_gallery`** (categoría `eventos-realizados`,
-  subcarpeta = nombre del evento); los objetos de **R2 se conservan** y se
-  gestionan desde el panel de galería.
+  subcarpeta = nombre del evento) y **crea la subcategoría** (con portada); los
+  objetos de **R2 se conservan** y se gestionan desde el panel de galería.
 - `events.user_create_id`, `event_images.user_id`, `lottery_offers.user_id`,
   `lottery_entries.user_id`, `messages.user_id` y `world_neighbors.user_id` son
   `ON DELETE SET NULL`: al **borrar una cuenta**, su contenido se conserva y se
