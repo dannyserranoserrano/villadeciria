@@ -183,7 +183,7 @@ export default function EventDetail() {
             <dd>
               {event.profiles
                 ? `${event.profiles.name} ${event.profiles.surname || ""}`.trim()
-                : "—"}
+                : "Usuario eliminado"}
             </dd>
           </div>
           {Number(event.price) > 0 && event.payment_methods && (

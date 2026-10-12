@@ -141,7 +141,7 @@ function OfferCard({ offer, user, isAdmin }) {
         <div>
           <h2 className="text-xl">{offer.title}</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Ofrecido por {offer.profiles?.name ?? "—"} · {Number(offer.price) > 0 ? `${Number(offer.price).toFixed(2)} €/participación` : "Gratis"}
+            Ofrecido por {offer.profiles?.name ?? "Usuario eliminado"} · {Number(offer.price) > 0 ? `${Number(offer.price).toFixed(2)} €/participación` : "Gratis"}
             {Number(offer.price) > 0 && offer.payment_methods?.name ? ` · Pago: ${offer.payment_methods.name}` : ""}
             {Number(offer.price) > 0 && !offer.payment_link && offer.payment_details ? ` · ${offer.payment_details}` : ""}
             {offer.deadline ? ` · hasta ${new Date(offer.deadline).toLocaleDateString("es")}` : ""}

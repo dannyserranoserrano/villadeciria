@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { updateProfile } from "@/lib/api";
 import { getMySubscription, getMyPushSubscription, setSubscription } from "@/lib/siteApi";
+import { deleteAccount } from "@/lib/media";
 import { disablePush, enablePush, pushSupported } from "@/lib/push";
 import { useAuth } from "@/lib/authContext";
 import Collapsible from "@/components/site/Collapsible";
 import PasswordInput from "@/components/site/PasswordInput";
 
 export default function Profile() {
-  const { user, profile, refreshProfile, updatePassword } = useAuth();
+  const { user, profile, refreshProfile, updatePassword, signOut } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", surname: "", city: "" });
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -24,6 +27,7 @@ export default function Profile() {
   const [subMsg, setSubMsg] = useState("");
   const [pushOn, setPushOn] = useState(false);
   const [pushMsg, setPushMsg] = useState("");
+  const [deleteMsg, setDeleteMsg] = useState("");
 
   useEffect(() => {
     if (profile) {
@@ -121,6 +125,23 @@ export default function Profile() {
         ? "La contraseña actual no es correcta."
         : err.message;
       setPwErr(msg);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleteMsg("");
+    if (!window.confirm("¿Seguro que quieres eliminar tu cuenta? Esta acción NO se puede deshacer.")) return;
+    const typed = window.prompt('Para confirmar, escribe exactamente: ELIMINAR');
+    if (typed !== "ELIMINAR") {
+      setDeleteMsg("Cancelado: no se ha eliminado la cuenta.");
+      return;
+    }
+    try {
+      await deleteAccount();
+      await signOut();
+      navigate("/");
+    } catch (err) {
+      setDeleteMsg(err.message);
     }
   };
 
@@ -225,6 +246,19 @@ export default function Profile() {
             </div>
           </Collapsible>
         )}
+
+        <Collapsible title="Eliminar mi cuenta" icon="ri-delete-bin-6-line">
+          <div className="space-y-3">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              Si eliminas tu cuenta <b>no podrás volver a entrar</b>. Tus eventos y demás contenido
+              se conservarán en la web, pero aparecerán como <b>«Usuario eliminado»</b>.
+            </p>
+            <button type="button" className="btn btn-danger" onClick={handleDeleteAccount}>
+              <i className="ri-delete-bin-6-line" /> Eliminar mi cuenta definitivamente
+            </button>
+            {deleteMsg && <p className="text-sm text-red-600 dark:text-red-400">{deleteMsg}</p>}
+          </div>
+        </Collapsible>
       </div>
     </div>
   );

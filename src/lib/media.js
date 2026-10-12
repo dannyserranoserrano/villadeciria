@@ -123,6 +123,20 @@ export async function deleteEventImageObject(url) {
   return res.json();
 }
 
+// Borra la propia cuenta (el contenido se conserva como «Usuario eliminado»).
+export async function deleteAccount() {
+  const t = await token();
+  const res = await fetch(`${BASE}/delete-account`, {
+    method: "POST",
+    headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+  });
+  if (!res.ok) {
+    const msg = await res.json().catch(() => ({}));
+    throw new Error(msg.error || "Error al eliminar la cuenta");
+  }
+  return res.json();
+}
+
 function keyFromUrl(url) {
   const m = String(url || "").match(/\/media-img\/(.+)$/) || String(url || "").match(/r2\.dev\/(.+)$/);
   return m ? m[1] : null;

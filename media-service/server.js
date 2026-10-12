@@ -456,6 +456,26 @@ app.post("/delete-event-image", requireAuth, rateLimit({ max: 60 }), async (req,
   }
 });
 
+// Elimina la propia cuenta (borra el usuario de auth; el contenido se conserva
+// con la referencia a NULL → «Usuario eliminado»).
+app.post("/delete-account", requireAuth, rateLimit({ max: 3 }), async (req, res) => {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${req.userId}`, {
+      method: "DELETE",
+      headers: { apikey: SUPABASE_SECRET_KEY, Authorization: `Bearer ${SUPABASE_SECRET_KEY}` },
+    });
+    if (!r.ok) {
+      console.error("delete-account error:", r.status, await r.text());
+      return res.status(500).json({ error: "No se pudo eliminar la cuenta." });
+    }
+    console.log(`delete-account: usuario ${req.userId} eliminado`);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("delete-account error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // Manejo de errores (p. ej. imágenes demasiado grandes): responde JSON en vez
 // de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.
 app.use((err, _req, res, _next) => {

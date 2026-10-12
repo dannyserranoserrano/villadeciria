@@ -102,6 +102,9 @@ export const CHANGELOG = [
       "Subida con indicador de progreso y confirmación (cuántas subieron y cuántas con error).",
       "En el panel de control, nueva sección «Eventos realizados» con las fotos de cada evento.",
       "Al borrar una imagen (de galería o de evento) se elimina también de Cloudflare.",
+      "No se puede borrar una actividad que esté en uso por eventos (hay que reasignarlos antes).",
+      "Al borrar un evento, sus fotos pasan a la galería («Eventos realizados») en vez de perderse.",
+      "Puedes eliminar tu propia cuenta desde tu perfil, con confirmaciones; tu contenido se mantiene como «Usuario eliminado».",
     ],
   },
   {

@@ -87,9 +87,10 @@ escribe cualquier autenticado y la procesa `notify-events.mjs`.
   sus `event_images` a `site_gallery`** (categoría `eventos-realizados`,
   subcarpeta = nombre del evento); los objetos de **R2 se conservan** y se
   gestionan desde el panel de galería.
-- `events.user_create_id`, `event_images.user_id`, `lottery_offers.user_id` y
-  `lottery_entries.user_id` son `ON DELETE SET NULL`: al borrar una cuenta, su
-  contenido se conserva (ver Tarea de borrado de cuenta).
+- `events.user_create_id`, `event_images.user_id`, `lottery_offers.user_id`,
+  `lottery_entries.user_id`, `messages.user_id` y `world_neighbors.user_id` son
+  `ON DELETE SET NULL`: al **borrar una cuenta**, su contenido se conserva y se
+  muestra como **«Usuario eliminado»**.
 
 ## Migraciones
 

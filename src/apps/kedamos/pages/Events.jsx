@@ -34,7 +34,7 @@ export default function Events() {
           </h3>
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{formatDate(ev.date_activity)}</p>
           <p className="mt-2 font-semibold text-gray-800 dark:text-gray-100">{formatPrice(ev.price)}</p>
-          <p className="mt-1 text-xs text-gray-400">Creado por {ev.profiles?.name ?? "—"}</p>
+          <p className="mt-1 text-xs text-gray-400">Creado por {ev.profiles?.name ?? "Usuario eliminado"}</p>
         </Link>
       ))}
     </div>

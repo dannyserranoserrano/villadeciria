@@ -66,6 +66,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Mis reservas** (`/mis-reservas`): ver y cancelar.
 - **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**
   y **notificaciones push**, organizados en **secciones plegables** (acordeón).
+- **Eliminar la propia cuenta**: desde el perfil, con confirmaciones y aviso. El
+  contenido del usuario se conserva y pasa a mostrarse como **«Usuario
+  eliminado»**.
 - **Actividades** (catálogo) y **usuarios** (admin).
 
 ## 4. Galería multimedia
