@@ -1,48 +1,72 @@
 import { useState } from "react";
 import { logChatQuestion } from "@/lib/siteApi";
+import { useAuth } from "@/lib/authContext";
+import { supabase } from "@/lib/supabase";
+import Turnstile, { turnstileEnabled } from "@/components/site/Turnstile";
 
 const WELCOME =
   "¡Hola! Soy el asistente virtual de Villa de Ciria. Pregúntame sobre historia, rutas, gastronomía, monumentos o fiestas del pueblo.";
 
+// Error específico para no caer al respaldo de n8n cuando es el captcha.
+class CaptchaError extends Error {}
+
 export default function ChatWidget() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([{ role: "bot", text: WELCOME }]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaNonce, setCaptchaNonce] = useState(0);
+
+  const addBot = (text) => setMessages((m) => [...m, { role: "bot", text }]);
 
   const send = async (e) => {
     e.preventDefault();
     const pregunta = input.trim();
     if (!pregunta || typing) return;
+    if (!user && turnstileEnabled && !captchaToken) {
+      addBot("Antes de continuar, completa la verificación de seguridad.");
+      return;
+    }
     setMessages((m) => [...m, { role: "user", text: pregunta }]);
     setInput("");
     setTyping(true);
     // Registro de la pregunta (para saber qué se pide más); no bloquea.
     logChatQuestion(pregunta).catch(() => {});
     try {
-      let res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pregunta }),
-      });
+      const headers = { "Content-Type": "application/json" };
+      if (user) {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.access_token) headers.Authorization = `Bearer ${data.session.access_token}`;
+      }
+      const body = JSON.stringify({ pregunta, ...(captchaToken ? { captchaToken } : {}) });
+      let res = await fetch("/api/chat", { method: "POST", headers, body });
+      if (res.status === 403) throw new CaptchaError();
       if (!res.ok) throw new Error("chat");
-      let data = await res.json();
+      const data = await res.json();
       if (!data.respuesta) throw new Error("sin respuesta");
-      setMessages((m) => [...m, { role: "bot", text: data.respuesta }]);
-    } catch {
-      try {
-        const res2 = await fetch("/api/chat-n8n", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pregunta }),
-        });
-        const data2 = await res2.json();
-        setMessages((m) => [...m, { role: "bot", text: data2.respuesta || "No he podido responder." }]);
-      } catch {
-        setMessages((m) => [...m, { role: "bot", text: "Ahora mismo no puedo responder. Inténtalo más tarde." }]);
+      addBot(data.respuesta);
+    } catch (err) {
+      if (err instanceof CaptchaError) {
+        addBot("La verificación de seguridad falló o caducó. Vuelve a intentarlo.");
+      } else {
+        try {
+          const res2 = await fetch("/api/chat-n8n", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pregunta }),
+          });
+          const data2 = await res2.json();
+          addBot(data2.respuesta || "No he podido responder.");
+        } catch {
+          addBot("Ahora mismo no puedo responder. Inténtalo más tarde.");
+        }
       }
     } finally {
       setTyping(false);
+      setCaptchaToken(null);
+      setCaptchaNonce((n) => n + 1);
     }
   };
 
@@ -79,6 +103,11 @@ export default function ChatWidget() {
             ))}
             {typing && <div className="text-xs text-gray-400 dark:text-gray-500">Escribiendo…</div>}
           </div>
+          {!user && turnstileEnabled && (
+            <div className="border-t border-gray-200 bg-white px-3 pt-3 dark:border-gray-700 dark:bg-gray-800">
+              <Turnstile onVerify={setCaptchaToken} resetKey={captchaNonce} />
+            </div>
+          )}
           <form onSubmit={send} className="flex gap-2 border-t border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
             <input
               value={input}

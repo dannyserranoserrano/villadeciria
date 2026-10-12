@@ -91,11 +91,11 @@ export async function sendNotice(subject, message) {
 }
 
 // Envía una sugerencia al buzón del pueblo (público; llega al correo).
-export async function sendSuggestion({ name = "", email = "", message, website = "" } = {}) {
+export async function sendSuggestion({ name = "", email = "", message, website = "", captchaToken = "" } = {}) {
   const res = await fetch(`${BASE}/suggest`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, email, message, website }),
+    body: JSON.stringify({ name, email, message, website, captchaToken }),
   });
   if (!res.ok) {
     const msg = await res.json().catch(() => ({}));

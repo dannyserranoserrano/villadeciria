@@ -68,18 +68,22 @@ export function AuthProvider({ children }) {
     };
   }, [loadProfile]);
 
-  const signIn = useCallback(async (email, password) => {
+  const signIn = useCallback(async (email, password, captchaToken) => {
     if (!supabase) throw new Error("Supabase no configurado");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    });
     if (error) throw error;
   }, []);
 
-  const signUp = useCallback(async ({ email, password, name, surname, city }) => {
+  const signUp = useCallback(async ({ email, password, name, surname, city }, captchaToken) => {
     if (!supabase) throw new Error("Supabase no configurado");
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name, surname, city } },
+      options: { data: { name, surname, city }, ...(captchaToken ? { captchaToken } : {}) },
     });
     if (error) throw error;
     return data;
@@ -98,11 +102,11 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
-  const signInWithMagicLink = useCallback(async (email) => {
+  const signInWithMagicLink = useCallback(async (email, captchaToken) => {
     if (!supabase) throw new Error("Supabase no configurado");
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/` },
+      options: { emailRedirectTo: `${window.location.origin}/`, ...(captchaToken ? { captchaToken } : {}) },
     });
     if (error) throw error;
   }, []);
@@ -116,10 +120,11 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
-  const sendPasswordReset = useCallback(async (email) => {
+  const sendPasswordReset = useCallback(async (email, captchaToken) => {
     if (!supabase) throw new Error("Supabase no configurado");
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/login`,
+      ...(captchaToken ? { captchaToken } : {}),
     });
     if (error) throw error;
   }, []);

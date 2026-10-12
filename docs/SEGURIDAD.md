@@ -114,6 +114,10 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
   el **webhook** entrante se verifica con **HMAC-SHA256** (`X-OpenWA-Signature`,
   `timingSafeEqual`). Los mensajes se guardan en `whatsapp_messages` (RLS: solo
   admin lee).
+- ✅ **CAPTCHA (Cloudflare Turnstile)** opcional: en login/registro/recuperación
+  (token a Supabase Auth), en el **buzón de sugerencias** y en el **chat sin
+  sesión** (verificación en servidor con la Secret Key, `siteverify`). El CSP
+  permite `challenges.cloudflare.com`.
 - ✅ **Sin secretos versionados** (`.env` en `.gitignore`; solo `.env.example`).
 - ✅ **Cabeceras**: HSTS (preload), CSP, X-Frame-Options, X-Content-Type-Options,
   Referrer-Policy, Permissions-Policy.

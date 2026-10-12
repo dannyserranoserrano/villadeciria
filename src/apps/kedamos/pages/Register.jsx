@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import PasswordInput from "@/components/site/PasswordInput";
+import Turnstile, { turnstileEnabled } from "@/components/site/Turnstile";
 
 const PROVIDERS = [
   { id: "google", label: "Google", icon: "ri-google-fill" },
@@ -15,6 +16,8 @@ export default function Register() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaNonce, setCaptchaNonce] = useState(0);
 
   useEffect(() => {
     if (user) navigate("/", { replace: true });
@@ -34,9 +37,13 @@ export default function Register() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (turnstileEnabled && !captchaToken) {
+      setError("Completa la verificación de seguridad.");
+      return;
+    }
     setLoading(true);
     try {
-      const data = await signUp(form);
+      const data = await signUp(form, captchaToken);
       // Si Supabase exige confirmar el correo, no habrá sesión todavía.
       if (data?.session) {
         navigate("/", { replace: true });
@@ -47,6 +54,8 @@ export default function Register() {
       setError(err.message || "No se pudo completar el registro");
     } finally {
       setLoading(false);
+      setCaptchaToken(null);
+      setCaptchaNonce((n) => n + 1);
     }
   };
 
@@ -106,6 +115,7 @@ export default function Register() {
           <PasswordInput id="password" name="password" minLength={6} required value={form.password} onChange={onChange} />
         </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
+        <Turnstile onVerify={setCaptchaToken} resetKey={captchaNonce} />
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>
           {loading ? "Creando…" : "Registrarme"}
         </button>

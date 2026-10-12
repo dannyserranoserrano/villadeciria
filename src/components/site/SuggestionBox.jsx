@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { sendSuggestion } from "@/lib/media";
+import Turnstile, { turnstileEnabled } from "@/components/site/Turnstile";
 
 // Buzón de sugerencias: cualquiera puede escribirnos; llega al correo del pueblo.
 export default function SuggestionBox() {
   const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaNonce, setCaptchaNonce] = useState(0);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -11,15 +14,21 @@ export default function SuggestionBox() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (turnstileEnabled && !captchaToken) {
+      setError("Completa la verificación de seguridad.");
+      return;
+    }
     setBusy(true);
     try {
-      await sendSuggestion(form);
+      await sendSuggestion({ ...form, captchaToken });
       setSent(true);
       setForm({ name: "", email: "", message: "", website: "" });
     } catch (err) {
       setError(err.message);
     } finally {
       setBusy(false);
+      setCaptchaToken(null);
+      setCaptchaNonce((n) => n + 1);
     }
   };
 
@@ -86,6 +95,7 @@ export default function SuggestionBox() {
             onChange={(e) => setForm({ ...form, website: e.target.value })}
           />
           {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+          <Turnstile onVerify={setCaptchaToken} resetKey={captchaNonce} />
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? "Enviando…" : "Enviar sugerencia"}
           </button>

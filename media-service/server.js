@@ -45,6 +45,7 @@ const {
   VISION_MODEL = "gemini-flash-lite-latest",
   MEDIA_PORT = "8100",
   SITE_URL = "https://villadeciria.com",
+  TURNSTILE_SECRET_KEY,
 } = process.env;
 
 if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_PUBLIC_URL) {
@@ -401,10 +402,31 @@ app.post("/notify-test", requireAdmin, rateLimit({ max: 3 }), async (req, res) =
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// Verifica el token de Cloudflare Turnstile (solo si hay clave configurada).
+async function verifyTurnstile(token, ip) {
+  if (!TURNSTILE_SECRET_KEY) return true;
+  if (!token) return false;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret: TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
+    });
+    const d = await r.json();
+    return Boolean(d.success);
+  } catch (e) {
+    console.error("turnstile verify:", e.message);
+    return false;
+  }
+}
+
 app.post("/suggest", rateLimit({ windowMs: 3600000, max: 5 }), async (req, res) => {
   try {
-    const { name, email, message, website } = req.body || {};
+    const { name, email, message, website, captchaToken } = req.body || {};
     if (website) return res.json({ ok: true }); // campo trampa: ignorar bots
+    if (!(await verifyTurnstile(captchaToken, req.ip))) {
+      return res.status(403).json({ error: "Verificación de seguridad fallida. Vuelve a intentarlo." });
+    }
     const text = String(message || "").trim().slice(0, 4000);
     if (text.length < 5) return res.status(400).json({ error: "El mensaje es demasiado corto." });
     if (!mailer) return res.status(503).json({ error: "El buzón no está disponible ahora mismo." });

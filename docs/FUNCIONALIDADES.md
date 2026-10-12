@@ -57,6 +57,11 @@ Todas las características de la web y de AppKedamos, por módulo.
   ojo (se oculta al soltar), para comprobar que está bien escrita.
 - **Gating**: sin sesión solo se ve lo básico (hero, destacados, galería-resumen,
   mapa, info); **los modales y la sección de eventos requieren login**.
+- **CAPTCHA (Cloudflare Turnstile)**: verificación de seguridad en el
+  **login/registro/recuperación**, en el **buzón de sugerencias** y en el **chat
+  del asistente** para quien **no ha iniciado sesión** (con sesión no se pide).
+  Es opcional: se activa al definir `VITE_TURNSTILE_SITE_KEY` (front) y
+  `TURNSTILE_SECRET_KEY` (servidor). Igual que en GastosControl.
 - Roles: `0` usuario, `1` administrador.
 
 ## 3. AppKedamos (eventos y actividades)

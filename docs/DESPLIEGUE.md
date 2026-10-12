@@ -95,15 +95,33 @@ journalctl -u villadeciria-media -n 30 --no-pager
 ## Configuración (.env)
 
 - `VilladeciriaWeb/.env` (gitignored): `VITE_SUPABASE_URL`,
-  `VITE_SUPABASE_ANON_KEY`, `VITE_MEDIA_API`, `VITE_VAPID_PUBLIC_KEY`.
+  `VITE_SUPABASE_ANON_KEY`, `VITE_MEDIA_API`, `VITE_VAPID_PUBLIC_KEY` y
+  `VITE_TURNSTILE_SITE_KEY` (CAPTCHA; vacío = desactivado).
   Opcionales (tests E2E): `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_ADMIN_EMAIL`,
   `E2E_ADMIN_PASSWORD`.
 - `media-service/.env` (gitignored): R2 (`R2_*`), `SUPABASE_*`
   (incl. `SUPABASE_SECRET_KEY`), `MAIL_USER`, `MAIL_PSSWD` (contraseña de app de
   Gmail), **VAPID** (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`),
-  **moderación IA** (`VISION_API_KEY` de Google AI Studio, `VISION_MODEL`) y
+  **moderación IA** (`VISION_API_KEY` de Google AI Studio, `VISION_MODEL`),
   **WhatsApp** (`OPENWA_URL`, `OPENWA_API_KEY`, `OPENWA_SESSION_ID`,
-  `WHATSAPP_GROUP_ID`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_NOTIFY_GROUP`).
+  `WHATSAPP_GROUP_ID`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_NOTIFY_GROUP`) y
+  **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado).
+
+## CAPTCHA (Cloudflare Turnstile)
+
+Igual que en GastosControl. Pasos (una vez):
+
+1. Cloudflare → **Turnstile** → crear un widget para `villadeciria.com`
+   (o añadir el dominio a uno existente) y copiar *Site Key* y *Secret Key*.
+2. Supabase (proyecto de la web) → **Authentication → Bot and Abuse Protection**:
+   activar **Turnstile** y pegar la *Secret Key*.
+3. *Site Key* → `VilladeciriaWeb/.env` como `VITE_TURNSTILE_SITE_KEY`.
+   *Secret Key* → `media-service/.env` (`TURNSTILE_SECRET_KEY`) **y** en el
+   servicio `chat-api` (override de systemd: `TURNSTILE_SECRET_KEY`,
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY`).
+4. Desplegar: `./deploy/prod.sh` (web + media-service) y `./deploy/deploy-ai.sh`
+   (chat). El CSP ya permite `challenges.cloudflare.com`.
+   Sin claves, el CAPTCHA queda desactivado (no rompe nada).
 
 ## WhatsApp (grupo del pueblo, OpenWA)
 

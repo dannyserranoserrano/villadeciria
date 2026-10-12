@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import PasswordInput from "@/components/site/PasswordInput";
+import Turnstile, { turnstileEnabled } from "@/components/site/Turnstile";
 
 const PROVIDERS = [
   { id: "google", label: "Google", icon: "ri-google-fill" },
@@ -17,6 +18,8 @@ export default function Login() {
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState("login"); // login | reset | magic
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaNonce, setCaptchaNonce] = useState(0);
 
   useEffect(() => {
     if (user) navigate("/", { replace: true });
@@ -41,24 +44,31 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     reset();
+    if (turnstileEnabled && !captchaToken) {
+      setError("Completa la verificación de seguridad.");
+      return;
+    }
     setLoading(true);
     try {
       if (mode === "reset") {
-        await sendPasswordReset(form.email);
+        await sendPasswordReset(form.email, captchaToken);
         setInfo("Te hemos enviado un correo para restablecer la contraseña.");
         return;
       }
       if (mode === "magic") {
-        await signInWithMagicLink(form.email);
+        await signInWithMagicLink(form.email, captchaToken);
         setInfo("Te hemos enviado un enlace de acceso a tu correo.");
         return;
       }
-      await signIn(form.email, form.password);
+      await signIn(form.email, form.password, captchaToken);
       navigate(location.state?.from?.pathname || "/", { replace: true });
     } catch (err) {
       setError(err.message || "No se pudo iniciar sesión");
     } finally {
       setLoading(false);
+      // El token de Turnstile es de un solo uso: se descarta y se pinta otro.
+      setCaptchaToken(null);
+      setCaptchaNonce((n) => n + 1);
     }
   };
 
@@ -113,6 +123,7 @@ export default function Login() {
         )}
         {info && <p className="text-sm text-emerald-600">{info}</p>}
         {error && <p className="text-sm text-red-600">{error}</p>}
+        <Turnstile onVerify={setCaptchaToken} resetKey={captchaNonce} />
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>
           {loading ? "Enviando…" : mode === "login" ? "Entrar" : "Enviar enlace"}
         </button>

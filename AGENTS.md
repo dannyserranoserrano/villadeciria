@@ -36,6 +36,10 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   El widget usa **Python primero**, n8n como respaldo. El LLM se configura con
   `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL` (por defecto **Google AI Studio**,
   `gemini-flash-lite-latest`).
+- **CAPTCHA**: Cloudflare **Turnstile** (opcional) en login/registro/recuperación,
+  en el **buzón de sugerencias** y en el **chat sin sesión**. Front
+  (`VITE_TURNSTILE_SITE_KEY`) y servidor (`TURNSTILE_SECRET_KEY` en
+  `media-service/.env` y en `chat-api`). Sin claves queda desactivado.
 - **Servidor**: Apache (HTTPS, CSP), certbot.
 
 ## 3. Comandos

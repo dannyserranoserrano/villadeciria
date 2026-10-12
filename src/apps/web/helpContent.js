@@ -119,6 +119,7 @@ export const CHANGELOG = [
       "Nuevo apartado «WhatsApp» en el panel: estado de la conexión, envío de mensajes al grupo del pueblo y registro de los mensajes recibidos.",
       "Los avisos de nuevos eventos, actividades y galerías se publican también en el grupo de WhatsApp del pueblo.",
       "Nuevo buzón de sugerencias: cuéntanos desde la web qué mejorarías, qué falla o qué se te ocurre (nos llega por correo).",
+      "Verificación de seguridad (captcha) en el acceso, el buzón y el chat, para evitar el spam.",
     ],
   },
   {
