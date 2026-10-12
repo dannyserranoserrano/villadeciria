@@ -236,8 +236,9 @@ function OfferCard({ offer, user, isAdmin }) {
 
       {/* Apuntarse */}
       {closed ? (
-        <p className="mt-4 rounded-button bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
-          Inscripciones cerradas (se pasó la fecha límite).
+        <p className="mt-4 rounded-button border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-700/60 dark:bg-amber-900/30 dark:text-amber-200">
+          <i className="ri-lock-line mr-1" /> El plazo para apuntarse terminó
+          {offer.deadline ? ` el ${new Date(offer.deadline).toLocaleDateString("es")}` : ""}. Ya no se admiten más apuntes.
         </p>
       ) : (
         <form onSubmit={submit} className="mt-4 grid gap-2 sm:grid-cols-4">
