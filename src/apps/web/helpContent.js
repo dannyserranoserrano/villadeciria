@@ -107,6 +107,7 @@ export const CHANGELOG = [
       "Puedes eliminar tu propia cuenta desde tu perfil, con confirmaciones; tu contenido se mantiene como «Usuario eliminado».",
       "El asistente registra las preguntas y el panel muestra las más repetidas (para mejorar el contenido).",
       "Pruebas de funcionamiento automáticas de todo el sistema (con perfiles de usuario, admin y propietario).",
+      "Las encuestas pueden tener fecha de fin: al pasar, se cierra la votación y se muestran los resultados.",
     ],
   },
   {

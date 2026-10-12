@@ -4,6 +4,8 @@ export default function PollCard({ poll, votes = [], userId, onVote, onDelete })
   const total = counts.reduce((a, b) => a + b, 0);
   const myVote = votes.find((v) => v.user_id === userId)?.option_index;
   const voted = myVote !== undefined && myVote !== null;
+  const closed = poll.ends_at ? String(poll.ends_at).slice(0, 10) < new Date().toISOString().slice(0, 10) : false;
+  const showResults = voted || closed;
 
   return (
     <div className="card p-6">
@@ -23,18 +25,19 @@ export default function PollCard({ poll, votes = [], userId, onVote, onDelete })
           return (
             <button
               key={i}
-              onClick={() => onVote && onVote(i)}
+              onClick={() => !closed && onVote && onVote(i)}
+              disabled={closed}
               className={`relative block w-full overflow-hidden rounded-button border px-4 py-2 text-left text-sm transition-colors ${
                 mine ? "border-primary" : "border-gray-200 dark:border-gray-700"
-              } ${onVote ? "hover:border-primary" : "cursor-default"}`}
+              } ${!closed && onVote ? "hover:border-primary" : "cursor-default"}`}
             >
-              {voted && <span className="absolute inset-y-0 left-0 bg-primary/15" style={{ width: `${pct}%` }} aria-hidden />}
+              {showResults && <span className="absolute inset-y-0 left-0 bg-primary/15" style={{ width: `${pct}%` }} aria-hidden />}
               <span className="relative flex items-center justify-between">
                 <span className="flex items-center gap-1">
                   {mine && <i className="ri-check-line text-primary" />}
                   {opt}
                 </span>
-                {voted && <span className="text-gray-500 dark:text-gray-400">{pct}% · {counts[i]}</span>}
+                {showResults && <span className="text-gray-500 dark:text-gray-400">{pct}% · {counts[i]}</span>}
               </span>
             </button>
           );
@@ -43,7 +46,7 @@ export default function PollCard({ poll, votes = [], userId, onVote, onDelete })
 
       <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
         {total} voto{total === 1 ? "" : "s"}
-        {voted ? " · puedes cambiar tu voto" : ""}
+        {closed ? " · encuesta cerrada" : voted ? " · puedes cambiar tu voto" : ""}
       </p>
     </div>
   );

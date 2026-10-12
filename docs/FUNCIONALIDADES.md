@@ -222,6 +222,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - El **admin** crea encuestas (pregunta + opciones, una por línea) y puede
   borrarlas; los usuarios **votan** (requiere sesión) y pueden **cambiar su
   voto**. Se muestran **barras con porcentajes** y total de votos.
+- Se puede fijar una **fecha de fin**: pasada esa fecha se **cierra la votación**
+  y se muestran **solo los resultados** (bloqueado también en la base de datos).
 
 ## 15. Vecinos por el mundo
 

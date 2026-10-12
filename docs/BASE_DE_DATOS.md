@@ -37,7 +37,7 @@ más abajo).
 | `email_queue` | id, to_email, subject, html, sent, created_at | Cola de correos de confirmación |
 | `push_subscriptions` | id, user_id (UNIQUE), subscription (jsonb), created_at | Suscripciones push (PWA) |
 | `messages` | id, user_id, content, created_at | Chat de la comunidad (Realtime) |
-| `polls` | id, question, options (jsonb), active, created_by, created_at | Encuestas |
+| `polls` | id, question, options (jsonb), active, `ends_at`, created_by, created_at | Encuestas |
 | `poll_votes` | id, poll_id, user_id, option_index, UNIQUE(poll_id,user_id) | Votos de encuestas |
 | `world_neighbors` | id, user_id, name, city, country, message, lat, lng, created_at | Vecinos por el mundo |
 | `chat_logs` | id, question, created_at | Preguntas al asistente (anónimo puede insertar; solo admin lee) |

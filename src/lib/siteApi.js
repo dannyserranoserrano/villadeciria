@@ -424,7 +424,7 @@ export async function getChatLogs(limit = 500) {
 
 // Encuestas
 export async function getPolls({ includeInactive = false } = {}) {
-  let q = client().from("polls").select("id,question,options,active,created_at").order("created_at", { ascending: false });
+  let q = client().from("polls").select("id,question,options,active,created_at,ends_at").order("created_at", { ascending: false });
   if (!includeInactive) q = q.eq("active", true);
   const { data, error } = await q;
   if (error) throw error;

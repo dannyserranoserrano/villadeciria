@@ -9,7 +9,7 @@ export default function Encuestas() {
   const gate = useAuthGate();
   const [polls, setPolls] = useState([]);
   const [votes, setVotes] = useState({});
-  const [form, setForm] = useState({ question: "", options: "" });
+  const [form, setForm] = useState({ question: "", options: "", ends_at: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -49,8 +49,8 @@ export default function Encuestas() {
       return;
     }
     try {
-      await addPoll({ question: form.question.trim(), options, created_by: user.id });
-      setForm({ question: "", options: "" });
+      await addPoll({ question: form.question.trim(), options, created_by: user.id, ends_at: form.ends_at || null });
+      setForm({ question: "", options: "", ends_at: "" });
       setError("");
       await load();
     } catch (err) {
@@ -89,6 +89,11 @@ export default function Encuestas() {
             value={form.options}
             onChange={(e) => setForm((f) => ({ ...f, options: e.target.value }))}
           />
+          <div>
+            <label className="label" htmlFor="ends_at">Fecha de fin (opcional)</label>
+            <input id="ends_at" type="date" className="input" value={form.ends_at} onChange={(e) => setForm((f) => ({ ...f, ends_at: e.target.value }))} />
+            <p className="mt-1 text-xs text-gray-400">Pasada esa fecha se cierra la votación y se muestran los resultados.</p>
+          </div>
           <button className="btn btn-primary">Crear encuesta</button>
         </form>
       )}
