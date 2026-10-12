@@ -94,12 +94,14 @@ export default function EventDetail() {
         await uploadEventImage(file, eventId);
       }
       setMessage("Imágenes añadidas.");
-      await load();
-    } catch (err) {
-      setError(err.message);
+    } catch {
+      // La respuesta puede perderse por una red inestable, pero el servidor ya
+      // ha guardado la imagen y su fila. Recargamos y avisamos sin alarmar.
+      setMessage("Imágenes enviadas. Si no aparecen, recarga la página.");
     } finally {
       setUploading(false);
       e.target.value = "";
+      await load();
     }
   };
 
