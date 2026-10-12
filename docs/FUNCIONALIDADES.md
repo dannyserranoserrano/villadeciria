@@ -121,7 +121,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Reportar** imágenes (los usuarios) → panel de reportes del admin.
 - **Consentimiento de menores**: casilla obligatoria al subir imágenes de
   eventos.
-- (Pendiente) detección automática con IA de visión.
+- **Moderación automática con IA de visión** (Gemini): al subir una imagen, se
+  analiza en segundo plano y, si parece sensible (desnudos, violencia,
+  menores), se **marca** (`moderation_flags`), se avisa por **correo al admin** y
+  aparece en **Reportes → Moderación automática**.
 
 ## 8. Asistente IA
 

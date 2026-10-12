@@ -422,6 +422,27 @@ export async function getChatLogs(limit = 500) {
   return data || [];
 }
 
+// Moderación con IA de visión (avisos de imágenes sensibles).
+export async function getModerationFlags() {
+  const { data, error } = await client()
+    .from("moderation_flags")
+    .select("*")
+    .eq("resolved", false)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function resolveModerationFlag(id) {
+  const { error } = await client().from("moderation_flags").update({ resolved: true }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteModerationFlag(id) {
+  const { error } = await client().from("moderation_flags").delete().eq("id", id);
+  if (error) throw error;
+}
+
 // Encuestas
 export async function getPolls({ includeInactive = false } = {}) {
   let q = client().from("polls").select("id,question,options,active,created_at,ends_at").order("created_at", { ascending: false });

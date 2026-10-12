@@ -100,7 +100,8 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `E2E_ADMIN_PASSWORD`.
 - `media-service/.env` (gitignored): R2 (`R2_*`), `SUPABASE_*`
   (incl. `SUPABASE_SECRET_KEY`), `MAIL_USER`, `MAIL_PSSWD` (contraseña de app de
-  Gmail) y **VAPID** (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
+  Gmail), **VAPID** (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) y
+  **moderación IA** (`VISION_API_KEY` de Google AI Studio, `VISION_MODEL`).
 
 ## Imágenes (R2): servirlas desde el propio dominio
 

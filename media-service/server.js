@@ -31,6 +31,9 @@ const {
   SUPABASE_SECRET_KEY,
   MAIL_USER,
   MAIL_PSSWD,
+  VISION_API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+  VISION_API_KEY,
+  VISION_MODEL = "gemini-flash-lite-latest",
   MEDIA_PORT = "8100",
 } = process.env;
 
@@ -63,6 +66,49 @@ const mailer =
         auth: { user: MAIL_USER, pass: MAIL_PSSWD },
       })
     : null;
+
+// Moderación con IA de visión (Gemini): marca imágenes sensibles para revisión.
+// No bloquea la subida (se ejecuta en segundo plano).
+async function moderateImage(webpBuffer, imageUrl) {
+  if (!VISION_API_KEY) return;
+  try {
+    const r = await fetch(VISION_API_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: VISION_MODEL,
+        max_tokens: 20,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: "Responde SOLO con una palabra: OK si la imagen es apta para una web de un pueblo, o SENSIBLE si muestra desnudos, violencia explícita o menores en situación de riesgo." },
+              { type: "image_url", image_url: { url: `data:image/webp;base64,${webpBuffer.toString("base64")}` } },
+            ],
+          },
+        ],
+      }),
+    });
+    const d = await r.json();
+    const txt = String(d.choices?.[0]?.message?.content || "").trim().toUpperCase();
+    if (txt.includes("SENSIBLE")) {
+      await sb("moderation_flags", { method: "POST", body: JSON.stringify({ image: imageUrl, reason: txt }) });
+      if (mailer) {
+        await mailer
+          .sendMail({
+            from: `Villa de Ciria <${MAIL_USER}>`,
+            to: MAIL_USER,
+            subject: "Imagen marcada por moderación",
+            html: `<p>La imagen <a href="${imageUrl}">${imageUrl}</a> ha sido marcada por moderación automática (<b>${txt}</b>). Revísala en el panel (Reportes).</p>`,
+          })
+          .catch(() => {});
+      }
+      console.log(`moderation: marcada ${imageUrl} (${txt})`);
+    }
+  } catch (e) {
+    console.error("moderation error:", e.message);
+  }
+}
 
 async function getSubscriberEmails() {
   const key = SUPABASE_SECRET_KEY || SUPABASE_ANON_KEY;
@@ -422,6 +468,7 @@ app.post("/register-event-image", requireAuth, rateLimit({ max: 60 }), async (re
       return res.status(500).json({ error: "No se pudo registrar la imagen" });
     }
     console.log(`register-event-image: evento ${id} imagen ${url}`);
+    moderateImage(webp, url).catch(() => {});
     return res.json({ url });
   } catch (err) {
     console.error("register-event-image error:", err);
@@ -478,7 +525,9 @@ app.post("/register-upload", requireAdmin, rateLimit({ max: 60 }), async (req, r
       }),
     );
     await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
-    return res.json({ url: `${R2_PUBLIC_URL}/${newKey}` });
+    const url = `${R2_PUBLIC_URL}/${newKey}`;
+    moderateImage(webp, url).catch(() => {});
+    return res.json({ url });
   } catch (err) {
     console.error("register-upload error:", err);
     if (key && String(key).startsWith("uploads/")) {

@@ -109,6 +109,7 @@ export const CHANGELOG = [
       "Pruebas de funcionamiento automáticas de todo el sistema (con perfiles de usuario, admin y propietario).",
       "Las encuestas pueden tener fecha de fin: al pasar, se cierra la votación y se muestran los resultados.",
       "Buscador de eventos en el calendario y de imágenes por subcategoría en la galería.",
+      "Moderación automática de imágenes con IA: las potencialmente sensibles se avisan al administrador.",
     ],
   },
   {
