@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createReserve, deleteEvent, getEvent, listReservesForEvent } from "@/lib/api";
 import { deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
-import { uploadEventImage } from "@/lib/media";
+import { deleteEventImageObject, uploadEventImage } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
 import ImageLightbox from "@/components/site/ImageLightbox";
@@ -105,10 +105,12 @@ export default function EventDetail() {
     }
   };
 
-  const handleDeleteImage = async (id) => {
+  const handleDeleteImage = async (im) => {
     if (!window.confirm("¿Quitar esta imagen del evento?")) return;
     try {
-      await deleteEventImage(id);
+      // Borra también el objeto de R2 (sin bloquear si falla).
+      await deleteEventImageObject(im.image).catch(() => {});
+      await deleteEventImage(im.id);
       await load();
     } catch (err) {
       setError(err.message);
@@ -293,7 +295,7 @@ export default function EventDetail() {
                 </button>
                 {canManage && (
                   <button
-                    onClick={() => handleDeleteImage(im.id)}
+                    onClick={() => handleDeleteImage(im)}
                     className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block"
                   >
                     Quitar

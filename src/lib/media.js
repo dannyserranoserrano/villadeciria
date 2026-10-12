@@ -70,3 +70,21 @@ export async function sendTestNotice() {
   }
   return res.json();
 }
+
+// Borra de R2 una imagen de evento (además de la fila en la BD).
+export async function deleteEventImageObject(url) {
+  const t = await token();
+  const res = await fetch(`${BASE}/delete-event-image`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(t ? { Authorization: `Bearer ${t}` } : {}),
+    },
+    body: JSON.stringify({ url }),
+  });
+  if (!res.ok) {
+    const msg = await res.json().catch(() => ({}));
+    throw new Error(msg.error || "Error al borrar la imagen del servidor");
+  }
+  return res.json();
+}

@@ -335,6 +335,34 @@ app.post("/notify-test", requireAdmin, rateLimit({ max: 3 }), async (req, res) =
   }
 });
 
+// Borra una imagen de evento de R2 (creador del evento o admin). El frontend
+// la llama al quitar una imagen para no dejar huérfanos en el bucket.
+app.post("/delete-event-image", requireAuth, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const { url } = req.body || {};
+    if (!url) return res.status(400).json({ error: "Falta url" });
+    const m = String(url).match(/\/media-img\/(eventos\/(\d+)\/.+)$/);
+    if (!m) return res.status(400).json({ error: "URL no válida" });
+    const key = m[1];
+    const eventId = m[2];
+
+    const [evRes, profRes] = await Promise.all([
+      sb(`events?id=eq.${eventId}&select=user_create_id`),
+      sb(`profiles?id=eq.${req.userId}&select=role`),
+    ]);
+    const [ev] = await evRes.json();
+    const [prof] = await profRes.json();
+    if (!ev || (ev.user_create_id !== req.userId && !(Number(prof?.role) >= 1))) {
+      return res.status(403).json({ error: "No puedes borrar esta imagen" });
+    }
+
+    await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // Manejo de errores (p. ej. imágenes demasiado grandes): responde JSON en vez
 // de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.
 app.use((err, _req, res, _next) => {
