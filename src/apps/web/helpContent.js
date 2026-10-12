@@ -105,6 +105,7 @@ export const CHANGELOG = [
       "No se puede borrar una actividad que esté en uso por eventos (hay que reasignarlos antes).",
       "Al borrar un evento, sus fotos pasan a la galería («Eventos realizados») en vez de perderse.",
       "Puedes eliminar tu propia cuenta desde tu perfil, con confirmaciones; tu contenido se mantiene como «Usuario eliminado».",
+      "El asistente registra las preguntas y el panel muestra las más repetidas (para mejorar el contenido).",
     ],
   },
   {

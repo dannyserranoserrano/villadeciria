@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { logChatQuestion } from "@/lib/siteApi";
 
 const WELCOME =
   "¡Hola! Soy el asistente virtual de Villa de Ciria. Pregúntame sobre historia, rutas, gastronomía, monumentos o fiestas del pueblo.";
@@ -16,6 +17,8 @@ export default function ChatWidget() {
     setMessages((m) => [...m, { role: "user", text: pregunta }]);
     setInput("");
     setTyping(true);
+    // Registro de la pregunta (para saber qué se pide más); no bloquea.
+    logChatQuestion(pregunta).catch(() => {});
     try {
       let res = await fetch("/api/chat", {
         method: "POST",

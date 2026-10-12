@@ -32,6 +32,7 @@ const AdminCommunity = lazy(() => import("@/apps/kedamos/pages/AdminCommunity"))
 const AdminDashboard = lazy(() => import("@/apps/kedamos/pages/AdminDashboard"));
 const AdminReports = lazy(() => import("@/apps/kedamos/pages/AdminReports"));
 const AdminPayments = lazy(() => import("@/apps/kedamos/pages/AdminPayments"));
+const AdminChatLogs = lazy(() => import("@/apps/kedamos/pages/AdminChatLogs"));
 
 function NotFound() {
   return (
@@ -113,6 +114,7 @@ export default function App() {
               <Route path="admin/comunidad" element={<AdminCommunity />} />
               <Route path="admin/reportes" element={<AdminReports />} />
               <Route path="admin/pagos" element={<AdminPayments />} />
+              <Route path="admin/preguntas" element={<AdminChatLogs />} />
             </Route>
             <Route element={<ProtectedRoute owner />}>
               <Route path="admin/usuarios" element={<Users />} />

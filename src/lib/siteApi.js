@@ -405,6 +405,23 @@ export async function queueEmail({ to_email, subject, html }) {
   if (error) throw error;
 }
 
+// Registro de preguntas del asistente (para saber qué se pide más).
+export async function logChatQuestion(question) {
+  const q = String(question || "").trim().slice(0, 500);
+  if (q.length < 2) return;
+  await client().from("chat_logs").insert({ question: q });
+}
+
+export async function getChatLogs(limit = 500) {
+  const { data, error } = await client()
+    .from("chat_logs")
+    .select("id,question,created_at")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
 // Encuestas
 export async function getPolls({ includeInactive = false } = {}) {
   let q = client().from("polls").select("id,question,options,active,created_at").order("created_at", { ascending: false });

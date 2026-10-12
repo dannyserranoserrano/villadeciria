@@ -9,6 +9,7 @@ const ITEMS = [
   { to: "/admin/avisos", icon: "ri-mail-send-line", title: "Notificaciones", text: "Avisos, suscriptores y push" },
   { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad", text: "Grupos y enlaces" },
   { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas por revisar" },
+  { to: "/admin/preguntas", icon: "ri-question-answer-line", title: "Preguntas del asistente", text: "Qué le pide la gente al chat" },
 ];
 
 export default function AdminDashboard() {

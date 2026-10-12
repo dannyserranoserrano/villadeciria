@@ -95,6 +95,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Avisos**: enviar correo informativo a los suscriptores.
 - **Comunidad**: gestionar grupos/enlaces.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
+- **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
+  últimas).
 
 ## 6. Avisos (email y push)
 
@@ -124,6 +126,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - Chat flotante con RAG sobre el contenido del pueblo (historia, rutas,
   gastronomía, servicios, fiestas…). Ver [ASISTENTE_IA.md](ASISTENTE_IA.md).
+- Las **preguntas se registran** (`chat_logs`); el panel incluye **«Preguntas del
+  asistente»** con las más repetidas y las últimas.
 
 ## 9. Experiencia y accesibilidad
 
