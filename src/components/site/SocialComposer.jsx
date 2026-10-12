@@ -51,7 +51,19 @@ export default function SocialComposer({ title = "", description = "", url, imag
             <i className="ri-download-line" /> Descargar imagen
           </a>
         )}
+        <a
+          href="https://www.instagram.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-outline"
+        >
+          <i className="ri-instagram-line" /> Publicar en Instagram
+        </a>
       </div>
+      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+        En Instagram no hay enlace de compartir: descarga la imagen, copia el texto y publícala desde
+        la app (o desde la web).
+      </p>
       {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
       {caption && (
         <>
