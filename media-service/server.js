@@ -121,7 +121,7 @@ async function requireAdmin(req, res, next) {
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 12 * 1024 * 1024 },
+  limits: { fileSize: 25 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (/^image\//.test(file.mimetype)) cb(null, true);
     else cb(new Error("Solo se permiten imágenes"));
@@ -294,6 +294,16 @@ app.post("/notify-test", requireAdmin, rateLimit({ max: 3 }), async (req, res) =
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
+});
+
+// Manejo de errores (p. ej. imágenes demasiado grandes): responde JSON en vez
+// de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.
+app.use((err, _req, res, _next) => {
+  if (err?.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ error: "La imagen es demasiado grande (máx. 25 MB)." });
+  }
+  if (err) return res.status(400).json({ error: err.message || "Petición no válida" });
+  res.status(500).json({ error: "Error interno" });
 });
 
 app.listen(MEDIA_PORT, "127.0.0.1", () => {
