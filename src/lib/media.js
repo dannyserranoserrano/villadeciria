@@ -210,3 +210,15 @@ export const rejectWhatsappMedia = (id) =>
 // Genera un texto para redes sociales (redactor con IA).
 export const generateSocialCaption = (title, description) =>
   waFetch("/social-caption", { method: "POST", body: JSON.stringify({ title, description }) });
+
+// Calendario de redes (social_posts).
+export const getSocialPosts = (status = "") =>
+  waFetch(`/social-posts${status ? `?status=${status}` : ""}`);
+export const createSocialPost = (data) =>
+  waFetch("/social-posts", { method: "POST", body: JSON.stringify(data) });
+export const updateSocialPost = (data) =>
+  waFetch("/social-posts-update", { method: "POST", body: JSON.stringify(data) });
+export const publishSocialPost = (id) =>
+  waFetch("/social-posts-publish", { method: "POST", body: JSON.stringify({ id }) });
+export const deleteSocialPost = (id) =>
+  waFetch("/social-posts-delete", { method: "POST", body: JSON.stringify({ id }) });

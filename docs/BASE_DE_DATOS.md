@@ -44,6 +44,7 @@ más abajo).
 | `moderation_flags` | id, image, reason, resolved, created_at | Avisos de moderación con IA de visión |
 | `whatsapp_messages` | id, wa_message_id (UNIQUE), session_id, chat_id, chat_name, is_group, author, author_name, body, media_type, direction, created_at | Mensajes del grupo de WhatsApp (OpenWA) |
 | `whatsapp_media` | id, wa_message_id (UNIQUE), chat_id, author, author_name, media_type, mimetype, r2_key, media_url, caption, status, approved_by, approved_at, gallery_id, created_at | Fotos/vídeos del grupo para la bandeja de aprobación |
+| `social_posts` | id, network, body, image_url, source_type, source_id, status, scheduled_at, published_at, external_id, error, created_by, created_at | Calendario de publicaciones en redes |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 (`villadeciria@gmail.com`). `is_admin()` = `role >= 1`; `is_owner()` = `role = 2`.
@@ -67,6 +68,7 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 | `content_reports` | admin | insert: autenticado; gestión: admin |
 | `whatsapp_messages` | admin | escribe el servicio de medios (clave de servicio); lee el admin |
 | `whatsapp_media` | admin | escribe el servicio de medios; lee/gestiona el admin |
+| `social_posts` | admin | escribe el servicio de medios; lee/gestiona el admin |
 
 `public.is_admin()`: función `SECURITY DEFINER` que comprueba
 `profiles.role = 1` para `auth.uid()`.

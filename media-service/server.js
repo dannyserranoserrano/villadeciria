@@ -1028,6 +1028,101 @@ app.post("/social-caption", requireAdmin, rateLimit({ max: 20 }), async (req, re
   }
 });
 
+// ---- Calendario de redes (social_posts) ----
+
+// Lista de publicaciones (borradores, programadas, publicadas).
+app.get("/social-posts", requireAdmin, async (req, res) => {
+  try {
+    const status = req.query.status
+      ? `&status=eq.${String(req.query.status).replace(/[^a-z]/g, "")}`
+      : "";
+    const r = await sb(
+      `social_posts?select=*${status}&order=scheduled_at.asc.nullslast,created_at.desc&limit=300`,
+    );
+    const rows = await r.json();
+    res.json(Array.isArray(rows) ? rows : []);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Crea una publicación (borrador; si lleva fecha, programada).
+app.post("/social-posts", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const net = String(req.body?.network || "").replace(/[^a-z]/g, "");
+    const text = String(req.body?.body || "").trim().slice(0, 3000);
+    if (!net || !text) return res.status(400).json({ error: "Faltan la red o el texto" });
+    const scheduled = req.body?.scheduled_at || null;
+    const ins = await sb("social_posts", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        network: net,
+        body: text,
+        image_url: req.body?.image_url || null,
+        scheduled_at: scheduled,
+        source_type: req.body?.source_type || "manual",
+        source_id: req.body?.source_id || null,
+        status: scheduled ? "scheduled" : "draft",
+        created_by: req.userId,
+      }),
+    });
+    const [created] = await ins.json();
+    res.json({ ok: true, post: created });
+  } catch (err) {
+    console.error("social-posts:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Actualiza texto/imagen/fecha/estado de una publicación.
+app.post("/social-posts-update", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const id = Number(req.body?.id);
+    if (!id) return res.status(400).json({ error: "Falta id" });
+    const fields = {};
+    if (typeof req.body.body === "string") fields.body = req.body.body.slice(0, 3000);
+    if ("image_url" in req.body) fields.image_url = req.body.image_url || null;
+    if ("scheduled_at" in req.body) {
+      fields.scheduled_at = req.body.scheduled_at || null;
+      fields.status = req.body.scheduled_at ? "scheduled" : "draft";
+    }
+    if (req.body.status) fields.status = String(req.body.status).replace(/[^a-z]/g, "");
+    if (!Object.keys(fields).length) return res.status(400).json({ error: "Nada que actualizar" });
+    await sb(`social_posts?id=eq.${id}`, { method: "PATCH", body: JSON.stringify(fields) });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Marca una publicación como publicada (manual). La publicación automática con
+// las APIs de Meta/X queda pendiente de los tokens.
+app.post("/social-posts-publish", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const id = Number(req.body?.id);
+    if (!id) return res.status(400).json({ error: "Falta id" });
+    await sb(`social_posts?id=eq.${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "published", published_at: new Date().toISOString() }),
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/social-posts-delete", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const id = Number(req.body?.id);
+    if (!id) return res.status(400).json({ error: "Falta id" });
+    await sb(`social_posts?id=eq.${id}`, { method: "DELETE" });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Manejo de errores (p. ej. imágenes demasiado grandes): responde JSON en vez
 // de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.
 app.use((err, _req, res, _next) => {

@@ -40,6 +40,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
   `approveWhatsappMedia(id, category, group_title)`, `rejectWhatsappMedia(id)`,
   `generateSocialCaption(title, description)`. Compartir en redes: componente
   `ShareButtons` (WhatsApp/Facebook/X/copiar).
+- **Calendario de redes**: `getSocialPosts(status)`, `createSocialPost(data)`,
+  `updateSocialPost(data)`, `publishSocialPost(id)`, `deleteSocialPost(id)`.
 
 ## Endpoints de los servicios (vía Apache)
 
@@ -64,6 +66,11 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/wa-media-approve` | admin (JWT) | Publica una foto del grupo en la galería |
 | POST | `/api/media/wa-media-reject` | admin (JWT) | Rechaza una foto del grupo |
 | POST | `/api/media/social-caption` | admin (JWT) | Genera un texto para redes con IA |
+| GET | `/api/media/social-posts` | admin (JWT) | Publicaciones del calendario de redes |
+| POST | `/api/media/social-posts` | admin (JWT) | Crea una publicación |
+| POST | `/api/media/social-posts-update` | admin (JWT) | Actualiza una publicación |
+| POST | `/api/media/social-posts-publish` | admin (JWT) | Marca una publicación como publicada |
+| POST | `/api/media/social-posts-delete` | admin (JWT) | Borra una publicación |
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto al grupo configurado |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |
 | POST | `/api/media/wa-webhook` | firma HMAC | Recepción de mensajes del grupo (OpenWA) |

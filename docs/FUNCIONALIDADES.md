@@ -109,6 +109,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Avisos**: enviar correo informativo a los suscriptores.
 - **WhatsApp**: estado de la conexión del grupo del pueblo, envío de un mensaje
   al grupo y listado de los últimos mensajes recibidos/enviados.
+- **Fotos del grupo**: bandeja para revisar y publicar en la galería las fotos
+  enviadas por WhatsApp.
+- **Calendario de redes**: planificar publicaciones (red, texto, imagen, fecha),
+  redactarlas con IA y marcarlas como publicadas.
 - **Comunidad**: gestionar grupos/enlaces.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
