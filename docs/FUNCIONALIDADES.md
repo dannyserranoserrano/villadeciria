@@ -79,11 +79,14 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Visor** con flechas (prev/next), teclado, contador y botón **Reportar**.
 - **Vídeos** de YouTube (añadir por URL desde el admin).
 - **Eventos realizados**: imágenes subidas por el creador del evento
-  (convertidas a **WebP**), agrupadas por evento.
+  (convertidas a **WebP**), agrupadas por evento. Si se **borra el evento**, sus
+  fotos **pasan a la galería** (categoría «Eventos realizados», subcarpeta = nombre
+  del evento) y se pueden gestionar/eliminar desde el panel.
 
 ## 5. Panel de control (admin, `/admin`)
 
-- **Actividades**: catálogo de tipos (nombre, gratis/pago).
+- **Actividades**: catálogo de tipos (nombre, gratis/pago). Una actividad **en
+  uso por eventos no se puede borrar** hasta reasignar esos eventos.
 - **Usuarios**: listado y cambio de rol.
 - **Galería**: categorías, subcategorías, imágenes, vídeos.
 - **Avisos**: enviar correo informativo a los suscriptores.

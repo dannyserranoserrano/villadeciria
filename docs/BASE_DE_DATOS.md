@@ -79,6 +79,18 @@ escribe cualquier autenticado y la procesa `notify-events.mjs`.
 - `events 1—N reserves` (CASCADE al borrar) · `site_gallery` se agrupa por
   `category` + `group_title`.
 
+## Borrados
+
+- `events.activity_id` es `ON DELETE RESTRICT`: una **actividad en uso** por
+  eventos **no se puede borrar** hasta reasignar esos eventos a otra actividad.
+- Al **borrar un evento**, un trigger (`move_event_images_to_gallery`) **mueve
+  sus `event_images` a `site_gallery`** (categoría `eventos-realizados`,
+  subcarpeta = nombre del evento); los objetos de **R2 se conservan** y se
+  gestionan desde el panel de galería.
+- `events.user_create_id`, `event_images.user_id`, `lottery_offers.user_id` y
+  `lottery_entries.user_id` son `ON DELETE SET NULL`: al borrar una cuenta, su
+  contenido se conserva (ver Tarea de borrado de cuenta).
+
 ## Migraciones
 
 El esquema se versiona en `supabase/migrations/*.sql`, **numeradas y aplicadas en

@@ -3,6 +3,7 @@ import {
   createActivity,
   deleteActivity,
   listActivities,
+  listEvents,
   updateActivity,
 } from "@/lib/api";
 
@@ -29,8 +30,16 @@ export default function Activities() {
   };
 
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`¿Borrar la actividad "${name}" y todos sus eventos?`)) return;
+    setError("");
     try {
+      // No se puede borrar una actividad que esté en uso por eventos.
+      const events = await listEvents({});
+      const used = events.filter((e) => e.activity_id === id).length;
+      if (used > 0) {
+        setError(`No se puede borrar "${name}": está en uso por ${used} evento(s). Reasigna esos eventos a otra actividad primero.`);
+        return;
+      }
+      if (!window.confirm(`¿Borrar la actividad "${name}"?`)) return;
       await deleteActivity(id);
       await load();
     } catch (err) {
