@@ -18,7 +18,45 @@ HOST = os.environ.get("CHAT_HOST", "127.0.0.1")
 SCORE_THRESHOLD = float(os.environ.get("CHAT_SCORE_THRESHOLD", "0.35"))
 TOP_K = int(os.environ.get("CHAT_TOP_K", "6"))
 
+# CAPTCHA (Cloudflare Turnstile) y verificación de sesión de Supabase.
+TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "")
+
 _http = requests.Session()
+
+
+def _verify_turnstile(token, ip):
+    """Valida el token de Turnstile. Si no hay clave configurada, no exige nada."""
+    if not TURNSTILE_SECRET_KEY:
+        return True
+    if not token:
+        return False
+    try:
+        r = _http.post(
+            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+            data={"secret": TURNSTILE_SECRET_KEY, "response": token, "remoteip": ip},
+            timeout=10,
+        ).json()
+        return bool(r.get("success"))
+    except Exception:
+        return False
+
+
+def _valid_session(auth_header):
+    """True si la cabecera Authorization trae un token de Supabase válido."""
+    if not (auth_header and SUPABASE_URL and SUPABASE_ANON_KEY):
+        return False
+    token = auth_header.split(" ", 1)[1] if auth_header.lower().startswith("bearer ") else auth_header
+    try:
+        r = _http.get(
+            f"{SUPABASE_URL}/auth/v1/user",
+            headers={"apikey": SUPABASE_ANON_KEY, "Authorization": f"Bearer {token}"},
+            timeout=10,
+        )
+        return r.status_code == 200
+    except Exception:
+        return False
 
 RATE_LIMIT = 20
 RATE_WINDOW = 60
@@ -66,7 +104,7 @@ class ChatHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
 
     def do_POST(self):
@@ -85,6 +123,12 @@ class ChatHandler(BaseHTTPRequestHandler):
         if not question:
             self._respond(400, {"error": "Campo 'pregunta' requerido"})
             return
+
+        # Captcha para quien no ha iniciado sesión (si hay clave configurada).
+        if TURNSTILE_SECRET_KEY and not _valid_session(self.headers.get("Authorization")):
+            if not _verify_turnstile(data.get("captchaToken"), client_ip):
+                self._respond(403, {"error": "Verificación de seguridad requerida."})
+                return
 
         try:
             emb = _http.post(f"{OLLAMA_URL}/api/embeddings",
