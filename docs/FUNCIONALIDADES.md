@@ -144,7 +144,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   los grupos indicados (`WHATSAPP_MEDIA_CHAT_IDS`, p. ej. «Fotos y Vídeos de
   Ciria») se descargan a **R2** y quedan en **Panel → Fotos del grupo** como
   *pendientes*. El admin las **publica en la galería** (eligiendo categoría y
-  subcategoría) o las **rechaza**. Las imágenes se convierten a WebP.
+  subcategoría) o las **rechaza**. Las imágenes se convierten a WebP. Al
+  publicar, se **avisa al grupo** de donde vino la foto.
 - **Redactor para redes**: en «Fotos del grupo» (pestaña *Publicadas*) se puede
   **generar con IA** un texto (frase + hashtags) para Instagram/Facebook/X,
   editarlo, copiarlo y compartirlo; e **descargar la imagen** para subirla a

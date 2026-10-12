@@ -72,3 +72,12 @@ export async function waSendGroupText(text) {
     body: JSON.stringify({ chatId, text }),
   });
 }
+
+// Envía un texto a un chat concreto (por su id).
+export async function waSendText(chatId, text) {
+  if (!chatId) throw new Error("Falta el chatId");
+  return waRequest("/messages/send-text", {
+    method: "POST",
+    body: JSON.stringify({ chatId, text }),
+  });
+}

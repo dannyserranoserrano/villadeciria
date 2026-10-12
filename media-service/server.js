@@ -22,6 +22,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import {
   waStatus,
   waSendGroupText,
+  waSendText,
   waListGroups,
   waRequest,
   waWebhookSecret,
@@ -890,7 +891,7 @@ app.post("/wa-media-approve", requireAdmin, rateLimit({ max: 60 }), async (req, 
     const cat = String(req.body?.category || "").replace(/[^a-zA-Z0-9_-]/g, "");
     const group = req.body?.group_title ? String(req.body.group_title).slice(0, 120) : null;
     if (!mid || !cat) return res.status(400).json({ error: "Faltan datos (id, category)" });
-    const r = await sb(`whatsapp_media?id=eq.${mid}&select=id,media_url,media_type`);
+    const r = await sb(`whatsapp_media?id=eq.${mid}&select=id,media_url,media_type,chat_id`);
     const [row] = await r.json();
     if (!row) return res.status(404).json({ error: "No encontrada" });
     if (row.media_type !== "image") {
@@ -915,6 +916,13 @@ app.post("/wa-media-approve", requireAdmin, rateLimit({ max: 60 }), async (req, 
       }),
     });
     console.log(`wa-media: aprobada ${mid} → galería ${created?.id}`);
+    // Avisa al grupo de donde vino la foto (difusión).
+    if (row.chat_id) {
+      waSendText(
+        row.chat_id,
+        "📸 ¡Gracias! La foto ya está publicada en la galería de la web: https://villadeciria.com/#galeria",
+      ).catch(() => {});
+    }
     res.json({ ok: true, gallery_id: created?.id || null });
   } catch (err) {
     console.error("wa-media-approve:", err);
