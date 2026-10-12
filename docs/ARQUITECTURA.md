@@ -62,10 +62,11 @@
 - **Supabase** (PostgreSQL): contenido del sitio (`site_*`), app
   (`profiles/activities/events/reserves/event_images`), comunidad, avisos,
   reportes. **RLS en todas las tablas**.
-- **Cloudflare R2**: bucket público `villadeciria-web`. En producción se sirve
-  por un **dominio propio** (`https://cdn.villadeciria.com`); la URL de
-  desarrollo `pub-….r2.dev` queda como respaldo. Imágenes subidas en **WebP**
-  (reescaladas a máx. 1920 px) para reducir peso.
+- **Cloudflare R2**: bucket `villadeciria-web` (almacenamiento). Las imágenes se
+  sirven **desde el propio dominio** (`https://villadeciria.com/media-img/…`),
+  con Apache proxy al `media-service` (`/image`) que lee de R2 por su API S3;
+  así no se depende de `r2.dev` (que algunas redes bloquean). Imágenes subidas
+  en **WebP** (reescaladas a máx. 1920 px) para reducir peso.
 - **YouTube**: galería de vídeos (embeds).
 
 ## Despliegue

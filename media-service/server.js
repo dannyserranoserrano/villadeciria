@@ -13,6 +13,7 @@ import sharp from "sharp";
 import {
   S3Client,
   PutObjectCommand,
+  GetObjectCommand,
   DeleteObjectCommand,
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
@@ -148,6 +149,21 @@ function rateLimit({ windowMs = 60000, max = 30 } = {}) {
 }
 
 app.get("/health", (_req, res) => res.json({ ok: true, bucket: R2_BUCKET }));
+
+// Sirve una imagen de R2 a través del dominio propio (evita depender de r2.dev,
+// que puede estar bloqueado en algunas redes). Apache lo expone en /media-img.
+app.get("/image/*", async (req, res) => {
+  try {
+    const key = decodeURIComponent(req.params[0] || "");
+    if (!key || key.includes("..")) return res.status(400).json({ error: "Clave no válida" });
+    const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    res.setHeader("Content-Type", out.ContentType || "application/octet-stream");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    out.Body.pipe(res);
+  } catch {
+    res.status(404).json({ error: "No encontrada" });
+  }
+});
 
 async function storeImage(file, prefix) {
   let buffer;

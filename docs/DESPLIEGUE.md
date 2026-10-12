@@ -102,19 +102,24 @@ journalctl -u villadeciria-media -n 30 --no-pager
   (incl. `SUPABASE_SECRET_KEY`), `MAIL_USER`, `MAIL_PSSWD` (contraseña de app de
   Gmail) y **VAPID** (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
 
-## Imágenes (R2): dominio propio
+## Imágenes (R2): servirlas desde el propio dominio
 
-El bucket se sirve por defecto en `pub-….r2.dev`, que es **solo para
-desarrollo** y Cloudflare puede limitarlo o bloquearlo. Para producción se
-recomienda un **dominio personalizado** (gratis):
+`r2.dev` es solo para desarrollo y **algunas redes lo bloquean**, así que las
+imágenes se sirven a través del propio dominio (`villadeciria.com`), que sí es
+alcanzable desde fuera:
 
-1. En Cloudflare → R2 → tu bucket → **Settings → Custom Domains** →
-   *Connect Domain* → `cdn.villadeciria.com`.
-2. En `media-service/.env`: `R2_PUBLIC_URL=https://cdn.villadeciria.com` y
-   `sudo systemctl restart villadeciria-media`.
-3. Migrar las URLs antiguas de la base de datos:
-   `psql "$DATABASE_URL" -f scripts/r2-custom-domain.sql`.
-4. La CSP del vhost ya incluye `https://cdn.villadeciria.com` en `img-src`.
+- El `media-service` expone `GET /image/<clave>` (lee el objeto de R2 por su API
+  S3 y lo devuelve con `Cache-Control`).
+- Apache hace de proxy: `/media-img` → `127.0.0.1:8100/image`.
+- `media-service/.env`: `R2_PUBLIC_URL=https://villadeciria.com/media-img` (las
+  subidas nuevas devuelven esa URL).
+- Migrar las URLs antiguas:
+  `psql "$DATABASE_URL" -f scripts/r2-own-domain.sql`.
+- La CSP no cambia (las imágenes pasan a ser del mismo origen, `'self'`).
+
+> Alternativa (opcional, a largo plazo): mover el DNS a Cloudflare y usar un
+> dominio personalizado de R2 (`cdn.villadeciria.com`); ver
+> `scripts/r2-custom-domain.sql`.
 
 ## Revertir
 
