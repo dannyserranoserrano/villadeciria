@@ -20,6 +20,7 @@ export default function Calendario() {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const [selected, setSelected] = useState(null);
+  const [q, setQ] = useState("");
 
   useEffect(() => {
     listEvents({}).then(setEvents).catch(() => {});
@@ -48,6 +49,13 @@ export default function Calendario() {
   const selectedKey = selected ? toKey(selected) : null;
   const selectedEvents = selectedKey ? byDay[selectedKey] || [] : [];
 
+  const ql = q.trim().toLowerCase();
+  const matches = ql
+    ? events
+        .filter((e) => `${e.name || ""} ${e.activities?.name || ""}`.toLowerCase().includes(ql))
+        .sort((a, b) => new Date(a.date_activity) - new Date(b.date_activity))
+    : [];
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:py-12">
       <h1 className="font-pacifico text-4xl">Calendario</h1>
@@ -55,7 +63,37 @@ export default function Calendario() {
         Próximos eventos de AppKedamos y fiestas del pueblo.
       </p>
 
-      <div className="card mt-6 p-4">
+      <div className="relative mt-4">
+        <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          className="input pl-9"
+          placeholder="Buscar evento por nombre…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </div>
+
+      {ql ? (
+        <div className="card mt-4 p-4">
+          <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+            {matches.length} evento{matches.length !== 1 ? "s" : ""} que coinciden con «{q}»
+          </p>
+          <ul className="mt-3 space-y-2">
+            {matches.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2 last:border-0 dark:border-gray-700">
+                <span>
+                  {e.icon && <i className={`${e.icon} mr-1 text-primary`} />}
+                  <b>{e.name}</b>
+                  {e.activities?.name ? <span className="text-sm text-gray-500 dark:text-gray-400"> · {e.activities.name}</span> : null}
+                </span>
+                <span className="text-sm text-gray-500 dark:text-gray-400">{new Date(e.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" })}</span>
+              </li>
+            ))}
+            {matches.length === 0 && <li className="text-sm text-gray-400">Sin coincidencias.</li>}
+          </ul>
+        </div>
+      ) : (
+        <div className="card mt-6 p-4">
         <div className="mb-3 flex items-center justify-between">
           <button
             type="button"
@@ -133,6 +171,7 @@ export default function Calendario() {
           </div>
         )}
       </div>
+      )}
 
       <div className="card mt-6 p-6">
         <h2 className="text-xl">Fiestas y tradiciones</h2>

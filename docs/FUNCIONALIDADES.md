@@ -35,8 +35,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   El menú de **Comunidad** de la cabecera incluye además las **redes sociales**
   (Facebook, X, Instagram y YouTube) con sus iconos.
 - **Calendario (`/calendario`)**: vista mensual de los próximos eventos (marca
-  los días con eventos y muestra el detalle al pulsar) y listado de **fiestas y
-  tradiciones**.
+  los días con eventos y muestra el detalle al pulsar), **buscador de eventos**
+  por nombre y listado de **fiestas y tradiciones**.
 - **Legal (`/legal/:slug`)**: privacidad, términos, aviso y **aviso de lotería
   y pagos** (la web no recoge dinero).
 - **Widgets**: asistente IA (chat), modo oscuro, animaciones al hacer scroll,
@@ -79,7 +79,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   **requiere login** (por defecto).
 - Al abrir una categoría con subcategorías → **tarjetas de subcategoría** (con
   miniatura) → dentro, solo las imágenes de esa subcategoría.
-- **Visor** con flechas (prev/next), teclado, contador y botón **Reportar**.
+- **Visor** con flechas (prev/next), teclado, contador y botón **Reportar**;
+  incluye **buscador por subcategoría**.
 - **Vídeos** de YouTube (añadir por URL desde el admin).
 - **Eventos realizados**: imágenes subidas por el creador del evento
   (convertidas a **WebP**), agrupadas por evento. Si se **borra el evento**, sus

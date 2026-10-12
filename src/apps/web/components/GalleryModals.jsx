@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 
 export function GalleryModal({ open, title, items, subcovers, onClose, onImage }) {
   const [sub, setSub] = useState(null);
+  const [q, setQ] = useState("");
   useEffect(() => {
-    if (open) setSub(null);
+    if (open) {
+      setSub(null);
+      setQ("");
+    }
   }, [open, title]);
 
   if (!open) return null;
@@ -40,8 +44,28 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
           )}
           <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">{sub || title}</h3>
 
-          {/* Nivel 1: tarjetas de subcategoría */}
-          {hasSubs && sub === null ? (
+          <div className="relative mb-4">
+            <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input className="input pl-9" placeholder="Buscar por subcategoría…" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+
+          {/* Búsqueda: imágenes de subcategorías que coincidan */}
+          {q.trim() ? (
+            <div className="flex flex-wrap gap-4">
+              {list
+                .map((it, origIdx) => ({ ...it, origIdx }))
+                .filter((it) => (it.group_title || "").toLowerCase().includes(q.trim().toLowerCase()))
+                .map((it) => (
+                  <button
+                    key={it.origIdx}
+                    className="gallery-modal-img-wrapper"
+                    onClick={() => onImage({ src: it.image, alt: title, title: sub || title, images: all, index: it.origIdx })}
+                  >
+                    <img src={it.image} alt="" className="gallery-modal-img" loading="lazy" />
+                  </button>
+                ))}
+            </div>
+          ) : hasSubs && sub === null ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {subKeys.map((k) => (
                 <button

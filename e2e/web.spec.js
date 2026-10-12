@@ -211,6 +211,12 @@ test.describe("Páginas independientes", () => {
     await expect(page.getByText("Fiestas y tradiciones")).toBeVisible();
   });
 
+  test("el calendario tiene buscador de eventos", async ({ page }) => {
+    await page.goto("/calendario");
+    await page.getByPlaceholder("Buscar evento por nombre…").fill("zzzz-no-existe");
+    await expect(page.getByText(/0 eventos que coinciden/)).toBeVisible();
+  });
+
   test("la sección de ayuda carga y abre las novedades en modal", async ({ page }) => {
     await page.goto("/ayuda");
     await expect(page.getByRole("heading", { level: 1, name: "Ayuda" })).toBeVisible();
