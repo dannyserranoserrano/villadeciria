@@ -133,6 +133,10 @@ Todas las características de la web y de AppKedamos, por módulo.
   (firmado con HMAC) en la tabla `whatsapp_messages`, visibles en
   **Panel → WhatsApp**. Es una integración **no oficial** (riesgo de baneo
   asumido: número dedicado, uso informativo y opt-in).
+- **Buenos días + tiempo**: si `WHATSAPP_DAILY_WEATHER=true`, cada día (a partir
+  de `DAILY_WEATHER_HOUR`, por defecto 8:00) se publica en el grupo un saludo
+  con la **previsión de Ciria** (estado del cielo, temperaturas mín./máx.,
+  probabilidad de lluvia y viento fuerte si procede), usando **Open-Meteo**.
 
 ## 7. Moderación
 

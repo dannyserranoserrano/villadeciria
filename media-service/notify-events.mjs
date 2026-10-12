@@ -55,6 +55,46 @@ async function notifyGroup(text) {
   }
 }
 
+// Saludo diario + previsión meteorológica de Ciria (una vez al día, a partir de
+// DAILY_WEATHER_HOUR). Se activa con WHATSAPP_DAILY_WEATHER=true.
+const DAILY_WEATHER = String(process.env.WHATSAPP_DAILY_WEATHER || "").toLowerCase() === "true";
+const DAILY_WEATHER_HOUR = Number(process.env.DAILY_WEATHER_HOUR ?? 8);
+const CIRIA_LAT = Number(process.env.CIRIA_LAT ?? 41.6179);
+const CIRIA_LON = Number(process.env.CIRIA_LON ?? -1.9667);
+const WEATHER_STATE = join(dirname(fileURLToPath(import.meta.url)), ".daily-weather");
+
+// Códigos WMO → descripción + emoji.
+const WMO = {
+  0: ["Despejado", "☀️"],
+  1: ["Mayormente despejado", "🌤️"],
+  2: ["Parcialmente nublado", "⛅"],
+  3: ["Nublado", "☁️"],
+  45: ["Niebla", "🌫️"],
+  48: ["Niebla helada", "🌫️"],
+  51: ["Llovizna débil", "🌦️"],
+  53: ["Llovizna", "🌦️"],
+  55: ["Llovizna fuerte", "🌦️"],
+  56: ["Llovizna helada", "🌧️"],
+  57: ["Llovizna helada fuerte", "🌧️"],
+  61: ["Lluvia débil", "🌧️"],
+  63: ["Lluvia", "🌧️"],
+  65: ["Lluvia fuerte", "🌧️"],
+  66: ["Lluvia helada", "🌧️"],
+  67: ["Lluvia helada fuerte", "🌧️"],
+  71: ["Nieve débil", "🌨️"],
+  73: ["Nieve", "🌨️"],
+  75: ["Nieve fuerte", "🌨️"],
+  77: ["Granos de nieve", "🌨️"],
+  80: ["Chubascos", "🌦️"],
+  81: ["Chubascos", "🌦️"],
+  82: ["Chubascos fuertes", "🌧️"],
+  85: ["Chubascos de nieve", "🌨️"],
+  86: ["Chubascos de nieve fuertes", "🌨️"],
+  95: ["Tormenta", "⛈️"],
+  96: ["Tormenta con granizo", "⛈️"],
+  99: ["Tormenta con granizo fuerte", "⛈️"],
+};
+
 // Hora (0-23) a la que se envía el resumen diario de lotería.
 const LOTTERY_DIGEST_HOUR = Number(process.env.LOTTERY_DIGEST_HOUR ?? 20);
 const DIGEST_STATE = join(dirname(fileURLToPath(import.meta.url)), ".lottery-digest");
@@ -450,6 +490,60 @@ async function cleanupChatLogs() {
   await sb(`chat_logs?created_at=lt.${cutoff}`, { method: "DELETE" });
 }
 
+function readDayState(file) {
+  try {
+    return JSON.parse(readFileSync(file, "utf8")).date;
+  } catch {
+    return null;
+  }
+}
+
+function writeDayState(file, date) {
+  try {
+    writeFileSync(file, JSON.stringify({ date }));
+  } catch (e) {
+    console.error("No se pudo guardar el estado:", e.message);
+  }
+}
+
+// Saludo diario + previsión de Ciria al grupo (una vez al día).
+async function notifyDailyWeather() {
+  if (!DAILY_WEATHER || !GROUP_NOTIFY) return;
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  if (readDayState(WEATHER_STATE) === today) return;
+  // Solo por la mañana (ventana de 4 h por si el servidor estuvo parado).
+  const hour = now.getHours();
+  if (hour < DAILY_WEATHER_HOUR || hour >= DAILY_WEATHER_HOUR + 4) return;
+  try {
+    const url =
+      `https://api.open-meteo.com/v1/forecast?latitude=${CIRIA_LAT}&longitude=${CIRIA_LON}` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max` +
+      `&timezone=Europe%2FMadrid&forecast_days=1`;
+    const r = await fetch(url);
+    const d = await r.json();
+    const day = d?.daily;
+    if (!day?.time?.length) throw new Error("sin datos de previsión");
+    const [desc, icon] = WMO[day.weather_code[0]] || ["—", "🌡️"];
+    const tmax = Math.round(day.temperature_2m_max[0]);
+    const tmin = Math.round(day.temperature_2m_min[0]);
+    const rain = day.precipitation_probability_max?.[0];
+    const wind = Math.round(day.wind_speed_10m_max?.[0] ?? 0);
+    const fecha = now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+    let text = `${icon} ¡Buenos días, Ciria! Hoy, ${fecha}: ${desc.toLowerCase()}. Temperaturas entre ${tmin}° y ${tmax}°`;
+    if (typeof rain === "number" && rain >= 20) text += `, con un ${rain}% de probabilidad de lluvia`;
+    if (wind >= 30) text += `. Viento fuerte, hasta ${wind} km/h`;
+    text += ". ¡Que tengáis un buen día!";
+    const ok = await notifyGroup(text);
+    if (ok) {
+      writeDayState(WEATHER_STATE, today);
+      console.log(`Meteo diaria enviada al grupo (${desc}, ${tmin}-${tmax}°)`);
+    }
+  } catch (e) {
+    console.error("Meteo diaria:", e.message);
+  }
+}
+
 async function main() {
   await cleanupChatLogs();
   await processEmailQueue();
@@ -457,6 +551,7 @@ async function main() {
   await cleanupExpiredLotteries();
   await notifyLotteryRemovals();
   await notifyLotteryDigest();
+  await notifyDailyWeather();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
   if (subs.length === 0 && pushSubs.length === 0 && !GROUP_NOTIFY) {
