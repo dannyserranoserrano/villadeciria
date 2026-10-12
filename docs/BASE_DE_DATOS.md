@@ -39,7 +39,7 @@ más abajo).
 | `messages` | id, user_id, content, created_at | Chat de la comunidad (Realtime) |
 | `polls` | id, question, options (jsonb), active, `ends_at`, created_by, created_at | Encuestas |
 | `poll_votes` | id, poll_id, user_id, option_index, UNIQUE(poll_id,user_id) | Votos de encuestas |
-| `world_neighbors` | id, user_id, name, city, country, message, lat, lng, created_at | Vecinos por el mundo |
+| `world_neighbors` | id, user_id, name, city, country, message, created_at | Vecinos por el mundo |
 | `chat_logs` | id, question, created_at | Preguntas al asistente (anónimo puede insertar; solo admin lee) |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
