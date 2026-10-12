@@ -7,23 +7,6 @@ async function token() {
   return data.session?.access_token;
 }
 
-export async function uploadImage(file, folder = "general") {
-  const t = await token();
-  const fd = new FormData();
-  fd.append("file", file);
-  fd.append("folder", folder);
-  const res = await fetch(`${BASE}/upload`, {
-    method: "POST",
-    headers: t ? { Authorization: `Bearer ${t}` } : {},
-    body: fd,
-  });
-  if (!res.ok) {
-    const msg = await res.json().catch(() => ({}));
-    throw new Error(msg.error || "Error al subir la imagen");
-  }
-  return res.json();
-}
-
 // Sube una imagen de galería DIRECTAMENTE a R2 (URL firmada) y la convierte a
 // WebP en el servidor. Devuelve { url }.
 export async function uploadImageDirect(file, folder = "general") {
@@ -54,23 +37,6 @@ export async function uploadImageDirect(file, folder = "general") {
     throw new Error(msg.error || "Error al procesar la imagen");
   }
   return regRes.json();
-}
-
-export async function uploadEventImage(file, eventId) {
-  const t = await token();
-  const fd = new FormData();
-  fd.append("file", file);
-  fd.append("eventId", eventId);
-  const res = await fetch(`${BASE}/upload-event`, {
-    method: "POST",
-    headers: t ? { Authorization: `Bearer ${t}` } : {},
-    body: fd,
-  });
-  if (!res.ok) {
-    const msg = await res.json().catch(() => ({}));
-    throw new Error(msg.error || "Error al subir la imagen");
-  }
-  return res.json();
 }
 
 // Sube la imagen DIRECTAMENTE a R2 (Cloudflare) y luego pide al servidor que la

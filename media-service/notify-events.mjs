@@ -422,7 +422,14 @@ async function processEmailQueue() {
   await sb(`email_queue?sent=eq.true&created_at=lt.${cutoff}`, { method: "DELETE" });
 }
 
+// Retención: borra las preguntas del asistente de hace más de un año.
+async function cleanupChatLogs() {
+  const cutoff = new Date(Date.now() - 365 * 86400000).toISOString();
+  await sb(`chat_logs?created_at=lt.${cutoff}`, { method: "DELETE" });
+}
+
 async function main() {
+  await cleanupChatLogs();
   await processEmailQueue();
   await cleanupExpiredEvents();
   await cleanupExpiredLotteries();

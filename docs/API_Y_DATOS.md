@@ -27,12 +27,11 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | `getStats` | contadores (events/gallery/profiles) |
 
 ### `src/lib/media.js` — servicio de medios
-- `uploadImage(file, folder)` → `POST /api/media/upload` (admin).
 - `uploadImageDirect(file, folder)` → firma + **subida directa a R2** + registro (galería; recomendado).
-- `uploadEventImage(file, eventId)` → `POST /api/media/upload-event` (sesión).
 - `uploadEventImageDirect(file, eventId)` → firma + **subida directa a R2** + registro (recomendado).
 - `deleteEventImageObject(url)` / `deleteR2Object(url)` → borran el objeto de R2.
 - `sendNotice(subject, message)` → `POST /api/media/notify` (admin).
+- `deleteAccount()` → `POST /api/media/delete-account`.
 
 ## Endpoints de los servicios (vía Apache)
 
