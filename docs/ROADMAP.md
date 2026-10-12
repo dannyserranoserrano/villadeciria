@@ -89,8 +89,9 @@ Plan detallado en [`REDES_SOCIALES.md`](REDES_SOCIALES.md).
 
 - [x] **Fase 1**: capturar fotos/vídeos del grupo de WhatsApp (OpenWA) a R2 +
       **bandeja de aprobación** en el panel y publicación en la galería.
-- [ ] **Fase 2**: botones **«Compartir»** en redes (Facebook/X/WhatsApp, sin
-      APIs) y n8n redactando el texto con el LLM.
+- [x] **Fase 2**: botones **«Compartir»** en redes (Facebook/X/WhatsApp, sin
+      APIs) y **redactor** de textos con IA (Gemini) en el panel. *(La
+      orquestación con n8n queda para la Fase 3.)*
 - [ ] **Fase 3**: auto-publicar con **n8n** (Página de Facebook; Instagram
       Creator/Business), calendario e informe semanal de métricas.
 - [ ] **Fase 4**: feed de Instagram en la web, métricas y A/B de textos/horas.

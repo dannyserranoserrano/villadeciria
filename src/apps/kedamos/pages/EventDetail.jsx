@@ -6,6 +6,7 @@ import { deleteEventImageObject, uploadEventImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
 import ImageLightbox from "@/components/site/ImageLightbox";
+import ShareButtons from "@/components/site/ShareButtons";
 import LegalNotice from "@/components/site/LegalNotice";
 import { confetti } from "@/lib/confetti";
 
@@ -130,11 +131,7 @@ export default function EventDetail() {
     }
   };
 
-  const share = () => {
-    const url = `${window.location.origin}/eventos/${eventId}`;
-    const text = `¡Mira este evento en Villa de Ciria: ${event.name}! ${url}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-  };
+  const shareUrl = `${window.location.origin}/eventos/${eventId}`;
 
   if (loading) return <p className="mx-auto max-w-3xl px-4 py-16 text-gray-400">Cargando…</p>;
   if (!event) {
@@ -240,9 +237,7 @@ export default function EventDetail() {
               )}
             </>
           )}
-          <button type="button" onClick={share} className="btn btn-outline">
-            <i className="ri-share-line" /> Compartir
-          </button>
+          <ShareButtons url={shareUrl} text={`¡Mira este evento en Villa de Ciria: ${event.name}!`} />
           {Number(event.price) > 0 && event.payment_link && (
             <a href={event.payment_link} target="_blank" rel="noopener noreferrer" className="btn btn-success">
               <i className="ri-secure-payment-line" /> Pagar online

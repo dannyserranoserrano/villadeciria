@@ -44,6 +44,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   mensaje llega por correo a `villadeciria@gmail.com` (con campo opcional de
   nombre y correo de contacto, y protección anti-bots). Enlazado desde el pie y
   desde Ayuda.
+- **Compartir**: botones para compartir **fotos** (visor de la galería) y
+  **eventos** en **WhatsApp, Facebook y X** (y copiar el enlace), sin depender de
+  APIs.
 - **Widgets**: asistente IA (chat), modo oscuro, animaciones al hacer scroll,
   aviso **instalar app** (PWA), **confeti**.
 
@@ -142,6 +145,10 @@ Todas las características de la web y de AppKedamos, por módulo.
   Ciria») se descargan a **R2** y quedan en **Panel → Fotos del grupo** como
   *pendientes*. El admin las **publica en la galería** (eligiendo categoría y
   subcategoría) o las **rechaza**. Las imágenes se convierten a WebP.
+- **Redactor para redes**: en «Fotos del grupo» (pestaña *Publicadas*) se puede
+  **generar con IA** un texto (frase + hashtags) para Instagram/Facebook/X,
+  editarlo, copiarlo y compartirlo; e **descargar la imagen** para subirla a
+  Instagram.
 
 ## 7. Moderación
 

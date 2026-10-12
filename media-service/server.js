@@ -985,6 +985,41 @@ app.post("/wa-setup", requireAdmin, async (_req, res) => {
   }
 });
 
+// Genera un texto (caption + hashtags) para redes sociales con el LLM.
+app.post("/social-caption", requireAdmin, rateLimit({ max: 20 }), async (req, res) => {
+  try {
+    if (!VISION_API_KEY) return res.status(503).json({ error: "IA no configurada" });
+    const title = String(req.body?.title || "").slice(0, 200);
+    const description = String(req.body?.description || "").slice(0, 800);
+    const r = await fetch(VISION_API_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: VISION_MODEL,
+        max_tokens: 240,
+        messages: [
+          {
+            role: "system",
+            content:
+              "Eres el community manager de Villa de Ciria (un pueblo de Soria). Escribes textos " +
+              "breves, cercanos y en español para redes sociales (Instagram, Facebook, X). Devuelve " +
+              "SOLO el texto final: 1-2 frases con gancho y, en una segunda línea, de 5 a 8 hashtags " +
+              "relevantes (incluye #Ciria y #Soria). Sin comillas, sin markdown.",
+          },
+          { role: "user", content: `Título: ${title}\nDescripción: ${description}\nEscribe el texto para redes.` },
+        ],
+      }),
+    });
+    const d = await r.json();
+    const caption = String(d.choices?.[0]?.message?.content || "").trim();
+    if (!caption) return res.status(502).json({ error: "No se pudo generar el texto" });
+    res.json({ caption });
+  } catch (err) {
+    console.error("social-caption:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Manejo de errores (p. ej. imágenes demasiado grandes): responde JSON en vez
 // de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.
 app.use((err, _req, res, _next) => {

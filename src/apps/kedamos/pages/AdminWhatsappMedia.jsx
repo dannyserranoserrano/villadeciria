@@ -5,6 +5,7 @@ import {
   rejectWhatsappMedia,
 } from "@/lib/media";
 import { getGalleryCategories, getSubcategories } from "@/lib/siteApi";
+import SocialComposer from "@/components/site/SocialComposer";
 
 const TABS = [
   { id: "pending", label: "Pendientes" },
@@ -187,6 +188,14 @@ export default function AdminWhatsappMedia() {
                   <p className="mt-3 text-sm text-amber-600 dark:text-amber-400">
                     De momento solo se publican imágenes en la galería. Puedes rechazarlo o publicarlo a mano.
                   </p>
+                )}
+                {tab === "approved" && isImage && (
+                  <SocialComposer
+                    title={m.caption || "Foto de Villa de Ciria"}
+                    description={m.caption || ""}
+                    url="https://villadeciria.com/#galeria"
+                    imageUrl={m.media_url}
+                  />
                 )}
               </div>
             </div>

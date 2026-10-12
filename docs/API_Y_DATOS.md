@@ -36,6 +36,10 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - **WhatsApp**: `getWhatsappStatus()`, `getWhatsappGroups()`,
   `getWhatsappMessages(limit)`, `sendWhatsappMessage(text)`,
   `setupWhatsappWebhook()` → endpoints `/api/media/wa-*` (admin).
+- **Fotos del grupo / redes**: `getWhatsappMedia(status)`,
+  `approveWhatsappMedia(id, category, group_title)`, `rejectWhatsappMedia(id)`,
+  `generateSocialCaption(title, description)`. Compartir en redes: componente
+  `ShareButtons` (WhatsApp/Facebook/X/copiar).
 
 ## Endpoints de los servicios (vía Apache)
 
@@ -56,6 +60,10 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | GET | `/api/media/wa-status` | admin (JWT) | Estado de la sesión de WhatsApp (OpenWA) |
 | GET | `/api/media/wa-groups` | admin (JWT) | Grupos de la cuenta de WhatsApp |
 | GET | `/api/media/wa-messages` | admin (JWT) | Últimos mensajes del grupo guardados |
+| GET | `/api/media/wa-media` | admin (JWT) | Fotos/vídeos del grupo (bandeja) |
+| POST | `/api/media/wa-media-approve` | admin (JWT) | Publica una foto del grupo en la galería |
+| POST | `/api/media/wa-media-reject` | admin (JWT) | Rechaza una foto del grupo |
+| POST | `/api/media/social-caption` | admin (JWT) | Genera un texto para redes con IA |
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto al grupo configurado |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |
 | POST | `/api/media/wa-webhook` | firma HMAC | Recepción de mensajes del grupo (OpenWA) |

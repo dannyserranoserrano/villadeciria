@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { reportContent } from "@/lib/siteApi";
+import ShareButtons from "@/components/site/ShareButtons";
 
 /**
  * Visor de imágenes a pantalla completa con navegación (flechas + teclado)
@@ -60,6 +61,17 @@ export default function ImageLightbox({ src, alt, title, images, index = 0, onCl
       >
         <i className="ri-flag-line" /> {reported ? "Reportado" : "Reportar"}
       </button>
+
+      <div
+        className="absolute bottom-4 left-4 rounded-xl bg-white/95 p-2 shadow-lg"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <ShareButtons
+          url={window.location.href}
+          text={title ? `Foto de Villa de Ciria: ${title}` : "Foto de Villa de Ciria"}
+          compact
+        />
+      </div>
 
       {title && (
         <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1 text-sm text-white">
