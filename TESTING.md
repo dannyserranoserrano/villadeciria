@@ -12,6 +12,19 @@ Batería de pruebas para verificar la web, la app Kedamos y los servicios
 | **Smoke** | Node | Supabase (RLS pública), servicio de medios R2 y **asistente IA** (n8n + fallback) | `npm run smoke` |
 | **Lint + build** | oxlint + Vite | estilo y compilación | `npm run lint` / `npm run build` |
 
+## Pruebas de funcionamiento (QA end-to-end)
+
+`npm run qa` (o `node scripts/qa-e2e.mjs`) crea **perfiles de prueba** (usuario, admin,
+propietario), ejercita los flujos principales (actividades, eventos, reservas,
+lotería, subida/borrado de imágenes en R2, encuestas y cambio de voto, chat,
+borrado de cuenta) comprobando **RLS/privacidad**, y al terminar **borra todo lo
+creado** (BD y R2). Imprime un informe (`14/14 correctas`).
+
+- Requiere el `media-service` corriendo (`127.0.0.1:8100`) y las credenciales en
+  `.env` y `media-service/.env` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+  `SUPABASE_SECRET_KEY`).
+- **Crea datos reales (temporales) en producción** y los elimina al final.
+
 Verificación rápida de todo lo que no necesita navegador:
 
 ```bash

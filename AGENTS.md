@@ -47,6 +47,7 @@ npm run lint                # oxlint
 npm run test                # unitarios (Vitest + Testing Library)
 npm run test:e2e            # E2E (Playwright; usa Chrome local)
 npm run smoke               # smoke de Supabase/R2/IA (node scripts/smoke.mjs)
+npm run qa                  # pruebas de funcionamiento end-to-end (crea y borra datos)
 npm run migrate:status      # estado de migraciones de BD (requiere DATABASE_URL)
 npm run migrate             # aplica migraciones pendientes
 ```

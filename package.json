@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "smoke": "node scripts/smoke.mjs",
+    "qa": "node scripts/qa-e2e.mjs",
     "migrate": "node scripts/migrate.mjs up",
     "migrate:status": "node scripts/migrate.mjs status",
     "verify": "npm run lint && npm run test"

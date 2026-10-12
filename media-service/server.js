@@ -385,8 +385,8 @@ app.post("/sign-upload-event", requireAuth, rateLimit({ max: 60 }), async (req, 
 
 // Tras la subida directa: convierte a WebP, mueve el objeto y crea la fila.
 app.post("/register-event-image", requireAuth, rateLimit({ max: 60 }), async (req, res) => {
+  const { eventId, key } = req.body || {};
   try {
-    const { eventId, key } = req.body || {};
     const id = String(eventId || "").replace(/[^0-9]/g, "");
     if (!id || !key || !String(key).startsWith(`eventos/${id}/`)) {
       return res.status(400).json({ error: "Datos no válidos" });
@@ -425,7 +425,15 @@ app.post("/register-event-image", requireAuth, rateLimit({ max: 60 }), async (re
     return res.json({ url });
   } catch (err) {
     console.error("register-event-image error:", err);
-    return res.status(500).json({ error: err.message });
+    // Limpia el original subido para no dejar huérfanos en el bucket.
+    if (key && String(key).startsWith("eventos/")) {
+      try {
+        await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+      } catch {
+        /* ignore */
+      }
+    }
+    return res.status(500).json({ error: "No se pudo procesar la imagen." });
   }
 });
 

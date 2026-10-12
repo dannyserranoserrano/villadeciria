@@ -106,6 +106,7 @@ export const CHANGELOG = [
       "Al borrar un evento, sus fotos pasan a la galería («Eventos realizados») en vez de perderse.",
       "Puedes eliminar tu propia cuenta desde tu perfil, con confirmaciones; tu contenido se mantiene como «Usuario eliminado».",
       "El asistente registra las preguntas y el panel muestra las más repetidas (para mejorar el contenido).",
+      "Pruebas de funcionamiento automáticas de todo el sistema (con perfiles de usuario, admin y propietario).",
     ],
   },
   {
