@@ -533,7 +533,7 @@ async function notifyDailyWeather() {
     let text = `${icon} ¡Buenos días, Ciria! Hoy, ${fecha}: ${desc.toLowerCase()}. Temperaturas entre ${tmin}° y ${tmax}°`;
     if (typeof rain === "number" && rain >= 20) text += `, con un ${rain}% de probabilidad de lluvia`;
     if (wind >= 30) text += `. Viento fuerte, hasta ${wind} km/h`;
-    text += ". ¡Que tengáis un buen día!";
+    text += ". ¡Que tengáis un buen día!\nEntra en www.villadeciria.com para ver más.";
     const ok = await notifyGroup(text);
     if (ok) {
       writeDayState(WEATHER_STATE, today);
