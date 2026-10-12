@@ -18,6 +18,7 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const {
   R2_ACCOUNT_ID,
@@ -335,8 +336,100 @@ app.post("/notify-test", requireAdmin, rateLimit({ max: 3 }), async (req, res) =
   }
 });
 
-// Borra una imagen de evento de R2 (creador del evento o admin). El frontend
-// la llama al quitar una imagen para no dejar huérfanos en el bucket.
+// Comprueba que el usuario puede gestionar las imágenes de un evento.
+async function canManageEvent(eventId, userId) {
+  const [evRes, profRes] = await Promise.all([
+    sb(`events?id=eq.${eventId}&select=user_create_id`),
+    sb(`profiles?id=eq.${userId}&select=role`),
+  ]);
+  const [ev] = await evRes.json();
+  const [prof] = await profRes.json();
+  return Boolean(ev) && (ev.user_create_id === userId || Number(prof?.role) >= 1);
+}
+
+const EXT_BY_TYPE = {
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/avif": ".avif",
+  "image/heic": ".heic",
+  "image/heif": ".heif",
+};
+
+// Devuelve una URL firmada para subir el archivo DIRECTAMENTE a R2 (el
+// navegador sube a Cloudflare sin pasar por este servidor; útil si la red de
+// casa corta las subidas grandes).
+app.post("/sign-upload-event", requireAuth, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const { eventId, contentType } = req.body || {};
+    const id = String(eventId || "").replace(/[^0-9]/g, "");
+    if (!id) return res.status(400).json({ error: "Falta eventId" });
+    if (!(await canManageEvent(id, req.userId))) {
+      return res.status(403).json({ error: "No puedes subir imágenes a este evento" });
+    }
+    const ext = EXT_BY_TYPE[contentType] || ".jpg";
+    const key = `eventos/${id}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+    const uploadUrl = await getSignedUrl(
+      s3,
+      new PutObjectCommand({ Bucket: R2_BUCKET, Key: key, ContentType: contentType || "application/octet-stream" }),
+      { expiresIn: 300 },
+    );
+    return res.json({ uploadUrl, key });
+  } catch (err) {
+    console.error("sign-upload-event error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// Tras la subida directa: convierte a WebP, mueve el objeto y crea la fila.
+app.post("/register-event-image", requireAuth, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const { eventId, key } = req.body || {};
+    const id = String(eventId || "").replace(/[^0-9]/g, "");
+    if (!id || !key || !String(key).startsWith(`eventos/${id}/`)) {
+      return res.status(400).json({ error: "Datos no válidos" });
+    }
+    if (!(await canManageEvent(id, req.userId))) {
+      return res.status(403).json({ error: "No puedes subir imágenes a este evento" });
+    }
+    const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    const buf = Buffer.from(await out.Body.transformToByteArray());
+    const webp = await sharp(buf)
+      .rotate()
+      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+    const newKey = `${key.replace(/\.[a-z0-9]+$/i, "")}.webp`;
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: R2_BUCKET,
+        Key: newKey,
+        Body: webp,
+        ContentType: "image/webp",
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    );
+    await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    const url = `${R2_PUBLIC_URL}/${newKey}`;
+    const ins = await sb("event_images", {
+      method: "POST",
+      body: JSON.stringify({ event_id: Number(id), image: url, user_id: req.userId }),
+    });
+    if (!ins.ok) {
+      console.error(`register-event-image: no se pudo registrar (${ins.status})`, await ins.text());
+      return res.status(500).json({ error: "No se pudo registrar la imagen" });
+    }
+    console.log(`register-event-image: evento ${id} imagen ${url}`);
+    return res.json({ url });
+  } catch (err) {
+    console.error("register-event-image error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// Borra una imagen de evento de R2 (creador del evento o admin). El frontend// la llama al quitar una imagen para no dejar huérfanos en el bucket.
 app.post("/delete-event-image", requireAuth, rateLimit({ max: 60 }), async (req, res) => {
   try {
     const { url } = req.body || {};

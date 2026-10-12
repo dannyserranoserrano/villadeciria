@@ -41,6 +41,40 @@ export async function uploadEventImage(file, eventId) {
   return res.json();
 }
 
+// Sube la imagen DIRECTAMENTE a R2 (Cloudflare) y luego pide al servidor que la
+// convierta a WebP y registre la fila. Evita pasar el archivo por el servidor.
+export async function uploadEventImageDirect(file, eventId) {
+  const t = await token();
+  const signRes = await fetch(`${BASE}/sign-upload-event`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    body: JSON.stringify({ eventId, contentType: file.type || "image/jpeg" }),
+  });
+  if (!signRes.ok) {
+    const msg = await signRes.json().catch(() => ({}));
+    throw new Error(msg.error || "Error al preparar la subida");
+  }
+  const { uploadUrl, key } = await signRes.json();
+
+  const put = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type || "application/octet-stream" },
+    body: file,
+  });
+  if (!put.ok) throw new Error("Error al subir la imagen a Cloudflare");
+
+  const regRes = await fetch(`${BASE}/register-event-image`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    body: JSON.stringify({ eventId, key }),
+  });
+  if (!regRes.ok) {
+    const msg = await regRes.json().catch(() => ({}));
+    throw new Error(msg.error || "Error al registrar la imagen");
+  }
+  return regRes.json();
+}
+
 export async function sendNotice(subject, message) {
   const t = await token();
   const res = await fetch(`${BASE}/notify`, {

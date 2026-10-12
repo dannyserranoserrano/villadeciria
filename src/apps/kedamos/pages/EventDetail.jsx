@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createReserve, deleteEvent, getEvent, listReservesForEvent } from "@/lib/api";
 import { deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
-import { deleteEventImageObject, uploadEventImage } from "@/lib/media";
+import { deleteEventImageObject, uploadEventImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
 import ImageLightbox from "@/components/site/ImageLightbox";
@@ -95,8 +95,8 @@ export default function EventDetail() {
     let errors = 0;
     for (const file of files) {
       try {
-        // El servidor guarda la imagen (→WebP) y la fila en la BD (atómico).
-        await uploadEventImage(file, eventId);
+        // Sube directo a R2 y el servidor convierte a WebP y crea la fila.
+        await uploadEventImageDirect(file, eventId);
         done++;
       } catch {
         errors++;
