@@ -1,0 +1,74 @@
+// ============================================================
+// Cliente del gateway OpenWA (WhatsApp autoalojado).
+// https://www.open-wa.org — API REST propia, sesión vinculada por
+// pairing code/QR. Se usa para enviar avisos a un grupo y recibir sus
+// mensajes (por webhook). Toda la configuración va por entorno.
+// ============================================================
+const {
+  OPENWA_URL,
+  OPENWA_API_KEY,
+  OPENWA_SESSION_ID,
+  WHATSAPP_GROUP_ID,
+} = process.env;
+
+// ¿Está configurado el gateway? (sin estos datos no se intenta nada)
+export const waConfigured = Boolean(OPENWA_URL && OPENWA_API_KEY && OPENWA_SESSION_ID);
+
+export const waGroupId = () => WHATSAPP_GROUP_ID || null;
+export const waWebhookSecret = () => process.env.WHATSAPP_WEBHOOK_SECRET || "";
+export const waSessionId = () => OPENWA_SESSION_ID || null;
+
+// Petición a la API de OpenWA, relativa a la sesión.
+// path "" devuelve la sesión; p. ej. "/messages/send-text".
+export async function waRequest(path = "", opts = {}) {
+  if (!waConfigured) throw new Error("OpenWA no está configurado (OPENWA_URL/OPENWA_API_KEY/OPENWA_SESSION_ID)");
+  const res = await fetch(`${OPENWA_URL}/api/sessions/${OPENWA_SESSION_ID}${path}`, {
+    ...opts,
+    headers: {
+      "X-API-Key": OPENWA_API_KEY,
+      "Content-Type": "application/json",
+      ...(opts.headers || {}),
+    },
+  });
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
+  if (!res.ok) {
+    const raw = data?.message ?? data?.error ?? data;
+    const msg = Array.isArray(raw) ? raw.join(", ") : raw || `OpenWA ${res.status}`;
+    throw new Error(String(msg));
+  }
+  return data;
+}
+
+// Estado de la sesión (READY, QR_REQUIRED, etc.) y grupo configurado.
+export async function waStatus() {
+  if (!waConfigured) return { configured: false };
+  const s = await waRequest("");
+  return {
+    configured: true,
+    status: s?.status || null,
+    phone: s?.phone || null,
+    pushName: s?.pushName || null,
+    groupId: waGroupId(),
+  };
+}
+
+// Lista de grupos de la cuenta (para localizar el id del grupo del pueblo).
+export async function waListGroups() {
+  return waRequest("/groups");
+}
+
+// Envía un texto al grupo configurado. Devuelve { messageId, timestamp }.
+export async function waSendGroupText(text) {
+  const chatId = waGroupId();
+  if (!chatId) throw new Error("Falta WHATSAPP_GROUP_ID (id del grupo, termina en @g.us)");
+  return waRequest("/messages/send-text", {
+    method: "POST",
+    body: JSON.stringify({ chatId, text }),
+  });
+}

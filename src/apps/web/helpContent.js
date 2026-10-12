@@ -110,6 +110,7 @@ export const CHANGELOG = [
       "Las encuestas pueden tener fecha de fin: al pasar, se cierra la votación y se muestran los resultados.",
       "Buscador de eventos en el calendario y de imágenes por subcategoría en la galería.",
       "Moderación automática de imágenes con IA: las potencialmente sensibles se avisan al administrador.",
+      "Nuevo apartado «WhatsApp» en el panel: estado de la conexión, envío de mensajes al grupo del pueblo y registro de los mensajes recibidos.",
     ],
   },
   {

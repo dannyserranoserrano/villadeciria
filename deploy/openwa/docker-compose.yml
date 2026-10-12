@@ -1,0 +1,62 @@
+# OpenWA — gateway de WhatsApp autoalojado (https://www.open-wa.org)
+# Se expone SOLO en 127.0.0.1:2785 (nunca directamente a Internet). El servicio
+# de medios (media-service) habla con él por HTTP y recibe los mensajes por
+# webhook en /api/media/wa-webhook.
+#
+# Uso:
+#   cd deploy/openwa
+#   cp .env.example .env      # y pon tu OPENWA_API_KEY
+#   docker compose up -d
+services:
+  openwa:
+    image: ghcr.io/rmyndharis/openwa:latest
+    container_name: openwa
+    restart: unless-stopped
+    # Endurecimiento (igual que el compose oficial): raíz de solo lectura,
+    # sin capacidades salvo las que necesita el arranque, límites de PID/memoria.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - KILL
+      - SETGID
+      - SETUID
+    pids_limit: 2048
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:2785:2785"
+    volumes:
+      - openwa-data:/app/data
+    environment:
+      NODE_ENV: production
+      TZ: Europe/Madrid
+      HOME: /tmp
+      XDG_CONFIG_HOME: /tmp/.config
+      XDG_CACHE_HOME: /tmp/.cache
+      PORT: 2785
+      LOG_LEVEL: info
+      # SQLite local (no hace falta Postgres/Redis/MinIO para una sola sesión)
+      DATABASE_TYPE: sqlite
+      DATABASE_NAME: ./data/openwa.sqlite
+      DATABASE_SYNCHRONIZE: "true"
+      # Motor de WhatsApp (whatsapp-web.js = Chromium; alternativa: baileys)
+      ENGINE_TYPE: whatsapp-web.js
+      SESSION_DATA_PATH: ./data/sessions
+      PUPPETEER_HEADLESS: "true"
+      PUPPETEER_ARGS: "--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage,--disable-gpu"
+      STORAGE_TYPE: local
+      STORAGE_LOCAL_PATH: ./data/media
+      REDIS_ENABLED: "false"
+      QUEUE_ENABLED: "false"
+      CACHE_ENABLED: "false"
+      AUTO_START_SESSIONS: "true"
+      API_MASTER_KEY: ${OPENWA_API_KEY:?define OPENWA_API_KEY en deploy/openwa/.env}
+volumes:
+  openwa-data:

@@ -94,6 +94,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Usuarios**: listado y cambio de rol.
 - **Galería**: categorías, subcategorías, imágenes, vídeos.
 - **Avisos**: enviar correo informativo a los suscriptores.
+- **WhatsApp**: estado de la conexión del grupo del pueblo, envío de un mensaje
+  al grupo y listado de los últimos mensajes recibidos/enviados.
 - **Comunidad**: gestionar grupos/enlaces.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
@@ -114,6 +116,13 @@ Todas las características de la web y de AppKedamos, por módulo.
   `service worker` (`public/sw.js`) muestra el aviso aunque la web esté cerrada.
   El envío usa **VAPID** (`web-push`) desde `notify-events.mjs` a las
   suscripciones guardadas en `push_subscriptions`.
+- **Grupo de WhatsApp**: mediante el gateway autoalojado **OpenWA**
+  (`deploy/openwa/`, API propia en `127.0.0.1:2785`) se pueden **enviar avisos**
+  al grupo del pueblo (nuevos eventos/actividades/galerías, si
+  `WHATSAPP_NOTIFY_GROUP=true`) y **registrar sus mensajes** por webhook
+  (firmado con HMAC) en la tabla `whatsapp_messages`, visibles en
+  **Panel → WhatsApp**. Es una integración **no oficial** (riesgo de baneo
+  asumido: número dedicado, uso informativo y opt-in).
 
 ## 7. Moderación
 

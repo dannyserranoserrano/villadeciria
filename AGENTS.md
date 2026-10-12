@@ -21,7 +21,9 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
 - **Servicios** (en `media-service/`, Node/Express, systemd `villadeciria-media`):
   subida a **R2** con conversión a **WebP** (`sharp`, reescalado a máx. 1920 px y
   verificado), envío de correo (`nodemailer`, Gmail) y endpoint de avisos.
-  Expuesto en `/api/media` (Apache).
+  Expuesto en `/api/media` (Apache). Incluye **WhatsApp**: cliente del gateway
+  **OpenWA** autoalojado (`whatsapp.js`; envía al grupo, recibe por webhook HMAC
+  en `/wa-webhook` y lo guarda en `whatsapp_messages`). Infra en `deploy/openwa/`.
 - **Avisos automáticos**: `media-service/notify-events.mjs` + systemd timer
   `villadeciria-notify.timer` (cada 2 min). Incluye el **resumen diario de
   solicitudes de lotería** al oferente (email + push), una vez al día
@@ -102,7 +104,8 @@ Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
 `lottery_entries` (lotería), `push_subscriptions` (push PWA), `messages`
 (chat de la comunidad, Realtime), `polls`/`poll_votes` (encuestas),
 `world_neighbors` (vecinos por el mundo), `community_links`,
-`newsletter_subscriptions`, `content_reports`.
+`newsletter_subscriptions`, `content_reports`, `moderation_flags` y
+`whatsapp_messages` (grupo de WhatsApp vía OpenWA).
 
 - **RLS en todas**. Escritura de `site_*`/`community_links` solo admin
   (`public.is_admin()`). `events`/`reserves`/`event_images` por dueño/creador.

@@ -100,8 +100,30 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `E2E_ADMIN_PASSWORD`.
 - `media-service/.env` (gitignored): R2 (`R2_*`), `SUPABASE_*`
   (incl. `SUPABASE_SECRET_KEY`), `MAIL_USER`, `MAIL_PSSWD` (contraseña de app de
-  Gmail), **VAPID** (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) y
-  **moderación IA** (`VISION_API_KEY` de Google AI Studio, `VISION_MODEL`).
+  Gmail), **VAPID** (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`),
+  **moderación IA** (`VISION_API_KEY` de Google AI Studio, `VISION_MODEL`) y
+  **WhatsApp** (`OPENWA_URL`, `OPENWA_API_KEY`, `OPENWA_SESSION_ID`,
+  `WHATSAPP_GROUP_ID`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_NOTIFY_GROUP`).
+
+## WhatsApp (grupo del pueblo, OpenWA)
+
+Gateway de WhatsApp **autoalojado** ([OpenWA](https://www.open-wa.org)) para
+enviar avisos al grupo del pueblo y registrar sus mensajes. Corre en **Docker**
+y escucha **solo en `127.0.0.1:2785`** (nunca se expone directamente; el
+`media-service` habla con él por HTTP). Ver `deploy/openwa/` (compose + README).
+
+- Arranque: `cd deploy/openwa && docker compose up -d`.
+- **Vincular el número** una vez por *pairing code* (ver `deploy/openwa/README.md`).
+- Apache no necesita cambios: el **webhook** llega por el proxy existente
+  `/api/media` → `media-service` (`POST /api/media/wa-webhook`, firmado con
+  `X-OpenWA-Signature` HMAC-SHA256).
+- El `media-service` expone `/wa-status`, `/wa-groups`, `/wa-messages`,
+  `/wa-send` y `/wa-setup` (todos solo admin). El panel (**Panel → WhatsApp**)
+  los usa.
+- Los mensajes entrantes se guardan en `whatsapp_messages` (migración `0020`).
+
+> Es una integración **no oficial** (cliente reverso). Usa un **número
+> dedicado**, evita el spam y asume cierto **riesgo de baneo**.
 
 ## Imágenes (R2): servirlas desde el propio dominio
 

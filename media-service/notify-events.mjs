@@ -14,6 +14,7 @@ import webpush from "web-push";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { waConfigured, waSendGroupText } from "./whatsapp.js";
 
 const {
   SUPABASE_URL,
@@ -35,6 +36,24 @@ if (!SUPABASE_URL || !key || !MAIL_USER || !MAIL_PSSWD) {
 
 const pushEnabled = Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
 if (pushEnabled) webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+
+// ¿Publicar los avisos automáticos también en el grupo de WhatsApp?
+const GROUP_NOTIFY =
+  String(process.env.WHATSAPP_NOTIFY_GROUP || "").toLowerCase() === "true" &&
+  waConfigured &&
+  Boolean(process.env.WHATSAPP_GROUP_ID);
+
+// Publica un texto en el grupo de WhatsApp (si está activado y configurado).
+async function notifyGroup(text) {
+  if (!GROUP_NOTIFY) return 0;
+  try {
+    await waSendGroupText(text);
+    return 1;
+  } catch (e) {
+    console.error("WhatsApp grupo:", e.message);
+    return 0;
+  }
+}
 
 // Hora (0-23) a la que se envía el resumen diario de lotería.
 const LOTTERY_DIGEST_HOUR = Number(process.env.LOTTERY_DIGEST_HOUR ?? 20);
@@ -142,6 +161,7 @@ async function notifyNewEvents(subs, pushSubs = []) {
       url: `${SITE_URL}/eventos/${ev.id}`,
     });
     await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
+    await notifyGroup(`📅 Nuevo evento en Ciria: ${ev.name}\n${fecha} · ${precio}\n${SITE_URL}/eventos/${ev.id}`);
     console.log(`Evento ${ev.id} "${ev.name}": ${sent}/${emails.length} email, ${pushed}/${pushRecipients.length} push`);
   }
 }
@@ -158,6 +178,7 @@ async function notifyNewActivities(subs) {
         <p><a href="${SITE_URL}/#actividades">Ver actividades</a></p>`),
     );
     await sb(`site_activities?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
+    await notifyGroup(`🎉 Nueva actividad en Ciria: ${a.name}\n${SITE_URL}/#actividades`);
     console.log(`Actividad ${a.id} "${a.name}": ${sent}/${emails.length}`);
   }
 }
@@ -174,6 +195,7 @@ async function notifyNewGallery(subs) {
         <p><a href="${SITE_URL}/#galeria">Ver galería</a></p>`),
     );
     await sb(`site_gallery_categories?key=eq.${c.key}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
+    await notifyGroup(`🖼️ Nueva galería en Ciria: ${c.title}\n${SITE_URL}/#galeria`);
     console.log(`Galería ${c.key} "${c.title}": ${sent}/${emails.length}`);
   }
 }
@@ -437,7 +459,7 @@ async function main() {
   await notifyLotteryDigest();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
-  if (subs.length === 0 && pushSubs.length === 0) {
+  if (subs.length === 0 && pushSubs.length === 0 && !GROUP_NOTIFY) {
     console.log("Sin suscriptores activos");
     return;
   }

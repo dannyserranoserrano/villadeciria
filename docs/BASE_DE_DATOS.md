@@ -42,6 +42,7 @@ más abajo).
 | `world_neighbors` | id, user_id, name, city, country, message, created_at | Vecinos por el mundo |
 | `chat_logs` | id, question, created_at | Preguntas al asistente (anónimo puede insertar; solo admin lee) |
 | `moderation_flags` | id, image, reason, resolved, created_at | Avisos de moderación con IA de visión |
+| `whatsapp_messages` | id, wa_message_id (UNIQUE), session_id, chat_id, chat_name, is_group, author, author_name, body, media_type, direction, created_at | Mensajes del grupo de WhatsApp (OpenWA) |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 (`villadeciria@gmail.com`). `is_admin()` = `role >= 1`; `is_owner()` = `role = 2`.
@@ -63,6 +64,7 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 | `poll_votes` | pública | insert: propio; **update: propio** (cambiar voto); delete: propio o admin |
 | `world_neighbors` | pública | insert: propio; update/delete: propio o admin |
 | `content_reports` | admin | insert: autenticado; gestión: admin |
+| `whatsapp_messages` | admin | escribe el servicio de medios (clave de servicio); lee el admin |
 
 `public.is_admin()`: función `SECURITY DEFINER` que comprueba
 `profiles.role = 1` para `auth.uid()`.

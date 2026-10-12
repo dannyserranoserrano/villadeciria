@@ -7,6 +7,7 @@ const ITEMS = [
   { to: "/admin/usuarios", icon: "ri-group-line", title: "Usuarios", text: "Gestionar usuarios y roles", ownerOnly: true },
   { to: "/admin/galeria", icon: "ri-image-line", title: "Galería", text: "Categorías, imágenes y vídeos" },
   { to: "/admin/avisos", icon: "ri-mail-send-line", title: "Notificaciones", text: "Avisos, suscriptores y push" },
+  { to: "/admin/whatsapp", icon: "ri-whatsapp-line", title: "WhatsApp", text: "Grupo del pueblo: enviar y recibir" },
   { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad", text: "Grupos y enlaces" },
   { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas por revisar" },
   { to: "/admin/preguntas", icon: "ri-question-answer-line", title: "Preguntas del asistente", text: "Qué le pide la gente al chat" },

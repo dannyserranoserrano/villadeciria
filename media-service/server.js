@@ -19,6 +19,15 @@ import {
 } from "@aws-sdk/client-s3";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import {
+  waStatus,
+  waSendGroupText,
+  waListGroups,
+  waRequest,
+  waWebhookSecret,
+  waGroupId,
+  waSessionId,
+} from "./whatsapp.js";
 
 const {
   R2_ACCOUNT_ID,
@@ -35,6 +44,7 @@ const {
   VISION_API_KEY,
   VISION_MODEL = "gemini-flash-lite-latest",
   MEDIA_PORT = "8100",
+  SITE_URL = "https://villadeciria.com",
 } = process.env;
 
 if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_PUBLIC_URL) {
@@ -195,7 +205,11 @@ const app = express();
 app.use(cors({
   origin: ["https://villadeciria.com", "https://www.villadeciria.com", "http://localhost:3000"],
 }));
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({
+  limit: "1mb",
+  // Guarda el cuerpo en crudo para poder verificar la firma HMAC de OpenWA.
+  verify: (req, _res, buf) => { req.rawBody = buf; },
+}));
 
 // Rate limiting sencillo en memoria (por usuario o IP)
 const buckets = new Map();
@@ -585,6 +599,129 @@ app.post("/delete-account", requireAuth, rateLimit({ max: 3 }), async (req, res)
   } catch (err) {
     console.error("delete-account error:", err);
     return res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================================
+// WhatsApp (gateway OpenWA autoalojado)
+// ============================================================
+
+// Verifica la firma HMAC-SHA256 que envía OpenWA (cabecera X-OpenWA-Signature).
+function verifyWaSignature(req) {
+  const secret = waWebhookSecret();
+  if (!secret) return true;
+  const sig = req.headers["x-openwa-signature"];
+  if (typeof sig !== "string") return false;
+  const expected =
+    "sha256=" + crypto.createHmac("sha256", secret).update(req.rawBody || Buffer.from("")).digest("hex");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Recibe eventos del gateway. Responde 2xx enseguida (OpenWA reintenta si no) y
+// guarda en segundo plano los mensajes entrantes del grupo.
+app.post("/wa-webhook", async (req, res) => {
+  if (!verifyWaSignature(req)) return res.status(401).json({ error: "Firma no válida" });
+  const { event, sessionId, data } = req.body || {};
+  res.json({ ok: true });
+  if (event !== "message.received" || !data) return;
+  try {
+    const mediaType =
+      data.type && !["chat", "text", "e2e_notification"].includes(data.type) ? data.type : null;
+    await sb("whatsapp_messages", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({
+        wa_message_id: data.id || null,
+        session_id: sessionId || waSessionId(),
+        chat_id: data.chatId || data.from || null,
+        is_group: Boolean(data.isGroup),
+        author: data.author || data.from || null,
+        body: typeof data.body === "string" ? data.body.slice(0, 4000) : null,
+        media_type: mediaType,
+        direction: data.fromMe ? "out" : "in",
+      }),
+    });
+  } catch (e) {
+    console.error("wa-webhook: no se pudo guardar el mensaje:", e.message);
+  }
+});
+
+// Estado de la sesión de WhatsApp y grupo configurado.
+app.get("/wa-status", requireAdmin, async (_req, res) => {
+  try {
+    res.json(await waStatus());
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
+// Lista de grupos de la cuenta (para localizar el id del grupo del pueblo).
+app.get("/wa-groups", requireAdmin, async (_req, res) => {
+  try {
+    res.json(await waListGroups());
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
+// Últimos mensajes guardados (entrantes y salientes).
+app.get("/wa-messages", requireAdmin, async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
+    const r = await sb(
+      `whatsapp_messages?select=id,chat_id,is_group,author,body,media_type,direction,created_at` +
+        `&order=created_at.desc&limit=${limit}`,
+    );
+    const rows = await r.json();
+    res.json(Array.isArray(rows) ? rows : []);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Envía un texto al grupo configurado desde el panel.
+app.post("/wa-send", requireAdmin, rateLimit({ max: 10 }), async (req, res) => {
+  try {
+    const text = String(req.body?.text || "").trim();
+    if (!text) return res.status(400).json({ error: "Falta el texto del mensaje" });
+    const out = await waSendGroupText(text.slice(0, 4000));
+    await sb("whatsapp_messages", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({
+        wa_message_id: out?.messageId || null,
+        session_id: waSessionId(),
+        chat_id: waGroupId(),
+        is_group: true,
+        author: "Yo",
+        body: text.slice(0, 4000),
+        direction: "out",
+      }),
+    }).catch(() => {});
+    res.json({ ok: true, ...(out || {}) });
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
+// Registra (o actualiza) el webhook de OpenWA hacia este servicio.
+app.post("/wa-setup", requireAdmin, async (_req, res) => {
+  try {
+    const url = `${SITE_URL}/api/media/wa-webhook`;
+    const secret = waWebhookSecret();
+    const existing = await waRequest("/webhooks");
+    for (const w of Array.isArray(existing) ? existing : []) {
+      if (w.url === url) await waRequest(`/webhooks/${w.id}`, { method: "DELETE" });
+    }
+    const created = await waRequest("/webhooks", {
+      method: "POST",
+      body: JSON.stringify({ url, events: ["message.received"], ...(secret ? { secret } : {}) }),
+    });
+    res.json({ ok: true, url, webhook: created });
+  } catch (err) {
+    res.status(502).json({ error: err.message });
   }
 });
 

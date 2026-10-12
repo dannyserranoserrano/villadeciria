@@ -159,3 +159,29 @@ export async function deleteR2Object(url) {
   }
   return res.json();
 }
+
+// ===== WhatsApp (grupo, vía gateway OpenWA) =====
+
+async function waFetch(path, opts = {}) {
+  const t = await token();
+  const res = await fetch(`${BASE}${path}`, {
+    ...opts,
+    headers: {
+      "Content-Type": "application/json",
+      ...(t ? { Authorization: `Bearer ${t}` } : {}),
+      ...(opts.headers || {}),
+    },
+  });
+  if (!res.ok) {
+    const msg = await res.json().catch(() => ({}));
+    throw new Error(msg.error || "Error de WhatsApp");
+  }
+  return res.json();
+}
+
+export const getWhatsappStatus = () => waFetch("/wa-status");
+export const getWhatsappGroups = () => waFetch("/wa-groups");
+export const getWhatsappMessages = (limit = 50) => waFetch(`/wa-messages?limit=${limit}`);
+export const setupWhatsappWebhook = () => waFetch("/wa-setup", { method: "POST" });
+export const sendWhatsappMessage = (text) =>
+  waFetch("/wa-send", { method: "POST", body: JSON.stringify({ text }) });
