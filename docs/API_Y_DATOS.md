@@ -29,6 +29,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 ### `src/lib/media.js` — servicio de medios
 - `uploadImage(file, folder)` → `POST /api/media/upload` (admin).
 - `uploadEventImage(file, eventId)` → `POST /api/media/upload-event` (sesión).
+- `uploadEventImageDirect(file, eventId)` → firma + **subida directa a R2** + registro (recomendado).
+- `deleteEventImageObject(url)` / `deleteR2Object(url)` → borran el objeto de R2.
 - `sendNotice(subject, message)` → `POST /api/media/notify` (admin).
 
 ## Endpoints de los servicios (vía Apache)
@@ -37,6 +39,9 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 |---|---|---|---|
 | POST | `/api/media/upload` | admin (JWT) | Sube imagen (→WebP→R2) |
 | POST | `/api/media/upload-event` | sesión (JWT) | Imagen de evento (→WebP→R2) y crea la fila en `event_images` |
+| POST | `/api/media/sign-upload-event` | sesión (JWT) | URL firmada para subir **directo a R2** (sin pasar por el servidor) |
+| POST | `/api/media/register-event-image` | sesión (JWT) | Tras la subida directa: convierte a WebP, mueve el objeto y crea la fila |
+| POST | `/api/media/delete-event-image` | sesión (JWT) | Borra una imagen de evento de R2 (creador/admin) |
 | POST | `/api/media/notify` | admin (JWT) | Envía correo a suscriptores |
 | GET | `/api/media/list` | admin (JWT) | Lista objetos de R2 |
 | DELETE | `/api/media/object` | admin (JWT) | Borra objeto de R2 |

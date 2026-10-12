@@ -66,7 +66,9 @@
   sirven **desde el propio dominio** (`https://villadeciria.com/media-img/…`),
   con Apache proxy al `media-service` (`/image`) que lee de R2 por su API S3;
   así no se depende de `r2.dev` (que algunas redes bloquean). Imágenes subidas
-  en **WebP** (reescaladas a máx. 1920 px) para reducir peso.
+  en **WebP** (reescaladas a máx. 1920 px) para reducir peso. Las **fotos de
+  eventos** se suben **directamente a R2** desde el navegador (URL firmada); el
+  servidor solo las convierte y registra, para no depender de la red de casa.
 - **YouTube**: galería de vídeos (embeds).
 
 ## Despliegue

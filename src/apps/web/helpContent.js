@@ -96,6 +96,15 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-10-12",
+    items: [
+      "Las fotos de eventos ahora se suben directamente a Cloudflare: funcionan también desde fuera de la red.",
+      "Subida con indicador de progreso y confirmación (cuántas subieron y cuántas con error).",
+      "En el panel de control, nueva sección «Eventos realizados» con las fotos de cada evento.",
+      "Al borrar una imagen (de galería o de evento) se elimina también de Cloudflare.",
+    ],
+  },
+  {
     date: "2026-10-11",
     items: [
       "Lotería: el método de pago lo elige quien publica la oferta y el oferente recibe un resumen diario por email.",

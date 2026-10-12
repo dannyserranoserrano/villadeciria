@@ -121,6 +121,19 @@ alcanzable desde fuera:
 > dominio personalizado de R2 (`cdn.villadeciria.com`); ver
 > `scripts/r2-custom-domain.sql`.
 
+### Subida directa a R2 (fotos de eventos)
+
+Las fotos de eventos se suben **directamente a R2** desde el navegador con una
+**URL firmada** (evita que el archivo pase por el servidor; útil si la red de
+casa corta las subidas grandes). Requiere:
+
+1. **CORS** en R2 (bucket → Settings → CORS Policy): permitir `PUT` desde
+   `https://villadeciria.com`.
+2. **CSP**: `connect-src` debe incluir `https://*.r2.cloudflarestorage.com`
+   (ya está en el vhost).
+3. `@aws-sdk/s3-request-presigner` instalado en `media-service`
+   (`npm install --prefix media-service`).
+
 ## Revertir
 
 Copias de seguridad de vhosts: `/etc/apache2/sites-available/*.bak.prod`.
