@@ -80,7 +80,7 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
     }
   };
 
-  const nameOf = (id) => names[id] || "Vecino";
+  const nameOf = (id) => (id ? names[id] || "Vecino" : "Usuario eliminado");
 
   if (!user) {
     return (
