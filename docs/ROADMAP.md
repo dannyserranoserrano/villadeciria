@@ -89,18 +89,16 @@ Plan detallado en [`REDES_SOCIALES.md`](REDES_SOCIALES.md).
 
 - [x] **Fase 1**: capturar fotos/vídeos del grupo de WhatsApp (OpenWA) a R2 +
       **bandeja de aprobación** en el panel y publicación en la galería.
-- [x] **Fase 2**: botones **«Compartir»** en redes (Facebook/X/WhatsApp, sin
-      APIs) y **redactor** de textos con IA (Gemini) en el panel. *(La
-      orquestación con n8n queda para la Fase 3.)*
+- [x] **Fase 2**: botones **«Compartir»** en redes (Facebook/Instagram/WhatsApp,
+      sin APIs) y **redactor** de textos con IA (Gemini) en el panel.
 - [x] **Fase 3 (parcial)**: **calendario de redes** (`social_posts`) para
       planificar/redactar publicaciones y marcarlas; **aviso al grupo** al
       publicar una foto suya; **auto-publicar en Facebook** (Página) e
-      **Instagram** (cuenta profesional vinculada). **Threads** implementado (a
-      falta del token).
-- [ ] **Fase 3**: token de **Threads** + **informe semanal** de métricas.
+      **Instagram** (cuenta profesional vinculada).
+- [ ] **Fase 3**: **informe semanal** de métricas (Facebook/Instagram).
 - [ ] **Fase 4**: feed de Instagram en la web, métricas y A/B de textos/horas.
-- Nota: las cuentas actuales son **personales**; para automatizar hacen falta una
-  **Página de Facebook** y, para Instagram, cuenta **Creator/Business**.
+- Nota: **X y Threads descartados** (X: API de pago; Threads: configuración
+  inabordable) → en Threads se publica a mano desde el redactor.
 
 ## Notas
 

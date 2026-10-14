@@ -1,9 +1,15 @@
 # Redes sociales y grupos de WhatsApp — plan
 
 Cómo aprovechar el **grupo de WhatsApp** (p. ej. «Fotos y Vídeos de Ciria») y las
-**redes sociales** (Instagram, Facebook, X) para dar visibilidad al pueblo, con
-la **web como fuente de contenido** y un **agente community manager** (n8n) que
+**redes sociales** (Instagram, Facebook) para dar visibilidad al pueblo, con
+la **web como fuente de contenido** y un **agente community manager** que
 orqueste la captura, la redacción y la publicación.
+
+> **Decisión (final):** se publica automáticamente en **Facebook** (Página) e
+> **Instagram** (cuenta profesional vinculada). **X** y **Threads** se
+> **descartaron** (X: su API de publicar es de pago; Threads: configuración de
+> token inabordable). En Threads se publica a mano con el redactor. El documento
+> mantiene esas opciones por si algún día se retoman.
 
 ## Punto de partida (lo que ya tenemos)
 

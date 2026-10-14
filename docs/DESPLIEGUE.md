@@ -107,8 +107,7 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `WHATSAPP_GROUP_ID`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_NOTIFY_GROUP`,
   `WHATSAPP_MEDIA_CHAT_IDS`, `WHATSAPP_DAILY_WEATHER`, `DAILY_WEATHER_HOUR`),
   **Facebook** (`FB_PAGE_ID`, `FB_PAGE_TOKEN`, `FB_APP_ID`, `FB_APP_SECRET`,
-  `IG_USER_ID`), **Threads** (`THREADS_USER_ID`, `THREADS_TOKEN`,
-  `THREADS_APP_ID`, `THREADS_APP_SECRET`) y
+  `IG_USER_ID`) y
   **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado).
 
 ## CAPTCHA (Cloudflare Turnstile)
@@ -174,10 +173,6 @@ para renovar). Se obtiene en **Graph API Explorer** con los permisos
 **vinculada a la Página** y el permiso `instagram_content_publish` en el token.
 El id de la cuenta se obtiene con `GET /{page-id}?fields=instagram_business_account`
 y se guarda en `IG_USER_ID`. Instagram **exige imagen** (no admite solo texto).
-
-**Threads** (opcional): publicar por API necesita un **token de Threads** con
-`threads_basic` + `threads_content_publish` (se genera en el panel de la app de
-Threads). Se configura con `THREADS_USER_ID` y `THREADS_TOKEN`.
 
 ## Imágenes (R2): servirlas desde el propio dominio
 

@@ -39,7 +39,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - **Fotos del grupo / redes**: `getWhatsappMedia(status)`,
   `approveWhatsappMedia(id, category, group_title)`, `rejectWhatsappMedia(id)`,
   `generateSocialCaption(title, description)`. Compartir en redes: componente
-  `ShareButtons` (WhatsApp/Facebook/X/copiar).
+  `ShareButtons` (WhatsApp/Facebook/Instagram/copiar).
 - **Calendario de redes**: `getSocialPosts(status)`, `createSocialPost(data)`,
   `updateSocialPost(data)`, `publishSocialPost(id)`, `deleteSocialPost(id)`.
 
@@ -69,7 +69,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | GET | `/api/media/social-posts` | admin (JWT) | Publicaciones del calendario de redes |
 | POST | `/api/media/social-posts` | admin (JWT) | Crea una publicación |
 | POST | `/api/media/social-posts-update` | admin (JWT) | Actualiza una publicación |
-| POST | `/api/media/social-posts-publish` | admin (JWT) | Publica (Facebook/Instagram/Threads real; resto, marca) |
+| POST | `/api/media/social-posts-publish` | admin (JWT) | Publica (Facebook/Instagram real; resto, marca) |
 | POST | `/api/media/social-posts-delete` | admin (JWT) | Borra una publicación |
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto al grupo configurado |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |

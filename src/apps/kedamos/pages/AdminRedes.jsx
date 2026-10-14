@@ -12,12 +12,10 @@ import ShareButtons from "@/components/site/ShareButtons";
 const NETWORKS = [
   { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
   { id: "instagram", label: "Instagram", icon: "ri-instagram-line" },
-  { id: "threads", label: "Threads", icon: "ri-threads-line" },
-  { id: "x", label: "X", icon: "ri-twitter-x-fill" },
   { id: "whatsapp", label: "WhatsApp", icon: "ri-whatsapp-line" },
 ];
 
-const AUTO_PUBLISH = ["facebook", "instagram", "threads"];
+const AUTO_PUBLISH = ["facebook", "instagram"];
 
 const STATUS = {
   draft: { label: "Borrador", cls: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300" },

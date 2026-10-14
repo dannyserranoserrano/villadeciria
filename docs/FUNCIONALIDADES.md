@@ -33,7 +33,7 @@ Todas las características de la web y de AppKedamos, por módulo.
   (`/#galeria`, `/#mapa`, `/#informacion`, `/#servicios`, `/#actividades`).
 - **Comunidad (`/comunidad`)**: grupos/canales (WhatsApp) con botón "Unirse".
   El menú de **Comunidad** de la cabecera incluye además las **redes sociales**
-  (Facebook, X, Instagram y YouTube) con sus iconos.
+  (Facebook, Instagram y YouTube) con sus iconos.
 - **Calendario (`/calendario`)**: vista mensual de los próximos eventos (marca
   los días con eventos y muestra el detalle al pulsar), **buscador de eventos**
   por nombre y listado de **fiestas y tradiciones**.
@@ -45,7 +45,7 @@ Todas las características de la web y de AppKedamos, por módulo.
   nombre y correo de contacto, y protección anti-bots). Enlazado desde el pie y
   desde Ayuda.
 - **Compartir**: botones para compartir **fotos** (visor de la galería) y
-  **eventos** en **WhatsApp, Facebook y X** (y copiar el enlace), sin depender de
+  **eventos** en **WhatsApp, Facebook e Instagram** (y copiar el enlace), sin depender de
   APIs.
 - **Widgets**: asistente IA (chat), modo oscuro, animaciones al hacer scroll,
   aviso **instalar app** (PWA), **confeti**.
@@ -113,9 +113,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   enviadas por WhatsApp.
 - **Calendario de redes**: planificar publicaciones (red, texto, imagen, fecha),
   redactarlas con IA y publicarlas. Se publica de verdad en **Facebook**
-  (Página) e **Instagram** (cuenta profesional vinculada), y en **Threads** (si
-  hay token); el resto se marca como publicada (manual). Instagram necesita
-  **imagen**.
+  (Página) e **Instagram** (cuenta profesional vinculada); el resto se marca
+  como publicada (manual). Instagram necesita **imagen**.
 - **Comunidad**: gestionar grupos/enlaces.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
@@ -154,7 +153,7 @@ Todas las características de la web y de AppKedamos, por módulo.
   subcategoría) o las **rechaza**. Las imágenes se convierten a WebP. Al
   publicar, se **avisa al grupo** de donde vino la foto.
 - **Redactor para redes**: en «Fotos del grupo» (pestaña *Publicadas*) se puede
-  **generar con IA** un texto (frase + hashtags) para Instagram/Facebook/X,
+  **generar con IA** un texto (frase + hashtags) para Instagram/Facebook,
   editarlo, copiarlo y compartirlo; e **descargar la imagen** para subirla a
   Instagram.
 
