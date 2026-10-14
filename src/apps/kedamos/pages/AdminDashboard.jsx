@@ -10,6 +10,7 @@ const ITEMS = [
   { to: "/admin/whatsapp", icon: "ri-whatsapp-line", title: "WhatsApp", text: "Grupo del pueblo: enviar y recibir" },
   { to: "/admin/fotos-grupo", icon: "ri-image-add-line", title: "Fotos del grupo", text: "Fotos enviadas por WhatsApp para revisar" },
   { to: "/admin/redes", icon: "ri-calendar-schedule-line", title: "Calendario de redes", text: "Planificar y redactar publicaciones" },
+  { to: "/admin/informe-redes", icon: "ri-bar-chart-2-line", title: "Informe de redes", text: "Métricas de Facebook e Instagram" },
   { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad", text: "Grupos y enlaces" },
   { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas por revisar" },
   { to: "/admin/preguntas", icon: "ri-question-answer-line", title: "Preguntas del asistente", text: "Qué le pide la gente al chat" },

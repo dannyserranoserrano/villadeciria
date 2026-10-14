@@ -42,6 +42,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
   `ShareButtons` (WhatsApp/Facebook/Instagram/copiar).
 - **Calendario de redes**: `getSocialPosts(status)`, `createSocialPost(data)`,
   `updateSocialPost(data)`, `publishSocialPost(id)`, `deleteSocialPost(id)`.
+- **Informe de redes**: `getSocialReport()`, `sendSocialReport()`.
 
 ## Endpoints de los servicios (vía Apache)
 
@@ -71,6 +72,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/social-posts-update` | admin (JWT) | Actualiza una publicación |
 | POST | `/api/media/social-posts-publish` | admin (JWT) | Publica (Facebook/Instagram real; resto, marca) |
 | POST | `/api/media/social-posts-delete` | admin (JWT) | Borra una publicación |
+| GET | `/api/media/social-report` | admin (JWT) | Informe de métricas de redes |
+| POST | `/api/media/social-report-send` | admin (JWT) | Envía el informe por correo |
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto al grupo configurado |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |
 | POST | `/api/media/wa-webhook` | firma HMAC | Recepción de mensajes del grupo (OpenWA) |

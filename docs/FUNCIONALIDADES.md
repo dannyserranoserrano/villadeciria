@@ -115,6 +115,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   redactarlas con IA y publicarlas. Se publica de verdad en **Facebook**
   (Página) e **Instagram** (cuenta profesional vinculada); el resto se marca
   como publicada (manual). Instagram necesita **imagen**.
+- **Informe de redes**: métricas de **Facebook** e **Instagram** (seguidores,
+  alcance y últimas publicaciones), en **Panel → Informe de redes**, con envío
+  por **correo**; y **envío semanal automático** si `SOCIAL_REPORT=true`.
 - **Comunidad**: gestionar grupos/enlaces.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y

@@ -125,6 +125,7 @@ export const CHANGELOG = [
       "Comparte fotos y eventos en WhatsApp, Facebook e Instagram; y genera textos para redes con IA desde el panel.",
       "Nuevo calendario de redes en el panel: planifica y redacta (con IA) las publicaciones para las redes.",
       "Las publicaciones del calendario se publican directamente en la página de Facebook.",
+      "Nuevo informe de redes en el panel: métricas de Facebook e Instagram, con envío semanal por correo.",
     ],
   },
   {

@@ -29,6 +29,7 @@ import {
   waGroupId,
   waSessionId,
 } from "./whatsapp.js";
+import { buildSocialReport, renderSocialReportHtml } from "./social-report.mjs";
 
 const {
   R2_ACCOUNT_ID,
@@ -1195,6 +1196,32 @@ app.post("/social-posts-delete", requireAdmin, rateLimit({ max: 60 }), async (re
     if (!id) return res.status(400).json({ error: "Falta id" });
     await sb(`social_posts?id=eq.${id}`, { method: "DELETE" });
     res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Informe de métricas de Facebook + Instagram.
+app.get("/social-report", requireAdmin, async (_req, res) => {
+  try {
+    res.json(await buildSocialReport());
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
+// Envía el informe por correo al administrador.
+app.post("/social-report-send", requireAdmin, rateLimit({ max: 10 }), async (_req, res) => {
+  try {
+    if (!mailer) return res.status(503).json({ error: "Correo no configurado" });
+    const report = await buildSocialReport();
+    await mailer.sendMail({
+      from: `Villa de Ciria <${MAIL_USER}>`,
+      to: MAIL_USER,
+      subject: "Informe de redes — Villa de Ciria",
+      html: renderSocialReportHtml(report),
+    });
+    res.json({ ok: true, to: MAIL_USER });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

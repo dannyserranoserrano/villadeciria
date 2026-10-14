@@ -95,7 +95,8 @@ Plan detallado en [`REDES_SOCIALES.md`](REDES_SOCIALES.md).
       planificar/redactar publicaciones y marcarlas; **aviso al grupo** al
       publicar una foto suya; **auto-publicar en Facebook** (Página) e
       **Instagram** (cuenta profesional vinculada).
-- [ ] **Fase 3**: **informe semanal** de métricas (Facebook/Instagram).
+- [x] **Fase 3**: **informe semanal** de métricas (Facebook/Instagram) en el
+      panel y por correo (`SOCIAL_REPORT`).
 - [ ] **Fase 4**: feed de Instagram en la web, métricas y A/B de textos/horas.
 - Nota: **X y Threads descartados** (X: API de pago; Threads: configuración
   inabordable) → en Threads se publica a mano desde el redactor.

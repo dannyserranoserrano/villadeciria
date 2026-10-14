@@ -107,7 +107,8 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `WHATSAPP_GROUP_ID`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_NOTIFY_GROUP`,
   `WHATSAPP_MEDIA_CHAT_IDS`, `WHATSAPP_DAILY_WEATHER`, `DAILY_WEATHER_HOUR`),
   **Facebook** (`FB_PAGE_ID`, `FB_PAGE_TOKEN`, `FB_APP_ID`, `FB_APP_SECRET`,
-  `IG_USER_ID`) y
+  `IG_USER_ID`), **informe de redes** (`SOCIAL_REPORT`, `SOCIAL_REPORT_DAY`,
+  `SOCIAL_REPORT_HOUR`) y
   **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado).
 
 ## CAPTCHA (Cloudflare Turnstile)

@@ -222,3 +222,7 @@ export const publishSocialPost = (id) =>
   waFetch("/social-posts-publish", { method: "POST", body: JSON.stringify({ id }) });
 export const deleteSocialPost = (id) =>
   waFetch("/social-posts-delete", { method: "POST", body: JSON.stringify({ id }) });
+
+// Informe de métricas de redes.
+export const getSocialReport = () => waFetch("/social-report");
+export const sendSocialReport = () => waFetch("/social-report-send", { method: "POST" });

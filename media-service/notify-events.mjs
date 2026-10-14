@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { waConfigured, waSendGroupText } from "./whatsapp.js";
+import { buildSocialReport, renderSocialReportHtml, socialReportConfigured } from "./social-report.mjs";
 
 const {
   SUPABASE_URL,
@@ -94,6 +95,12 @@ const WMO = {
   96: ["Tormenta con granizo", "⛈️"],
   99: ["Tormenta con granizo fuerte", "⛈️"],
 };
+
+// Informe semanal de redes (Facebook/Instagram).
+const SOCIAL_REPORT = String(process.env.SOCIAL_REPORT || "").toLowerCase() === "true";
+const SOCIAL_REPORT_DAY = Number(process.env.SOCIAL_REPORT_DAY ?? 1); // 0=domingo, 1=lunes
+const SOCIAL_REPORT_HOUR = Number(process.env.SOCIAL_REPORT_HOUR ?? 9);
+const SOCIAL_REPORT_STATE = join(dirname(fileURLToPath(import.meta.url)), ".social-report");
 
 // Hora (0-23) a la que se envía el resumen diario de lotería.
 const LOTTERY_DIGEST_HOUR = Number(process.env.LOTTERY_DIGEST_HOUR ?? 20);
@@ -544,6 +551,24 @@ async function notifyDailyWeather() {
   }
 }
 
+// Informe semanal de métricas de redes por correo (una vez por semana).
+async function notifySocialReport() {
+  if (!SOCIAL_REPORT || !socialReportConfigured) return;
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  if (readDayState(SOCIAL_REPORT_STATE) === today) return;
+  if (now.getDay() !== SOCIAL_REPORT_DAY) return;
+  if (now.getHours() < SOCIAL_REPORT_HOUR) return;
+  try {
+    const report = await buildSocialReport();
+    const sent = await sendTo([MAIL_USER], "Informe de redes — Villa de Ciria", renderSocialReportHtml(report));
+    writeDayState(SOCIAL_REPORT_STATE, today);
+    console.log(`Informe de redes enviado (${sent})`);
+  } catch (e) {
+    console.error("Informe de redes:", e.message);
+  }
+}
+
 async function main() {
   await cleanupChatLogs();
   await processEmailQueue();
@@ -552,6 +577,7 @@ async function main() {
   await notifyLotteryRemovals();
   await notifyLotteryDigest();
   await notifyDailyWeather();
+  await notifySocialReport();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
   if (subs.length === 0 && pushSubs.length === 0 && !GROUP_NOTIFY) {
