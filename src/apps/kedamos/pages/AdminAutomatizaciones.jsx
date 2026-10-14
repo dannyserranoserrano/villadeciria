@@ -33,6 +33,7 @@ export default function AdminAutomatizaciones() {
   const [rows, setRows] = useState([]);
   const [draft, setDraft] = useState({});
   const [form, setForm] = useState(emptyForm);
+  const [editingKey, setEditingKey] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -73,17 +74,47 @@ export default function AdminAutomatizaciones() {
     }
   };
 
-  const onCreate = async (e) => {
+  const onEditCustom = (a) => {
+    setEditingKey(a.key);
+    setShowForm(true);
+    setForm({
+      label: a.label || "",
+      channel: a.channel || "whatsapp",
+      target: a.target || "",
+      content_mode: a.content_mode || "manual",
+      prompt: a.prompt || "",
+      text: a.text || "",
+      image_url: a.image_url || "",
+      schedule: a.schedule || "daily",
+      hour: a.hour ?? "10",
+      day: a.day ?? "1",
+      run_at: a.run_at ? new Date(a.run_at).toISOString().slice(0, 16) : "",
+      enabled: a.enabled !== false,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingKey(null);
+    setForm(emptyForm);
+  };
+
+  const onSubmit = async (e) => {
     e.preventDefault();
     setMsg("");
     setError("");
     if (!form.label.trim()) return setError("Ponle un nombre.");
-    setBusy("new");
+    setBusy("form");
     try {
-      await createAutomation(form);
-      setForm(emptyForm);
-      setShowForm(false);
-      setMsg("Automatización creada.");
+      if (editingKey) {
+        await updateAutomation({ key: editingKey, ...form });
+        setMsg("Automatización actualizada.");
+      } else {
+        await createAutomation(form);
+        setMsg("Automatización creada.");
+      }
+      closeForm();
       load();
     } catch (err) {
       setError(err.message);
@@ -92,7 +123,7 @@ export default function AdminAutomatizaciones() {
     }
   };
 
-  const onToggleCustom = async (a) => {
+  const toggle = async (a) => {
     try {
       await updateAutomation({ key: a.key, enabled: !a.enabled });
       load();
@@ -111,74 +142,24 @@ export default function AdminAutomatizaciones() {
     }
   };
 
-  const builtins = rows.filter((r) => r.kind !== "custom");
-  const customs = rows.filter((r) => r.kind === "custom");
-
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="mb-2 text-3xl">Automatizaciones</h1>
-      <p className="mb-6 text-gray-600 dark:text-gray-400">
-        Todo lo que se envía o publica solo. Ajusta las de serie y crea las tuyas (mensajes o
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl">Automatizaciones</h1>
+        <button type="button" className="btn btn-primary" onClick={() => (showForm ? closeForm() : setShowForm(true))}>
+          <i className="ri-add-line" /> Nueva automatización
+        </button>
+      </div>
+      <p className="mt-2 mb-6 text-gray-600 dark:text-gray-400">
+        Todo lo que se envía o publica solo. Ajusta las que ya hay y crea las tuyas (mensajes o
         imágenes a WhatsApp, Facebook, Instagram o correo, manuales o con IA).
       </p>
       {msg && <p className="mb-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
       {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
-      {/* De serie */}
-      <h2 className="mb-3 text-xl">De serie</h2>
-      <div className="space-y-3">
-        {builtins.map((r) => {
-          const d = draft[r.key] || { enabled: r.enabled, hour: r.hour, day: r.day };
-          const hasHour = ["daily_weather", "auto_publish", "social_report", "lottery_digest"].includes(r.key);
-          const hasDay = r.key === "social_report";
-          return (
-            <div key={r.key} className="card p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-medium text-gray-800 dark:text-gray-100">{r.label}</p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{r.description}</p>
-                </div>
-                <label className="inline-flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" checked={d.enabled} onChange={(e) => set(r.key, { enabled: e.target.checked })} />
-                  <span className="text-sm text-gray-600 dark:text-gray-300">{d.enabled ? "Activa" : "Inactiva"}</span>
-                </label>
-              </div>
-              <div className="mt-3 flex flex-wrap items-end gap-3">
-                {hasHour && (
-                  <div>
-                    <label className="label" htmlFor={`h-${r.key}`}>Hora</label>
-                    <input id={`h-${r.key}`} type="number" min="0" max="23" className="input w-24" value={d.hour ?? ""} onChange={(e) => set(r.key, { hour: e.target.value })} />
-                  </div>
-                )}
-                {hasDay && (
-                  <div>
-                    <label className="label" htmlFor={`d-${r.key}`}>Día</label>
-                    <select id={`d-${r.key}`} className="input" value={d.day ?? ""} onChange={(e) => set(r.key, { day: e.target.value })}>
-                      {DAYS.map((dd, i) => (
-                        <option key={i} value={i}>{dd}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                <button type="button" className="btn btn-primary" onClick={() => saveBuiltin(r.key)} disabled={busy === r.key}>
-                  {busy === r.key ? "Guardando…" : "Guardar"}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Personalizadas */}
-      <div className="mt-8 flex items-center justify-between">
-        <h2 className="text-xl">Personalizadas</h2>
-        <button type="button" className="btn btn-primary" onClick={() => setShowForm((v) => !v)}>
-          <i className="ri-add-line" /> Nueva automatización
-        </button>
-      </div>
-
       {showForm && (
-        <form onSubmit={onCreate} className="card mt-3 space-y-4 p-6">
+        <form onSubmit={onSubmit} className="card mb-6 space-y-4 p-6">
+          <h2 className="text-lg">{editingKey ? "Editar automatización" : "Nueva automatización"}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="a-label">Nombre</label>
@@ -263,41 +244,86 @@ export default function AdminAutomatizaciones() {
             )}
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={busy === "new"}>
-            {busy === "new" ? "Creando…" : "Crear automatización"}
-          </button>
+          <div className="flex gap-2">
+            <button type="submit" className="btn btn-primary" disabled={busy === "form"}>
+              {busy === "form" ? "Guardando…" : editingKey ? "Guardar cambios" : "Crear automatización"}
+            </button>
+            {editingKey && (
+              <button type="button" className="btn btn-outline" onClick={closeForm}>Cancelar</button>
+            )}
+          </div>
         </form>
       )}
 
-      <div className="mt-3 space-y-3">
-        {customs.map((a) => {
-          const ch = CHANNELS.find((c) => c.id === a.channel) || { label: a.channel, icon: "ri-share-line" };
-          const sched =
-            a.schedule === "once"
-              ? `Una vez${a.run_at ? `: ${new Date(a.run_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}` : ""}`
-              : a.schedule === "weekly"
-                ? `Cada ${DAYS[a.day ?? 1]} a las ${a.hour ?? 9}:00`
-                : `Cada día a las ${a.hour ?? 9}:00`;
+      <div className="space-y-3">
+        {rows.map((r) => {
+          const isCustom = r.kind === "custom";
+          const d = draft[r.key] || { enabled: r.enabled, hour: r.hour, day: r.day };
+          const hasHour = isCustom ? r.schedule !== "once" : ["daily_weather", "auto_publish", "social_report", "lottery_digest"].includes(r.key);
+          const hasDay = isCustom ? r.schedule === "weekly" : r.key === "social_report";
+          const ch = CHANNELS.find((c) => c.id === r.channel);
           return (
-            <div key={a.key} className="card p-4">
+            <div key={r.key} className="card p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-medium text-gray-800 dark:text-gray-100">{a.label}</p>
+                  <p className="font-medium text-gray-800 dark:text-gray-100">
+                    {ch && <i className={`${ch.icon} mr-1 text-primary`} />}
+                    {r.label}
+                  </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    <i className={`${ch.icon} text-primary`} /> {ch.label} · {sched} · {a.content_mode === "ai" ? "con IA" : "manual"}
+                    {isCustom
+                      ? `${ch?.label || r.channel} · ${r.schedule === "once" ? "una vez" : r.schedule === "weekly" ? "semanal" : "diaria"} · ${r.content_mode === "ai" ? "con IA" : "manual"}`
+                      : r.description}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button type="button" className="btn btn-outline" onClick={() => onToggleCustom(a)}>
-                    {a.enabled ? "Desactivar" : "Activar"}
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={isCustom ? r.enabled !== false : d.enabled}
+                    onChange={(e) => {
+                      if (isCustom) toggle(r);
+                      else set(r.key, { enabled: e.target.checked });
+                    }}
+                  />
+                  <span className="text-sm text-gray-600 dark:text-gray-300">
+                    {(isCustom ? r.enabled !== false : d.enabled) ? "Activa" : "Inactiva"}
+                  </span>
+                </label>
+              </div>
+              <div className="mt-3 flex flex-wrap items-end gap-3">
+                {hasHour && !isCustom && (
+                  <div>
+                    <label className="label" htmlFor={`h-${r.key}`}>Hora</label>
+                    <input id={`h-${r.key}`} type="number" min="0" max="23" className="input w-24" value={d.hour ?? ""} onChange={(e) => set(r.key, { hour: e.target.value })} />
+                  </div>
+                )}
+                {hasDay && !isCustom && (
+                  <div>
+                    <label className="label" htmlFor={`d-${r.key}`}>Día</label>
+                    <select id={`d-${r.key}`} className="input" value={d.day ?? ""} onChange={(e) => set(r.key, { day: e.target.value })}>
+                      {DAYS.map((dd, i) => (
+                        <option key={i} value={i}>{dd}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {!isCustom ? (
+                  <button type="button" className="btn btn-primary" onClick={() => saveBuiltin(r.key)} disabled={busy === r.key}>
+                    {busy === r.key ? "Guardando…" : "Guardar"}
                   </button>
-                  <button type="button" className="btn btn-danger" onClick={() => onDelete(a)}>Borrar</button>
-                </div>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-outline" onClick={() => onEditCustom(r)}>
+                      <i className="ri-edit-line" /> Editar
+                    </button>
+                    <button type="button" className="btn btn-danger" onClick={() => onDelete(r)}>Borrar</button>
+                  </>
+                )}
               </div>
             </div>
           );
         })}
-        {customs.length === 0 && <p className="text-sm text-gray-400">Aún no hay automatizaciones personalizadas.</p>}
+        {rows.length === 0 && !error && <p className="text-gray-400">Cargando…</p>}
       </div>
     </div>
   );
