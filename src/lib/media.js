@@ -188,6 +188,7 @@ export async function analyzePoster(file) {
 
 // Estado del sistema (panel de salud).
 export const getSystemStatus = () => waFetch("/system-status");
+export const telegramTest = () => waFetch("/telegram-test", { method: "POST" });
 
 function keyFromUrl(url) {
   const m = String(url || "").match(/\/media-img\/(.+)$/) || String(url || "").match(/r2\.dev\/(.+)$/);

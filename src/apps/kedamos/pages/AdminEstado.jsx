@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getSystemStatus } from "@/lib/media";
+import { getSystemStatus, telegramTest } from "@/lib/media";
 
 const Dot = ({ ok, label }) => (
   <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${ok ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"}`}>
@@ -10,6 +10,7 @@ const Dot = ({ ok, label }) => (
 export default function AdminEstado() {
   const [s, setS] = useState(null);
   const [error, setError] = useState("");
+  const [tgMsg, setTgMsg] = useState("");
 
   const load = () => {
     setError("");
@@ -18,6 +19,16 @@ export default function AdminEstado() {
   useEffect(() => {
     load();
   }, []);
+
+  const onTelegramTest = async () => {
+    setTgMsg("");
+    try {
+      const r = await telegramTest();
+      setTgMsg(r.ok ? "Mensaje de prueba enviado a Telegram." : "No se pudo enviar (revisa la configuración).");
+    } catch (e) {
+      setTgMsg(e.message);
+    }
+  };
 
   const svc = s?.services || {};
   const services = [
@@ -67,6 +78,19 @@ export default function AdminEstado() {
               <Dot ok={s.tokens?.instagram} label="Instagram" />
               <Dot ok={s.tokens?.youtube} label="YouTube" />
             </div>
+          </div>
+
+          <div className="card mt-4 p-6">
+            <h2 className="mb-3 text-lg">Avisos por Telegram</h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <Dot ok={s.telegram} label={s.telegram ? "Configurado" : "No configurado"} />
+              {s.telegram && (
+                <button type="button" className="btn btn-outline" onClick={onTelegramTest}>
+                  <i className="ri-send-plane-line" /> Enviar prueba
+                </button>
+              )}
+            </div>
+            {tgMsg && <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{tgMsg}</p>}
           </div>
 
           <div className="card mt-4 p-6">

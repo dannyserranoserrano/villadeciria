@@ -32,6 +32,7 @@ import {
 import { buildSocialReport, renderSocialReportHtml } from "./social-report.mjs";
 import { publishToFacebook, publishToInstagram } from "./social-publish.mjs";
 import { youtubeConfigured, uploadToYouTube } from "./youtube.mjs";
+import { sendTelegram, telegramConfigured } from "./telegram.mjs";
 
 const {
   R2_ACCOUNT_ID,
@@ -519,6 +520,9 @@ app.post("/suggest", rateLimit({ windowMs: 3600000, max: 5 }), async (req, res) 
       </div>`,
     });
     console.log(`suggest: mensaje de ${who || "Anónimo"}${from ? ` <${from}>` : ""}`);
+    sendTelegram(
+      `💡 <b>Nueva sugerencia</b>\nDe: ${who || "Anónimo"}${from ? ` (${from})` : ""}\n\n${text}`,
+    ).catch(() => {});
     return res.json({ ok: true });
   } catch (err) {
     console.error("suggest error:", err);
@@ -980,8 +984,20 @@ app.get("/system-status", requireAdmin, async (_req, res) => {
     services: { media: { up: true }, chat, n8n, openwa },
     whatsapp,
     tokens,
+    telegram: telegramConfigured,
     automations: Array.isArray(automations) ? automations : [],
   });
+});
+
+// Envía un mensaje de prueba a Telegram (propietario).
+app.post("/telegram-test", requireAdmin, rateLimit({ max: 5 }), async (_req, res) => {
+  try {
+    if (!telegramConfigured) return res.status(503).json({ error: "Telegram no configurado" });
+    const ok = await sendTelegram("✅ Prueba de avisos de Villa de Ciria (desde el panel).");
+    res.json({ ok });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // ============================================================
