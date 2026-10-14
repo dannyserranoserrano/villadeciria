@@ -953,19 +953,22 @@ app.post("/wa-media-reject", requireAdmin, rateLimit({ max: 60 }), async (req, r
   }
 });
 
-// Envía un texto al grupo configurado desde el panel.
+// Envía un texto a un grupo (el indicado, o el configurado por defecto).
 app.post("/wa-send", requireAdmin, rateLimit({ max: 10 }), async (req, res) => {
   try {
     const text = String(req.body?.text || "").trim();
     if (!text) return res.status(400).json({ error: "Falta el texto del mensaje" });
-    const out = await waSendGroupText(text.slice(0, 4000));
+    const chatId = req.body?.chatId ? String(req.body.chatId) : null;
+    const out = chatId
+      ? await waSendText(chatId, text.slice(0, 4000))
+      : await waSendGroupText(text.slice(0, 4000));
     await sb("whatsapp_messages", {
       method: "POST",
       headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
       body: JSON.stringify({
         wa_message_id: out?.messageId || null,
         session_id: waSessionId(),
-        chat_id: waGroupId(),
+        chat_id: chatId || waGroupId(),
         is_group: true,
         author: "Yo",
         body: text.slice(0, 4000),
@@ -975,6 +978,41 @@ app.post("/wa-send", requireAdmin, rateLimit({ max: 10 }), async (req, res) => {
     res.json({ ok: true, ...(out || {}) });
   } catch (err) {
     res.status(502).json({ error: err.message });
+  }
+});
+
+// Redacta un mensaje para el grupo con IA a partir de unos puntos.
+app.post("/wa-compose", requireAdmin, rateLimit({ max: 20 }), async (req, res) => {
+  try {
+    if (!VISION_API_KEY) return res.status(503).json({ error: "IA no configurada" });
+    const points = String(req.body?.points || "").trim().slice(0, 1500);
+    if (!points) return res.status(400).json({ error: "Indica los puntos o referencias" });
+    const r = await fetch(VISION_API_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: VISION_MODEL,
+        max_tokens: 500,
+        messages: [
+          {
+            role: "system",
+            content:
+              "Eres quien gestiona el grupo de WhatsApp de Villa de Ciria (un pueblo de Soria). " +
+              "Escribes mensajes claros, cercanos y en español para los vecinos, con emojis moderados. " +
+              "Devuelve SOLO el mensaje final, listo para enviar, en texto plano (sin markdown), de " +
+              "longitud moderada (2 a 6 líneas).",
+          },
+          { role: "user", content: `Escribe un mensaje para el grupo con estos puntos:\n${points}` },
+        ],
+      }),
+    });
+    const d = await r.json();
+    const text = String(d.choices?.[0]?.message?.content || "").trim();
+    if (!text) return res.status(502).json({ error: "No se pudo redactar el mensaje" });
+    res.json({ text });
+  } catch (err) {
+    console.error("wa-compose:", err);
+    res.status(500).json({ error: err.message });
   }
 });
 

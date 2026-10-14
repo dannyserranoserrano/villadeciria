@@ -5,6 +5,7 @@ import {
   getWhatsappMessages,
   setupWhatsappWebhook,
   sendWhatsappMessage,
+  composeWhatsappMessage,
 } from "@/lib/media";
 
 const STATUS_LABEL = {
@@ -17,32 +18,36 @@ const STATUS_LABEL = {
 
 export default function AdminWhatsapp() {
   const [status, setStatus] = useState(null);
-  const [groups, setGroups] = useState(null);
+  const [groups, setGroups] = useState([]);
+  const [selectedChat, setSelectedChat] = useState("");
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
+  const [points, setPoints] = useState("");
+  const [composeBusy, setComposeBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const loadStatus = () => getWhatsappStatus().then(setStatus).catch((e) => setError(e.message));
+  const loadStatus = () =>
+    getWhatsappStatus()
+      .then((s) => {
+        setStatus(s);
+        if (s?.groupId) setSelectedChat((c) => c || s.groupId);
+      })
+      .catch((e) => setError(e.message));
   const loadMessages = () => getWhatsappMessages(50).then(setMessages).catch(() => {});
+  const loadGroups = () =>
+    getWhatsappGroups()
+      .then((g) => setGroups(Array.isArray(g) ? g : []))
+      .catch(() => {});
 
   useEffect(() => {
     loadStatus();
+    loadGroups();
     loadMessages();
     const id = setInterval(loadMessages, 30000);
     return () => clearInterval(id);
   }, []);
-
-  const onGroups = async () => {
-    setError("");
-    try {
-      const g = await getWhatsappGroups();
-      setGroups(Array.isArray(g) ? g : []);
-    } catch (e) {
-      setError(e.message);
-    }
-  };
 
   const onSetup = async () => {
     setError("");
@@ -55,15 +60,31 @@ export default function AdminWhatsapp() {
     }
   };
 
+  const onCompose = async () => {
+    setError("");
+    setMsg("");
+    if (!points.trim()) return setError("Escribe los puntos o referencias para la IA.");
+    setComposeBusy(true);
+    try {
+      const r = await composeWhatsappMessage(points);
+      setText(r.text || "");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setComposeBusy(false);
+    }
+  };
+
   const onSend = async (e) => {
     e.preventDefault();
     setError("");
     setMsg("");
     setBusy(true);
     try {
-      await sendWhatsappMessage(text);
+      await sendWhatsappMessage(text, selectedChat || undefined);
       setText("");
-      setMsg("Mensaje enviado al grupo.");
+      const g = groups.find((x) => x.id === selectedChat);
+      setMsg(`Mensaje enviado${g ? ` a «${g.name || g.id}»` : ""}.`);
       loadMessages();
     } catch (err) {
       setError(err.message);
@@ -80,7 +101,7 @@ export default function AdminWhatsapp() {
       <h1 className="mb-2 text-3xl">WhatsApp</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Grupo del pueblo mediante el gateway autoalojado OpenWA. Desde aquí puedes comprobar la
-        conexión, enviar un mensaje y ver los últimos mensajes del grupo.
+        conexión, enviar un mensaje a cualquier grupo y ver los últimos mensajes.
       </p>
 
       {/* Estado */}
@@ -100,15 +121,15 @@ export default function AdminWhatsapp() {
           </button>
         </div>
         <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-          <b>Grupo configurado:</b>{" "}
+          <b>Grupo por defecto:</b>{" "}
           {status?.groupId ? (
             <span className="font-mono text-xs">{status.groupId}</span>
           ) : (
-            <span className="text-amber-600 dark:text-amber-400">ninguno (añade WHATSAPP_GROUP_ID en media-service/.env)</span>
+            <span className="text-amber-600 dark:text-amber-400">ninguno (puedes elegir abajo igualmente)</span>
           )}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-outline" onClick={onGroups}>
+          <button type="button" className="btn btn-outline" onClick={loadGroups}>
             <i className="ri-group-line" /> Ver grupos de la cuenta
           </button>
           <button type="button" className="btn btn-outline" onClick={onSetup}>
@@ -116,11 +137,9 @@ export default function AdminWhatsapp() {
           </button>
         </div>
 
-        {groups && (
+        {groups.length > 0 && (
           <div className="mt-4 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-              {groups.length} grupo(s). Copia el id del grupo del pueblo y ponlo en <code>WHATSAPP_GROUP_ID</code>.
-            </p>
+            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">{groups.length} grupo(s) disponibles.</p>
             <ul className="max-h-56 space-y-1 overflow-auto text-sm">
               {groups.map((g) => (
                 <li key={g.id || g.name} className="flex items-center justify-between gap-2">
@@ -136,20 +155,55 @@ export default function AdminWhatsapp() {
       </div>
 
       {/* Enviar */}
-      <h2 className="mt-8 text-xl">Enviar un mensaje al grupo</h2>
+      <h2 className="mt-8 text-xl">Enviar un mensaje</h2>
       <form onSubmit={onSend} className="card mt-3 space-y-4 p-6">
-        <textarea
-          rows={4}
-          className="input"
-          placeholder="Escribe el mensaje…"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          required
-        />
+        <div>
+          <label className="label" htmlFor="grupo">Grupo destino</label>
+          <select id="grupo" className="input" value={selectedChat} onChange={(e) => setSelectedChat(e.target.value)}>
+            {status?.groupId && !groups.some((g) => g.id === status.groupId) && (
+              <option value={status.groupId}>Grupo por defecto ({status.groupId})</option>
+            )}
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name || "(sin nombre)"} — {g.id}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Redactor con IA */}
+        <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+          <label className="label" htmlFor="puntos">Redactar con IA (puntos o referencias)</label>
+          <textarea
+            id="puntos"
+            rows={3}
+            className="input"
+            placeholder="p. ej.: recordar la quedada del sábado a las 19h en la plaza; llevar algo para compartir; si llueve se pasa al bar"
+            value={points}
+            onChange={(e) => setPoints(e.target.value)}
+          />
+          <button type="button" className="btn btn-outline mt-2" onClick={onCompose} disabled={composeBusy}>
+            <i className="ri-magic-line" /> {composeBusy ? "Redactando…" : "Redactar mensaje"}
+          </button>
+        </div>
+
+        <div>
+          <label className="label" htmlFor="mensaje">Mensaje</label>
+          <textarea
+            id="mensaje"
+            rows={5}
+            className="input"
+            placeholder="Escribe el mensaje (o redáctalo con IA arriba)…"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            required
+          />
+        </div>
+
         {msg && <p className="text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-        <button type="submit" className="btn btn-primary" disabled={busy || !status?.groupId}>
-          {busy ? "Enviando…" : "Enviar al grupo"}
+        <button type="submit" className="btn btn-primary" disabled={busy || !selectedChat}>
+          {busy ? "Enviando…" : "Enviar mensaje"}
         </button>
       </form>
 

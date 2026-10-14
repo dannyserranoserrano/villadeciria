@@ -197,8 +197,10 @@ export const getWhatsappStatus = () => waFetch("/wa-status");
 export const getWhatsappGroups = () => waFetch("/wa-groups");
 export const getWhatsappMessages = (limit = 50) => waFetch(`/wa-messages?limit=${limit}`);
 export const setupWhatsappWebhook = () => waFetch("/wa-setup", { method: "POST" });
-export const sendWhatsappMessage = (text) =>
-  waFetch("/wa-send", { method: "POST", body: JSON.stringify({ text }) });
+export const sendWhatsappMessage = (text, chatId) =>
+  waFetch("/wa-send", { method: "POST", body: JSON.stringify({ text, chatId }) });
+export const composeWhatsappMessage = (points) =>
+  waFetch("/wa-compose", { method: "POST", body: JSON.stringify({ points }) });
 
 // Bandeja de fotos/vídeos enviados al grupo.
 export const getWhatsappMedia = (status = "pending") => waFetch(`/wa-media?status=${status}`);

@@ -34,8 +34,9 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - `sendSuggestion({ name, email, message })` → `POST /api/media/suggest` (buzón, público).
 - `deleteAccount()` → `POST /api/media/delete-account`.
 - **WhatsApp**: `getWhatsappStatus()`, `getWhatsappGroups()`,
-  `getWhatsappMessages(limit)`, `sendWhatsappMessage(text)`,
-  `setupWhatsappWebhook()` → endpoints `/api/media/wa-*` (admin).
+  `getWhatsappMessages(limit)`, `sendWhatsappMessage(text, chatId)`,
+  `composeWhatsappMessage(points)`, `setupWhatsappWebhook()` → endpoints
+  `/api/media/wa-*` (admin).
 - **Fotos del grupo / redes**: `getWhatsappMedia(status)`,
   `approveWhatsappMedia(id, category, group_title)`, `rejectWhatsappMedia(id)`,
   `generateSocialCaption(title, description)`. Compartir en redes: componente
@@ -74,7 +75,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/social-posts-delete` | admin (JWT) | Borra una publicación |
 | GET | `/api/media/social-report` | admin (JWT) | Informe de métricas de redes |
 | POST | `/api/media/social-report-send` | admin (JWT) | Envía el informe por correo |
-| POST | `/api/media/wa-send` | admin (JWT) | Envía un texto al grupo configurado |
+| POST | `/api/media/wa-send` | admin (JWT) | Envía un texto a un grupo (o al configurado) |
+| POST | `/api/media/wa-compose` | admin (JWT) | Redacta un mensaje con IA desde unos puntos |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |
 | POST | `/api/media/wa-webhook` | firma HMAC | Recepción de mensajes del grupo (OpenWA) |
 | POST | `/api/media/chat-n8n` | captcha o sesión | Respaldo del asistente (n8n) vía media-service |

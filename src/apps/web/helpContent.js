@@ -126,6 +126,7 @@ export const CHANGELOG = [
       "Nuevo calendario de redes en el panel: planifica y redacta (con IA) las publicaciones para las redes.",
       "Las publicaciones del calendario se publican directamente en la página de Facebook.",
       "Nuevo informe de redes en el panel: métricas de Facebook e Instagram, con envío semanal por correo.",
+      "En WhatsApp del panel ya se puede elegir a qué grupo enviar y redactar mensajes con IA a partir de unos puntos.",
     ],
   },
   {
