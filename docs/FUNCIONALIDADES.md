@@ -74,7 +74,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   admite a nadie (bloqueado también en la base de datos). Cuando el evento ya ha
   pasado, se **elimina solo** y se **avisa por correo al organizador**.
 - **Detalle** (`/eventos/:id`): datos, **participantes**, **inscribirse**
-  (con confeti), **compartir por WhatsApp**, **imágenes del evento**.
+  (con confeti), **compartir por WhatsApp**, **imágenes del evento** y
+  **«Añadir a mi calendario»** (.ics para el móvil).
 - **Iconos** representativos por evento.
 - **Mis reservas** (`/mis-reservas`): ver y cancelar.
 - **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**
@@ -132,11 +133,15 @@ Todas las características de la web y de AppKedamos, por módulo.
   desactivar y cambiar el horario** de las tareas de serie, y **crear las
   tuyas**: enviar un **mensaje o una imagen** a **WhatsApp, Facebook, Instagram
   o correo**, con texto **manual o generado por IA**, **una vez, cada día o cada
-  semana**.
+  semana**. Incluye el **aviso de evento** al grupo X minutos antes (mensaje con
+  IA) y la **copia de seguridad** semanal de la base de datos a R2.
 - **Carteles** (`/admin/carteles`): sube la foto de un **cartel de fiestas** y la
   **IA de visión** extrae los actos (nombre, fecha, hora, lugar) **y propone el
   texto del aviso**; se revisan, se **crean en el calendario** y el aviso se puede
   editar, copiar o **enviar al grupo**.
+- **Estado del sistema** (`/admin/estado`): servicios, conexión de WhatsApp,
+  tokens de redes, avisos de Telegram y última ejecución de cada automatización.
+- **Estadísticas** (`/admin/estadisticas`): visitas de la web (Matomo).
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).
@@ -184,6 +189,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Correos de cuenta**: **bienvenida** al registrarse, **despedida** al
   eliminar la cuenta y **aviso** al cambiar la contraseña. Las notificaciones
   (email) quedan **activadas por defecto** para todos los usuarios.
+- **Aviso de evento al grupo**: X minutos antes de cada evento se publica en el
+  grupo un **mensaje con IA** («va a empezar…»). Configurable en Automatizaciones.
+- **Avisos por Telegram**: el propietario puede recibir por Telegram los avisos
+  importantes (p. ej. nuevas sugerencias del buzón).
 
 ## 7. Moderación
 

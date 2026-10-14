@@ -120,6 +120,10 @@ export const CHANGELOG = [
       "En Usuarios (propietario): ver el correo, editar los datos, activar los avisos y enviar un enlace para restablecer la contraseña.",
       "Nueva herramienta Carteles: sube la foto de un cartel de fiestas y la IA extrae los actos para crearlos en el calendario.",
       "Carteles propone también el texto del aviso (editable, copiar o enviar al grupo). En Usuarios hay buscador y «Guardar todo».",
+      "Aviso automático al grupo unos minutos antes de cada evento, con mensaje de IA (configurable).",
+      "Botón «Añadir a mi calendario» en los eventos (para el calendario del móvil).",
+      "Nuevo panel de Estado del sistema (servicios, WhatsApp, tokens y automatizaciones) y copias de seguridad semanales.",
+      "Estadísticas de visitas de la web (Matomo) y avisos por Telegram para el administrador.",
     ],
   },
   {

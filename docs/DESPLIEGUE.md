@@ -110,7 +110,9 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `IG_USER_ID`),   **informe de redes** (`SOCIAL_REPORT`, `SOCIAL_REPORT_DAY`,
   `SOCIAL_REPORT_HOUR`), **auto-publicación diaria** (`SOCIAL_AUTOPUBLISH`,
   `SOCIAL_AUTOPUBLISH_HOUR`) y
-  **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado).
+  **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado), **Telegram**
+  (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) y **copia de seguridad**
+  (`DATABASE_URL`, `PGPASSWORD`).
 
 ## CAPTCHA (Cloudflare Turnstile)
 
@@ -213,6 +215,28 @@ casa corta las subidas grandes). Requiere:
    (ya está en el vhost).
 3. `@aws-sdk/s3-request-presigner` instalado en `media-service`
    (`npm install --prefix media-service`).
+
+## Rotar credenciales (recomendado)
+
+Cambiar las claves que hayan podido exponerse. Orden sugerido:
+
+1. **Supabase**: Project Settings → API → regenerar la **secret key** (y la anon
+   si aplica). Actualiza `SUPABASE_SECRET_KEY` en `media-service/.env`.
+2. **Base de datos**: Settings → Database → *Reset database password*; actualiza
+   `PGPASSWORD` (y `DATABASE_URL` si cambia) en `media-service/.env` y en el
+   runner de migraciones.
+3. **Cloudflare R2**: R2 → *Manage API tokens* → crear uno nuevo y borrar el
+   viejo; actualiza `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`.
+4. **Gmail**: cuenta → *Contraseñas de aplicación* → crear una nueva; actualiza
+   `MAIL_PSSWD`.
+5. **IA (Google AI Studio)**: crear clave nueva; actualiza `VISION_API_KEY` (y el
+   override de `chat-api`).
+6. **Meta / Google OAuth**: si se cree comprometido, regenerar el secreto de la
+   app y volver a generar los tokens (Facebook/Instagram/YouTube).
+7. Reinicia `villadeciria-media` y `chat-api` tras cada cambio.
+
+> Las claves viven en `.env` (gitignored) y en el override de systemd; nunca en el
+> repo.
 
 ## Revertir
 
