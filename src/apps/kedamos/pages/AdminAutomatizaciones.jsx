@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { getAutomations, updateAutomation, createAutomation, deleteAutomation } from "@/lib/media";
+import {
+  getAutomations,
+  updateAutomation,
+  createAutomation,
+  deleteAutomation,
+  getWhatsappGroups,
+  getWhatsappStatus,
+} from "@/lib/media";
+import { getCommunityLinks } from "@/lib/siteApi";
 
 const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const CHANNELS = [
@@ -13,6 +21,17 @@ const SCHEDULES = [
   { id: "daily", label: "Cada día" },
   { id: "weekly", label: "Cada semana" },
 ];
+// Qué campos tiene sentido editar en cada automatización del sistema.
+const BUILTIN = {
+  daily_weather: { whatsapp: true, hour: true },
+  event_reminder: { whatsapp: true, minutes: true },
+  gallery_notify: { whatsapp: true },
+  whatsapp_notify_group: { whatsapp: true },
+  social_report: { hour: true, day: true },
+  auto_publish: { hour: true },
+  lottery_digest: { hour: true },
+  db_backup: { hour: true, day: true },
+};
 
 const emptyForm = {
   label: "",
@@ -24,6 +43,7 @@ const emptyForm = {
   image_url: "",
   schedule: "daily",
   hour: "10",
+  minutes: "0",
   day: "1",
   run_at: "",
   enabled: true,
@@ -31,54 +51,63 @@ const emptyForm = {
 
 export default function AdminAutomatizaciones() {
   const [rows, setRows] = useState([]);
-  const [draft, setDraft] = useState({});
+  const [groups, setGroups] = useState([]);
+  const [open, setOpen] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [editingKey, setEditingKey] = useState(null);
+  const [editingBuiltin, setEditingBuiltin] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
 
-  const load = () =>
-    getAutomations()
-      .then((a) => {
-        setRows(a);
-        setDraft(Object.fromEntries(a.map((x) => [x.key, { enabled: x.enabled, hour: x.hour, day: x.day, minutes: x.minutes, label: x.label }])));
-      })
-      .catch((e) => setError(e.message));
+  const load = () => getAutomations().then(setRows).catch((e) => setError(e.message));
 
   useEffect(() => {
     load();
+    (async () => {
+      try {
+        const [g, links, st] = await Promise.all([
+          getWhatsappGroups().catch(() => []),
+          getCommunityLinks().catch(() => []),
+          getWhatsappStatus().catch(() => null),
+        ]);
+        const seen = new Set();
+        const opts = [];
+        if (st?.groupId) {
+          opts.push({ id: st.groupId, name: "Grupo por defecto" });
+          seen.add(st.groupId);
+        }
+        for (const l of links || []) {
+          if (l.chat_id && !seen.has(l.chat_id)) {
+            opts.push({ id: l.chat_id, name: l.name || l.chat_id });
+            seen.add(l.chat_id);
+          }
+        }
+        for (const gr of g || []) {
+          if (gr.id && !seen.has(gr.id)) {
+            opts.push({ id: gr.id, name: gr.name || gr.id });
+            seen.add(gr.id);
+          }
+        }
+        setGroups(opts);
+      } catch {
+        /* ignore */
+      }
+    })();
   }, []);
 
-  const set = (key, patch) => setDraft((d) => ({ ...d, [key]: { ...d[key], ...patch } }));
-
-  const saveBuiltin = async (key) => {
-    setMsg("");
-    setError("");
-    setBusy(key);
-    try {
-      const d = draft[key];
-      await updateAutomation({
-        key,
-        label: d.label,
-        enabled: d.enabled,
-        hour: d.hour === "" || d.hour === null ? null : Number(d.hour),
-        day: d.day === "" || d.day === null ? null : Number(d.day),
-        minutes: d.minutes === "" || d.minutes === null ? null : Number(d.minutes),
-      });
-      setMsg("Guardado.");
-      load();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy("");
-    }
+  const openNew = () => {
+    setEditingKey(null);
+    setEditingBuiltin(null);
+    setForm(emptyForm);
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const onEditCustom = (a) => {
+  const openEdit = (a) => {
     setEditingKey(a.key);
-    setShowForm(true);
+    setEditingBuiltin(a.kind === "custom" ? null : a.key);
     setForm({
       label: a.label || "",
       channel: a.channel || "whatsapp",
@@ -87,18 +116,21 @@ export default function AdminAutomatizaciones() {
       prompt: a.prompt || "",
       text: a.text || "",
       image_url: a.image_url || "",
-      schedule: a.schedule || "daily",
+      schedule: a.schedule || (a.day != null ? "weekly" : "daily"),
       hour: a.hour ?? "10",
+      minutes: a.minutes ?? "0",
       day: a.day ?? "1",
       run_at: a.run_at ? new Date(a.run_at).toISOString().slice(0, 16) : "",
       enabled: a.enabled !== false,
     });
+    setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const closeForm = () => {
     setShowForm(false);
     setEditingKey(null);
+    setEditingBuiltin(null);
     setForm(emptyForm);
   };
 
@@ -109,12 +141,22 @@ export default function AdminAutomatizaciones() {
     if (!form.label.trim()) return setError("Ponle un nombre.");
     setBusy("form");
     try {
-      if (editingKey) {
-        await updateAutomation({ key: editingKey, ...form });
+      const payload = {
+        label: form.label,
+        hour: form.hour === "" ? null : Number(form.hour),
+        minutes: form.minutes === "" ? null : Number(form.minutes),
+        day: form.day === "" ? null : Number(form.day),
+        enabled: form.enabled,
+        target: form.target || null,
+      };
+      if (editingBuiltin) {
+        await updateAutomation({ key: editingKey, ...payload });
         setMsg("Automatización actualizada.");
       } else {
-        await createAutomation(form);
-        setMsg("Automatización creada.");
+        await (editingKey
+          ? updateAutomation({ key: editingKey, ...payload, channel: form.channel, content_mode: form.content_mode, prompt: form.prompt, text: form.text, image_url: form.image_url, schedule: form.schedule, run_at: form.run_at || null })
+          : createAutomation({ ...form }));
+        setMsg(editingKey ? "Automatización actualizada." : "Automatización creada.");
       }
       closeForm();
       load();
@@ -137,201 +179,212 @@ export default function AdminAutomatizaciones() {
   const onDelete = async (a) => {
     if (!window.confirm(`¿Borrar la automatización «${a.label}»?`)) return;
     try {
-      await deleteAutomation(a.key);
+      if (a.kind === "custom") await deleteAutomation(a.key);
+      else {
+        // Las del sistema se borran igual (dejan de ejecutarse).
+        await deleteAutomation(a.key);
+      }
       load();
     } catch (e) {
       setError(e.message);
     }
   };
 
+  const meta = editingBuiltin ? BUILTIN[editingBuiltin] || {} : null;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Automatizaciones</h1>
-        <button type="button" className="btn btn-primary" onClick={() => (showForm ? closeForm() : setShowForm(true))}>
+        <button type="button" className="btn btn-primary" onClick={() => (showForm ? closeForm() : openNew())}>
           <i className="ri-add-line" /> Nueva automatización
         </button>
       </div>
       <p className="mt-2 mb-6 text-gray-600 dark:text-gray-400">
-        Todo lo que se envía o publica solo. Ajusta las que ya hay y crea las tuyas (mensajes o
-        imágenes a WhatsApp, Facebook, Instagram o correo, manuales o con IA).
+        Todo lo que se envía o publica solo. Pulsa una para ver el detalle, o edítala.
       </p>
       {msg && <p className="mb-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
       {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       {showForm && (
         <form onSubmit={onSubmit} className="card mb-6 space-y-4 p-6">
-          <h2 className="text-lg">{editingKey ? "Editar automatización" : "Nueva automatización"}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="label" htmlFor="a-label">Nombre</label>
-              <input id="a-label" className="input" placeholder="p. ej. Recordatorio mercadillo" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
+          <h2 className="text-lg">
+            {editingKey ? "Editar automatización" : "Nueva automatización"}
+            {editingBuiltin && <span className="ml-2 text-sm font-normal text-gray-400">(del sistema)</span>}
+          </h2>
+
+          <div>
+            <label className="label" htmlFor="a-label">Nombre</label>
+            <input id="a-label" className="input" placeholder="p. ej. Recordatorio mercadillo" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
+          </div>
+
+          {!editingBuiltin && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="a-channel">Canal</label>
+                <select id="a-channel" className="input" value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>
+                  {CHANNELS.map((c) => (
+                    <option key={c.id} value={c.id}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+              {form.channel === "email" && (
+                <div>
+                  <label className="label" htmlFor="a-target-email">Correo destino</label>
+                  <input id="a-target-email" className="input" value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} />
+                </div>
+              )}
             </div>
+          )}
+
+          {((!editingBuiltin && form.channel === "whatsapp") || meta?.whatsapp) && (
             <div>
-              <label className="label" htmlFor="a-channel">Canal</label>
-              <select id="a-channel" className="input" value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>
-                {CHANNELS.map((c) => (
-                  <option key={c.id} value={c.id}>{c.label}</option>
+              <label className="label" htmlFor="a-target">Grupo</label>
+              <select id="a-target" className="input" value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })}>
+                <option value="">— Grupo por defecto —</option>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>{g.name} — {g.id}</option>
                 ))}
               </select>
             </div>
-          </div>
-
-          {(form.channel === "whatsapp" || form.channel === "email") && (
-            <div>
-              <label className="label" htmlFor="a-target">{form.channel === "whatsapp" ? "Grupo (id, termina en @g.us; vacío = grupo por defecto)" : "Correo destino"}</label>
-              <input id="a-target" className="input" placeholder={form.channel === "whatsapp" ? "1203...@g.us" : "alguien@correo.com"} value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} />
-            </div>
           )}
 
-          <div>
-            <label className="label">Contenido</label>
-            <div className="flex flex-wrap gap-4 text-sm">
-              <label className="inline-flex items-center gap-2">
-                <input type="radio" checked={form.content_mode === "manual"} onChange={() => setForm({ ...form, content_mode: "manual" })} /> Manual
-              </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="radio" checked={form.content_mode === "ai"} onChange={() => setForm({ ...form, content_mode: "ai" })} /> Con IA
-              </label>
-            </div>
-          </div>
-
-          {form.content_mode === "manual" ? (
-            <div>
-              <label className="label" htmlFor="a-text">Texto</label>
-              <textarea id="a-text" rows={3} className="input" value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
-            </div>
-          ) : (
-            <div>
-              <label className="label" htmlFor="a-prompt">Tema o puntos (para la IA)</label>
-              <textarea id="a-prompt" rows={3} className="input" placeholder="p. ej. recordar el mercadillo del domingo y animar a participar" value={form.prompt} onChange={(e) => setForm({ ...form, prompt: e.target.value })} />
-            </div>
+          {!editingBuiltin && (
+            <>
+              <div>
+                <label className="label">Contenido</label>
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <label className="inline-flex items-center gap-2">
+                    <input type="radio" checked={form.content_mode === "manual"} onChange={() => setForm({ ...form, content_mode: "manual" })} /> Manual
+                  </label>
+                  <label className="inline-flex items-center gap-2">
+                    <input type="radio" checked={form.content_mode === "ai"} onChange={() => setForm({ ...form, content_mode: "ai" })} /> Con IA
+                  </label>
+                </div>
+              </div>
+              {form.content_mode === "manual" ? (
+                <div>
+                  <label className="label" htmlFor="a-text">Texto</label>
+                  <textarea id="a-text" rows={3} className="input" value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
+                </div>
+              ) : (
+                <div>
+                  <label className="label" htmlFor="a-prompt">Tema o puntos (para la IA)</label>
+                  <textarea id="a-prompt" rows={3} className="input" value={form.prompt} onChange={(e) => setForm({ ...form, prompt: e.target.value })} />
+                </div>
+              )}
+              <div>
+                <label className="label" htmlFor="a-img">Imagen (URL, opcional)</label>
+                <input id="a-img" className="input" placeholder="vacío en Instagram = foto al azar de la galería" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+              </div>
+            </>
           )}
-
-          <div>
-            <label className="label" htmlFor="a-img">Imagen (URL, opcional)</label>
-            <input id="a-img" className="input" placeholder="https://villadeciria.com/media-img/... (vacío en Instagram = foto al azar de la galería)" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
-          </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label className="label" htmlFor="a-sched">Frecuencia</label>
-              <select id="a-sched" className="input" value={form.schedule} onChange={(e) => setForm({ ...form, schedule: e.target.value })}>
-                {SCHEDULES.map((s) => (
-                  <option key={s.id} value={s.id}>{s.label}</option>
-                ))}
-              </select>
-            </div>
-            {form.schedule === "once" && (
-              <div className="sm:col-span-2">
-                <label className="label" htmlFor="a-run">Fecha y hora</label>
-                <input id="a-run" type="datetime-local" className="input" value={form.run_at} onChange={(e) => setForm({ ...form, run_at: e.target.value })} />
-              </div>
-            )}
-            {form.schedule === "weekly" && (
+            {!editingBuiltin && (
               <div>
-                <label className="label" htmlFor="a-day">Día</label>
-                <select id="a-day" className="input" value={form.day} onChange={(e) => setForm({ ...form, day: e.target.value })}>
-                  {DAYS.map((dd, i) => (
-                    <option key={i} value={i}>{dd}</option>
+                <label className="label" htmlFor="a-sched">Frecuencia</label>
+                <select id="a-sched" className="input" value={form.schedule} onChange={(e) => setForm({ ...form, schedule: e.target.value })}>
+                  {SCHEDULES.map((s) => (
+                    <option key={s.id} value={s.id}>{s.label}</option>
                   ))}
                 </select>
               </div>
             )}
-            {form.schedule !== "once" && (
-              <div>
-                <label className="label" htmlFor="a-hour">Hora</label>
-                <input id="a-hour" type="number" min="0" max="23" className="input" value={form.hour} onChange={(e) => setForm({ ...form, hour: e.target.value })} />
+            {(!editingBuiltin && form.schedule === "once") ? (
+              <div className="sm:col-span-2">
+                <label className="label" htmlFor="a-run">Fecha y hora</label>
+                <input id="a-run" type="datetime-local" className="input" value={form.run_at} onChange={(e) => setForm({ ...form, run_at: e.target.value })} />
               </div>
-            )}
-          </div>
-
-          <div className="flex gap-2">
-            <button type="submit" className="btn btn-primary" disabled={busy === "form"}>
-              {busy === "form" ? "Guardando…" : editingKey ? "Guardar cambios" : "Crear automatización"}
-            </button>
-            {editingKey && (
-              <button type="button" className="btn btn-outline" onClick={closeForm}>Cancelar</button>
-            )}
-          </div>
-        </form>
-      )}
-
-      <div className="space-y-3">
-        {rows.map((r) => {
-          const isCustom = r.kind === "custom";
-          const d = draft[r.key] || { enabled: r.enabled, hour: r.hour, day: r.day };
-          const hasHour = isCustom ? r.schedule !== "once" : ["daily_weather", "auto_publish", "social_report", "lottery_digest"].includes(r.key);
-          const hasDay = isCustom ? r.schedule === "weekly" : r.key === "social_report";
-          const ch = CHANNELS.find((c) => c.id === r.channel);
-          return (
-            <div key={r.key} className="card p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  {isCustom ? (
-                    <p className="font-medium text-gray-800 dark:text-gray-100">
-                      {ch && <i className={`${ch.icon} mr-1 text-primary`} />}
-                      {r.label}
-                    </p>
-                  ) : (
-                    <input className="input" value={d.label ?? ""} onChange={(e) => set(r.key, { label: e.target.value })} />
-                  )}
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {isCustom
-                      ? `${ch?.label || r.channel} · ${r.schedule === "once" ? "una vez" : r.schedule === "weekly" ? "semanal" : "diaria"} · ${r.content_mode === "ai" ? "con IA" : "manual"}`
-                      : r.description}
-                  </p>
-                </div>
-                <label className="inline-flex cursor-pointer items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={isCustom ? r.enabled !== false : d.enabled}
-                    onChange={(e) => {
-                      if (isCustom) toggle(r);
-                      else set(r.key, { enabled: e.target.checked });
-                    }}
-                  />
-                  <span className="text-sm text-gray-600 dark:text-gray-300">
-                    {(isCustom ? r.enabled !== false : d.enabled) ? "Activa" : "Inactiva"}
-                  </span>
-                </label>
-              </div>
-              <div className="mt-3 flex flex-wrap items-end gap-3">
-                {hasHour && !isCustom && (
+            ) : (
+              <>
+                {((!editingBuiltin && form.schedule === "weekly") || meta?.day) && (
                   <div>
-                    <label className="label" htmlFor={`h-${r.key}`}>Hora</label>
-                    <input id={`h-${r.key}`} type="number" min="0" max="23" className="input w-24" value={d.hour ?? ""} onChange={(e) => set(r.key, { hour: e.target.value })} />
-                  </div>
-                )}
-                {hasDay && !isCustom && (
-                  <div>
-                    <label className="label" htmlFor={`d-${r.key}`}>Día</label>
-                    <select id={`d-${r.key}`} className="input" value={d.day ?? ""} onChange={(e) => set(r.key, { day: e.target.value })}>
+                    <label className="label" htmlFor="a-day">Día</label>
+                    <select id="a-day" className="input" value={form.day} onChange={(e) => setForm({ ...form, day: e.target.value })}>
                       {DAYS.map((dd, i) => (
                         <option key={i} value={i}>{dd}</option>
                       ))}
                     </select>
                   </div>
                 )}
-                {r.key === "event_reminder" && (
+                {(!editingBuiltin || meta?.hour || meta?.minutes) && (
                   <div>
-                    <label className="label" htmlFor={`m-${r.key}`}>Minutos antes</label>
-                    <input id={`m-${r.key}`} type="number" min="1" max="1440" className="input w-28" value={d.minutes ?? ""} onChange={(e) => set(r.key, { minutes: e.target.value })} />
+                    <label className="label" htmlFor="a-hour">Hora</label>
+                    <input id="a-hour" type="number" min="0" max="23" className="input" value={form.hour} onChange={(e) => setForm({ ...form, hour: e.target.value })} />
                   </div>
                 )}
-                {!isCustom ? (
-                  <button type="button" className="btn btn-primary" onClick={() => saveBuiltin(r.key)} disabled={busy === r.key}>
-                    {busy === r.key ? "Guardando…" : "Guardar"}
-                  </button>
-                ) : (
-                  <>
-                    <button type="button" className="btn btn-outline" onClick={() => onEditCustom(r)}>
-                      <i className="ri-edit-line" /> Editar
-                    </button>
-                    <button type="button" className="btn btn-danger" onClick={() => onDelete(r)}>Borrar</button>
-                  </>
+                {(!editingBuiltin || meta?.minutes) && (
+                  <div>
+                    <label className="label" htmlFor="a-min">{meta?.minutes ? "Minutos antes" : "Minutos"}</label>
+                    <input id="a-min" type="number" min="0" max={meta?.minutes ? 1440 : 59} className="input" value={form.minutes} onChange={(e) => setForm({ ...form, minutes: e.target.value })} />
+                  </div>
                 )}
+              </>
+            )}
+          </div>
+
+          {editingBuiltin && (
+            <p className="text-xs text-gray-400">
+              Automatización del sistema: su tipo y contenido son fijos; puedes cambiar el nombre, el
+              grupo y el horario.
+            </p>
+          )}
+
+          <div className="flex gap-2">
+            <button type="submit" className="btn btn-primary" disabled={busy === "form"}>
+              {busy === "form" ? "Guardando…" : editingKey ? "Guardar cambios" : "Crear automatización"}
+            </button>
+            {editingKey && <button type="button" className="btn btn-outline" onClick={closeForm}>Cancelar</button>}
+          </div>
+        </form>
+      )}
+
+      <div className="space-y-3">
+        {rows.map((r) => {
+          const ch = CHANNELS.find((c) => c.id === r.channel);
+          const expanded = open === r.key;
+          const detail = r.kind === "custom"
+            ? `${ch?.label || r.channel} · ${r.schedule === "once" ? "una vez" : r.schedule === "weekly" ? "semanal" : "diaria"} · ${r.content_mode === "ai" ? "con IA" : "manual"}`
+            : r.description;
+          const when = r.schedule === "once" && r.run_at
+            ? new Date(r.run_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })
+            : r.hour != null
+              ? `a las ${String(r.hour).padStart(2, "0")}:${String(r.minutes ?? 0).padStart(2, "0")}${r.day != null ? ` (${DAYS[r.day]})` : ""}`
+              : "";
+          return (
+            <div key={r.key} className="card p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => setOpen(expanded ? "" : r.key)}>
+                  <i className={expanded ? "ri-arrow-down-s-line text-gray-400" : "ri-arrow-right-s-line text-gray-400"} />
+                  {ch && <i className={`${ch.icon} text-primary`} />}
+                  <span className="truncate font-medium text-gray-800 dark:text-gray-100">{r.label}</span>
+                  {r.last_run && (
+                    <span className="hidden text-xs text-gray-400 sm:inline">
+                      · última {new Date(r.last_run).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}
+                    </span>
+                  )}
+                </button>
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5">
+                    <input type="checkbox" checked={r.enabled !== false} onChange={() => toggle(r)} />
+                    <span className="text-xs text-gray-500 dark:text-gray-400">{r.enabled !== false ? "Activa" : "Inactiva"}</span>
+                  </label>
+                  <button type="button" className="btn btn-outline" onClick={() => openEdit(r)}>
+                    <i className="ri-edit-line" /> Editar
+                  </button>
+                  <button type="button" className="btn btn-danger" onClick={() => onDelete(r)}>
+                    <i className="ri-delete-bin-line" /> Borrar
+                  </button>
+                </div>
               </div>
+              {expanded && (
+                <div className="mt-3 border-t border-gray-100 pt-3 text-sm text-gray-600 dark:border-gray-800 dark:text-gray-300">
+                  <p>{detail}</p>
+                  {when && <p className="mt-1 text-xs text-gray-400">{when}</p>}
+                  {r.target && <p className="mt-1 text-xs text-gray-400">Grupo: <span className="font-mono">{r.target}</span></p>}
+                </div>
+              )}
             </div>
           );
         })}

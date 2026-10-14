@@ -1691,11 +1691,11 @@ app.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (req
   }
 });
 
-// Borra una automatización personalizada.
+// Borra una automatización (personalizada o del sistema).
 app.post("/automations-delete", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
   try {
     const key = String(req.body?.key || "").replace(/[^a-z0-9_]/g, "");
-    if (!key.startsWith("custom_")) return res.status(400).json({ error: "Solo se borran las personalizadas" });
+    if (!key) return res.status(400).json({ error: "Falta key" });
     await sb(`automations?key=eq.${key}`, { method: "DELETE" });
     res.json({ ok: true });
   } catch (err) {

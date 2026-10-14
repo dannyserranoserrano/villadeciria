@@ -53,10 +53,12 @@ const GROUP_NOTIFY =
   Boolean(process.env.WHATSAPP_GROUP_ID);
 
 // Publica un texto en el grupo de WhatsApp (si está activado y configurado).
-async function notifyGroup(text) {
+// Si se indica `target`, se envía a ese chat; si no, al grupo por defecto.
+async function notifyGroup(text, target) {
   if (!(await groupNotifyEnabled())) return 0;
   try {
-    await waSendGroupText(text);
+    if (target) await waSendText(target, text);
+    else await waSendGroupText(text);
     return 1;
   } catch (e) {
     console.error("WhatsApp grupo:", e.message);
@@ -152,7 +154,7 @@ async function automations() {
 // ¿Publicar avisos en el grupo? (automatización o entorno).
 async function groupNotifyEnabled() {
   const a = (await automations()).whatsapp_notify_group;
-  return a ? a.enabled : GROUP_NOTIFY;
+  return a ? a.enabled : false;
 }
 
 const mailer = nodemailer.createTransport({
@@ -334,7 +336,7 @@ const money = (n) => Number(n || 0).toFixed(2);
 
 async function notifyLotteryDigest() {
   const a = (await automations()).lottery_digest;
-  if (a && !a.enabled) return;
+  if (!a || !a.enabled) return;
   const hour0 = a?.hour ?? LOTTERY_DIGEST_HOUR;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
@@ -560,9 +562,9 @@ function writeDayState(file, date) {
 // Saludo diario + previsión de Ciria al grupo (una vez al día).
 async function notifyDailyWeather() {
   const a = (await automations()).daily_weather;
-  const enabled = a ? a.enabled : DAILY_WEATHER;
+  if (!a || !a.enabled) return;
   const hour0 = a?.hour ?? DAILY_WEATHER_HOUR;
-  if (!enabled || !(await groupNotifyEnabled())) return;
+  if (!(await groupNotifyEnabled())) return;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   if (readDayState(WEATHER_STATE) === today) return;
@@ -588,7 +590,7 @@ async function notifyDailyWeather() {
     if (typeof rain === "number" && rain >= 20) text += `, con un ${rain}% de probabilidad de lluvia`;
     if (wind >= 30) text += `. Viento fuerte, hasta ${wind} km/h`;
     text += ". ¡Que tengáis un buen día!\nEntra en www.villadeciria.com para ver más.";
-    const ok = await notifyGroup(text);
+    const ok = await notifyGroup(text, a.target);
     if (ok) {
       writeDayState(WEATHER_STATE, today);
       console.log(`Meteo diaria enviada al grupo (${desc}, ${tmin}-${tmax}°)`);
@@ -601,10 +603,10 @@ async function notifyDailyWeather() {
 // Informe semanal de métricas de redes por correo (una vez por semana).
 async function notifySocialReport() {
   const a = (await automations()).social_report;
-  const enabled = a ? a.enabled : SOCIAL_REPORT;
+  if (!a || !a.enabled) return;
   const day0 = a?.day ?? SOCIAL_REPORT_DAY;
   const hour0 = a?.hour ?? SOCIAL_REPORT_HOUR;
-  if (!enabled || !socialReportConfigured) return;
+  if (!socialReportConfigured) return;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   if (readDayState(SOCIAL_REPORT_STATE) === today) return;
@@ -623,8 +625,7 @@ async function notifySocialReport() {
 // Aviso al grupo cuando se añaden fotos nuevas a la galería (agrupado).
 async function processWhatsappQueue() {
   const a = (await automations()).gallery_notify;
-  const enabled = a ? a.enabled : true;
-  if (!enabled || !(await groupNotifyEnabled())) return;
+  if (!a || !a.enabled || !(await groupNotifyEnabled())) return;
   const r = await sb(`whatsapp_queue?sent=eq.false&select=id&limit=500`);
   const rows = await r.json();
   if (!Array.isArray(rows) || rows.length === 0) return;
@@ -633,7 +634,7 @@ async function processWhatsappQueue() {
     n === 1
       ? "📸 ¡Nueva foto en la galería de la web! Échale un vistazo: https://villadeciria.com/#galeria"
       : `📸 ¡Se han añadido ${n} fotos nuevas a la galería! Échales un vistazo: https://villadeciria.com/#galeria`;
-  const ok = await notifyGroup(text);
+  const ok = await notifyGroup(text, a.target);
   if (ok) {
     await sb(`whatsapp_queue?id=in.(${rows.map((x) => x.id).join(",")})`, {
       method: "PATCH",
@@ -650,9 +651,9 @@ async function processWhatsappQueue() {
 // y publica en Facebook e Instagram.
 async function autoPublishDaily() {
   const a = (await automations()).auto_publish;
-  const enabled = a ? a.enabled : SOCIAL_AUTOPUBLISH;
+  if (!a || !a.enabled) return;
   const hour0 = a?.hour ?? SOCIAL_AUTOPUBLISH_HOUR;
-  if (!enabled || !socialPublishConfigured) return;
+  if (!socialPublishConfigured) return;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   if (readDayState(SOCIAL_AUTOPUBLISH_STATE) === today) return;
@@ -720,15 +721,16 @@ function shouldRunNow(a) {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const lastDay = a.last_run ? new Date(a.last_run).toISOString().slice(0, 10) : null;
-  const h = a.hour ?? 9;
+  const start = (a.hour ?? 9) * 60 + (a.minutes ?? 0);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   if (a.schedule === "once") return Boolean(a.run_at) && new Date(a.run_at) <= now && !a.last_run;
   if (a.schedule === "daily") {
     if (lastDay === today) return false;
-    return now.getHours() >= h && now.getHours() < h + 6;
+    return nowMin >= start && nowMin < start + 360;
   }
   if (a.schedule === "weekly") {
     if (lastDay === today) return false;
-    return now.getDay() === (a.day ?? 1) && now.getHours() >= h && now.getHours() < h + 6;
+    return now.getDay() === (a.day ?? 1) && nowMin >= start && nowMin < start + 360;
   }
   return false;
 }
@@ -780,7 +782,7 @@ async function runCustomAutomations() {
 // Copia de seguridad semanal de la base de datos a R2.
 async function runDatabaseBackup() {
   const a = (await automations()).db_backup;
-  if (a && !a.enabled) return;
+  if (!a || !a.enabled) return;
   const day = a?.day ?? 0;
   const hour0 = a?.hour ?? 4;
   const now = new Date();
@@ -799,7 +801,7 @@ async function runDatabaseBackup() {
 // Aviso al grupo X minutos antes de cada evento (mensaje con IA).
 async function runEventReminders() {
   const a = (await automations()).event_reminder;
-  if (a && !a.enabled) return;
+  if (!a || !a.enabled) return;
   if (!(await groupNotifyEnabled())) return;
   const minutes = a?.minutes ?? 10;
   const now = new Date();
@@ -821,7 +823,7 @@ async function runEventReminders() {
     } catch {
       text = `⏰ ¡Va a empezar "${ev.name}" a las ${when}! Nos vemos allí.`;
     }
-    const ok = await notifyGroup(text);
+    const ok = await notifyGroup(text, a.target);
     if (ok) {
       await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ whatsapp_reminded: true }) });
       console.log(`Aviso de evento ${ev.id} "${ev.name}" enviado al grupo`);
