@@ -169,6 +169,23 @@ export const adminResetUserPassword = (email) =>
 export const adminSetUserNotifications = (id, enabled) =>
   waFetch("/admin-user-notifications", { method: "POST", body: JSON.stringify({ id, enabled }) });
 
+// Analiza un cartel con IA (OCR) y devuelve los actos detectados.
+export async function analyzePoster(file) {
+  const t = await token();
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch(`${BASE}/ocr-poster`, {
+    method: "POST",
+    headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    body: fd,
+  });
+  if (!res.ok) {
+    const m = await res.json().catch(() => ({}));
+    throw new Error(m.error || "No se pudo analizar el cartel");
+  }
+  return res.json();
+}
+
 function keyFromUrl(url) {
   const m = String(url || "").match(/\/media-img\/(.+)$/) || String(url || "").match(/r2\.dev\/(.+)$/);
   return m ? m[1] : null;

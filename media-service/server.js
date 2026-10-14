@@ -131,6 +131,54 @@ async function moderateImage(webpBuffer, imageUrl) {
   }
 }
 
+// Analiza un cartel (imagen) con IA de visión y extrae los actos.
+async function analyzePoster(buffer) {
+  const year = new Date().getFullYear();
+  const prompt =
+    "Analiza esta imagen de un cartel de fiestas/eventos del pueblo. Extrae TODOS los actos con su " +
+    "fecha, hora y lugar. Devuelve SOLO un JSON válido (sin markdown, sin texto alrededor) con esta " +
+    'forma exacta: {"events":[{"name":"...","date":"YYYY-MM-DD","time":"HH:MM","place":"...","description":"..."}]}. ' +
+    `Usa el año ${year} si el cartel no lo indica. Si no hay hora pon null; si no hay lugar pon "".`;
+  const r = await fetch(VISION_API_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: VISION_MODEL,
+      max_tokens: 1500,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: `data:image/webp;base64,${buffer.toString("base64")}` } },
+          ],
+        },
+      ],
+    }),
+  });
+  const d = await r.json();
+  let txt = String(d.choices?.[0]?.message?.content || "").trim();
+  txt = txt.replace(/^```json\s*/i, "").replace(/```$/, "").trim();
+  let parsed;
+  try {
+    parsed = JSON.parse(txt);
+  } catch {
+    const m = txt.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error("La IA no devolvió un resultado válido");
+    parsed = JSON.parse(m[0]);
+  }
+  const list = Array.isArray(parsed?.events) ? parsed.events : Array.isArray(parsed) ? parsed : [];
+  return list
+    .map((e) => ({
+      name: String(e.name || e.title || "").slice(0, 120),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : null,
+      time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : null,
+      place: String(e.place || e.lugar || "").slice(0, 120),
+      description: String(e.description || "").slice(0, 500),
+    }))
+    .filter((e) => e.name);
+}
+
 async function getSubscriberEmails() {
   const key = SUPABASE_SECRET_KEY || SUPABASE_ANON_KEY;
   const r = await fetch(
@@ -870,6 +918,26 @@ app.post("/admin-user-notifications", requireOwner, rateLimit({ max: 60 }), asyn
     }
     res.json({ ok: true });
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================================
+// OCR de carteles (IA de visión) → actos para el calendario
+// ============================================================
+app.post("/ocr-poster", requireAdmin, rateLimit({ max: 20 }), upload.single("file"), async (req, res) => {
+  try {
+    if (!VISION_API_KEY) return res.status(503).json({ error: "IA no configurada" });
+    if (!req.file) return res.status(400).json({ error: "Sube una imagen del cartel" });
+    const webp = await sharp(req.file.buffer)
+      .rotate()
+      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 85 })
+      .toBuffer();
+    const events = await analyzePoster(webp);
+    res.json({ events });
+  } catch (err) {
+    console.error("ocr-poster:", err);
     res.status(500).json({ error: err.message });
   }
 });

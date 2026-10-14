@@ -132,6 +132,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   tuyas**: enviar un **mensaje o una imagen** a **WhatsApp, Facebook, Instagram
   o correo**, con texto **manual o generado por IA**, **una vez, cada día o cada
   semana**.
+- **Carteles** (`/admin/carteles`): sube la foto de un **cartel de fiestas** y la
+  **IA de visión** extrae los actos (nombre, fecha, hora, lugar); se revisan y
+  se **crean en el calendario** de un clic.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).

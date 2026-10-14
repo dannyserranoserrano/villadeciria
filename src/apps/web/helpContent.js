@@ -118,6 +118,7 @@ export const CHANGELOG = [
       "La galería permite subir varias imágenes a la vez.",
       "Ahora puedes crear tus propias automatizaciones: enviar un mensaje o una imagen a WhatsApp, Facebook, Instagram o correo, manual o con IA, una vez, cada día o cada semana.",
       "En Usuarios (propietario): ver el correo, editar los datos, activar los avisos y enviar un enlace para restablecer la contraseña.",
+      "Nueva herramienta Carteles: sube la foto de un cartel de fiestas y la IA extrae los actos para crearlos en el calendario.",
     ],
   },
   {
