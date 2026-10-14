@@ -52,29 +52,35 @@ export async function publishToInstagram(caption, imageUrl) {
 
 // Genera un texto (frase + hashtags) para redes con el LLM.
 export async function generateSocialCaption(title, description) {
+  return generateText(`Título: ${title}\nDescripción: ${description}\nEscribe el texto para redes.`, "social");
+}
+
+// Genera texto con el LLM. kind: "social" (redes) o "message" (aviso/mensaje).
+export async function generateText(userPrompt, kind = "message") {
   if (!VISION_API_KEY) throw new Error("IA no configurada");
+  const system =
+    kind === "social"
+      ? "Eres el community manager de Villa de Ciria (un pueblo de Soria). Escribes textos breves, " +
+        "cercanos y en español para redes sociales (Instagram, Facebook). Devuelve SOLO el texto final: " +
+        "1-2 frases con gancho y, en una segunda línea, de 5 a 8 hashtags relevantes (incluye #Ciria y " +
+        "#Soria, y alguno de naturaleza, pueblo, etc.). Sin comillas, sin markdown."
+      : "Eres quien gestiona los avisos de Villa de Ciria (un pueblo de Soria). Escribe un mensaje " +
+        "claro, cercano y en español para los vecinos, de 2 a 5 líneas, con emojis moderados. " +
+        "Devuelve SOLO el texto final, en texto plano (sin markdown).";
   const r = await fetch(VISION_API_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: VISION_MODEL,
-      max_tokens: 240,
+      max_tokens: 400,
       messages: [
-        {
-          role: "system",
-          content:
-            "Eres el community manager de Villa de Ciria (un pueblo de Soria). Escribes textos " +
-            "breves, cercanos y en español para redes sociales (Instagram, Facebook). Devuelve SOLO " +
-            "el texto final: 1-2 frases con gancho y, en una segunda línea, de 5 a 8 hashtags " +
-            "relevantes (incluye #Ciria y #Soria, y alguno de naturaleza, pueblo, etc.). Sin comillas, " +
-            "sin markdown.",
-        },
-        { role: "user", content: `Título: ${title}\nDescripción: ${description}\nEscribe el texto para redes.` },
+        { role: "system", content: system },
+        { role: "user", content: userPrompt },
       ],
     }),
   });
   const d = await r.json();
-  const caption = String(d.choices?.[0]?.message?.content || "").trim();
-  if (!caption) throw new Error("No se pudo generar el texto");
-  return caption;
+  const text = String(d.choices?.[0]?.message?.content || "").trim();
+  if (!text) throw new Error("No se pudo generar el texto");
+  return text;
 }

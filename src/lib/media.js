@@ -248,3 +248,7 @@ export const sendSocialReport = () => waFetch("/social-report-send", { method: "
 export const getAutomations = () => waFetch("/automations");
 export const updateAutomation = (data) =>
   waFetch("/automations-update", { method: "POST", body: JSON.stringify(data) });
+export const createAutomation = (data) =>
+  waFetch("/automations-create", { method: "POST", body: JSON.stringify(data) });
+export const deleteAutomation = (key) =>
+  waFetch("/automations-delete", { method: "POST", body: JSON.stringify({ key }) });

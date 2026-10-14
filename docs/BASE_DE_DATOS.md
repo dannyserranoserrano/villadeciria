@@ -46,7 +46,7 @@ más abajo).
 | `whatsapp_media` | id, wa_message_id (UNIQUE), chat_id, author, author_name, media_type, mimetype, r2_key, media_url, caption, status, approved_by, approved_at, gallery_id, created_at | Fotos/vídeos del grupo para la bandeja de aprobación |
 | `social_posts` | id, network, body, image_url, source_type, source_id, status, scheduled_at, published_at, external_id, error, created_by, created_at | Calendario de publicaciones en redes |
 | `whatsapp_queue` | id, text, sent, created_at | Cola de avisos al grupo (nuevas fotos de galería) |
-| `automations` | key, label, description, enabled, hour, day, updated_at | Configuración de las tareas automáticas (panel) |
+| `automations` | key, label, description, enabled, hour, day, kind, channel, target, content_mode, prompt, text, image_url, schedule, run_at, last_run, updated_at | Configuración y automatizaciones personalizadas (panel) |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 (`villadeciria@gmail.com`). `is_admin()` = `role >= 1`; `is_owner()` = `role = 2`.

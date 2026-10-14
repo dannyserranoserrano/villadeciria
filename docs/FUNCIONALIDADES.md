@@ -126,9 +126,10 @@ Todas las características de la web y de AppKedamos, por módulo.
   IA (temática + hashtags) y la publica en **Facebook** e **Instagram**
   (`SOCIAL_AUTOPUBLISH`, hora configurable). Registra cada envío.
 - **Automatizaciones** (`/admin/automatizaciones`): panel para **ver, activar/
-  desactivar y cambiar el horario** de todas las tareas automáticas (buenos días
-  + tiempo, auto-publicación, informe semanal, resumen de lotería, aviso de
-  galería y avisos al grupo).
+  desactivar y cambiar el horario** de las tareas de serie, y **crear las
+  tuyas**: enviar un **mensaje o una imagen** a **WhatsApp, Facebook, Instagram
+  o correo**, con texto **manual o generado por IA**, **una vez, cada día o cada
+  semana**.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).

@@ -1,11 +1,39 @@
 import { useEffect, useState } from "react";
-import { getAutomations, updateAutomation } from "@/lib/media";
+import { getAutomations, updateAutomation, createAutomation, deleteAutomation } from "@/lib/media";
 
 const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const CHANNELS = [
+  { id: "whatsapp", label: "WhatsApp (grupo)", icon: "ri-whatsapp-line" },
+  { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
+  { id: "instagram", label: "Instagram", icon: "ri-instagram-line" },
+  { id: "email", label: "Correo", icon: "ri-mail-line" },
+];
+const SCHEDULES = [
+  { id: "once", label: "Una vez" },
+  { id: "daily", label: "Cada día" },
+  { id: "weekly", label: "Cada semana" },
+];
+
+const emptyForm = {
+  label: "",
+  channel: "whatsapp",
+  target: "",
+  content_mode: "manual",
+  prompt: "",
+  text: "",
+  image_url: "",
+  schedule: "daily",
+  hour: "10",
+  day: "1",
+  run_at: "",
+  enabled: true,
+};
 
 export default function AdminAutomatizaciones() {
   const [rows, setRows] = useState([]);
-  const [draft, setDraft] = useState({}); // { [key]: { enabled, hour, day } }
+  const [draft, setDraft] = useState({});
+  const [form, setForm] = useState(emptyForm);
+  const [showForm, setShowForm] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -24,7 +52,7 @@ export default function AdminAutomatizaciones() {
 
   const set = (key, patch) => setDraft((d) => ({ ...d, [key]: { ...d[key], ...patch } }));
 
-  const save = async (key) => {
+  const saveBuiltin = async (key) => {
     setMsg("");
     setError("");
     setBusy(key);
@@ -45,19 +73,63 @@ export default function AdminAutomatizaciones() {
     }
   };
 
+  const onCreate = async (e) => {
+    e.preventDefault();
+    setMsg("");
+    setError("");
+    if (!form.label.trim()) return setError("Ponle un nombre.");
+    setBusy("new");
+    try {
+      await createAutomation(form);
+      setForm(emptyForm);
+      setShowForm(false);
+      setMsg("Automatización creada.");
+      load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const onToggleCustom = async (a) => {
+    try {
+      await updateAutomation({ key: a.key, enabled: !a.enabled });
+      load();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const onDelete = async (a) => {
+    if (!window.confirm(`¿Borrar la automatización «${a.label}»?`)) return;
+    try {
+      await deleteAutomation(a.key);
+      load();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const builtins = rows.filter((r) => r.kind !== "custom");
+  const customs = rows.filter((r) => r.kind === "custom");
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="mb-2 text-3xl">Automatizaciones</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
-        Todo lo que se envía o publica solo. Actívalo o desactívalo y ajusta el horario.
+        Todo lo que se envía o publica solo. Ajusta las de serie y crea las tuyas (mensajes o
+        imágenes a WhatsApp, Facebook, Instagram o correo, manuales o con IA).
       </p>
       {msg && <p className="mb-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
       {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
+      {/* De serie */}
+      <h2 className="mb-3 text-xl">De serie</h2>
       <div className="space-y-3">
-        {rows.map((r) => {
+        {builtins.map((r) => {
           const d = draft[r.key] || { enabled: r.enabled, hour: r.hour, day: r.day };
-          const hasHour = r.key === "daily_weather" || r.key === "auto_publish" || r.key === "social_report" || r.key === "lottery_digest";
+          const hasHour = ["daily_weather", "auto_publish", "social_report", "lottery_digest"].includes(r.key);
           const hasDay = r.key === "social_report";
           return (
             <div key={r.key} className="card p-4">
@@ -71,20 +143,11 @@ export default function AdminAutomatizaciones() {
                   <span className="text-sm text-gray-600 dark:text-gray-300">{d.enabled ? "Activa" : "Inactiva"}</span>
                 </label>
               </div>
-
               <div className="mt-3 flex flex-wrap items-end gap-3">
                 {hasHour && (
                   <div>
                     <label className="label" htmlFor={`h-${r.key}`}>Hora</label>
-                    <input
-                      id={`h-${r.key}`}
-                      type="number"
-                      min="0"
-                      max="23"
-                      className="input w-24"
-                      value={d.hour ?? ""}
-                      onChange={(e) => set(r.key, { hour: e.target.value })}
-                    />
+                    <input id={`h-${r.key}`} type="number" min="0" max="23" className="input w-24" value={d.hour ?? ""} onChange={(e) => set(r.key, { hour: e.target.value })} />
                   </div>
                 )}
                 {hasDay && (
@@ -97,14 +160,144 @@ export default function AdminAutomatizaciones() {
                     </select>
                   </div>
                 )}
-                <button type="button" className="btn btn-primary" onClick={() => save(r.key)} disabled={busy === r.key}>
+                <button type="button" className="btn btn-primary" onClick={() => saveBuiltin(r.key)} disabled={busy === r.key}>
                   {busy === r.key ? "Guardando…" : "Guardar"}
                 </button>
               </div>
             </div>
           );
         })}
-        {rows.length === 0 && !error && <p className="text-gray-400">Cargando…</p>}
+      </div>
+
+      {/* Personalizadas */}
+      <div className="mt-8 flex items-center justify-between">
+        <h2 className="text-xl">Personalizadas</h2>
+        <button type="button" className="btn btn-primary" onClick={() => setShowForm((v) => !v)}>
+          <i className="ri-add-line" /> Nueva automatización
+        </button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={onCreate} className="card mt-3 space-y-4 p-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="a-label">Nombre</label>
+              <input id="a-label" className="input" placeholder="p. ej. Recordatorio mercadillo" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
+            </div>
+            <div>
+              <label className="label" htmlFor="a-channel">Canal</label>
+              <select id="a-channel" className="input" value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>
+                {CHANNELS.map((c) => (
+                  <option key={c.id} value={c.id}>{c.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {(form.channel === "whatsapp" || form.channel === "email") && (
+            <div>
+              <label className="label" htmlFor="a-target">{form.channel === "whatsapp" ? "Grupo (id, termina en @g.us; vacío = grupo por defecto)" : "Correo destino"}</label>
+              <input id="a-target" className="input" placeholder={form.channel === "whatsapp" ? "1203...@g.us" : "alguien@correo.com"} value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} />
+            </div>
+          )}
+
+          <div>
+            <label className="label">Contenido</label>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <label className="inline-flex items-center gap-2">
+                <input type="radio" checked={form.content_mode === "manual"} onChange={() => setForm({ ...form, content_mode: "manual" })} /> Manual
+              </label>
+              <label className="inline-flex items-center gap-2">
+                <input type="radio" checked={form.content_mode === "ai"} onChange={() => setForm({ ...form, content_mode: "ai" })} /> Con IA
+              </label>
+            </div>
+          </div>
+
+          {form.content_mode === "manual" ? (
+            <div>
+              <label className="label" htmlFor="a-text">Texto</label>
+              <textarea id="a-text" rows={3} className="input" value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
+            </div>
+          ) : (
+            <div>
+              <label className="label" htmlFor="a-prompt">Tema o puntos (para la IA)</label>
+              <textarea id="a-prompt" rows={3} className="input" placeholder="p. ej. recordar el mercadillo del domingo y animar a participar" value={form.prompt} onChange={(e) => setForm({ ...form, prompt: e.target.value })} />
+            </div>
+          )}
+
+          <div>
+            <label className="label" htmlFor="a-img">Imagen (URL, opcional)</label>
+            <input id="a-img" className="input" placeholder="https://villadeciria.com/media-img/... (vacío en Instagram = foto al azar de la galería)" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="label" htmlFor="a-sched">Frecuencia</label>
+              <select id="a-sched" className="input" value={form.schedule} onChange={(e) => setForm({ ...form, schedule: e.target.value })}>
+                {SCHEDULES.map((s) => (
+                  <option key={s.id} value={s.id}>{s.label}</option>
+                ))}
+              </select>
+            </div>
+            {form.schedule === "once" && (
+              <div className="sm:col-span-2">
+                <label className="label" htmlFor="a-run">Fecha y hora</label>
+                <input id="a-run" type="datetime-local" className="input" value={form.run_at} onChange={(e) => setForm({ ...form, run_at: e.target.value })} />
+              </div>
+            )}
+            {form.schedule === "weekly" && (
+              <div>
+                <label className="label" htmlFor="a-day">Día</label>
+                <select id="a-day" className="input" value={form.day} onChange={(e) => setForm({ ...form, day: e.target.value })}>
+                  {DAYS.map((dd, i) => (
+                    <option key={i} value={i}>{dd}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {form.schedule !== "once" && (
+              <div>
+                <label className="label" htmlFor="a-hour">Hora</label>
+                <input id="a-hour" type="number" min="0" max="23" className="input" value={form.hour} onChange={(e) => setForm({ ...form, hour: e.target.value })} />
+              </div>
+            )}
+          </div>
+
+          <button type="submit" className="btn btn-primary" disabled={busy === "new"}>
+            {busy === "new" ? "Creando…" : "Crear automatización"}
+          </button>
+        </form>
+      )}
+
+      <div className="mt-3 space-y-3">
+        {customs.map((a) => {
+          const ch = CHANNELS.find((c) => c.id === a.channel) || { label: a.channel, icon: "ri-share-line" };
+          const sched =
+            a.schedule === "once"
+              ? `Una vez${a.run_at ? `: ${new Date(a.run_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}` : ""}`
+              : a.schedule === "weekly"
+                ? `Cada ${DAYS[a.day ?? 1]} a las ${a.hour ?? 9}:00`
+                : `Cada día a las ${a.hour ?? 9}:00`;
+          return (
+            <div key={a.key} className="card p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-medium text-gray-800 dark:text-gray-100">{a.label}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <i className={`${ch.icon} text-primary`} /> {ch.label} · {sched} · {a.content_mode === "ai" ? "con IA" : "manual"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" className="btn btn-outline" onClick={() => onToggleCustom(a)}>
+                    {a.enabled ? "Desactivar" : "Activar"}
+                  </button>
+                  <button type="button" className="btn btn-danger" onClick={() => onDelete(a)}>Borrar</button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {customs.length === 0 && <p className="text-sm text-gray-400">Aún no hay automatizaciones personalizadas.</p>}
       </div>
     </div>
   );

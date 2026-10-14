@@ -1331,7 +1331,10 @@ app.post("/social-report-send", requireAdmin, rateLimit({ max: 10 }), async (_re
 // Panel de automatizaciones (ver/activar/cambiar horario).
 app.get("/automations", requireAdmin, async (_req, res) => {
   try {
-    const r = await sb("automations?select=key,label,description,enabled,hour,day&order=label");
+    const r = await sb(
+      "automations?select=key,label,description,enabled,hour,day,kind,channel,target," +
+        "content_mode,prompt,text,image_url,schedule,run_at,last_run&order=kind.desc,label",
+    );
     const rows = await r.json();
     res.json(Array.isArray(rows) ? rows : []);
   } catch (err) {
@@ -1339,19 +1342,76 @@ app.get("/automations", requireAdmin, async (_req, res) => {
   }
 });
 
+// Crea una automatización personalizada.
+app.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const b = req.body || {};
+    const label = String(b.label || "").trim().slice(0, 80);
+    const channel = ["whatsapp", "facebook", "instagram", "email"].includes(b.channel) ? b.channel : null;
+    const schedule = ["once", "daily", "weekly"].includes(b.schedule) ? b.schedule : "daily";
+    if (!label || !channel) return res.status(400).json({ error: "Faltan nombre o canal" });
+    const key = "custom_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const row = {
+      key,
+      kind: "custom",
+      label,
+      description: "Automatización personalizada",
+      channel,
+      target: b.target ? String(b.target).slice(0, 200) : null,
+      content_mode: b.content_mode === "ai" ? "ai" : "manual",
+      prompt: b.prompt ? String(b.prompt).slice(0, 1500) : null,
+      text: b.text ? String(b.text).slice(0, 4000) : null,
+      image_url: b.image_url ? String(b.image_url).slice(0, 500) : null,
+      schedule,
+      hour: b.hour === "" || b.hour == null ? null : Math.max(0, Math.min(23, Number(b.hour))),
+      day: b.day === "" || b.day == null ? null : Math.max(0, Math.min(6, Number(b.day))),
+      run_at: schedule === "once" && b.run_at ? new Date(b.run_at).toISOString() : null,
+      enabled: b.enabled !== false,
+    };
+    const ins = await sb("automations", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(row),
+    });
+    const [created] = await ins.json();
+    res.json({ ok: true, automation: created });
+  } catch (err) {
+    console.error("automations-create:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
   try {
-    const key = String(req.body?.key || "").replace(/[^a-z_]/g, "");
+    const key = String(req.body?.key || "").replace(/[^a-z0-9_]/g, "");
     if (!key) return res.status(400).json({ error: "Falta key" });
+    const b = req.body;
     const fields = { updated_at: new Date().toISOString() };
-    if ("enabled" in req.body) fields.enabled = Boolean(req.body.enabled);
-    if ("hour" in req.body) {
-      fields.hour = req.body.hour === null || req.body.hour === "" ? null : Math.max(0, Math.min(23, Number(req.body.hour)));
-    }
-    if ("day" in req.body) {
-      fields.day = req.body.day === null || req.body.day === "" ? null : Math.max(0, Math.min(6, Number(req.body.day)));
-    }
+    if ("enabled" in b) fields.enabled = Boolean(b.enabled);
+    if ("hour" in b) fields.hour = b.hour === null || b.hour === "" ? null : Math.max(0, Math.min(23, Number(b.hour)));
+    if ("day" in b) fields.day = b.day === null || b.day === "" ? null : Math.max(0, Math.min(6, Number(b.day)));
+    if ("label" in b) fields.label = String(b.label || "").slice(0, 80);
+    if ("channel" in b && ["whatsapp", "facebook", "instagram", "email"].includes(b.channel)) fields.channel = b.channel;
+    if ("target" in b) fields.target = b.target ? String(b.target).slice(0, 200) : null;
+    if ("content_mode" in b) fields.content_mode = b.content_mode === "ai" ? "ai" : "manual";
+    if ("prompt" in b) fields.prompt = b.prompt ? String(b.prompt).slice(0, 1500) : null;
+    if ("text" in b) fields.text = b.text ? String(b.text).slice(0, 4000) : null;
+    if ("image_url" in b) fields.image_url = b.image_url ? String(b.image_url).slice(0, 500) : null;
+    if ("schedule" in b && ["once", "daily", "weekly"].includes(b.schedule)) fields.schedule = b.schedule;
+    if ("run_at" in b) fields.run_at = b.run_at ? new Date(b.run_at).toISOString() : null;
     await sb(`automations?key=eq.${key}`, { method: "PATCH", body: JSON.stringify(fields) });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Borra una automatización personalizada.
+app.post("/automations-delete", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const key = String(req.body?.key || "").replace(/[^a-z0-9_]/g, "");
+    if (!key.startsWith("custom_")) return res.status(400).json({ error: "Solo se borran las personalizadas" });
+    await sb(`automations?key=eq.${key}`, { method: "DELETE" });
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: err.message });

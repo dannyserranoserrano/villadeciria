@@ -14,12 +14,13 @@ import webpush from "web-push";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { waConfigured, waSendGroupText } from "./whatsapp.js";
+import { waConfigured, waSendGroupText, waSendText } from "./whatsapp.js";
 import { buildSocialReport, renderSocialReportHtml, socialReportConfigured } from "./social-report.mjs";
 import {
   publishToFacebook,
   publishToInstagram,
   generateSocialCaption,
+  generateText,
   socialPublishConfigured,
 } from "./social-publish.mjs";
 
@@ -699,6 +700,76 @@ async function autoPublishDaily() {
   }
 }
 
+// Foto aleatoria de la galería (para automatizaciones con imagen).
+async function randomGalleryImage() {
+  const r = await sb("site_gallery?select=image&limit=500");
+  const rows = await r.json();
+  const imgs = (Array.isArray(rows) ? rows : []).filter((x) => x.image);
+  if (!imgs.length) return null;
+  return imgs[Math.floor(Math.random() * imgs.length)].image;
+}
+
+function shouldRunNow(a) {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const lastDay = a.last_run ? new Date(a.last_run).toISOString().slice(0, 10) : null;
+  const h = a.hour ?? 9;
+  if (a.schedule === "once") return Boolean(a.run_at) && new Date(a.run_at) <= now && !a.last_run;
+  if (a.schedule === "daily") {
+    if (lastDay === today) return false;
+    return now.getHours() >= h && now.getHours() < h + 6;
+  }
+  if (a.schedule === "weekly") {
+    if (lastDay === today) return false;
+    return now.getDay() === (a.day ?? 1) && now.getHours() >= h && now.getHours() < h + 6;
+  }
+  return false;
+}
+
+// Ejecuta las automatizaciones personalizadas (creadas en el panel).
+async function runCustomAutomations() {
+  const r = await sb("automations?kind=eq.custom&enabled=eq.true&select=*");
+  const rows = await r.json();
+  if (!Array.isArray(rows)) return;
+  for (const a of rows) {
+    if (!shouldRunNow(a)) continue;
+    try {
+      let text = a.text || "";
+      if (a.content_mode === "ai") {
+        const kind = a.channel === "facebook" || a.channel === "instagram" ? "social" : "message";
+        text = await generateText(a.prompt || a.label, kind);
+      }
+      if (!text) {
+        console.error(`Autom. "${a.label}": sin texto`);
+        continue;
+      }
+      let image = a.image_url || null;
+      if (!image && (a.channel === "instagram" || a.action === "image")) image = await randomGalleryImage();
+
+      if (a.channel === "whatsapp") {
+        const chatId = a.target || process.env.WHATSAPP_GROUP_ID;
+        if (!chatId) throw new Error("sin grupo destino");
+        await waSendText(chatId, text);
+      } else if (a.channel === "facebook") {
+        await publishToFacebook(text, image);
+      } else if (a.channel === "instagram") {
+        await publishToInstagram(text, image);
+      } else if (a.channel === "email") {
+        await sendTo([a.target || MAIL_USER], a.label, wrap(text.replace(/\n/g, "<br>")));
+      } else {
+        throw new Error("canal no válido");
+      }
+      await sb(`automations?key=eq.${a.key}`, {
+        method: "PATCH",
+        body: JSON.stringify({ last_run: new Date().toISOString() }),
+      });
+      console.log(`Autom. personalizada "${a.label}" ejecutada (${a.channel})`);
+    } catch (e) {
+      console.error(`Autom. "${a.label}":`, e.message);
+    }
+  }
+}
+
 async function main() {
   await cleanupChatLogs();
   await processEmailQueue();
@@ -710,6 +781,7 @@ async function main() {
   await notifyDailyWeather();
   await notifySocialReport();
   await autoPublishDaily();
+  await runCustomAutomations();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
   if (subs.length === 0 && pushSubs.length === 0 && !(await groupNotifyEnabled())) {

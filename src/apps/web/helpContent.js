@@ -116,6 +116,7 @@ export const CHANGELOG = [
       "Verificación de seguridad (captcha) en el acceso, el buzón y el chat, para evitar el spam.",
       "Correo de bienvenida al registrarte, aviso al cambiar la contraseña y despedida al borrar la cuenta; las notificaciones quedan activadas por defecto.",
       "La galería permite subir varias imágenes a la vez.",
+      "Ahora puedes crear tus propias automatizaciones: enviar un mensaje o una imagen a WhatsApp, Facebook, Instagram o correo, manual o con IA, una vez, cada día o cada semana.",
     ],
   },
   {
