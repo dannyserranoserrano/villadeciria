@@ -94,7 +94,8 @@ Plan detallado en [`REDES_SOCIALES.md`](REDES_SOCIALES.md).
       orquestación con n8n queda para la Fase 3.)*
 - [x] **Fase 3 (parcial)**: **calendario de redes** (`social_posts`) para
       planificar/redactar publicaciones y marcarlas; **aviso al grupo** al
-      publicar una foto suya; **auto-publicar en Facebook** (Página).
+      publicar una foto suya; **auto-publicar en Facebook** (Página) y **Threads**
+      (este último a falta del token).
 - [ ] **Fase 3**: Instagram Creator/Business + **informe semanal** de métricas.
 - [ ] **Fase 4**: feed de Instagram en la web, métricas y A/B de textos/horas.
 - Nota: las cuentas actuales son **personales**; para automatizar hacen falta una

@@ -52,6 +52,8 @@ const {
   WHATSAPP_MEDIA_CHAT_IDS = "",
   FB_PAGE_ID,
   FB_PAGE_TOKEN,
+  THREADS_USER_ID,
+  THREADS_TOKEN,
 } = process.env;
 
 if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_PUBLIC_URL) {
@@ -1044,6 +1046,30 @@ async function publishToFacebook(message, imageUrl) {
   return d.id || null;
 }
 
+// Publica en Threads (crea el contenedor y lo publica).
+async function publishToThreads(text, imageUrl) {
+  const base = `https://graph.threads.net/v1.0/${THREADS_USER_ID}`;
+  const create = new URLSearchParams({ access_token: THREADS_TOKEN });
+  if (imageUrl) {
+    create.set("media_type", "IMAGE");
+    create.set("image_url", imageUrl);
+    if (text) create.set("text", text);
+  } else {
+    create.set("media_type", "TEXT");
+    create.set("text", text);
+  }
+  const c = await fetch(`${base}/threads`, { method: "POST", body: create });
+  const cd = await c.json();
+  if (cd.error) throw new Error(cd.error.message || "error de Threads");
+  const p = await fetch(`${base}/threads_publish`, {
+    method: "POST",
+    body: new URLSearchParams({ creation_id: cd.id, access_token: THREADS_TOKEN }),
+  });
+  const pd = await p.json();
+  if (pd.error) throw new Error(pd.error.message || "error al publicar en Threads");
+  return pd.id || null;
+}
+
 // Lista de publicaciones (borradores, programadas, publicadas).
 app.get("/social-posts", requireAdmin, async (req, res) => {
   try {
@@ -1122,16 +1148,22 @@ app.post("/social-posts-publish", requireAdmin, rateLimit({ max: 60 }), async (r
 
     let external_id = null;
     let auto = false;
+    let publish = null;
     if (post.network === "facebook" && FB_PAGE_ID && FB_PAGE_TOKEN) {
+      publish = () => publishToFacebook(post.body, post.image_url);
+    } else if (post.network === "threads" && THREADS_USER_ID && THREADS_TOKEN) {
+      publish = () => publishToThreads(post.body, post.image_url);
+    }
+    if (publish) {
       try {
-        external_id = await publishToFacebook(post.body, post.image_url);
+        external_id = await publish();
         auto = true;
       } catch (e) {
         await sb(`social_posts?id=eq.${id}`, {
           method: "PATCH",
           body: JSON.stringify({ status: "failed", error: e.message }),
         });
-        return res.status(502).json({ error: `Facebook: ${e.message}` });
+        return res.status(502).json({ error: `${post.network}: ${e.message}` });
       }
     }
     await sb(`social_posts?id=eq.${id}`, {

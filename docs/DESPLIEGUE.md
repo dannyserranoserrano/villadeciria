@@ -106,7 +106,9 @@ journalctl -u villadeciria-media -n 30 --no-pager
   **WhatsApp** (`OPENWA_URL`, `OPENWA_API_KEY`, `OPENWA_SESSION_ID`,
   `WHATSAPP_GROUP_ID`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_NOTIFY_GROUP`,
   `WHATSAPP_MEDIA_CHAT_IDS`, `WHATSAPP_DAILY_WEATHER`, `DAILY_WEATHER_HOUR`),
-  **Facebook** (`FB_PAGE_ID`, `FB_PAGE_TOKEN`, `FB_APP_ID`, `FB_APP_SECRET`) y
+  **Facebook** (`FB_PAGE_ID`, `FB_PAGE_TOKEN`, `FB_APP_ID`, `FB_APP_SECRET`),
+  **Threads** (`THREADS_USER_ID`, `THREADS_TOKEN`, `THREADS_APP_ID`,
+  `THREADS_APP_SECRET`) y
   **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado).
 
 ## CAPTCHA (Cloudflare Turnstile)
@@ -165,6 +167,10 @@ para renovar). Se obtiene en **Graph API Explorer** con los permisos
 > Los tokens del Explorer **caducan** (~1 h o pocos días). Para producción,
 > generar un token de **usuario del sistema** (Business Manager, sin caducidad) o
 > intercambiar por uno de larga duración y actualizar `FB_PAGE_TOKEN` cuando toque.
+
+**Threads** (opcional): publicar por API necesita un **token de Threads** con
+`threads_basic` + `threads_content_publish` (se genera en el panel de la app de
+Threads). Se configura con `THREADS_USER_ID` y `THREADS_TOKEN`.
 
 ## Imágenes (R2): servirlas desde el propio dominio
 
