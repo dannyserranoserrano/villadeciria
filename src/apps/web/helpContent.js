@@ -102,6 +102,23 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-10-14",
+    items: [
+      "Nuevo grupo de WhatsApp del pueblo: los avisos (nuevos eventos, actividades y galerías) se publican solos en el grupo, y cada mañana se manda un saludo con la previsión del tiempo en Ciria.",
+      "Las fotos y vídeos que la gente envía al grupo se revisan en el panel y se publican en la galería; al publicarlas, se avisa al grupo. Los vídeos se pueden descargar o subir a YouTube para editarlos y publicarlos.",
+      "Cada vez que se suben fotos nuevas a la galería, se avisa al grupo de WhatsApp.",
+      "Panel de Comunidad con pestañas: WhatsApp (elegir a qué grupo enviar y redactar mensajes con IA a partir de unos puntos), grupos y canales, y fotos del grupo.",
+      "Redes sociales: comparte fotos y eventos en WhatsApp, Facebook e Instagram. Nuevo calendario para planificar y publicar (elegir varias redes a la vez, redactar con IA y elegir la imagen de la galería).",
+      "Las publicaciones del calendario se publican directamente en Facebook e Instagram, y cada día se publica sola una foto de la galería con texto e ideas para redes.",
+      "Nuevo informe de redes en el panel: métricas de Facebook e Instagram, con envío semanal por correo.",
+      "Nuevo panel de Automatizaciones: ver, activar y cambiar el horario de todo lo que se envía o publica solo.",
+      "Nuevo buzón de sugerencias: cuéntanos desde la web qué mejorarías, qué falla o qué se te ocurre (nos llega por correo).",
+      "Verificación de seguridad (captcha) en el acceso, el buzón y el chat, para evitar el spam.",
+      "Correo de bienvenida al registrarte, aviso al cambiar la contraseña y despedida al borrar la cuenta; las notificaciones quedan activadas por defecto.",
+      "La galería permite subir varias imágenes a la vez.",
+    ],
+  },
+  {
     date: "2026-10-12",
     items: [
       "Las fotos de eventos ahora se suben directamente a Cloudflare: funcionan también desde fuera de la red.",
@@ -116,24 +133,6 @@ export const CHANGELOG = [
       "Las encuestas pueden tener fecha de fin: al pasar, se cierra la votación y se muestran los resultados.",
       "Buscador de eventos en el calendario y de imágenes por subcategoría en la galería.",
       "Moderación automática de imágenes con IA: las potencialmente sensibles se avisan al administrador.",
-      "Nuevo apartado «WhatsApp» en el panel: estado de la conexión, envío de mensajes al grupo del pueblo y registro de los mensajes recibidos.",
-      "Los avisos de nuevos eventos, actividades y galerías se publican también en el grupo de WhatsApp del pueblo.",
-      "Nuevo buzón de sugerencias: cuéntanos desde la web qué mejorarías, qué falla o qué se te ocurre (nos llega por correo).",
-      "Verificación de seguridad (captcha) en el acceso, el buzón y el chat, para evitar el spam.",
-      "Cada mañana se publica en el grupo de WhatsApp un saludo con la previsión del tiempo en Ciria.",
-      "Las fotos y vídeos que se envían al grupo de WhatsApp del pueblo se pueden publicar en la galería tras revisarlas (Panel → Fotos del grupo).",
-      "Comparte fotos y eventos en WhatsApp, Facebook e Instagram; y genera textos para redes con IA desde el panel.",
-      "Nuevo calendario de redes en el panel: planifica y redacta (con IA) las publicaciones para las redes.",
-      "Las publicaciones del calendario se publican directamente en la página de Facebook.",
-      "Nuevo informe de redes en el panel: métricas de Facebook e Instagram, con envío semanal por correo.",
-      "El panel de WhatsApp ahora está dentro de Comunidad: elige a qué grupo enviar y redacta mensajes con IA a partir de unos puntos.",
-      "Comunidad del panel organizada en pestañas (WhatsApp, grupos y canales, fotos del grupo).",
-      "Se avisa al grupo de WhatsApp cuando se suben fotos nuevas a la galería.",
-      "Cada día se publica sola una foto de la galería en Facebook e Instagram, con texto e ideas para redes.",
-      "Correo de bienvenida al registrarte y aviso al cambiar la contraseña; las notificaciones quedan activadas por defecto.",
-      "Nuevo panel de Automatizaciones: ver, activar y cambiar el horario de todo lo que se envía o publica solo.",
-      "El calendario de redes permite elegir varias redes a la vez, y la galería sube varias imágenes a la vez.",
-      "Los vídeos que envía la gente al grupo se pueden descargar o subir a YouTube para editarlos y publicarlos.",
     ],
   },
   {
