@@ -8,11 +8,12 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Hero** a pantalla completa con imagen del castillo (R2) y **widget del
     tiempo** (Open-Meteo).
   - **Banner AppKedamos** con contador de eventos y CTAs.
-  - Rejilla de **4 columnas**: tarjetas de **eventos**, **fotos**, **miembros**,
-    **próximo evento** (cuenta atrás), **calendario** («Ver calendario») y
-    **vecinos por el mundo** (carrusel), con el **chat de la comunidad** en la
-    última columna ocupando **toda la altura** (se puede escribir desde la
-    portada).
+  - Rejilla de **4 columnas**: **eventos** (número + próximo evento con cuenta
+    atrás en el mismo recuadro), **fotos**, **miembros**, **calendario**,
+    **cartel/noticias** (el cartel de fiestas vigente o notas/sugerencias) y
+    **vecinos por el mundo** (con botón **«Añadir saludo»**), con el **chat de la
+    comunidad** en la última columna ocupando **toda la altura** (se puede escribir
+    desde la portada).
   - **Destacados** (carrusel con flechas e indicadores).
   - **Galería Multimedia** en **carrusel** (tarjetas por categoría + Vídeos +
     Eventos realizados). El **título se ve siempre**; al pasar el ratón
@@ -147,6 +148,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Estado del sistema** (`/admin/estado`): servicios, conexión de WhatsApp,
   tokens de redes, avisos de Telegram y última ejecución de cada automatización.
 - **Estadísticas** (`/admin/estadisticas`): visitas de la web (Matomo).
+- **Portada** (`/admin/portada`): publicar el **cartel de fiestas** (visible hasta
+  su fecha de celebración) y gestionar las **notas/sugerencias** que se muestran
+  cuando no hay cartel. (También se puede publicar el cartel desde **Carteles**.)
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).
