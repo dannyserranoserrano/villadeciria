@@ -241,3 +241,8 @@ export const deleteSocialPost = (id) =>
 // Informe de métricas de redes.
 export const getSocialReport = () => waFetch("/social-report");
 export const sendSocialReport = () => waFetch("/social-report-send", { method: "POST" });
+
+// Automatizaciones.
+export const getAutomations = () => waFetch("/automations");
+export const updateAutomation = (data) =>
+  waFetch("/automations-update", { method: "POST", body: JSON.stringify(data) });

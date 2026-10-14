@@ -1305,6 +1305,36 @@ app.post("/social-report-send", requireAdmin, rateLimit({ max: 10 }), async (_re
   }
 });
 
+// Panel de automatizaciones (ver/activar/cambiar horario).
+app.get("/automations", requireAdmin, async (_req, res) => {
+  try {
+    const r = await sb("automations?select=key,label,description,enabled,hour,day&order=label");
+    const rows = await r.json();
+    res.json(Array.isArray(rows) ? rows : []);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const key = String(req.body?.key || "").replace(/[^a-z_]/g, "");
+    if (!key) return res.status(400).json({ error: "Falta key" });
+    const fields = { updated_at: new Date().toISOString() };
+    if ("enabled" in req.body) fields.enabled = Boolean(req.body.enabled);
+    if ("hour" in req.body) {
+      fields.hour = req.body.hour === null || req.body.hour === "" ? null : Math.max(0, Math.min(23, Number(req.body.hour)));
+    }
+    if ("day" in req.body) {
+      fields.day = req.body.day === null || req.body.day === "" ? null : Math.max(0, Math.min(6, Number(req.body.day)));
+    }
+    await sb(`automations?key=eq.${key}`, { method: "PATCH", body: JSON.stringify(fields) });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Manejo de errores (p. ej. imágenes demasiado grandes): responde JSON en vez
 // de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.
 app.use((err, _req, res, _next) => {

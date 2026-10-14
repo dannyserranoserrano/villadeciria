@@ -52,7 +52,7 @@ const GROUP_NOTIFY =
 
 // Publica un texto en el grupo de WhatsApp (si está activado y configurado).
 async function notifyGroup(text) {
-  if (!GROUP_NOTIFY) return 0;
+  if (!(await groupNotifyEnabled())) return 0;
   try {
     await waSendGroupText(text);
     return 1;
@@ -128,6 +128,28 @@ async function sb(path, opts = {}) {
       ...(opts.headers || {}),
     },
   });
+}
+
+// Configuración de automatizaciones (tabla `automations`, editable desde el panel).
+let _autoCache = { at: 0, map: {} };
+async function automations() {
+  if (Date.now() - _autoCache.at < 60000) return _autoCache.map;
+  try {
+    const r = await sb("automations?select=key,enabled,hour,day");
+    const rows = await r.json();
+    const map = {};
+    for (const a of Array.isArray(rows) ? rows : []) map[a.key] = a;
+    _autoCache = { at: Date.now(), map };
+  } catch {
+    _autoCache = { at: Date.now(), map: _autoCache.map };
+  }
+  return _autoCache.map;
+}
+
+// ¿Publicar avisos en el grupo? (automatización o entorno).
+async function groupNotifyEnabled() {
+  const a = (await automations()).whatsapp_notify_group;
+  return a ? a.enabled : GROUP_NOTIFY;
 }
 
 const mailer = nodemailer.createTransport({
@@ -303,10 +325,13 @@ function writeDigestDate(date) {
 const money = (n) => Number(n || 0).toFixed(2);
 
 async function notifyLotteryDigest() {
+  const a = (await automations()).lottery_digest;
+  if (a && !a.enabled) return;
+  const hour0 = a?.hour ?? LOTTERY_DIGEST_HOUR;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   if (readDigestDate() === today) return;
-  if (now.getHours() < LOTTERY_DIGEST_HOUR) return;
+  if (now.getHours() < hour0) return;
 
   const r = await sb(
     `lottery_entries?notified=eq.false&select=id,offer_id,name,reference,quantity,amount,paid,` +
@@ -526,13 +551,16 @@ function writeDayState(file, date) {
 
 // Saludo diario + previsión de Ciria al grupo (una vez al día).
 async function notifyDailyWeather() {
-  if (!DAILY_WEATHER || !GROUP_NOTIFY) return;
+  const a = (await automations()).daily_weather;
+  const enabled = a ? a.enabled : DAILY_WEATHER;
+  const hour0 = a?.hour ?? DAILY_WEATHER_HOUR;
+  if (!enabled || !(await groupNotifyEnabled())) return;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   if (readDayState(WEATHER_STATE) === today) return;
   // Solo por la mañana (ventana de 4 h por si el servidor estuvo parado).
   const hour = now.getHours();
-  if (hour < DAILY_WEATHER_HOUR || hour >= DAILY_WEATHER_HOUR + 4) return;
+  if (hour < hour0 || hour >= hour0 + 4) return;
   try {
     const url =
       `https://api.open-meteo.com/v1/forecast?latitude=${CIRIA_LAT}&longitude=${CIRIA_LON}` +
@@ -564,12 +592,16 @@ async function notifyDailyWeather() {
 
 // Informe semanal de métricas de redes por correo (una vez por semana).
 async function notifySocialReport() {
-  if (!SOCIAL_REPORT || !socialReportConfigured) return;
+  const a = (await automations()).social_report;
+  const enabled = a ? a.enabled : SOCIAL_REPORT;
+  const day0 = a?.day ?? SOCIAL_REPORT_DAY;
+  const hour0 = a?.hour ?? SOCIAL_REPORT_HOUR;
+  if (!enabled || !socialReportConfigured) return;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   if (readDayState(SOCIAL_REPORT_STATE) === today) return;
-  if (now.getDay() !== SOCIAL_REPORT_DAY) return;
-  if (now.getHours() < SOCIAL_REPORT_HOUR) return;
+  if (now.getDay() !== day0) return;
+  if (now.getHours() < hour0) return;
   try {
     const report = await buildSocialReport();
     const sent = await sendTo([MAIL_USER], "Informe de redes — Villa de Ciria", renderSocialReportHtml(report));
@@ -582,7 +614,9 @@ async function notifySocialReport() {
 
 // Aviso al grupo cuando se añaden fotos nuevas a la galería (agrupado).
 async function processWhatsappQueue() {
-  if (!GROUP_NOTIFY) return;
+  const a = (await automations()).gallery_notify;
+  const enabled = a ? a.enabled : true;
+  if (!enabled || !(await groupNotifyEnabled())) return;
   const r = await sb(`whatsapp_queue?sent=eq.false&select=id&limit=500`);
   const rows = await r.json();
   if (!Array.isArray(rows) || rows.length === 0) return;
@@ -607,12 +641,15 @@ async function processWhatsappQueue() {
 // Auto-publicación diaria: elige una foto de la galería, genera el texto con IA
 // y publica en Facebook e Instagram.
 async function autoPublishDaily() {
-  if (!SOCIAL_AUTOPUBLISH || !socialPublishConfigured) return;
+  const a = (await automations()).auto_publish;
+  const enabled = a ? a.enabled : SOCIAL_AUTOPUBLISH;
+  const hour0 = a?.hour ?? SOCIAL_AUTOPUBLISH_HOUR;
+  if (!enabled || !socialPublishConfigured) return;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   if (readDayState(SOCIAL_AUTOPUBLISH_STATE) === today) return;
   const hour = now.getHours();
-  if (hour < SOCIAL_AUTOPUBLISH_HOUR || hour >= SOCIAL_AUTOPUBLISH_HOUR + 6) return;
+  if (hour < hour0 || hour >= hour0 + 6) return;
   try {
     const r = await sb("site_gallery?select=id,image,category&limit=500");
     const imgs = (await r.json()).filter?.((x) => x.image) || [];
@@ -675,7 +712,7 @@ async function main() {
   await autoPublishDaily();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
-  if (subs.length === 0 && pushSubs.length === 0 && !GROUP_NOTIFY) {
+  if (subs.length === 0 && pushSubs.length === 0 && !(await groupNotifyEnabled())) {
     console.log("Sin suscriptores activos");
     return;
   }
