@@ -104,7 +104,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - **Actividades**: catálogo de tipos (nombre, gratis/pago). Una actividad **en
   uso por eventos no se puede borrar** hasta reasignar esos eventos.
-- **Usuarios**: listado y cambio de rol.
+- **Usuarios** (solo propietario): listado con **correo electrónico**, edición de
+  los datos (nombre, apellidos, ciudad), cambio de rol, **activar/desactivar los
+  avisos** y **enviar al usuario un enlace para restablecer la contraseña**.
 - **Galería**: categorías, subcategorías, imágenes, vídeos.
 - **Avisos**: enviar correo informativo a los suscriptores.
 - **Comunidad y WhatsApp** (`/admin/comunidad`, con **pestañas**):

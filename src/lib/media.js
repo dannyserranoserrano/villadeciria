@@ -160,6 +160,15 @@ export async function notifyPasswordChanged() {
   return res.json();
 }
 
+// Gestión de usuarios (solo propietario).
+export const adminListUsers = () => waFetch("/admin-users");
+export const adminUpdateUser = (data) =>
+  waFetch("/admin-user-update", { method: "POST", body: JSON.stringify(data) });
+export const adminResetUserPassword = (email) =>
+  waFetch("/admin-user-reset", { method: "POST", body: JSON.stringify({ email }) });
+export const adminSetUserNotifications = (id, enabled) =>
+  waFetch("/admin-user-notifications", { method: "POST", body: JSON.stringify({ id, enabled }) });
+
 function keyFromUrl(url) {
   const m = String(url || "").match(/\/media-img\/(.+)$/) || String(url || "").match(/r2\.dev\/(.+)$/);
   return m ? m[1] : null;

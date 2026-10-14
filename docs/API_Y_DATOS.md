@@ -45,6 +45,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - **Calendario de redes**: `getSocialPosts(status)`, `createSocialPost(data)`,
   `updateSocialPost(data)`, `publishSocialPost(id)`, `deleteSocialPost(id)`.
 - **Informe de redes**: `getSocialReport()`, `sendSocialReport()`.
+- **Usuarios (propietario)**: `adminListUsers()`, `adminUpdateUser(data)`,
+  `adminResetUserPassword(email)`, `adminSetUserNotifications(id, enabled)`.
 
 ## Endpoints de los servicios (vía Apache)
 
@@ -63,6 +65,10 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | DELETE | `/api/media/object` | admin (JWT) | Borra objeto de R2 |
 | GET | `/api/media/health` | público | Estado del servicio |
 | POST | `/api/media/password-changed` | sesión (JWT) | Aviso por correo al cambiar la contraseña |
+| GET | `/api/media/admin-users` | propietario | Lista usuarios con su correo y estado de avisos |
+| POST | `/api/media/admin-user-update` | propietario | Edita datos/rol de un usuario |
+| POST | `/api/media/admin-user-reset` | propietario | Envía enlace de restablecimiento de contraseña |
+| POST | `/api/media/admin-user-notifications` | propietario | Activa/desactiva los avisos de un usuario |
 | GET | `/api/media/wa-status` | admin (JWT) | Estado de la sesión de WhatsApp (OpenWA) |
 | GET | `/api/media/wa-groups` | admin (JWT) | Grupos de la cuenta de WhatsApp |
 | GET | `/api/media/wa-messages` | admin (JWT) | Últimos mensajes del grupo guardados |
