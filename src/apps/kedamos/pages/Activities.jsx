@@ -10,6 +10,9 @@ import {
 export default function Activities() {
   const [activities, setActivities] = useState([]);
   const [form, setForm] = useState({ name: "", pay: "Gratis" });
+  const [editId, setEditId] = useState(null);
+  const [editName, setEditName] = useState("");
+  const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
 
   const load = () => listActivities().then(setActivities).catch((e) => setError(e.message));
@@ -20,9 +23,11 @@ export default function Activities() {
   const handleCreate = async (e) => {
     e.preventDefault();
     setError("");
+    setMsg("");
     try {
       await createActivity(form);
       setForm({ name: "", pay: "Gratis" });
+      setMsg("Actividad añadida.");
       await load();
     } catch (err) {
       setError(err.message);
@@ -31,6 +36,7 @@ export default function Activities() {
 
   const handleDelete = async (id, name) => {
     setError("");
+    setMsg("");
     try {
       // No se puede borrar una actividad que esté en uso por eventos.
       const events = await listEvents({});
@@ -50,6 +56,27 @@ export default function Activities() {
   const togglePay = async (a) => {
     try {
       await updateActivity(a.id, { name: a.name, pay: a.pay === "Gratis" ? "Pago" : "Gratis" });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const startEdit = (a) => {
+    setEditId(a.id);
+    setEditName(a.name);
+    setError("");
+    setMsg("");
+  };
+
+  const saveEdit = async (a) => {
+    if (!editName.trim()) return setError("El nombre no puede estar vacío.");
+    setError("");
+    setMsg("");
+    try {
+      await updateActivity(a.id, { name: editName.trim(), pay: a.pay });
+      setEditId(null);
+      setMsg("Actividad actualizada.");
       await load();
     } catch (err) {
       setError(err.message);
@@ -87,26 +114,42 @@ export default function Activities() {
         <button type="submit" className="btn btn-success">Añadir</button>
       </form>
 
+      {msg && <p className="mb-4 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
 
-      <div className="card divide-y divide-gray-100">
+      <div className="card divide-y divide-gray-100 dark:divide-gray-800">
         {activities.map((a) => (
-          <div key={a.id} className="flex items-center justify-between p-4">
-            <div>
-              <p className="font-medium text-gray-800 dark:text-gray-100">{a.name}</p>
-              <button
-                type="button"
-                onClick={() => togglePay(a)}
-                className={`mt-1 rounded-full px-2 py-0.5 text-xs ${
-                  a.pay === "Gratis" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
-                }`}
-              >
-                {a.pay}
-              </button>
-            </div>
-            <button type="button" onClick={() => handleDelete(a.id, a.name)} className="btn btn-danger">
-              Borrar
-            </button>
+          <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+            {editId === a.id ? (
+              <div className="flex flex-1 flex-wrap items-center gap-2">
+                <input className="input flex-1" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                <button type="button" className="btn btn-primary" onClick={() => saveEdit(a)}>
+                  <i className="ri-save-line" /> Guardar
+                </button>
+                <button type="button" className="btn btn-outline" onClick={() => setEditId(null)}>Cancelar</button>
+              </div>
+            ) : (
+              <>
+                <div className="min-w-0">
+                  <p className="font-medium text-gray-800 dark:text-gray-100">{a.name}</p>
+                  <button
+                    type="button"
+                    onClick={() => togglePay(a)}
+                    className={`mt-1 rounded-full px-2 py-0.5 text-xs ${
+                      a.pay === "Gratis" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                    }`}
+                  >
+                    {a.pay}
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => startEdit(a)} className="btn btn-outline">
+                    <i className="ri-edit-line" /> Editar
+                  </button>
+                  <button type="button" onClick={() => handleDelete(a.id, a.name)} className="btn btn-danger">Borrar</button>
+                </div>
+              </>
+            )}
           </div>
         ))}
         {activities.length === 0 && (
