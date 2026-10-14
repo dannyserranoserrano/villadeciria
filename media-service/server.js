@@ -1008,6 +1008,29 @@ app.post("/wa-media-reject", requireAdmin, rateLimit({ max: 60 }), async (req, r
   }
 });
 
+// Borra un elemento de la bandeja (objeto en R2 + fila).
+app.post("/wa-media-delete", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const mid = Number(req.body?.id);
+    if (!mid) return res.status(400).json({ error: "Falta id" });
+    const r = await sb(`whatsapp_media?id=eq.${mid}&select=id,r2_key`);
+    const [m] = await r.json();
+    if (!m) return res.status(404).json({ error: "No encontrada" });
+    if (m.r2_key) {
+      try {
+        await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: m.r2_key }));
+      } catch (e) {
+        console.error("wa-media-delete R2:", e.message);
+      }
+    }
+    await sb(`whatsapp_media?id=eq.${mid}`, { method: "DELETE" });
+    console.log(`wa-media-delete: ${mid} borrado`);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Sube un vídeo de la bandeja a YouTube (como borrador/no listado).
 app.post("/wa-media-youtube", requireAdmin, rateLimit({ max: 10 }), async (req, res) => {
   try {

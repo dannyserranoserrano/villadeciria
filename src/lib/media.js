@@ -221,6 +221,8 @@ export const rejectWhatsappMedia = (id) =>
   waFetch("/wa-media-reject", { method: "POST", body: JSON.stringify({ id }) });
 export const uploadWhatsappMediaToYouTube = (id) =>
   waFetch("/wa-media-youtube", { method: "POST", body: JSON.stringify({ id }) });
+export const deleteWhatsappMedia = (id) =>
+  waFetch("/wa-media-delete", { method: "POST", body: JSON.stringify({ id }) });
 
 // Genera un texto para redes sociales (redactor con IA).
 export const generateSocialCaption = (title, description) =>

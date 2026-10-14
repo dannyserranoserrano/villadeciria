@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getWhatsappMedia, approveWhatsappMedia, rejectWhatsappMedia, uploadWhatsappMediaToYouTube } from "@/lib/media";
+import { getWhatsappMedia, approveWhatsappMedia, rejectWhatsappMedia, uploadWhatsappMediaToYouTube, deleteWhatsappMedia } from "@/lib/media";
 import { getGalleryCategories, getSubcategories } from "@/lib/siteApi";
 import SocialComposer from "@/components/site/SocialComposer";
 
@@ -85,6 +85,19 @@ export default function MediaInboxPanel() {
       setError(e.message);
     } finally {
       setYtBusy(null);
+    }
+  };
+
+  const onDelete = async (m) => {
+    if (!window.confirm("¿Borrar este elemento de la bandeja? Se elimina también el archivo.")) return;
+    setError("");
+    setMsg("");
+    try {
+      await deleteWhatsappMedia(m.id);
+      setMsg("Borrado.");
+      load();
+    } catch (e) {
+      setError(e.message);
     }
   };
 
@@ -174,11 +187,6 @@ export default function MediaInboxPanel() {
                     </button>
                   </div>
                 )}
-                {tab === "pending" && !isImage && (
-                  <p className="mt-3 text-sm text-amber-600 dark:text-amber-400">
-                    De momento solo se publican imágenes en la galería. Puedes rechazarlo o publicarlo a mano.
-                  </p>
-                )}
                 {!isImage && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {m.youtube_id ? (
@@ -190,6 +198,9 @@ export default function MediaInboxPanel() {
                         <i className="ri-youtube-line" /> {ytBusy === m.id ? "Subiendo…" : "Subir a YouTube (borrador)"}
                       </button>
                     )}
+                    <button type="button" className="btn btn-outline" onClick={() => onDelete(m)}>
+                      <i className="ri-delete-bin-line" /> Borrar
+                    </button>
                   </div>
                 )}
                 {tab === "approved" && isImage && (
