@@ -12,6 +12,7 @@ export default function Activities() {
   const [form, setForm] = useState({ name: "", pay: "Gratis" });
   const [editId, setEditId] = useState(null);
   const [editName, setEditName] = useState("");
+  const [editPay, setEditPay] = useState("Gratis");
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
 
@@ -65,6 +66,7 @@ export default function Activities() {
   const startEdit = (a) => {
     setEditId(a.id);
     setEditName(a.name);
+    setEditPay(a.pay || "Gratis");
     setError("");
     setMsg("");
   };
@@ -74,7 +76,7 @@ export default function Activities() {
     setError("");
     setMsg("");
     try {
-      await updateActivity(a.id, { name: editName.trim(), pay: a.pay });
+      await updateActivity(a.id, { name: editName.trim(), pay: editPay });
       setEditId(null);
       setMsg("Actividad actualizada.");
       await load();
@@ -123,6 +125,10 @@ export default function Activities() {
             {editId === a.id ? (
               <div className="flex flex-1 flex-wrap items-center gap-2">
                 <input className="input flex-1" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                <select className="input w-auto" value={editPay} onChange={(e) => setEditPay(e.target.value)}>
+                  <option value="Gratis">Gratis</option>
+                  <option value="Pago">Pago</option>
+                </select>
                 <button type="button" className="btn btn-primary" onClick={() => saveEdit(a)}>
                   <i className="ri-save-line" /> Guardar
                 </button>

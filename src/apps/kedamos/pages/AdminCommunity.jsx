@@ -92,7 +92,7 @@ export default function AdminCommunity() {
         {[
           { id: "whatsapp", label: "WhatsApp", icon: "ri-whatsapp-line" },
           { id: "grupos", label: "Grupos y canales", icon: "ri-group-line" },
-          { id: "fotos", label: "Fotos del grupo", icon: "ri-image-add-line" },
+          { id: "fotos", label: "Fotos y vídeos de WhatsApp", icon: "ri-image-add-line" },
         ].map((t) => (
           <button
             key={t.id}

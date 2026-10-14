@@ -43,7 +43,7 @@ export default function AdminAutomatizaciones() {
     getAutomations()
       .then((a) => {
         setRows(a);
-        setDraft(Object.fromEntries(a.map((x) => [x.key, { enabled: x.enabled, hour: x.hour, day: x.day, minutes: x.minutes }])));
+        setDraft(Object.fromEntries(a.map((x) => [x.key, { enabled: x.enabled, hour: x.hour, day: x.day, minutes: x.minutes, label: x.label }])));
       })
       .catch((e) => setError(e.message));
 
@@ -61,6 +61,7 @@ export default function AdminAutomatizaciones() {
       const d = draft[key];
       await updateAutomation({
         key,
+        label: d.label,
         enabled: d.enabled,
         hour: d.hour === "" || d.hour === null ? null : Number(d.hour),
         day: d.day === "" || d.day === null ? null : Number(d.day),
@@ -266,12 +267,16 @@ export default function AdminAutomatizaciones() {
           return (
             <div key={r.key} className="card p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-medium text-gray-800 dark:text-gray-100">
-                    {ch && <i className={`${ch.icon} mr-1 text-primary`} />}
-                    {r.label}
-                  </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                <div className="min-w-0 flex-1">
+                  {isCustom ? (
+                    <p className="font-medium text-gray-800 dark:text-gray-100">
+                      {ch && <i className={`${ch.icon} mr-1 text-primary`} />}
+                      {r.label}
+                    </p>
+                  ) : (
+                    <input className="input" value={d.label ?? ""} onChange={(e) => set(r.key, { label: e.target.value })} />
+                  )}
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                     {isCustom
                       ? `${ch?.label || r.channel} · ${r.schedule === "once" ? "una vez" : r.schedule === "weekly" ? "semanal" : "diaria"} · ${r.content_mode === "ai" ? "con IA" : "manual"}`
                       : r.description}

@@ -130,9 +130,11 @@ export default function MediaInboxPanel() {
               <div className="sm:w-48 sm:shrink-0">
                 {isImage ? (
                   <img src={m.media_url} alt="" loading="lazy" className="h-40 w-full rounded-lg object-cover" />
+                ) : m.media_type === "video" && m.media_url ? (
+                  <video src={m.media_url} controls preload="metadata" className="h-40 w-full rounded-lg bg-black object-cover" />
                 ) : (
                   <div className="flex h-40 w-full items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
-                    <i className={`${m.media_type === "video" ? "ri-video-line" : "ri-file-line"} text-4xl`} />
+                    <i className="ri-file-line text-4xl" />
                   </div>
                 )}
               </div>
