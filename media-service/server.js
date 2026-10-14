@@ -131,20 +131,22 @@ async function moderateImage(webpBuffer, imageUrl) {
   }
 }
 
-// Analiza un cartel (imagen) con IA de visión y extrae los actos.
+// Analiza un cartel (imagen) con IA de visión: extrae los actos y propone el aviso.
 async function analyzePoster(buffer) {
   const year = new Date().getFullYear();
   const prompt =
     "Analiza esta imagen de un cartel de fiestas/eventos del pueblo. Extrae TODOS los actos con su " +
-    "fecha, hora y lugar. Devuelve SOLO un JSON válido (sin markdown, sin texto alrededor) con esta " +
-    'forma exacta: {"events":[{"name":"...","date":"YYYY-MM-DD","time":"HH:MM","place":"...","description":"..."}]}. ' +
-    `Usa el año ${year} si el cartel no lo indica. Si no hay hora pon null; si no hay lugar pon "".`;
+    "fecha, hora y lugar, y redacta un aviso para el grupo de WhatsApp del pueblo. Devuelve SOLO un " +
+    'JSON válido (sin markdown) con esta forma exacta: {"events":[{"name":"...","date":"YYYY-MM-DD",' +
+    '"time":"HH:MM","place":"...","description":"..."}],"notice":"texto del aviso"}. ' +
+    `Usa el año ${year} si el cartel no lo indica. Si no hay hora pon null; si no hay lugar pon "". ` +
+    'El "notice" debe ser cercano y en español, de 2 a 5 líneas, con emojis moderados, resumiendo los actos principales.';
   const r = await fetch(VISION_API_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: VISION_MODEL,
-      max_tokens: 1500,
+      max_tokens: 1800,
       messages: [
         {
           role: "user",
@@ -168,7 +170,7 @@ async function analyzePoster(buffer) {
     parsed = JSON.parse(m[0]);
   }
   const list = Array.isArray(parsed?.events) ? parsed.events : Array.isArray(parsed) ? parsed : [];
-  return list
+  const events = list
     .map((e) => ({
       name: String(e.name || e.title || "").slice(0, 120),
       date: /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : null,
@@ -177,6 +179,7 @@ async function analyzePoster(buffer) {
       description: String(e.description || "").slice(0, 500),
     }))
     .filter((e) => e.name);
+  return { events, notice: String(parsed?.notice || "").slice(0, 1500) };
 }
 
 async function getSubscriberEmails() {
@@ -934,8 +937,8 @@ app.post("/ocr-poster", requireAdmin, rateLimit({ max: 20 }), upload.single("fil
       .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 85 })
       .toBuffer();
-    const events = await analyzePoster(webp);
-    res.json({ events });
+    const result = await analyzePoster(webp);
+    res.json(result);
   } catch (err) {
     console.error("ocr-poster:", err);
     res.status(500).json({ error: err.message });

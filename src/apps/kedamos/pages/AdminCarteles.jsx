@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { analyzePoster } from "@/lib/media";
+import { analyzePoster, sendWhatsappMessage } from "@/lib/media";
 import { createEvent, listActivities } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 
@@ -8,6 +8,7 @@ export default function AdminCarteles() {
   const [activities, setActivities] = useState([]);
   const [file, setFile] = useState(null);
   const [events, setEvents] = useState(null);
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
   const [msg, setMsg] = useState("");
@@ -30,6 +31,7 @@ export default function AdminCarteles() {
         activityId: activities[0]?.id || "",
       }));
       setEvents(acts);
+      setNotice(r.notice || "");
       if (!acts.length) setMsg("No se han detectado actos. Prueba con una imagen más nítida.");
     } catch (err) {
       setError(err.message);
@@ -40,6 +42,21 @@ export default function AdminCarteles() {
 
   const setEv = (i, patch) => setEvents((list) => list.map((ev, j) => (j === i ? { ...ev, ...patch } : ev)));
   const removeEv = (i) => setEvents((list) => list.filter((_, j) => j !== i));
+
+  const copyNotice = () =>
+    navigator.clipboard?.writeText(notice).then(() => setMsg("Aviso copiado.")).catch(() => {});
+  const sendToGroup = async () => {
+    if (!notice.trim()) return;
+    if (!window.confirm("¿Enviar este aviso al grupo de WhatsApp del pueblo?")) return;
+    setError("");
+    setMsg("");
+    try {
+      await sendWhatsappMessage(notice);
+      setMsg("Aviso enviado al grupo.");
+    } catch (e) {
+      setError(e.message);
+    }
+  };
 
   const onCreate = async () => {
     setMsg("");
@@ -138,6 +155,22 @@ export default function AdminCarteles() {
           <button type="button" className="btn btn-success mt-4" onClick={onCreate} disabled={creating}>
             <i className="ri-calendar-check-line" /> {creating ? "Creando…" : "Crear en el calendario"}
           </button>
+
+          <div className="card mt-6 p-6">
+            <h2 className="mb-2 text-lg">Aviso propuesto</h2>
+            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+              Texto sugerido por la IA para anunciar las fiestas. Edítalo y mándalo al grupo.
+            </p>
+            <textarea rows={4} className="input" value={notice} onChange={(e) => setNotice(e.target.value)} />
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className="btn btn-outline" onClick={copyNotice}>
+                <i className="ri-file-copy-line" /> Copiar
+              </button>
+              <button type="button" className="btn btn-success" onClick={sendToGroup}>
+                <i className="ri-whatsapp-line" /> Enviar al grupo
+              </button>
+            </div>
+          </div>
         </>
       )}
     </div>
