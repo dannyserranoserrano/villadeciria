@@ -50,6 +50,8 @@ const {
   N8N_CHAT_URL = "http://127.0.0.1:5678/webhook/villa-chat",
   N8N_CHAT_KEY,
   WHATSAPP_MEDIA_CHAT_IDS = "",
+  FB_PAGE_ID,
+  FB_PAGE_TOKEN,
 } = process.env;
 
 if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_PUBLIC_URL) {
@@ -1030,6 +1032,18 @@ app.post("/social-caption", requireAdmin, rateLimit({ max: 20 }), async (req, re
 
 // ---- Calendario de redes (social_posts) ----
 
+// Publica en la Página de Facebook (foto si hay imagen; si no, texto).
+async function publishToFacebook(message, imageUrl) {
+  const base = `https://graph.facebook.com/v21.0/${FB_PAGE_ID}`;
+  const params = imageUrl
+    ? new URLSearchParams({ url: imageUrl, caption: message, access_token: FB_PAGE_TOKEN })
+    : new URLSearchParams({ message, access_token: FB_PAGE_TOKEN });
+  const r = await fetch(`${base}/${imageUrl ? "photos" : "feed"}`, { method: "POST", body: params });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error.message || "error de Facebook");
+  return d.id || null;
+}
+
 // Lista de publicaciones (borradores, programadas, publicadas).
 app.get("/social-posts", requireAdmin, async (req, res) => {
   try {
@@ -1096,17 +1110,40 @@ app.post("/social-posts-update", requireAdmin, rateLimit({ max: 60 }), async (re
   }
 });
 
-// Marca una publicación como publicada (manual). La publicación automática con
-// las APIs de Meta/X queda pendiente de los tokens.
+// Marca una publicación como publicada. Si es de Facebook y hay token de página,
+// se publica de verdad en la Página; si no, solo se marca (manual).
 app.post("/social-posts-publish", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
   try {
     const id = Number(req.body?.id);
     if (!id) return res.status(400).json({ error: "Falta id" });
+    const r = await sb(`social_posts?id=eq.${id}&select=id,network,body,image_url`);
+    const [post] = await r.json();
+    if (!post) return res.status(404).json({ error: "No encontrada" });
+
+    let external_id = null;
+    let auto = false;
+    if (post.network === "facebook" && FB_PAGE_ID && FB_PAGE_TOKEN) {
+      try {
+        external_id = await publishToFacebook(post.body, post.image_url);
+        auto = true;
+      } catch (e) {
+        await sb(`social_posts?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "failed", error: e.message }),
+        });
+        return res.status(502).json({ error: `Facebook: ${e.message}` });
+      }
+    }
     await sb(`social_posts?id=eq.${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ status: "published", published_at: new Date().toISOString() }),
+      body: JSON.stringify({
+        status: "published",
+        published_at: new Date().toISOString(),
+        external_id,
+        error: null,
+      }),
     });
-    res.json({ ok: true });
+    res.json({ ok: true, auto, external_id });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

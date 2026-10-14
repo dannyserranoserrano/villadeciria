@@ -92,9 +92,13 @@ export default function AdminRedes() {
   };
 
   const onPublish = async (p) => {
-    if (!window.confirm("¿Marcar como publicada?")) return;
+    const fb = p.network === "facebook";
+    if (!window.confirm(fb ? "¿Publicar ahora en la Página de Facebook?" : "¿Marcar como publicada?")) return;
+    setError("");
+    setMsg("");
     try {
-      await publishSocialPost(p.id);
+      const r = await publishSocialPost(p.id);
+      setMsg(r.auto ? "Publicada en Facebook ✅" : "Marcada como publicada.");
       load();
     } catch (e) {
       setError(e.message);
@@ -204,7 +208,8 @@ export default function AdminRedes() {
                 </button>
                 {p.status !== "published" && (
                   <button type="button" className="btn btn-outline" onClick={() => onPublish(p)}>
-                    <i className="ri-check-line" /> Marcar publicada
+                    <i className={p.network === "facebook" ? "ri-send-plane-line" : "ri-check-line"} />{" "}
+                    {p.network === "facebook" ? "Publicar en Facebook" : "Marcar publicada"}
                   </button>
                 )}
                 <button type="button" className="btn btn-outline" onClick={() => onDelete(p)}>

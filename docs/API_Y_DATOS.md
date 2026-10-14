@@ -69,7 +69,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | GET | `/api/media/social-posts` | admin (JWT) | Publicaciones del calendario de redes |
 | POST | `/api/media/social-posts` | admin (JWT) | Crea una publicación |
 | POST | `/api/media/social-posts-update` | admin (JWT) | Actualiza una publicación |
-| POST | `/api/media/social-posts-publish` | admin (JWT) | Marca una publicación como publicada |
+| POST | `/api/media/social-posts-publish` | admin (JWT) | Publica (Facebook real; resto, marca) |
 | POST | `/api/media/social-posts-delete` | admin (JWT) | Borra una publicación |
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto al grupo configurado |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |

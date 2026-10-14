@@ -112,7 +112,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Fotos del grupo**: bandeja para revisar y publicar en la galería las fotos
   enviadas por WhatsApp.
 - **Calendario de redes**: planificar publicaciones (red, texto, imagen, fecha),
-  redactarlas con IA y marcarlas como publicadas.
+  redactarlas con IA y publicarlas. En **Facebook** se publica de verdad en la
+  **Página** (si está configurada con `FB_PAGE_ID`/`FB_PAGE_TOKEN`); el resto se
+  marca como publicada (manual).
 - **Comunidad**: gestionar grupos/enlaces.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y

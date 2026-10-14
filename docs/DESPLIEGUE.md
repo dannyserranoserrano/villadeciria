@@ -105,7 +105,8 @@ journalctl -u villadeciria-media -n 30 --no-pager
   **moderación IA** (`VISION_API_KEY` de Google AI Studio, `VISION_MODEL`),
   **WhatsApp** (`OPENWA_URL`, `OPENWA_API_KEY`, `OPENWA_SESSION_ID`,
   `WHATSAPP_GROUP_ID`, `WHATSAPP_WEBHOOK_SECRET`, `WHATSAPP_NOTIFY_GROUP`,
-  `WHATSAPP_MEDIA_CHAT_IDS`, `WHATSAPP_DAILY_WEATHER`, `DAILY_WEATHER_HOUR`) y
+  `WHATSAPP_MEDIA_CHAT_IDS`, `WHATSAPP_DAILY_WEATHER`, `DAILY_WEATHER_HOUR`),
+  **Facebook** (`FB_PAGE_ID`, `FB_PAGE_TOKEN`, `FB_APP_ID`, `FB_APP_SECRET`) y
   **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado).
 
 ## CAPTCHA (Cloudflare Turnstile)
@@ -153,6 +154,17 @@ y escucha **solo en `127.0.0.1:2785`** (nunca se expone directamente; el
 
 > Es una integración **no oficial** (cliente reverso). Usa un **número
 > dedicado**, evita el spam y asume cierto **riesgo de baneo**.
+
+## Facebook (publicar en la Página)
+
+El calendario de redes publica de verdad en la **Página de Facebook** usando un
+**Page Access Token** (`FB_PAGE_ID`, `FB_PAGE_TOKEN`; `FB_APP_ID`/`FB_APP_SECRET`
+para renovar). Se obtiene en **Graph API Explorer** con los permisos
+`pages_show_list`, `pages_manage_posts`, `pages_read_engagement`.
+
+> Los tokens del Explorer **caducan** (~1 h o pocos días). Para producción,
+> generar un token de **usuario del sistema** (Business Manager, sin caducidad) o
+> intercambiar por uno de larga duración y actualizar `FB_PAGE_TOKEN` cuando toque.
 
 ## Imágenes (R2): servirlas desde el propio dominio
 

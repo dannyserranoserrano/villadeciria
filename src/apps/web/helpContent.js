@@ -124,6 +124,7 @@ export const CHANGELOG = [
       "Las fotos y vídeos que se envían al grupo de WhatsApp del pueblo se pueden publicar en la galería tras revisarlas (Panel → Fotos del grupo).",
       "Comparte fotos y eventos en WhatsApp, Facebook y X; y genera textos para redes con IA desde el panel.",
       "Nuevo calendario de redes en el panel: planifica y redacta (con IA) las publicaciones para las redes.",
+      "Las publicaciones del calendario se publican directamente en la página de Facebook.",
     ],
   },
   {
