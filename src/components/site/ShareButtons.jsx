@@ -8,6 +8,7 @@ const INSTAGRAM = SOCIAL.find((s) => s.label === "Instagram")?.href || "https://
 export default function ShareButtons({ url, text = "", compact = false, className = "" }) {
   const [copied, setCopied] = useState(false);
   const [fbHint, setFbHint] = useState(false);
+  const [igHint, setIgHint] = useState(false);
   const full = text ? `${text} ${url}` : url;
   const enc = encodeURIComponent;
 
@@ -36,6 +37,14 @@ export default function ShareButtons({ url, text = "", compact = false, classNam
     }
   };
 
+  // Instagram no permite compartir por enlace: copiamos (imagen + texto) y abrimos la app.
+  const onInstagram = async () => {
+    if (await copy(full)) {
+      setIgHint(true);
+      setTimeout(() => setIgHint(false), 4000);
+    }
+  };
+
   const links = [
     {
       key: "whatsapp",
@@ -55,6 +64,7 @@ export default function ShareButtons({ url, text = "", compact = false, classNam
       icon: "ri-instagram-line",
       label: "Instagram",
       href: INSTAGRAM,
+      onClick: onInstagram,
     },
   ];
 
@@ -86,6 +96,11 @@ export default function ShareButtons({ url, text = "", compact = false, classNam
       {fbHint && (
         <p className="mt-2 text-xs text-emerald-600 dark:text-emerald-400">
           Texto copiado: pégalo en Facebook (no admite rellenarlo automáticamente).
+        </p>
+      )}
+      {igHint && (
+        <p className="mt-2 text-xs text-emerald-600 dark:text-emerald-400">
+          Imagen y texto copiados: publícalos en Instagram desde la app.
         </p>
       )}
     </div>

@@ -7,6 +7,7 @@ import {
   deleteSocialPost,
   generateSocialCaption,
 } from "@/lib/media";
+import { getGalleryCategories, getGallery } from "@/lib/siteApi";
 import ShareButtons from "@/components/site/ShareButtons";
 
 const NETWORKS = [
@@ -36,12 +37,32 @@ export default function AdminRedes() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
+  const [cats, setCats] = useState([]);
+  const [pickerCat, setPickerCat] = useState("");
+  const [pickerImgs, setPickerImgs] = useState([]);
+  const [showPicker, setShowPicker] = useState(false);
 
   const load = () => getSocialPosts(filter).then(setPosts).catch((e) => setError(e.message));
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
+
+  useEffect(() => {
+    getGalleryCategories()
+      .then((cs) => {
+        setCats(cs || []);
+        if (cs?.[0]) setPickerCat(cs[0].key);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!pickerCat) return;
+    getGallery(pickerCat)
+      .then((imgs) => setPickerImgs(imgs || []))
+      .catch(() => setPickerImgs([]));
+  }, [pickerCat]);
 
   const onGenerate = async () => {
     setError("");
@@ -120,8 +141,8 @@ export default function AdminRedes() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="mb-2 text-3xl">Calendario de redes</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
-        Planifica las publicaciones en redes (borrador o con fecha), redáctalas con IA y márcalas
-        como publicadas. La publicación automática se conectará cuando estén los permisos de Meta/X.
+        Planifica las publicaciones en redes (borrador o con fecha), redáctalas con IA, elige la
+        imagen de la galería y publícalas en Facebook e Instagram.
       </p>
 
       {/* Formulario */}
@@ -149,8 +170,40 @@ export default function AdminRedes() {
           <textarea id="texto" rows={4} className="input" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
         </div>
         <div>
-          <label className="label" htmlFor="img">Imagen (URL, opcional)</label>
-          <input id="img" className="input" placeholder="https://villadeciria.com/media-img/..." value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+          <label className="label" htmlFor="img">Imagen</label>
+          <div className="flex gap-2">
+            <input id="img" className="input" placeholder="https://villadeciria.com/media-img/..." value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+            <button type="button" className="btn btn-outline shrink-0" onClick={() => setShowPicker((v) => !v)}>
+              <i className="ri-image-line" /> Galería
+            </button>
+          </div>
+          {form.image_url && <img src={form.image_url} alt="" className="mt-2 h-24 rounded-lg object-cover" />}
+          {showPicker && (
+            <div className="mt-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+              <select className="input" value={pickerCat} onChange={(e) => setPickerCat(e.target.value)}>
+                {cats.map((c) => (
+                  <option key={c.key} value={c.key}>{c.title}</option>
+                ))}
+              </select>
+              <div className="mt-3 grid max-h-64 grid-cols-3 gap-2 overflow-auto sm:grid-cols-4">
+                {pickerImgs.map((im) => (
+                  <button
+                    type="button"
+                    key={im.id}
+                    onClick={() => {
+                      setForm((f) => ({ ...f, image_url: im.image }));
+                      setShowPicker(false);
+                    }}
+                  >
+                    <img src={im.image} alt="" loading="lazy" className="h-20 w-full rounded object-cover hover:ring-2 hover:ring-primary" />
+                  </button>
+                ))}
+                {pickerImgs.length === 0 && (
+                  <p className="col-span-full text-sm text-gray-400">Sin imágenes en esta categoría.</p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
         {msg && <p className="text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
