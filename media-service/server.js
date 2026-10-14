@@ -52,6 +52,7 @@ const {
   WHATSAPP_MEDIA_CHAT_IDS = "",
   FB_PAGE_ID,
   FB_PAGE_TOKEN,
+  IG_USER_ID,
   THREADS_USER_ID,
   THREADS_TOKEN,
 } = process.env;
@@ -1046,6 +1047,29 @@ async function publishToFacebook(message, imageUrl) {
   return d.id || null;
 }
 
+// Publica en Instagram (requiere imagen; usa el token de la Página).
+async function publishToInstagram(caption, imageUrl) {
+  if (!imageUrl) throw new Error("Instagram necesita una imagen (no admite solo texto)");
+  const base = `https://graph.facebook.com/v21.0/${IG_USER_ID}`;
+  const c = await fetch(`${base}/media`, {
+    method: "POST",
+    body: new URLSearchParams({
+      image_url: imageUrl,
+      caption: caption || "",
+      access_token: FB_PAGE_TOKEN,
+    }),
+  });
+  const cd = await c.json();
+  if (cd.error) throw new Error(cd.error.message || "error de Instagram");
+  const p = await fetch(`${base}/media_publish`, {
+    method: "POST",
+    body: new URLSearchParams({ creation_id: cd.id, access_token: FB_PAGE_TOKEN }),
+  });
+  const pd = await p.json();
+  if (pd.error) throw new Error(pd.error.message || "error al publicar en Instagram");
+  return pd.id || null;
+}
+
 // Publica en Threads (crea el contenedor y lo publica).
 async function publishToThreads(text, imageUrl) {
   const base = `https://graph.threads.net/v1.0/${THREADS_USER_ID}`;
@@ -1151,6 +1175,8 @@ app.post("/social-posts-publish", requireAdmin, rateLimit({ max: 60 }), async (r
     let publish = null;
     if (post.network === "facebook" && FB_PAGE_ID && FB_PAGE_TOKEN) {
       publish = () => publishToFacebook(post.body, post.image_url);
+    } else if (post.network === "instagram" && IG_USER_ID && FB_PAGE_TOKEN) {
+      publish = () => publishToInstagram(post.body, post.image_url);
     } else if (post.network === "threads" && THREADS_USER_ID && THREADS_TOKEN) {
       publish = () => publishToThreads(post.body, post.image_url);
     }

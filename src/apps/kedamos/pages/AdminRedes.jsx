@@ -17,7 +17,7 @@ const NETWORKS = [
   { id: "whatsapp", label: "WhatsApp", icon: "ri-whatsapp-line" },
 ];
 
-const AUTO_PUBLISH = ["facebook", "threads"];
+const AUTO_PUBLISH = ["facebook", "instagram", "threads"];
 
 const STATUS = {
   draft: { label: "Borrador", cls: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300" },
