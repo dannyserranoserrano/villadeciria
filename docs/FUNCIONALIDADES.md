@@ -73,6 +73,11 @@ Todas las características de la web y de AppKedamos, por módulo.
   Se puede fijar una **fecha de fin de inscripción**: pasada esa fecha ya no se
   admite a nadie (bloqueado también en la base de datos). Cuando el evento ya ha
   pasado, se **elimina solo** y se **avisa por correo al organizador**.
+- **Informativa o con inscripción**: cada entrada puede ser una **actividad
+  informativa** (solo aparece en el calendario para avisar; **no** permite
+  apuntarse y el precio es informativo) o un **evento con inscripción**. El
+  **precio** puede quedar **«Sin definir»** (si es de pago y no se indica
+  cantidad) — **nunca** se muestra como «Gratis» por error (0 € = Gratis).
 - **Detalle** (`/eventos/:id`): datos, **participantes**, **inscribirse**
   (con confeti), **compartir por WhatsApp**, **imágenes del evento** y
   **«Añadir a mi calendario»** (.ics para el móvil).

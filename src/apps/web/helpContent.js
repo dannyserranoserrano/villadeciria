@@ -124,6 +124,8 @@ export const CHANGELOG = [
       "Botón «Añadir a mi calendario» en los eventos (para el calendario del móvil).",
       "Nuevo panel de Estado del sistema (servicios, WhatsApp, tokens y automatizaciones) y copias de seguridad semanales.",
       "Estadísticas de visitas de la web (Matomo) y avisos por Telegram para el administrador.",
+      "Cada evento puede ser una actividad informativa (solo aviso en el calendario, sin apuntarse) o un evento con inscripción. El precio puede quedar «Sin definir» (nunca se pone «Gratis» por error).",
+      "Las actividades se editan también en Gratis/Pago; «Fotos del grupo» pasa a ser «Fotos y vídeos de WhatsApp» y los vídeos se pueden previsualizar.",
     ],
   },
   {
