@@ -11,6 +11,7 @@ const ITEMS = [
   { to: "/admin/informe-redes", icon: "ri-bar-chart-2-line", title: "Informe de redes", text: "Métricas de Facebook e Instagram" },
   { to: "/admin/automatizaciones", icon: "ri-robot-2-line", title: "Automatizaciones", text: "Avisos y publicaciones automáticas" },
   { to: "/admin/carteles", icon: "ri-scan-2-line", title: "Carteles", text: "Analiza carteles y crea los eventos" },
+  { to: "/admin/estado", icon: "ri-pulse-line", title: "Estado del sistema", text: "Servicios, WhatsApp, tokens y automatizaciones" },
   { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad y WhatsApp", text: "Enviar/recibir WhatsApp, grupos y enlaces" },
   { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas por revisar" },
   { to: "/admin/preguntas", icon: "ri-question-answer-line", title: "Preguntas del asistente", text: "Qué le pide la gente al chat" },

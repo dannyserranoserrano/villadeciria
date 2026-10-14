@@ -186,6 +186,9 @@ export async function analyzePoster(file) {
   return res.json();
 }
 
+// Estado del sistema (panel de salud).
+export const getSystemStatus = () => waFetch("/system-status");
+
 function keyFromUrl(url) {
   const m = String(url || "").match(/\/media-img\/(.+)$/) || String(url || "").match(/r2\.dev\/(.+)$/);
   return m ? m[1] : null;

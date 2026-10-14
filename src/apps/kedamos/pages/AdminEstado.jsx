@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react";
+import { getSystemStatus } from "@/lib/media";
+
+const Dot = ({ ok, label }) => (
+  <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${ok ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"}`}>
+    <i className={ok ? "ri-checkbox-circle-fill" : "ri-close-circle-fill"} /> {label}
+  </span>
+);
+
+export default function AdminEstado() {
+  const [s, setS] = useState(null);
+  const [error, setError] = useState("");
+
+  const load = () => {
+    setError("");
+    getSystemStatus().then(setS).catch((e) => setError(e.message));
+  };
+  useEffect(() => {
+    load();
+  }, []);
+
+  const svc = s?.services || {};
+  const services = [
+    ["Web / medios", svc.media?.up],
+    ["Asistente (chat)", svc.chat?.up],
+    ["n8n", svc.n8n?.up],
+    ["OpenWA (WhatsApp)", svc.openwa?.up],
+  ];
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl">Estado del sistema</h1>
+        <button type="button" className="btn btn-outline" onClick={load}>
+          <i className="ri-refresh-line" /> Actualizar
+        </button>
+      </div>
+      <p className="mt-2 mb-6 text-gray-600 dark:text-gray-400">
+        Comprobación rápida de servicios, conexión de WhatsApp, tokens de redes y automatizaciones.
+      </p>
+      {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {!s && !error && <p className="text-gray-400">Comprobando…</p>}
+
+      {s && (
+        <>
+          <div className="card p-6">
+            <h2 className="mb-3 text-lg">Servicios</h2>
+            <div className="flex flex-wrap gap-2">
+              {services.map(([label, ok]) => (
+                <Dot key={label} ok={ok} label={label} />
+              ))}
+            </div>
+          </div>
+
+          <div className="card mt-4 p-6">
+            <h2 className="mb-3 text-lg">WhatsApp</h2>
+            <Dot
+              ok={s.whatsapp?.status === "ready"}
+              label={s.whatsapp?.configured === false ? "Sin configurar" : s.whatsapp?.status === "ready" ? `Conectado${s.whatsapp?.phone ? ` (${s.whatsapp.phone})` : ""}` : `Estado: ${s.whatsapp?.status || "—"}`}
+            />
+          </div>
+
+          <div className="card mt-4 p-6">
+            <h2 className="mb-3 text-lg">Tokens de redes</h2>
+            <div className="flex flex-wrap gap-2">
+              <Dot ok={s.tokens?.facebook} label="Facebook" />
+              <Dot ok={s.tokens?.instagram} label="Instagram" />
+              <Dot ok={s.tokens?.youtube} label="YouTube" />
+            </div>
+          </div>
+
+          <div className="card mt-4 p-6">
+            <h2 className="mb-3 text-lg">Automatizaciones</h2>
+            <ul className="divide-y divide-gray-100 text-sm dark:divide-gray-800">
+              {(s.automations || []).map((a) => (
+                <li key={a.key} className="flex items-center justify-between gap-3 py-2">
+                  <span className="truncate text-gray-700 dark:text-gray-200">
+                    <i className={a.enabled ? "ri-play-circle-line text-emerald-600" : "ri-pause-circle-line text-gray-400"} />{" "}
+                    {a.label}
+                  </span>
+                  <span className="shrink-0 text-xs text-gray-400">
+                    {a.last_run ? `Última: ${new Date(a.last_run).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}` : "Nunca"}
+                  </span>
+                </li>
+              ))}
+              {(s.automations || []).length === 0 && <li className="py-2 text-gray-400">Sin datos.</li>}
+            </ul>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

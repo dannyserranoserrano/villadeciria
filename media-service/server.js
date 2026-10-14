@@ -926,6 +926,65 @@ app.post("/admin-user-notifications", requireOwner, rateLimit({ max: 60 }), asyn
 });
 
 // ============================================================
+// Estado del sistema (panel de salud)
+// ============================================================
+app.get("/system-status", requireAdmin, async (_req, res) => {
+  const up = async (url) => {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
+      return { up: true, status: r.status };
+    } catch (e) {
+      return { up: false, error: e.message };
+    }
+  };
+  const graphOk = async (url) => {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+      const d = await r.json();
+      return !d.error;
+    } catch {
+      return false;
+    }
+  };
+  const [chat, n8n, openwa] = await Promise.all([
+    up("http://127.0.0.1:8099/"),
+    up("http://127.0.0.1:5678/healthz"),
+    up("http://127.0.0.1:2785/api/health/ready"),
+  ]);
+
+  let whatsapp = { configured: waConfigured };
+  try {
+    whatsapp = await waStatus();
+  } catch (e) {
+    whatsapp = { configured: waConfigured, error: e.message };
+  }
+
+  const tokens = {};
+  if (FB_PAGE_ID && FB_PAGE_TOKEN) {
+    tokens.facebook = await graphOk(`https://graph.facebook.com/v21.0/${FB_PAGE_ID}?fields=id&access_token=${FB_PAGE_TOKEN}`);
+  }
+  if (IG_USER_ID && FB_PAGE_TOKEN) {
+    tokens.instagram = await graphOk(`https://graph.facebook.com/v21.0/${IG_USER_ID}?fields=id&access_token=${FB_PAGE_TOKEN}`);
+  }
+  tokens.youtube = youtubeConfigured;
+
+  let automations = [];
+  try {
+    const r = await sb("automations?select=key,label,enabled,last_run&order=label");
+    automations = await r.json();
+  } catch {
+    /* ignore */
+  }
+
+  res.json({
+    services: { media: { up: true }, chat, n8n, openwa },
+    whatsapp,
+    tokens,
+    automations: Array.isArray(automations) ? automations : [],
+  });
+});
+
+// ============================================================
 // OCR de carteles (IA de visión) → actos para el calendario
 // ============================================================
 app.post("/ocr-poster", requireAdmin, rateLimit({ max: 20 }), upload.single("file"), async (req, res) => {
