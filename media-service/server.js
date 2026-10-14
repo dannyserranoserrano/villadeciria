@@ -1704,6 +1704,51 @@ app.post("/automations-delete", requireAdmin, rateLimit({ max: 60 }), async (req
   }
 });
 
+// Cartel de la portada (público: el último vigente).
+app.get("/poster", async (_req, res) => {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const r = await sb(
+      `posters?or=(until_date.is.null,until_date.gte.${today})&select=id,image,title,until_date&order=created_at.desc&limit=1`,
+    );
+    const rows = await r.json();
+    res.json(Array.isArray(rows) && rows[0] ? rows[0] : null);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Publica un cartel en la portada (admin).
+app.post("/poster", requireAdmin, rateLimit({ max: 20 }), upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: "Sube una imagen del cartel" });
+    const { title, until_date } = req.body || {};
+    const { url } = await storeImage(req.file, "posters");
+    const ins = await sb("posters", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ image: url, title: title || null, until_date: until_date || null }),
+    });
+    const [created] = await ins.json();
+    res.json({ ok: true, poster: created });
+  } catch (err) {
+    console.error("poster:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Quita un cartel (o todos) de la portada (admin).
+app.post("/poster-delete", requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.body?.id);
+    if (id) await sb(`posters?id=eq.${id}`, { method: "DELETE" });
+    else await sb("posters?id=gt.0", { method: "DELETE" });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Manejo de errores (p. ej. imágenes demasiado grandes): responde JSON en vez
 // de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.
 app.use((err, _req, res, _next) => {

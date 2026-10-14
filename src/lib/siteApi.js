@@ -497,3 +497,31 @@ export async function deleteNeighbor(id) {
   if (error) throw error;
 }
 
+
+// Noticias/sugerencias de la portada
+export async function getHomeTips() {
+  const { data, error } = await client().from("home_tips").select("*").eq("active", true).order("position");
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addHomeTip(tip) {
+  const { error } = await client().from("home_tips").insert(tip);
+  if (error) throw error;
+}
+
+export async function updateHomeTip(id, fields) {
+  const { error } = await client().from("home_tips").update(fields).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteHomeTip(id) {
+  const { error } = await client().from("home_tips").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getAllHomeTips() {
+  const { data, error } = await client().from("home_tips").select("*").order("position");
+  if (error) throw error;
+  return data ?? [];
+}

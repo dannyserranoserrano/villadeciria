@@ -13,6 +13,7 @@ const ITEMS = [
   { to: "/admin/carteles", icon: "ri-scan-2-line", title: "Carteles", text: "Analiza carteles y crea los eventos" },
   { to: "/admin/estado", icon: "ri-pulse-line", title: "Estado del sistema", text: "Servicios, WhatsApp, tokens y automatizaciones" },
   { to: "/admin/estadisticas", icon: "ri-line-chart-line", title: "Estadísticas", text: "Visitas de la web (Matomo)" },
+  { to: "/admin/portada", icon: "ri-layout-masonry-line", title: "Portada", text: "Cartel de fiestas y notas/sugerencias" },
   { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad y WhatsApp", text: "WhatsApp, grupos, fotos y vídeos" },
   { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas por revisar" },
   { to: "/admin/preguntas", icon: "ri-question-answer-line", title: "Preguntas del asistente", text: "Qué le pide la gente al chat" },

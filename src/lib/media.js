@@ -190,6 +190,31 @@ export async function analyzePoster(file) {
 export const getSystemStatus = () => waFetch("/system-status");
 export const telegramTest = () => waFetch("/telegram-test", { method: "POST" });
 
+// Cartel de la portada.
+export async function getPoster() {
+  const res = await fetch(`${BASE}/poster`);
+  if (!res.ok) return null;
+  return res.json().catch(() => null);
+}
+export async function uploadPoster(file, title, until_date) {
+  const t = await token();
+  const fd = new FormData();
+  fd.append("file", file);
+  if (title) fd.append("title", title);
+  if (until_date) fd.append("until_date", until_date);
+  const res = await fetch(`${BASE}/poster`, {
+    method: "POST",
+    headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    body: fd,
+  });
+  if (!res.ok) {
+    const m = await res.json().catch(() => ({}));
+    throw new Error(m.error || "No se pudo publicar el cartel");
+  }
+  return res.json();
+}
+export const deletePoster = (id) => waFetch("/poster-delete", { method: "POST", body: JSON.stringify({ id }) });
+
 function keyFromUrl(url) {
   const m = String(url || "").match(/\/media-img\/(.+)$/) || String(url || "").match(/r2\.dev\/(.+)$/);
   return m ? m[1] : null;

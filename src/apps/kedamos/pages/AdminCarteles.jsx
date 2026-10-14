@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { analyzePoster, sendWhatsappMessage } from "@/lib/media";
+import { analyzePoster, sendWhatsappMessage, uploadPoster } from "@/lib/media";
 import { createEvent, listActivities } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 
@@ -55,6 +55,20 @@ export default function AdminCarteles() {
     try {
       await sendWhatsappMessage(notice);
       setMsg("Aviso enviado al grupo.");
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const publishToHome = async () => {
+    if (!file) return setError("Vuelve a analizar el cartel para poder publicarlo.");
+    setError("");
+    setMsg("");
+    const dates = (events || []).map((e) => e.date).filter(Boolean).sort();
+    const until = dates.length ? dates[dates.length - 1] : "";
+    try {
+      await uploadPoster(file, (events && events[0]?.name) || "", until);
+      setMsg(`Cartel publicado en la portada${until ? ` hasta el ${until}` : ""}.`);
     } catch (e) {
       setError(e.message);
     }
@@ -182,6 +196,16 @@ export default function AdminCarteles() {
                 <i className="ri-whatsapp-line" /> Enviar al grupo
               </button>
             </div>
+          </div>
+
+          <div className="card mt-6 p-6">
+            <h2 className="mb-2 text-lg">Cartel en la portada</h2>
+            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+              Publica esta imagen como cartel de la portada (se mostrará hasta la fecha de la celebración).
+            </p>
+            <button type="button" className="btn btn-primary" onClick={publishToHome}>
+              <i className="ri-image-2-line" /> Publicar en la portada
+            </button>
           </div>
         </>
       )}
