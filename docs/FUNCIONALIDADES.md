@@ -9,7 +9,8 @@ Todas las características de la web y de AppKedamos, por módulo.
     tiempo** (Open-Meteo).
   - **Banner AppKedamos** con contador de eventos y CTAs.
   - Rejilla de **4 columnas**: **eventos** (número + próximo evento con cuenta
-    atrás en el mismo recuadro), **fotos**, **miembros**, **calendario**,
+    atrás en el mismo recuadro), **fotos**, **miembros**, **calendario** (mes real
+    con los días con eventos marcados; al pulsar va al calendario),
     **cartel/noticias** (el cartel de fiestas vigente o notas/sugerencias) y
     **vecinos por el mundo** (con botón **«Añadir saludo»**), con el **chat de la
     comunidad** en la última columna ocupando **toda la altura** (se puede escribir
