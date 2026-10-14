@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SOCIAL } from "@/lib/social";
 
 const INSTAGRAM = SOCIAL.find((s) => s.label === "Instagram")?.href || "https://www.instagram.com/";
+const THREADS = SOCIAL.find((s) => s.label === "Threads")?.href || "https://www.threads.net/";
 
 // Botones para compartir un enlace (y un texto) en redes, sin APIs.
 // `url` es lo que se comparte (la imagen o la página); `text` el mensaje.
@@ -61,6 +62,12 @@ export default function ShareButtons({ url, text = "", compact = false, classNam
       icon: "ri-instagram-line",
       label: "Instagram",
       href: INSTAGRAM,
+    },
+    {
+      key: "threads",
+      icon: "ri-threads-line",
+      label: "Threads",
+      href: THREADS,
     },
   ];
 
