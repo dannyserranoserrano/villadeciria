@@ -30,6 +30,7 @@ import {
   waSessionId,
 } from "./whatsapp.js";
 import { buildSocialReport, renderSocialReportHtml } from "./social-report.mjs";
+import { publishToFacebook, publishToInstagram } from "./social-publish.mjs";
 
 const {
   R2_ACCOUNT_ID,
@@ -1124,51 +1125,6 @@ app.post("/social-caption", requireAdmin, rateLimit({ max: 20 }), async (req, re
 });
 
 // ---- Calendario de redes (social_posts) ----
-
-// Publica en la Página de Facebook (foto si hay imagen; si no, texto).
-async function publishToFacebook(message, imageUrl) {
-  const base = `https://graph.facebook.com/v21.0/${FB_PAGE_ID}`;
-  const params = imageUrl
-    ? new URLSearchParams({ url: imageUrl, caption: message, access_token: FB_PAGE_TOKEN })
-    : new URLSearchParams({ message, access_token: FB_PAGE_TOKEN });
-  const r = await fetch(`${base}/${imageUrl ? "photos" : "feed"}`, { method: "POST", body: params });
-  const d = await r.json();
-  if (d.error) throw new Error(d.error.message || "error de Facebook");
-  return d.id || null;
-}
-
-// Publica en Instagram (requiere imagen; usa el token de la Página).
-async function publishToInstagram(caption, imageUrl) {
-  if (!imageUrl) throw new Error("Instagram necesita una imagen (no admite solo texto)");
-  const base = `https://graph.facebook.com/v21.0/${IG_USER_ID}`;
-  const c = await fetch(`${base}/media`, {
-    method: "POST",
-    body: new URLSearchParams({
-      image_url: imageUrl,
-      caption: caption || "",
-      access_token: FB_PAGE_TOKEN,
-    }),
-  });
-  const cd = await c.json();
-  if (cd.error) throw new Error(cd.error.message || "error de Instagram");
-  // El contenedor tarda unos segundos en procesarse; esperamos a que esté listo.
-  for (let i = 0; i < 15; i++) {
-    const s = await fetch(
-      `https://graph.facebook.com/v21.0/${cd.id}?fields=status_code&access_token=${FB_PAGE_TOKEN}`,
-    );
-    const sd = await s.json();
-    if (sd.status_code === "FINISHED") break;
-    if (sd.status_code === "ERROR") throw new Error("Instagram: el contenedor falló al procesarse");
-    await new Promise((r) => setTimeout(r, 3000));
-  }
-  const p = await fetch(`${base}/media_publish`, {
-    method: "POST",
-    body: new URLSearchParams({ creation_id: cd.id, access_token: FB_PAGE_TOKEN }),
-  });
-  const pd = await p.json();
-  if (pd.error) throw new Error(pd.error.message || "error al publicar en Instagram");
-  return pd.id || null;
-}
 
 // Lista de publicaciones (borradores, programadas, publicadas).
 app.get("/social-posts", requireAdmin, async (req, res) => {

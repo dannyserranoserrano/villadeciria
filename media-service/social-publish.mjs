@@ -1,0 +1,80 @@
+// ============================================================
+// Publicación en redes (Facebook/Instagram) y redacción con IA.
+// Compartido por server.js y notify-events.mjs.
+// ============================================================
+const { FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, VISION_API_KEY, VISION_MODEL } = process.env;
+const VISION_API_URL =
+  process.env.VISION_API_URL ||
+  "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const GRAPH = "https://graph.facebook.com/v21.0";
+
+export const socialPublishConfigured = Boolean(
+  FB_PAGE_TOKEN && (FB_PAGE_ID || IG_USER_ID),
+);
+
+// Publica en la Página de Facebook (foto si hay imagen; si no, texto).
+export async function publishToFacebook(message, imageUrl) {
+  const base = `${GRAPH}/${FB_PAGE_ID}`;
+  const params = imageUrl
+    ? new URLSearchParams({ url: imageUrl, caption: message, access_token: FB_PAGE_TOKEN })
+    : new URLSearchParams({ message, access_token: FB_PAGE_TOKEN });
+  const r = await fetch(`${base}/${imageUrl ? "photos" : "feed"}`, { method: "POST", body: params });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error.message || "error de Facebook");
+  return d.id || null;
+}
+
+// Publica en Instagram (requiere imagen).
+export async function publishToInstagram(caption, imageUrl) {
+  if (!imageUrl) throw new Error("Instagram necesita una imagen (no admite solo texto)");
+  const base = `${GRAPH}/${IG_USER_ID}`;
+  const c = await fetch(`${base}/media`, {
+    method: "POST",
+    body: new URLSearchParams({ image_url: imageUrl, caption: caption || "", access_token: FB_PAGE_TOKEN }),
+  });
+  const cd = await c.json();
+  if (cd.error) throw new Error(cd.error.message || "error de Instagram");
+  for (let i = 0; i < 15; i++) {
+    const s = await fetch(`${GRAPH}/${cd.id}?fields=status_code&access_token=${FB_PAGE_TOKEN}`);
+    const sd = await s.json();
+    if (sd.status_code === "FINISHED") break;
+    if (sd.status_code === "ERROR") throw new Error("Instagram: el contenedor falló al procesarse");
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  const p = await fetch(`${base}/media_publish`, {
+    method: "POST",
+    body: new URLSearchParams({ creation_id: cd.id, access_token: FB_PAGE_TOKEN }),
+  });
+  const pd = await p.json();
+  if (pd.error) throw new Error(pd.error.message || "error al publicar en Instagram");
+  return pd.id || null;
+}
+
+// Genera un texto (frase + hashtags) para redes con el LLM.
+export async function generateSocialCaption(title, description) {
+  if (!VISION_API_KEY) throw new Error("IA no configurada");
+  const r = await fetch(VISION_API_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: VISION_MODEL,
+      max_tokens: 240,
+      messages: [
+        {
+          role: "system",
+          content:
+            "Eres el community manager de Villa de Ciria (un pueblo de Soria). Escribes textos " +
+            "breves, cercanos y en español para redes sociales (Instagram, Facebook). Devuelve SOLO " +
+            "el texto final: 1-2 frases con gancho y, en una segunda línea, de 5 a 8 hashtags " +
+            "relevantes (incluye #Ciria y #Soria, y alguno de naturaleza, pueblo, etc.). Sin comillas, " +
+            "sin markdown.",
+        },
+        { role: "user", content: `Título: ${title}\nDescripción: ${description}\nEscribe el texto para redes.` },
+      ],
+    }),
+  });
+  const d = await r.json();
+  const caption = String(d.choices?.[0]?.message?.content || "").trim();
+  if (!caption) throw new Error("No se pudo generar el texto");
+  return caption;
+}

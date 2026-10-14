@@ -16,6 +16,12 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { waConfigured, waSendGroupText } from "./whatsapp.js";
 import { buildSocialReport, renderSocialReportHtml, socialReportConfigured } from "./social-report.mjs";
+import {
+  publishToFacebook,
+  publishToInstagram,
+  generateSocialCaption,
+  socialPublishConfigured,
+} from "./social-publish.mjs";
 
 const {
   SUPABASE_URL,
@@ -101,6 +107,11 @@ const SOCIAL_REPORT = String(process.env.SOCIAL_REPORT || "").toLowerCase() === 
 const SOCIAL_REPORT_DAY = Number(process.env.SOCIAL_REPORT_DAY ?? 1); // 0=domingo, 1=lunes
 const SOCIAL_REPORT_HOUR = Number(process.env.SOCIAL_REPORT_HOUR ?? 9);
 const SOCIAL_REPORT_STATE = join(dirname(fileURLToPath(import.meta.url)), ".social-report");
+
+// Auto-publicación diaria en Facebook/Instagram (foto de la galería + texto IA).
+const SOCIAL_AUTOPUBLISH = String(process.env.SOCIAL_AUTOPUBLISH || "").toLowerCase() === "true";
+const SOCIAL_AUTOPUBLISH_HOUR = Number(process.env.SOCIAL_AUTOPUBLISH_HOUR ?? 11);
+const SOCIAL_AUTOPUBLISH_STATE = join(dirname(fileURLToPath(import.meta.url)), ".social-autopublish");
 
 // Hora (0-23) a la que se envía el resumen diario de lotería.
 const LOTTERY_DIGEST_HOUR = Number(process.env.LOTTERY_DIGEST_HOUR ?? 20);
@@ -569,15 +580,99 @@ async function notifySocialReport() {
   }
 }
 
+// Aviso al grupo cuando se añaden fotos nuevas a la galería (agrupado).
+async function processWhatsappQueue() {
+  if (!GROUP_NOTIFY) return;
+  const r = await sb(`whatsapp_queue?sent=eq.false&select=id&limit=500`);
+  const rows = await r.json();
+  if (!Array.isArray(rows) || rows.length === 0) return;
+  const n = rows.length;
+  const text =
+    n === 1
+      ? "📸 ¡Nueva foto en la galería de la web! Échale un vistazo: https://villadeciria.com/#galeria"
+      : `📸 ¡Se han añadido ${n} fotos nuevas a la galería! Échales un vistazo: https://villadeciria.com/#galeria`;
+  const ok = await notifyGroup(text);
+  if (ok) {
+    await sb(`whatsapp_queue?id=in.(${rows.map((x) => x.id).join(",")})`, {
+      method: "PATCH",
+      body: JSON.stringify({ sent: true }),
+    });
+    console.log(`Galería: aviso al grupo por ${n} foto(s)`);
+  }
+  // Limpieza: borra los avisos enviados de hace más de 7 días.
+  const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+  await sb(`whatsapp_queue?sent=eq.true&created_at=lt.${cutoff}`, { method: "DELETE" });
+}
+
+// Auto-publicación diaria: elige una foto de la galería, genera el texto con IA
+// y publica en Facebook e Instagram.
+async function autoPublishDaily() {
+  if (!SOCIAL_AUTOPUBLISH || !socialPublishConfigured) return;
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  if (readDayState(SOCIAL_AUTOPUBLISH_STATE) === today) return;
+  const hour = now.getHours();
+  if (hour < SOCIAL_AUTOPUBLISH_HOUR || hour >= SOCIAL_AUTOPUBLISH_HOUR + 6) return;
+  try {
+    const r = await sb("site_gallery?select=id,image,category&limit=500");
+    const imgs = (await r.json()).filter?.((x) => x.image) || [];
+    if (!imgs.length) return;
+    const pick = imgs[Math.floor(Math.random() * imgs.length)];
+    let catTitle = pick.category || "Villa de Ciria";
+    try {
+      const rc = await sb(`site_gallery_categories?key=eq.${encodeURIComponent(pick.category || "")}&select=title`);
+      const [c] = await rc.json();
+      if (c?.title) catTitle = c.title;
+    } catch {
+      /* ignore */
+    }
+    const caption = await generateSocialCaption(catTitle, `Foto de la categoría ${catTitle}`);
+    const res = { facebook: null, instagram: null };
+    try {
+      res.facebook = await publishToFacebook(caption, pick.image);
+    } catch (e) {
+      res.facebook = `error: ${e.message}`;
+    }
+    try {
+      res.instagram = await publishToInstagram(caption, pick.image);
+    } catch (e) {
+      res.instagram = `error: ${e.message}`;
+    }
+    for (const net of ["facebook", "instagram"]) {
+      const ok = typeof res[net] === "string" && !res[net].startsWith("error");
+      await sb("social_posts", {
+        method: "POST",
+        body: JSON.stringify({
+          network: net,
+          body: caption,
+          image_url: pick.image,
+          source_type: "gallery",
+          source_id: String(pick.id),
+          status: ok ? "published" : "failed",
+          published_at: ok ? new Date().toISOString() : null,
+          external_id: ok ? res[net] : null,
+          error: ok ? null : res[net],
+        }),
+      });
+    }
+    writeDayState(SOCIAL_AUTOPUBLISH_STATE, today);
+    console.log(`Auto-publicación diaria: FB=${res.facebook} IG=${res.instagram}`);
+  } catch (e) {
+    console.error("Auto-publicación:", e.message);
+  }
+}
+
 async function main() {
   await cleanupChatLogs();
   await processEmailQueue();
+  await processWhatsappQueue();
   await cleanupExpiredEvents();
   await cleanupExpiredLotteries();
   await notifyLotteryRemovals();
   await notifyLotteryDigest();
   await notifyDailyWeather();
   await notifySocialReport();
+  await autoPublishDaily();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
   if (subs.length === 0 && pushSubs.length === 0 && !GROUP_NOTIFY) {
