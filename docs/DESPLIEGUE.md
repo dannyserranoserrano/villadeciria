@@ -176,6 +176,12 @@ para renovar). Se obtiene en **Graph API Explorer** con los permisos
 El id de la cuenta se obtiene con `GET /{page-id}?fields=instagram_business_account`
 y se guarda en `IG_USER_ID`. Instagram **exige imagen** (no admite solo texto).
 
+**YouTube** (opcional): subir vídeos de la bandeja como **borrador/no listado**
+(para editarlos en YouTube Studio). Requiere un **OAuth de Google** con el permiso
+`.../auth/youtube.upload`: se guardan `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y
+`GOOGLE_REFRESH_TOKEN` (este último se obtiene del flujo OAuth; se renueva solo).
+`YOUTUBE_PRIVACY` = `unlisted` (por defecto), `private` o `public`.
+
 ## Imágenes (R2): servirlas desde el propio dominio
 
 `r2.dev` es solo para desarrollo y **algunas redes lo bloquean**, así que las

@@ -161,10 +161,12 @@ Todas las características de la web y de AppKedamos, por módulo.
   probabilidad de lluvia y viento fuerte si procede), usando **Open-Meteo**.
 - **Fotos del grupo** (bandeja): las **fotos/vídeos** que los vecinos envían a
   los grupos indicados (`WHATSAPP_MEDIA_CHAT_IDS`, p. ej. «Fotos y Vídeos de
-  Ciria») se descargan a **R2** y quedan en **Panel → Fotos del grupo** como
-  *pendientes*. El admin las **publica en la galería** (eligiendo categoría y
-  subcategoría) o las **rechaza**. Las imágenes se convierten a WebP. Al
-  publicar, se **avisa al grupo** de donde vino la foto.
+  Ciria») se descargan a **R2** y quedan en **Panel → Comunidad → Fotos del
+  grupo** como *pendientes*. El admin las **publica en la galería** (eligiendo
+  categoría y subcategoría) o las **rechaza**. Las imágenes se convierten a WebP.
+  Al publicar, se **avisa al grupo** de donde vino la foto. Los **vídeos** se
+  pueden **descargar** o **subir a YouTube** (borrador/no listado para editarlos
+  en Studio).
 - **Redactor para redes**: en «Fotos del grupo» (pestaña *Publicadas*) se puede
   **generar con IA** un texto (frase + hashtags) para Instagram/Facebook,
   editarlo, copiarlo y compartirlo; e **descargar la imagen** para subirla a

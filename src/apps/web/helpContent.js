@@ -133,6 +133,7 @@ export const CHANGELOG = [
       "Correo de bienvenida al registrarte y aviso al cambiar la contraseña; las notificaciones quedan activadas por defecto.",
       "Nuevo panel de Automatizaciones: ver, activar y cambiar el horario de todo lo que se envía o publica solo.",
       "El calendario de redes permite elegir varias redes a la vez, y la galería sube varias imágenes a la vez.",
+      "Los vídeos que envía la gente al grupo se pueden descargar o subir a YouTube para editarlos y publicarlos.",
     ],
   },
   {
