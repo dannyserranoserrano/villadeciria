@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  getWhatsappMedia,
-  approveWhatsappMedia,
-  rejectWhatsappMedia,
-} from "@/lib/media";
+import { getWhatsappMedia, approveWhatsappMedia, rejectWhatsappMedia } from "@/lib/media";
 import { getGalleryCategories, getSubcategories } from "@/lib/siteApi";
 import SocialComposer from "@/components/site/SocialComposer";
 
@@ -13,12 +9,13 @@ const TABS = [
   { id: "rejected", label: "Rechazadas" },
 ];
 
-export default function AdminWhatsappMedia() {
+// Bandeja de fotos/vídeos enviados al grupo de WhatsApp.
+export default function MediaInboxPanel() {
   const [tab, setTab] = useState("pending");
   const [items, setItems] = useState([]);
   const [cats, setCats] = useState([]);
-  const [subs, setSubs] = useState({}); // { [categoryKey]: [{id,title}] }
-  const [sel, setSel] = useState({}); // { [mediaId]: { category, group_title } }
+  const [subs, setSubs] = useState({});
+  const [sel, setSel] = useState({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -30,9 +27,7 @@ export default function AdminWhatsappMedia() {
       try {
         const cs = await getGalleryCategories();
         setCats(cs);
-        const entries = await Promise.all(
-          cs.map((c) => getSubcategories(c.key).then((s) => [c.key, s || []])),
-        );
+        const entries = await Promise.all(cs.map((c) => getSubcategories(c.key).then((s) => [c.key, s || []])));
         setSubs(Object.fromEntries(entries));
       } catch (e) {
         setError(e.message);
@@ -45,8 +40,7 @@ export default function AdminWhatsappMedia() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
-  const setItemSel = (id, patch) =>
-    setSel((s) => ({ ...s, [id]: { ...s[id], ...patch } }));
+  const setItemSel = (id, patch) => setSel((s) => ({ ...s, [id]: { ...s[id], ...patch } }));
 
   const onApprove = async (m) => {
     const s = sel[m.id] || {};
@@ -79,31 +73,20 @@ export default function AdminWhatsappMedia() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="mb-2 text-3xl">Fotos del grupo</h1>
-      <p className="mb-6 text-gray-600 dark:text-gray-400">
-        Fotos y vídeos que la gente envía al grupo de WhatsApp. Revísalos y publícalos en la galería
-        (o recházalos).
-      </p>
-
-      <div className="mb-4 flex flex-wrap gap-2">
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`btn ${tab === t.id ? "btn-primary" : "btn-outline"}`}
-          >
+          <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`btn ${tab === t.id ? "btn-primary" : "btn-outline"}`}>
             {t.label}
           </button>
         ))}
       </div>
 
-      {msg && <p className="mb-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
-      {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {msg && <p className="text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       {items.length === 0 && (
-        <p className="card p-6 text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           No hay imágenes {tab === "pending" ? "pendientes" : tab === "approved" ? "publicadas" : "rechazadas"}.
         </p>
       )}
@@ -114,15 +97,10 @@ export default function AdminWhatsappMedia() {
           const s = sel[m.id] || {};
           const catSubs = s.category ? subs[s.category] || [] : [];
           return (
-            <div key={m.id} className="card flex flex-col gap-4 p-4 sm:flex-row">
+            <div key={m.id} className="flex flex-col gap-4 rounded-lg border border-gray-200 p-4 dark:border-gray-700 sm:flex-row">
               <div className="sm:w-48 sm:shrink-0">
                 {isImage ? (
-                  <img
-                    src={m.media_url}
-                    alt=""
-                    loading="lazy"
-                    className="h-40 w-full rounded-lg object-cover"
-                  />
+                  <img src={m.media_url} alt="" loading="lazy" className="h-40 w-full rounded-lg object-cover" />
                 ) : (
                   <div className="flex h-40 w-full items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
                     <i className={`${m.media_type === "video" ? "ri-video-line" : "ri-file-line"} text-4xl`} />
@@ -134,27 +112,18 @@ export default function AdminWhatsappMedia() {
                   <i className="ri-user-line" />
                   <span className="truncate">{m.author_name || m.author || "Desconocido"}</span>
                   <span>·</span>
-                  <span>
-                    {new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
-                  </span>
+                  <span>{new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}</span>
                   {!isImage && <span className="rounded bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800">{m.media_type}</span>}
                 </div>
                 {m.caption && (
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">
-                    {m.caption}
-                  </p>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">{m.caption}</p>
                 )}
 
                 {tab === "pending" && isImage && (
                   <div className="mt-3 flex flex-wrap items-end gap-2">
                     <div>
                       <label className="label" htmlFor={`cat-${m.id}`}>Categoría</label>
-                      <select
-                        id={`cat-${m.id}`}
-                        className="input"
-                        value={s.category || ""}
-                        onChange={(e) => setItemSel(m.id, { category: e.target.value, group_title: "" })}
-                      >
+                      <select id={`cat-${m.id}`} className="input" value={s.category || ""} onChange={(e) => setItemSel(m.id, { category: e.target.value, group_title: "" })}>
                         <option value="">— Elegir —</option>
                         {cats.map((c) => (
                           <option key={c.key} value={c.key}>{c.title}</option>
@@ -163,13 +132,7 @@ export default function AdminWhatsappMedia() {
                     </div>
                     <div>
                       <label className="label" htmlFor={`sub-${m.id}`}>Subcategoría</label>
-                      <select
-                        id={`sub-${m.id}`}
-                        className="input"
-                        value={s.group_title || ""}
-                        onChange={(e) => setItemSel(m.id, { group_title: e.target.value })}
-                        disabled={!s.category}
-                      >
+                      <select id={`sub-${m.id}`} className="input" value={s.group_title || ""} onChange={(e) => setItemSel(m.id, { group_title: e.target.value })} disabled={!s.category}>
                         <option value="">— Ninguna —</option>
                         {catSubs.map((sc) => (
                           <option key={sc.id} value={sc.title}>{sc.title}</option>
@@ -190,12 +153,7 @@ export default function AdminWhatsappMedia() {
                   </p>
                 )}
                 {tab === "approved" && isImage && (
-                  <SocialComposer
-                    title={m.caption || "Foto de Villa de Ciria"}
-                    description={m.caption || ""}
-                    url="https://villadeciria.com/#galeria"
-                    imageUrl={m.media_url}
-                  />
+                  <SocialComposer title={m.caption || "Foto de Villa de Ciria"} description={m.caption || ""} url="https://villadeciria.com/#galeria" imageUrl={m.media_url} />
                 )}
               </div>
             </div>

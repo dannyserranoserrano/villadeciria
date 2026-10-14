@@ -7,7 +7,6 @@ const ITEMS = [
   { to: "/admin/usuarios", icon: "ri-group-line", title: "Usuarios", text: "Gestionar usuarios y roles", ownerOnly: true },
   { to: "/admin/galeria", icon: "ri-image-line", title: "Galería", text: "Categorías, imágenes y vídeos" },
   { to: "/admin/avisos", icon: "ri-mail-send-line", title: "Notificaciones", text: "Avisos, suscriptores y push" },
-  { to: "/admin/fotos-grupo", icon: "ri-image-add-line", title: "Fotos del grupo", text: "Fotos enviadas por WhatsApp para revisar" },
   { to: "/admin/redes", icon: "ri-calendar-schedule-line", title: "Calendario de redes", text: "Planificar y redactar publicaciones" },
   { to: "/admin/informe-redes", icon: "ri-bar-chart-2-line", title: "Informe de redes", text: "Métricas de Facebook e Instagram" },
   { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad y WhatsApp", text: "Enviar/recibir WhatsApp, grupos y enlaces" },

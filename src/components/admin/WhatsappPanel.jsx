@@ -170,11 +170,11 @@ export default function WhatsappPanel() {
         </button>
       </form>
 
-      {/* Últimos mensajes */}
-      <div className="rounded-lg border border-gray-200 dark:border-gray-700">
-        <p className="border-b border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 dark:border-gray-700 dark:text-gray-300">
-          Últimos mensajes
-        </p>
+      {/* Últimos mensajes (plegado) */}
+      <details className="rounded-lg border border-gray-200 dark:border-gray-700">
+        <summary className="cursor-pointer px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300">
+          Últimos mensajes ({messages.length})
+        </summary>
         <div className="divide-y divide-gray-100 dark:divide-gray-800">
           {messages.length === 0 && (
             <p className="p-4 text-sm text-gray-500 dark:text-gray-400">No hay mensajes guardados.</p>
@@ -198,7 +198,7 @@ export default function WhatsappPanel() {
             </div>
           ))}
         </div>
-      </div>
+      </details>
     </div>
   );
 }
