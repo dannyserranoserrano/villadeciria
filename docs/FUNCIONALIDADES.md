@@ -134,12 +134,11 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Auto-publicación diaria**: elige una foto de la galería, genera el texto con
   IA (temática + hashtags) y la publica en **Facebook** e **Instagram**
   (`SOCIAL_AUTOPUBLISH`, hora configurable). Registra cada envío.
-- **Automatizaciones** (`/admin/automatizaciones`): panel para **ver, activar/
-  desactivar y cambiar el horario** de las tareas de serie, y **crear las
-  tuyas**: enviar un **mensaje o una imagen** a **WhatsApp, Facebook, Instagram
-  o correo**, con texto **manual o generado por IA**, **una vez, cada día o cada
-  semana**. Incluye el **aviso de evento** al grupo X minutos antes (mensaje con
-  IA) y la **copia de seguridad** semanal de la base de datos a R2.
+- **Automatizaciones** (`/admin/automatizaciones`): lista **plegable** de todo lo
+  automático, con **activar/desactivar**, **editar** y **borrar**. Al editar:
+  **nombre, canal, grupo** (WhatsApp, eligiéndolo de los configurados),
+  **contenido** (manual o con IA), **imagen**, **frecuencia** y **hora con
+  minutos**. Incluye las del sistema (aviso de evento, copia de seguridad, etc.).
 - **Carteles** (`/admin/carteles`): sube la foto de un **cartel de fiestas** y la
   **IA de visión** extrae los actos (nombre, fecha, hora, lugar) **y propone el
   texto del aviso**; se revisan, se **crean en el calendario** y el aviso se puede

@@ -126,6 +126,7 @@ export const CHANGELOG = [
       "Estadísticas de visitas de la web (Matomo) y avisos por Telegram para el administrador.",
       "Cada evento puede ser una actividad informativa (solo aviso en el calendario, sin apuntarse) o un evento con inscripción. El precio puede quedar «Sin definir» (nunca se pone «Gratis» por error).",
       "Las actividades se editan también en Gratis/Pago; «Fotos del grupo» pasa a ser «Fotos y vídeos de WhatsApp» y los vídeos se pueden previsualizar.",
+      "Automatizaciones: lista plegable con editar y borrar; se puede elegir canal, grupo, contenido, imagen, frecuencia y hora con minutos.",
     ],
   },
   {
