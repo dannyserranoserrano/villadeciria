@@ -20,6 +20,7 @@ import {
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import {
+  waConfigured,
   waStatus,
   waSendGroupText,
   waSendText,
