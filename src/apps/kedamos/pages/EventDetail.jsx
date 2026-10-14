@@ -133,6 +133,37 @@ export default function EventDetail() {
 
   const shareUrl = `${window.location.origin}/eventos/${eventId}`;
 
+  const addToCalendar = () => {
+    if (!event?.date_activity) return;
+    const icsDate = (d) => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const start = new Date(event.date_activity);
+    const end = new Date(start.getTime() + 2 * 3600 * 1000);
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Villa de Ciria//ES",
+      "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      `UID:evento-${event.id}@villadeciria.com`,
+      `DTSTAMP:${icsDate(new Date())}`,
+      `DTSTART:${icsDate(start)}`,
+      `DTEND:${icsDate(end)}`,
+      `SUMMARY:${String(event.name || "").replace(/[,;]/g, "")}`,
+      `DESCRIPTION:${String(event.description || "").replace(/\n/g, "\\n")}`,
+      "LOCATION:Ciria, Soria",
+      `URL:${shareUrl}`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${String(event.name || "evento").replace(/[^\w\-]+/g, "_")}.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (loading) return <p className="mx-auto max-w-3xl px-4 py-16 text-gray-400">Cargando…</p>;
   if (!event) {
     return (
@@ -237,6 +268,9 @@ export default function EventDetail() {
               )}
             </>
           )}
+          <button type="button" onClick={addToCalendar} className="btn btn-outline">
+            <i className="ri-calendar-line" /> Añadir a mi calendario
+          </button>
           <ShareButtons url={shareUrl} text={`¡Mira este evento en Villa de Ciria: ${event.name}!`} />
           {Number(event.price) > 0 && event.payment_link && (
             <a href={event.payment_link} target="_blank" rel="noopener noreferrer" className="btn btn-success">
