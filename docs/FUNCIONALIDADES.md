@@ -104,9 +104,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 - **Actividades**: catálogo de tipos (nombre, gratis/pago). Una actividad **en
   uso por eventos no se puede borrar** hasta reasignar esos eventos.
-- **Usuarios** (solo propietario): listado con **correo electrónico**, edición de
-  los datos (nombre, apellidos, ciudad), cambio de rol, **activar/desactivar los
-  avisos** y **enviar al usuario un enlace para restablecer la contraseña**.
+- **Usuarios** (solo propietario): **buscador** (nombre, correo, ciudad o rol),
+  listado con **correo electrónico**, edición de los datos (nombre, apellidos,
+  ciudad), cambio de rol, **activar/desactivar los avisos**, **guardar todo** y
+  **enviar al usuario un enlace para restablecer la contraseña**.
 - **Galería**: categorías, subcategorías, imágenes, vídeos.
 - **Avisos**: enviar correo informativo a los suscriptores.
 - **Comunidad y WhatsApp** (`/admin/comunidad`, con **pestañas**):
@@ -133,8 +134,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   o correo**, con texto **manual o generado por IA**, **una vez, cada día o cada
   semana**.
 - **Carteles** (`/admin/carteles`): sube la foto de un **cartel de fiestas** y la
-  **IA de visión** extrae los actos (nombre, fecha, hora, lugar); se revisan y
-  se **crean en el calendario** de un clic.
+  **IA de visión** extrae los actos (nombre, fecha, hora, lugar) **y propone el
+  texto del aviso**; se revisan, se **crean en el calendario** y el aviso se puede
+  editar, copiar o **enviar al grupo**.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).
