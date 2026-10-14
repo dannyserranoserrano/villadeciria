@@ -114,6 +114,17 @@ export default function MediaInboxPanel() {
                   <span>·</span>
                   <span>{new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}</span>
                   {!isImage && <span className="rounded bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800">{m.media_type}</span>}
+                  {m.media_url && (
+                    <a
+                      href={m.media_url}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                    >
+                      <i className="ri-download-line" /> Descargar
+                    </a>
+                  )}
                 </div>
                 {m.caption && (
                   <p className="mt-2 whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">{m.caption}</p>
