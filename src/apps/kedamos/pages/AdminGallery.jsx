@@ -79,7 +79,7 @@ export default function AdminGallery() {
   const [editSubFile, setEditSubFile] = useState(null);
 
   const [imgForm, setImgForm] = useState({ category: "", group_title: "" });
-  const [imgFile, setImgFile] = useState(null);
+  const [imgFiles, setImgFiles] = useState([]);
   const [editImg, setEditImg] = useState(null); // { id, category, group_title }
 
   const [videoForm, setVideoForm] = useState({ url: "", title: "" });
@@ -228,15 +228,23 @@ export default function AdminGallery() {
   // ---- Imágenes ----
   const handleUploadImage = async (e) => {
     e.preventDefault();
-    if (!imgFile) return setError("Selecciona una imagen.");
+    if (!imgFiles.length) return setError("Selecciona al menos una imagen.");
     if (!imgForm.category) return setError("Selecciona una categoría.");
     setBusy(true);
     try {
-      const { url } = await uploadImageDirect(imgFile, imgForm.category);
-      await addGalleryImage({ category: imgForm.category, group_title: imgForm.group_title, image: url });
-      setImgFile(null);
+      let ok = 0;
+      for (const file of imgFiles) {
+        try {
+          const { url } = await uploadImageDirect(file, imgForm.category);
+          await addGalleryImage({ category: imgForm.category, group_title: imgForm.group_title, image: url });
+          ok++;
+        } catch (err) {
+          setError(`${file.name}: ${err.message}`);
+        }
+      }
+      setImgFiles([]);
       setImgForm((f) => ({ ...f, group_title: "" }));
-      flash("Imagen subida y añadida.");
+      flash(`Imagen(es) subida(s): ${ok}/${imgFiles.length}.`);
       await load();
     } catch (err) {
       fail(err);
@@ -439,7 +447,7 @@ export default function AdminGallery() {
                 <option key={s.id} value={s.title}>{s.title}</option>
               ))}
             </select>
-            <input type="file" accept="image/*" className="input" onChange={(e) => setImgFile(e.target.files?.[0] || null)} />
+            <input type="file" accept="image/*" multiple className="input" onChange={(e) => setImgFiles(Array.from(e.target.files || []))} />
           </div>
           <div className="mt-3">
             <button type="submit" className="btn btn-success" disabled={busy}>Subir a Cloudflare R2</button>

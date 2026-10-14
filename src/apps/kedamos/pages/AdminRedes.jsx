@@ -27,7 +27,7 @@ const STATUS = {
 
 const netOf = (id) => NETWORKS.find((n) => n.id === id) || { label: id, icon: "ri-share-line" };
 
-const empty = { network: "facebook", theme: "", body: "", image_url: "", scheduled_at: "" };
+const empty = { networks: ["facebook"], theme: "", body: "", image_url: "", scheduled_at: "" };
 
 export default function AdminRedes() {
   const [posts, setPosts] = useState([]);
@@ -79,17 +79,28 @@ export default function AdminRedes() {
     setError("");
     setMsg("");
     if (!form.body.trim()) return setError("Escribe el texto de la publicación.");
+    if (!form.networks.length) return setError("Elige al menos una red.");
     setBusy(true);
     try {
       const scheduled_at = form.scheduled_at ? new Date(form.scheduled_at).toISOString() : null;
-      const data = {
-        network: form.network,
-        body: form.body,
-        image_url: form.image_url || null,
-        scheduled_at,
-      };
-      if (editingId) await updateSocialPost({ id: editingId, ...data });
-      else await createSocialPost(data);
+      if (editingId) {
+        await updateSocialPost({
+          id: editingId,
+          network: form.networks[0],
+          body: form.body,
+          image_url: form.image_url || null,
+          scheduled_at,
+        });
+      } else {
+        for (const network of form.networks) {
+          await createSocialPost({
+            network,
+            body: form.body,
+            image_url: form.image_url || null,
+            scheduled_at,
+          });
+        }
+      }
       setForm(empty);
       setEditingId(null);
       setMsg("Guardado.");
@@ -104,7 +115,7 @@ export default function AdminRedes() {
   const onEdit = (p) => {
     setEditingId(p.id);
     setForm({
-      network: p.network,
+      networks: [p.network],
       theme: "",
       body: p.body || "",
       image_url: p.image_url || "",
@@ -148,13 +159,25 @@ export default function AdminRedes() {
       {/* Formulario */}
       <form onSubmit={onSubmit} className="card space-y-4 p-6">
         <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label className="label" htmlFor="red">Red</label>
-            <select id="red" className="input" value={form.network} onChange={(e) => setForm({ ...form, network: e.target.value })}>
+          <div className="sm:col-span-3">
+            <label className="label">Redes</label>
+            <div className="flex flex-wrap gap-4">
               {NETWORKS.map((n) => (
-                <option key={n.id} value={n.id}>{n.label}</option>
+                <label key={n.id} className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+                  <input
+                    type="checkbox"
+                    checked={form.networks.includes(n.id)}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        networks: e.target.checked ? [...f.networks, n.id] : f.networks.filter((x) => x !== n.id),
+                      }))
+                    }
+                  />
+                  <i className={`${n.icon} text-lg text-primary`} /> {n.label}
+                </label>
               ))}
-            </select>
+            </div>
           </div>
           <div>
             <label className="label" htmlFor="tema">Tema (para la IA)</label>
