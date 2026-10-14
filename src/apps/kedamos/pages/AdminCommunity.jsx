@@ -5,6 +5,7 @@ import {
   getCommunityLinks,
   updateCommunityLink,
 } from "@/lib/siteApi";
+import WhatsappPanel from "@/components/admin/WhatsappPanel";
 
 const ICONS = [
   "ri-whatsapp-line",
@@ -72,10 +73,20 @@ export default function AdminCommunity() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="mb-2 text-3xl">Comunidad</h1>
-      <p className="mb-6 text-gray-600 dark:text-gray-400">Gestiona los grupos/canales (pega la URL de invitación de WhatsApp).</p>
+      <p className="mb-6 text-gray-600 dark:text-gray-400">
+        Gestiona el grupo de WhatsApp del pueblo y los grupos/canales con enlace de invitación.
+      </p>
       {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{message}</p>}
       {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">{error}</p>}
 
+      <h2 className="mb-3 flex items-center gap-2 text-xl">
+        <i className="ri-whatsapp-line text-primary" /> WhatsApp
+      </h2>
+      <div className="card mb-8 p-6">
+        <WhatsappPanel />
+      </div>
+
+      <h2 className="mb-3 text-xl">Grupos y canales</h2>
       <form onSubmit={onSubmit} className="card mb-6 grid gap-3 p-6 sm:grid-cols-2">
         <input className="input" placeholder="Nombre del grupo" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         <input className="input" placeholder="Descripción" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />

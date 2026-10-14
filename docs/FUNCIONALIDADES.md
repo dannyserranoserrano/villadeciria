@@ -107,9 +107,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Usuarios**: listado y cambio de rol.
 - **Galería**: categorías, subcategorías, imágenes, vídeos.
 - **Avisos**: enviar correo informativo a los suscriptores.
-- **WhatsApp**: estado de la conexión, envío de un mensaje **a cualquier grupo**
-  de la cuenta (selector), **redacción con IA** a partir de unos puntos o
-  referencias, y listado de los últimos mensajes recibidos/enviados.
+- **Comunidad y WhatsApp** (`/admin/comunidad`): envío de mensajes **a cualquier
+  grupo** de la cuenta (selector), **redacción con IA** a partir de puntos o
+  referencias, últimos mensajes recibidos/enviados, y gestión de los
+  grupos/canales (enlaces de invitación).
 - **Fotos del grupo**: bandeja para revisar y publicar en la galería las fotos
   enviadas por WhatsApp.
 - **Calendario de redes**: planificar publicaciones (red, texto, imagen, fecha),
@@ -119,7 +120,6 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Informe de redes**: métricas de **Facebook** e **Instagram** (seguidores,
   alcance y últimas publicaciones), en **Panel → Informe de redes**, con envío
   por **correo**; y **envío semanal automático** si `SOCIAL_REPORT=true`.
-- **Comunidad**: gestionar grupos/enlaces.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).

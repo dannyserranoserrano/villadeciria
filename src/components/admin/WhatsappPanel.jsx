@@ -16,7 +16,8 @@ const STATUS_LABEL = {
   DISCONNECTED: { text: "Desconectado", cls: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300" },
 };
 
-export default function AdminWhatsapp() {
+// Panel de WhatsApp (estado, grupos, redactar con IA, enviar, últimos mensajes).
+export default function WhatsappPanel() {
   const [status, setStatus] = useState(null);
   const [groups, setGroups] = useState([]);
   const [selectedChat, setSelectedChat] = useState("");
@@ -93,73 +94,36 @@ export default function AdminWhatsapp() {
     }
   };
 
-  const copy = (v) => navigator.clipboard?.writeText(v).then(() => setMsg("Copiado al portapapeles.")).catch(() => {});
   const badge = status?.status ? STATUS_LABEL[status.status] : null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="mb-2 text-3xl">WhatsApp</h1>
-      <p className="mb-6 text-gray-600 dark:text-gray-400">
-        Grupo del pueblo mediante el gateway autoalojado OpenWA. Desde aquí puedes comprobar la
-        conexión, enviar un mensaje a cualquier grupo y ver los últimos mensajes.
-      </p>
-
+    <div className="space-y-4">
       {/* Estado */}
-      <div className="card p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Estado de la sesión</div>
-            <div className="mt-1 flex items-center gap-2">
-              <span className={`rounded-full px-3 py-1 text-sm font-medium ${badge?.cls || "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"}`}>
-                {badge?.text || (status?.configured === false ? "Sin configurar" : "—")}
-              </span>
-              {status?.phone && <span className="text-sm text-gray-500 dark:text-gray-400">{status.phone}</span>}
-            </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+        <div>
+          <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Estado</div>
+          <div className="mt-1 flex items-center gap-2">
+            <span className={`rounded-full px-3 py-1 text-sm font-medium ${badge?.cls || "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"}`}>
+              {badge?.text || (status?.configured === false ? "Sin configurar" : "—")}
+            </span>
+            {status?.phone && <span className="text-sm text-gray-500 dark:text-gray-400">{status.phone}</span>}
           </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
           <button type="button" className="btn btn-outline" onClick={loadStatus}>
             <i className="ri-refresh-line" /> Actualizar
           </button>
-        </div>
-        <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-          <b>Grupo por defecto:</b>{" "}
-          {status?.groupId ? (
-            <span className="font-mono text-xs">{status.groupId}</span>
-          ) : (
-            <span className="text-amber-600 dark:text-amber-400">ninguno (puedes elegir abajo igualmente)</span>
-          )}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-outline" onClick={loadGroups}>
-            <i className="ri-group-line" /> Ver grupos de la cuenta
-          </button>
           <button type="button" className="btn btn-outline" onClick={onSetup}>
-            <i className="ri-link" /> Activar recepción (webhook)
+            <i className="ri-link" /> Activar recepción
           </button>
         </div>
-
-        {groups.length > 0 && (
-          <div className="mt-4 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">{groups.length} grupo(s) disponibles.</p>
-            <ul className="max-h-56 space-y-1 overflow-auto text-sm">
-              {groups.map((g) => (
-                <li key={g.id || g.name} className="flex items-center justify-between gap-2">
-                  <span className="truncate">{g.name || "(sin nombre)"}</span>
-                  <button type="button" className="font-mono text-xs text-primary hover:underline" onClick={() => copy(g.id)}>
-                    {g.id}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
 
       {/* Enviar */}
-      <h2 className="mt-8 text-xl">Enviar un mensaje</h2>
-      <form onSubmit={onSend} className="card mt-3 space-y-4 p-6">
+      <form onSubmit={onSend} className="space-y-4 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
         <div>
-          <label className="label" htmlFor="grupo">Grupo destino</label>
-          <select id="grupo" className="input" value={selectedChat} onChange={(e) => setSelectedChat(e.target.value)}>
+          <label className="label" htmlFor="wa-grupo">Grupo destino</label>
+          <select id="wa-grupo" className="input" value={selectedChat} onChange={(e) => setSelectedChat(e.target.value)}>
             {status?.groupId && !groups.some((g) => g.id === status.groupId) && (
               <option value={status.groupId}>Grupo por defecto ({status.groupId})</option>
             )}
@@ -171,14 +135,13 @@ export default function AdminWhatsapp() {
           </select>
         </div>
 
-        {/* Redactor con IA */}
         <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-          <label className="label" htmlFor="puntos">Redactar con IA (puntos o referencias)</label>
+          <label className="label" htmlFor="wa-puntos">Redactar con IA (puntos o referencias)</label>
           <textarea
-            id="puntos"
+            id="wa-puntos"
             rows={3}
             className="input"
-            placeholder="p. ej.: recordar la quedada del sábado a las 19h en la plaza; llevar algo para compartir; si llueve se pasa al bar"
+            placeholder="p. ej.: quedada del sábado a las 19h en la plaza; llevar algo para compartir; si llueve, al bar"
             value={points}
             onChange={(e) => setPoints(e.target.value)}
           />
@@ -188,10 +151,10 @@ export default function AdminWhatsapp() {
         </div>
 
         <div>
-          <label className="label" htmlFor="mensaje">Mensaje</label>
+          <label className="label" htmlFor="wa-mensaje">Mensaje</label>
           <textarea
-            id="mensaje"
-            rows={5}
+            id="wa-mensaje"
+            rows={4}
             className="input"
             placeholder="Escribe el mensaje (o redáctalo con IA arriba)…"
             value={text}
@@ -207,34 +170,34 @@ export default function AdminWhatsapp() {
         </button>
       </form>
 
-      {/* Mensajes recientes */}
-      <h2 className="mt-8 text-xl">Últimos mensajes</h2>
-      <div className="card mt-3 divide-y divide-gray-100 p-0 dark:divide-gray-800">
-        {messages.length === 0 && (
-          <p className="p-6 text-sm text-gray-500 dark:text-gray-400">
-            Todavía no hay mensajes guardados. Activa la recepción (webhook) para empezar a registrarlos.
-          </p>
-        )}
-        {messages.map((m) => (
-          <div key={m.id} className="flex gap-3 p-4">
-            <i
-              className={`ri-${m.direction === "out" ? "arrow-right-up-line text-primary" : "whatsapp-line text-emerald-600"} mt-0.5 text-lg`}
-            />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-sm font-medium text-gray-800 dark:text-gray-200">
-                  {m.author || (m.direction === "out" ? "Yo" : "Desconocido")}
-                </span>
-                <span className="shrink-0 text-xs text-gray-400">
-                  {new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
-                </span>
+      {/* Últimos mensajes */}
+      <div className="rounded-lg border border-gray-200 dark:border-gray-700">
+        <p className="border-b border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 dark:border-gray-700 dark:text-gray-300">
+          Últimos mensajes
+        </p>
+        <div className="divide-y divide-gray-100 dark:divide-gray-800">
+          {messages.length === 0 && (
+            <p className="p-4 text-sm text-gray-500 dark:text-gray-400">No hay mensajes guardados.</p>
+          )}
+          {messages.slice(0, 20).map((m) => (
+            <div key={m.id} className="flex gap-3 p-3">
+              <i className={`ri-${m.direction === "out" ? "arrow-right-up-line text-primary" : "whatsapp-line text-emerald-600"} mt-0.5 text-lg`} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-medium text-gray-800 dark:text-gray-200">
+                    {m.author || (m.direction === "out" ? "Yo" : "Desconocido")}
+                  </span>
+                  <span className="shrink-0 text-xs text-gray-400">
+                    {new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                  </span>
+                </div>
+                <p className="whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">
+                  {m.body || (m.media_type ? `[${m.media_type}]` : "(sin texto)")}
+                </p>
               </div>
-              <p className="whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">
-                {m.body || (m.media_type ? `[${m.media_type}]` : "(sin texto)")}
-              </p>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
