@@ -1,4 +1,4 @@
-import { lazy, useEffect } from "react";
+import { lazy, useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -52,6 +52,50 @@ function NotFound() {
   );
 }
 
+const PAGE_TITLES = {
+  "/": "Inicio",
+  "/eventos": "Eventos",
+  "/calendario": "Calendario",
+  "/comunidad": "Comunidad",
+  "/encuestas": "Encuestas",
+  "/vecinos": "Vecinos por el mundo",
+  "/chat": "Chat de la comunidad",
+  "/loteria": "Lotería",
+  "/perfil": "Mi perfil",
+  "/mis-reservas": "Mis reservas",
+  "/ayuda": "Ayuda",
+  "/sugerencias": "Sugerencias",
+  "/login": "Entrar",
+  "/registro": "Crear cuenta",
+};
+
+function titleFor(pathname) {
+  if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
+  if (pathname.startsWith("/eventos/")) return "Evento";
+  if (pathname.startsWith("/legal/")) return "Legal";
+  if (pathname.startsWith("/admin")) return "Panel";
+  return "Villa de Ciria";
+}
+
+// Registra cada cambio de página en Matomo (SPA) y ajusta el título del documento.
+function MatomoTracker() {
+  const { pathname, search } = useLocation();
+  const first = useRef(true);
+  useEffect(() => {
+    document.title = `${titleFor(pathname)} · Villa de Ciria`;
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (window._paq) {
+      window._paq.push(["setCustomUrl", window.location.origin + pathname + search]);
+      window._paq.push(["setDocumentTitle", document.title]);
+      window._paq.push(["trackPageView"]);
+    }
+  }, [pathname, search]);
+  return null;
+}
+
 function ScrollToHash() {
   const { pathname, hash, key } = useLocation();
   useEffect(() => {
@@ -83,6 +127,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ScrollToHash />
+        <MatomoTracker />
         <Routes>
           <Route element={<Layout />}>
             {/* Web */}

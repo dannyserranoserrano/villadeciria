@@ -148,14 +148,74 @@ function EventsBox({ count, nextEvent, cd }) {
   );
 }
 
+function MiniCalendar({ events }) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const first = new Date(year, month, 1);
+  const startDay = (first.getDay() + 6) % 7; // lunes = 0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = now.getDate();
+  const eventDays = new Set(
+    (events || [])
+      .map((e) => new Date(e.date_activity))
+      .filter((d) => d.getFullYear() === year && d.getMonth() === month)
+      .map((d) => d.getDate()),
+  );
+  const cells = [];
+  for (let i = 0; i < startDay; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  const monthName = first.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+  const WD = ["L", "M", "X", "J", "V", "S", "D"];
+
+  return (
+    <Link to="/calendario" className="card flex h-full flex-col p-4 transition-shadow hover:shadow-md" title="Ver el calendario">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+        <i className="ri-calendar-2-line mr-1" /> Calendario
+      </p>
+      <p className="mt-1 text-sm font-medium capitalize text-gray-700 dark:text-gray-200">{monthName}</p>
+      <div className="mt-2 grid flex-1 grid-cols-7 gap-1 text-center text-[11px]">
+        {WD.map((d) => (
+          <span key={d} className="text-gray-400">{d}</span>
+        ))}
+        {cells.map((d, i) => (
+          <span
+            key={i}
+            className={
+              d === null
+                ? ""
+                : `flex aspect-square items-center justify-center rounded-full ${
+                    eventDays.has(d)
+                      ? "bg-primary font-bold text-white"
+                      : d === today
+                        ? "ring-1 ring-primary text-primary"
+                        : "text-gray-600 dark:text-gray-300"
+                  }`
+            }
+          >
+            {d ?? ""}
+          </span>
+        ))}
+      </div>
+      <span className="mt-2 self-start text-xs text-primary">Ver calendario</span>
+    </Link>
+  );
+}
+
 export default function HomeExtras() {
   const [stats, setStats] = useState(null);
   const [nextEvent, setNextEvent] = useState(null);
+  const [upcoming, setUpcoming] = useState([]);
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
     getStats().then(setStats).catch(() => {});
-    listEvents({ onlyUpcoming: true }).then((e) => setNextEvent(e[0] || null)).catch(() => {});
+    listEvents({ onlyUpcoming: true })
+      .then((e) => {
+        setUpcoming(e || []);
+        setNextEvent(e[0] || null);
+      })
+      .catch(() => {});
     const t = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(t);
   }, []);
@@ -181,16 +241,7 @@ export default function HomeExtras() {
           <StatCard icon="ri-image-2-line" value={stats?.photos ?? 0} label="Fotos" to="/#galeria" />
           <StatCard icon="ri-group-line" value={stats?.users ?? 0} label="Miembros" to="/chat" />
 
-          <Link to="/calendario" className="card flex h-full flex-col p-4 transition-shadow hover:shadow-md" title="Ver calendario">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-              <i className="ri-calendar-2-line mr-1" /> Calendario
-            </p>
-            <p className="mt-2 flex-1 text-sm text-gray-600 dark:text-gray-300">
-              Consulta los próximos eventos y las fiestas del pueblo.
-            </p>
-            <span className="btn btn-outline mt-3 self-start">Ver calendario</span>
-          </Link>
-
+          <MiniCalendar events={upcoming} />
           <PosterOrTips />
           <NeighborsWall />
 
