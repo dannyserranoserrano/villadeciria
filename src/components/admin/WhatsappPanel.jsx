@@ -7,6 +7,7 @@ import {
   sendWhatsappMessage,
   composeWhatsappMessage,
 } from "@/lib/media";
+import { getCommunityLinks } from "@/lib/siteApi";
 
 const STATUS_LABEL = {
   READY: { text: "Conectado", cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" },
@@ -20,6 +21,7 @@ const STATUS_LABEL = {
 export default function WhatsappPanel() {
   const [status, setStatus] = useState(null);
   const [groups, setGroups] = useState([]);
+  const [linked, setLinked] = useState([]);
   const [selectedChat, setSelectedChat] = useState("");
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
@@ -41,10 +43,15 @@ export default function WhatsappPanel() {
     getWhatsappGroups()
       .then((g) => setGroups(Array.isArray(g) ? g : []))
       .catch(() => {});
+  const loadLinked = () =>
+    getCommunityLinks()
+      .then((ls) => setLinked((Array.isArray(ls) ? ls : []).filter((l) => l.chat_id)))
+      .catch(() => {});
 
   useEffect(() => {
     loadStatus();
     loadGroups();
+    loadLinked();
     loadMessages();
     const id = setInterval(loadMessages, 30000);
     return () => clearInterval(id);
@@ -96,6 +103,22 @@ export default function WhatsappPanel() {
 
   const badge = status?.status ? STATUS_LABEL[status.status] : null;
 
+  // Grupos enlazados (Comunidad) + grupos de la cuenta.
+  const options = [];
+  const seen = new Set();
+  for (const l of linked) {
+    if (l.chat_id && !seen.has(l.chat_id)) {
+      options.push({ id: l.chat_id, name: l.name || l.chat_id, linked: true });
+      seen.add(l.chat_id);
+    }
+  }
+  for (const g of groups) {
+    if (g.id && !seen.has(g.id)) {
+      options.push({ id: g.id, name: g.name || "(sin nombre)" });
+      seen.add(g.id);
+    }
+  }
+
   return (
     <div className="space-y-4">
       {/* Estado */}
@@ -124,12 +147,13 @@ export default function WhatsappPanel() {
         <div>
           <label className="label" htmlFor="wa-grupo">Grupo destino</label>
           <select id="wa-grupo" className="input" value={selectedChat} onChange={(e) => setSelectedChat(e.target.value)}>
-            {status?.groupId && !groups.some((g) => g.id === status.groupId) && (
+            {status?.groupId && !seen.has(status.groupId) && (
               <option value={status.groupId}>Grupo por defecto ({status.groupId})</option>
             )}
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name || "(sin nombre)"} — {g.id}
+            {options.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+                {o.linked ? " (enlazado)" : ""} — {o.id}
               </option>
             ))}
           </select>

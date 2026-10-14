@@ -24,7 +24,7 @@ export default function AdminCommunity() {
   const [tab, setTab] = useState("whatsapp");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [form, setForm] = useState({ name: "", description: "", url: "", icon: "ri-whatsapp-line" });
+  const [form, setForm] = useState({ name: "", description: "", url: "", icon: "ri-whatsapp-line", chat_id: "", receive_media: false });
   const [editId, setEditId] = useState(null);
 
   const load = () => getCommunityLinks().then(setLinks).catch((e) => setError(e.message));
@@ -49,7 +49,7 @@ export default function AdminCommunity() {
         await addCommunityLink({ ...form, position: links.length });
         flash("Grupo añadido.");
       }
-      setForm({ name: "", description: "", url: "", icon: "ri-whatsapp-line" });
+      setForm({ name: "", description: "", url: "", icon: "ri-whatsapp-line", chat_id: "", receive_media: false });
       setEditId(null);
       await load();
     } catch (err) {
@@ -59,7 +59,14 @@ export default function AdminCommunity() {
 
   const handleEdit = (l) => {
     setEditId(l.id);
-    setForm({ name: l.name, description: l.description || "", url: l.url || "", icon: l.icon || "ri-whatsapp-line" });
+    setForm({
+      name: l.name,
+      description: l.description || "",
+      url: l.url || "",
+      icon: l.icon || "ri-whatsapp-line",
+      chat_id: l.chat_id || "",
+      receive_media: Boolean(l.receive_media),
+    });
   };
 
   const handleDelete = async (id) => {
@@ -116,6 +123,11 @@ export default function AdminCommunity() {
             <input className="input" placeholder="Nombre del grupo" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             <input className="input" placeholder="Descripción" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             <input className="input sm:col-span-2" placeholder="URL de invitación (https://chat.whatsapp.com/...)" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
+            <input className="input sm:col-span-2" placeholder="Id del grupo de WhatsApp (opcional; p. ej. 1203...@g.us)" value={form.chat_id} onChange={(e) => setForm({ ...form, chat_id: e.target.value })} />
+            <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 sm:col-span-2">
+              <input type="checkbox" checked={form.receive_media} onChange={(e) => setForm({ ...form, receive_media: e.target.checked })} />
+              Recibir fotos y vídeos de este grupo (bandeja «Fotos del grupo»)
+            </label>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               {ICONS.map((ic) => (
                 <button type="button" key={ic} onClick={() => setForm({ ...form, icon: ic })}
@@ -127,7 +139,7 @@ export default function AdminCommunity() {
             <div className="flex gap-2 sm:col-span-2">
               <button type="submit" className="btn btn-success">{editId ? "Guardar" : "Añadir grupo"}</button>
               {editId && (
-                <button type="button" className="btn btn-outline" onClick={() => { setEditId(null); setForm({ name: "", description: "", url: "", icon: "ri-whatsapp-line" }); }}>
+                <button type="button" className="btn btn-outline" onClick={() => { setEditId(null); setForm({ name: "", description: "", url: "", icon: "ri-whatsapp-line", chat_id: "", receive_media: false }); }}>
                   Cancelar
                 </button>
               )}

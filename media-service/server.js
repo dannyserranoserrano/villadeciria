@@ -722,6 +722,22 @@ const WA_MEDIA_CHAT_IDS = String(WHATSAPP_MEDIA_CHAT_IDS || "")
   .map((s) => s.trim())
   .filter(Boolean);
 
+let _mediaChatCache = { at: 0, ids: [] };
+// Lista de chats a capturar: los de entorno + los marcados en Comunidad (receive_media).
+async function waMediaChatIds() {
+  if (Date.now() - _mediaChatCache.at < 60000) return _mediaChatCache.ids;
+  const ids = new Set(WA_MEDIA_CHAT_IDS);
+  try {
+    const r = await sb("community_links?receive_media=eq.true&select=chat_id");
+    const rows = await r.json();
+    for (const row of Array.isArray(rows) ? rows : []) if (row.chat_id) ids.add(row.chat_id);
+  } catch {
+    /* ignore */
+  }
+  _mediaChatCache = { at: Date.now(), ids: [...ids] };
+  return _mediaChatCache.ids;
+}
+
 const WA_MEDIA_MAX_BYTES = 30 * 1024 * 1024;
 
 // Descarga el medio de un mensaje desde OpenWA (base64 inline o por el endpoint).
@@ -773,7 +789,8 @@ async function captureWaMedia(data) {
   if (data.fromMe || !data.isGroup) return;
   if (!["image", "video", "sticker"].includes(kind)) return;
   const chatId = data.chatId || data.from;
-  if (WA_MEDIA_CHAT_IDS.length && !WA_MEDIA_CHAT_IDS.includes(chatId)) return;
+  const allowed = await waMediaChatIds();
+  if (allowed.length && !allowed.includes(chatId)) return;
   const media = data.media || {};
   if (media.omitted && (media.sizeBytes || 0) > WA_MEDIA_MAX_BYTES) {
     console.log(`wa-media: omitido por tamaño (${media.sizeBytes} bytes) ${data.id}`);
