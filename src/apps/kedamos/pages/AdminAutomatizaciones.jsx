@@ -21,16 +21,20 @@ const SCHEDULES = [
   { id: "daily", label: "Cada día" },
   { id: "weekly", label: "Cada semana" },
 ];
-// Qué campos tiene sentido editar en cada automatización del sistema.
+const NETWORKS = [
+  { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
+  { id: "instagram", label: "Instagram", icon: "ri-instagram-line" },
+];
+// Qué campos aplican a cada automatización del sistema.
 const BUILTIN = {
-  daily_weather: { whatsapp: true, hour: true },
-  event_reminder: { whatsapp: true, minutes: true },
+  daily_weather: { whatsapp: true, hour: true, minutes: true },
+  event_reminder: { whatsapp: true, minutesBefore: true },
   gallery_notify: { whatsapp: true },
-  whatsapp_notify_group: { whatsapp: true },
-  social_report: { hour: true, day: true },
-  auto_publish: { hour: true },
-  lottery_digest: { hour: true },
-  db_backup: { hour: true, day: true },
+  whatsapp_notify_group: { whatsapp: true, types: true },
+  social_report: { day: true, hour: true, minutes: true },
+  auto_publish: { hour: true, minutes: true, networks: true, image: true },
+  lottery_digest: { hour: true, minutes: true },
+  db_backup: { day: true, hour: true, minutes: true },
 };
 
 const emptyForm = {
@@ -47,6 +51,9 @@ const emptyForm = {
   day: "1",
   run_at: "",
   enabled: true,
+  networks: ["facebook", "instagram"],
+  imageMode: "random",
+  types: { events: true, activities: true, gallery: true },
 };
 
 export default function AdminAutomatizaciones() {
@@ -106,6 +113,7 @@ export default function AdminAutomatizaciones() {
   };
 
   const openEdit = (a) => {
+    const cfg = a.config || {};
     setEditingKey(a.key);
     setEditingBuiltin(a.kind === "custom" ? null : a.key);
     setForm({
@@ -122,6 +130,9 @@ export default function AdminAutomatizaciones() {
       day: a.day ?? "1",
       run_at: a.run_at ? new Date(a.run_at).toISOString().slice(0, 16) : "",
       enabled: a.enabled !== false,
+      networks: Array.isArray(cfg.networks) && cfg.networks.length ? cfg.networks : ["facebook", "instagram"],
+      imageMode: cfg.image === "url" ? "url" : "random",
+      types: { events: cfg.events !== false, activities: cfg.activities !== false, gallery: cfg.gallery !== false },
     });
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -141,22 +152,29 @@ export default function AdminAutomatizaciones() {
     if (!form.label.trim()) return setError("Ponle un nombre.");
     setBusy("form");
     try {
-      const payload = {
-        label: form.label,
-        hour: form.hour === "" ? null : Number(form.hour),
-        minutes: form.minutes === "" ? null : Number(form.minutes),
-        day: form.day === "" ? null : Number(form.day),
-        enabled: form.enabled,
-        target: form.target || null,
-      };
       if (editingBuiltin) {
-        await updateAutomation({ key: editingKey, ...payload });
+        const m = BUILTIN[editingBuiltin] || {};
+        const payload = { key: editingKey, label: form.label, enabled: form.enabled };
+        if (m.whatsapp) payload.target = form.target || null;
+        if (m.hour) payload.hour = form.hour === "" ? null : Number(form.hour);
+        if (m.minutes || m.minutesBefore) payload.minutes = form.minutes === "" ? null : Number(form.minutes);
+        if (m.day) payload.day = form.day === "" ? null : Number(form.day);
+        if (m.networks || m.image) {
+          payload.config = {
+            networks: form.networks,
+            image: form.imageMode,
+            image_url: form.imageMode === "url" ? form.image_url : null,
+          };
+        }
+        if (m.types) payload.config = { events: form.types.events, activities: form.types.activities, gallery: form.types.gallery };
+        await updateAutomation(payload);
+        setMsg("Automatización actualizada.");
+      } else if (editingKey) {
+        await updateAutomation({ key: editingKey, ...form, run_at: form.run_at || null });
         setMsg("Automatización actualizada.");
       } else {
-        await (editingKey
-          ? updateAutomation({ key: editingKey, ...payload, channel: form.channel, content_mode: form.content_mode, prompt: form.prompt, text: form.text, image_url: form.image_url, schedule: form.schedule, run_at: form.run_at || null })
-          : createAutomation({ ...form }));
-        setMsg(editingKey ? "Automatización actualizada." : "Automatización creada.");
+        await createAutomation({ ...form });
+        setMsg("Automatización creada.");
       }
       closeForm();
       load();
@@ -179,18 +197,26 @@ export default function AdminAutomatizaciones() {
   const onDelete = async (a) => {
     if (!window.confirm(`¿Borrar la automatización «${a.label}»?`)) return;
     try {
-      if (a.kind === "custom") await deleteAutomation(a.key);
-      else {
-        // Las del sistema se borran igual (dejan de ejecutarse).
-        await deleteAutomation(a.key);
-      }
+      await deleteAutomation(a.key);
       load();
     } catch (e) {
       setError(e.message);
     }
   };
 
-  const meta = editingBuiltin ? BUILTIN[editingBuiltin] || {} : null;
+  const m = editingBuiltin ? BUILTIN[editingBuiltin] || {} : null;
+
+  const whenText = (r) => {
+    if (r.kind !== "custom" && r.key === "event_reminder") return `${r.minutes ?? 10} minutos antes de cada evento`;
+    if (r.kind !== "custom" && (r.key === "gallery_notify" || r.key === "whatsapp_notify_group")) return "cuando ocurra";
+    if (r.schedule === "once" && r.run_at) return new Date(r.run_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
+    if (r.hour != null) {
+      const hh = String(r.hour).padStart(2, "0");
+      const mm = String(r.minutes ?? 0).padStart(2, "0");
+      return `${r.day != null ? `${DAYS[r.day]} ` : "Cada día "}a las ${hh}:${mm}`;
+    }
+    return "";
+  };
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -215,7 +241,7 @@ export default function AdminAutomatizaciones() {
 
           <div>
             <label className="label" htmlFor="a-label">Nombre</label>
-            <input id="a-label" className="input" placeholder="p. ej. Recordatorio mercadillo" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
+            <input id="a-label" className="input" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
           </div>
 
           {!editingBuiltin && (
@@ -237,7 +263,7 @@ export default function AdminAutomatizaciones() {
             </div>
           )}
 
-          {((!editingBuiltin && form.channel === "whatsapp") || meta?.whatsapp) && (
+          {((!editingBuiltin && form.channel === "whatsapp") || m?.whatsapp) && (
             <div>
               <label className="label" htmlFor="a-target">Grupo</label>
               <select id="a-target" className="input" value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })}>
@@ -246,6 +272,54 @@ export default function AdminAutomatizaciones() {
                   <option key={g.id} value={g.id}>{g.name} — {g.id}</option>
                 ))}
               </select>
+            </div>
+          )}
+
+          {m?.networks && (
+            <div>
+              <label className="label">Redes donde publicar</label>
+              <div className="flex flex-wrap gap-4 text-sm">
+                {NETWORKS.map((n) => (
+                  <label key={n.id} className="inline-flex items-center gap-2 text-gray-700 dark:text-gray-200">
+                    <input
+                      type="checkbox"
+                      checked={form.networks.includes(n.id)}
+                      onChange={(e) => setForm((f) => ({ ...f, networks: e.target.checked ? [...f.networks, n.id] : f.networks.filter((x) => x !== n.id) }))}
+                    />
+                    <i className={`${n.icon} text-primary`} /> {n.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {m?.image && (
+            <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+              <label className="label">Imagen a publicar</label>
+              <div className="flex flex-wrap gap-4 text-sm">
+                <label className="inline-flex items-center gap-2">
+                  <input type="radio" checked={form.imageMode === "random"} onChange={() => setForm({ ...form, imageMode: "random" })} /> Aleatoria de la galería
+                </label>
+                <label className="inline-flex items-center gap-2">
+                  <input type="radio" checked={form.imageMode === "url"} onChange={() => setForm({ ...form, imageMode: "url" })} /> URL concreta
+                </label>
+              </div>
+              {form.imageMode === "url" && (
+                <input className="input mt-2" placeholder="https://villadeciria.com/media-img/…" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+              )}
+            </div>
+          )}
+
+          {m?.types && (
+            <div>
+              <label className="label">Avisos a publicar en el grupo</label>
+              <div className="flex flex-wrap gap-4 text-sm">
+                {[["events", "Nuevos eventos"], ["activities", "Nuevas actividades"], ["gallery", "Nuevas galerías"]].map(([k, label]) => (
+                  <label key={k} className="inline-flex items-center gap-2 text-gray-700 dark:text-gray-200">
+                    <input type="checkbox" checked={form.types[k]} onChange={(e) => setForm((f) => ({ ...f, types: { ...f.types, [k]: e.target.checked } }))} /> {label}
+                  </label>
+                ))}
+              </div>
             </div>
           )}
 
@@ -273,10 +347,12 @@ export default function AdminAutomatizaciones() {
                   <textarea id="a-prompt" rows={3} className="input" value={form.prompt} onChange={(e) => setForm({ ...form, prompt: e.target.value })} />
                 </div>
               )}
-              <div>
-                <label className="label" htmlFor="a-img">Imagen (URL, opcional)</label>
-                <input id="a-img" className="input" placeholder="vacío en Instagram = foto al azar de la galería" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
-              </div>
+              {!m?.image && (
+                <div>
+                  <label className="label" htmlFor="a-img">Imagen (URL, opcional)</label>
+                  <input id="a-img" className="input" placeholder="vacío en Instagram = foto al azar de la galería" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+                </div>
+              )}
             </>
           )}
 
@@ -291,14 +367,14 @@ export default function AdminAutomatizaciones() {
                 </select>
               </div>
             )}
-            {(!editingBuiltin && form.schedule === "once") ? (
+            {!editingBuiltin && form.schedule === "once" ? (
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="a-run">Fecha y hora</label>
                 <input id="a-run" type="datetime-local" className="input" value={form.run_at} onChange={(e) => setForm({ ...form, run_at: e.target.value })} />
               </div>
             ) : (
               <>
-                {((!editingBuiltin && form.schedule === "weekly") || meta?.day) && (
+                {((!editingBuiltin && form.schedule === "weekly") || m?.day) && (
                   <div>
                     <label className="label" htmlFor="a-day">Día</label>
                     <select id="a-day" className="input" value={form.day} onChange={(e) => setForm({ ...form, day: e.target.value })}>
@@ -308,16 +384,16 @@ export default function AdminAutomatizaciones() {
                     </select>
                   </div>
                 )}
-                {(!editingBuiltin || meta?.hour || meta?.minutes) && (
+                {(!editingBuiltin || m?.hour) && (
                   <div>
                     <label className="label" htmlFor="a-hour">Hora</label>
                     <input id="a-hour" type="number" min="0" max="23" className="input" value={form.hour} onChange={(e) => setForm({ ...form, hour: e.target.value })} />
                   </div>
                 )}
-                {(!editingBuiltin || meta?.minutes) && (
+                {(!editingBuiltin || m?.minutes || m?.minutesBefore) && (
                   <div>
-                    <label className="label" htmlFor="a-min">{meta?.minutes ? "Minutos antes" : "Minutos"}</label>
-                    <input id="a-min" type="number" min="0" max={meta?.minutes ? 1440 : 59} className="input" value={form.minutes} onChange={(e) => setForm({ ...form, minutes: e.target.value })} />
+                    <label className="label" htmlFor="a-min">{m?.minutesBefore ? "Minutos antes" : "Minutos"}</label>
+                    <input id="a-min" type="number" min={m?.minutesBefore ? 1 : 0} max={m?.minutesBefore ? 1440 : 59} className="input" value={form.minutes} onChange={(e) => setForm({ ...form, minutes: e.target.value })} />
                   </div>
                 )}
               </>
@@ -326,8 +402,7 @@ export default function AdminAutomatizaciones() {
 
           {editingBuiltin && (
             <p className="text-xs text-gray-400">
-              Automatización del sistema: su tipo y contenido son fijos; puedes cambiar el nombre, el
-              grupo y el horario.
+              Automatización del sistema: puedes cambiar lo que aplica; el resto es fijo.
             </p>
           )}
 
@@ -344,14 +419,11 @@ export default function AdminAutomatizaciones() {
         {rows.map((r) => {
           const ch = CHANNELS.find((c) => c.id === r.channel);
           const expanded = open === r.key;
-          const detail = r.kind === "custom"
-            ? `${ch?.label || r.channel} · ${r.schedule === "once" ? "una vez" : r.schedule === "weekly" ? "semanal" : "diaria"} · ${r.content_mode === "ai" ? "con IA" : "manual"}`
-            : r.description;
-          const when = r.schedule === "once" && r.run_at
-            ? new Date(r.run_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })
-            : r.hour != null
-              ? `a las ${String(r.hour).padStart(2, "0")}:${String(r.minutes ?? 0).padStart(2, "0")}${r.day != null ? ` (${DAYS[r.day]})` : ""}`
-              : "";
+          const detail =
+            r.kind === "custom"
+              ? `${ch?.label || r.channel} · ${r.content_mode === "ai" ? "con IA" : "manual"}`
+              : r.description;
+          const when = whenText(r);
           return (
             <div key={r.key} className="card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -359,11 +431,6 @@ export default function AdminAutomatizaciones() {
                   <i className={expanded ? "ri-arrow-down-s-line text-gray-400" : "ri-arrow-right-s-line text-gray-400"} />
                   {ch && <i className={`${ch.icon} text-primary`} />}
                   <span className="truncate font-medium text-gray-800 dark:text-gray-100">{r.label}</span>
-                  {r.last_run && (
-                    <span className="hidden text-xs text-gray-400 sm:inline">
-                      · última {new Date(r.last_run).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}
-                    </span>
-                  )}
                 </button>
                 <div className="flex items-center gap-2">
                   <label className="inline-flex cursor-pointer items-center gap-1.5">
@@ -383,6 +450,7 @@ export default function AdminAutomatizaciones() {
                   <p>{detail}</p>
                   {when && <p className="mt-1 text-xs text-gray-400">{when}</p>}
                   {r.target && <p className="mt-1 text-xs text-gray-400">Grupo: <span className="font-mono">{r.target}</span></p>}
+                  {r.last_run && <p className="mt-1 text-xs text-gray-400">Última ejecución: {new Date(r.last_run).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}</p>}
                 </div>
               )}
             </div>

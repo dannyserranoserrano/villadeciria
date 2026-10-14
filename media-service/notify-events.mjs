@@ -157,6 +157,14 @@ async function groupNotifyEnabled() {
   return a ? a.enabled : false;
 }
 
+// ¿Publicar en el grupo este tipo de aviso (events/activities/gallery)?
+async function groupNotifyType(type) {
+  const a = (await automations()).whatsapp_notify_group;
+  if (!a || !a.enabled) return false;
+  const c = a.config || {};
+  return c[type] !== false;
+}
+
 const mailer = nodemailer.createTransport({
   service: "gmail",
   auth: { user: MAIL_USER, pass: MAIL_PSSWD },
@@ -251,7 +259,9 @@ async function notifyNewEvents(subs, pushSubs = []) {
       url: `${SITE_URL}/eventos/${ev.id}`,
     });
     await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
-    await notifyGroup(`📅 Nuevo evento en Ciria: ${ev.name}\n${fecha} · ${precio}\n${SITE_URL}/eventos/${ev.id}`);
+    if (await groupNotifyType("events")) {
+      await notifyGroup(`📅 Nuevo evento en Ciria: ${ev.name}\n${fecha} · ${precio}\n${SITE_URL}/eventos/${ev.id}`);
+    }
     console.log(`Evento ${ev.id} "${ev.name}": ${sent}/${emails.length} email, ${pushed}/${pushRecipients.length} push`);
   }
 }
@@ -268,7 +278,9 @@ async function notifyNewActivities(subs) {
         <p><a href="${SITE_URL}/#actividades">Ver actividades</a></p>`),
     );
     await sb(`site_activities?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
-    await notifyGroup(`🎉 Nueva actividad en Ciria: ${a.name}\n${SITE_URL}/#actividades`);
+    if (await groupNotifyType("activities")) {
+      await notifyGroup(`🎉 Nueva actividad en Ciria: ${a.name}\n${SITE_URL}/#actividades`);
+    }
     console.log(`Actividad ${a.id} "${a.name}": ${sent}/${emails.length}`);
   }
 }
@@ -285,7 +297,9 @@ async function notifyNewGallery(subs) {
         <p><a href="${SITE_URL}/#galeria">Ver galería</a></p>`),
     );
     await sb(`site_gallery_categories?key=eq.${c.key}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
-    await notifyGroup(`🖼️ Nueva galería en Ciria: ${c.title}\n${SITE_URL}/#galeria`);
+    if (await groupNotifyType("gallery")) {
+      await notifyGroup(`🖼️ Nueva galería en Ciria: ${c.title}\n${SITE_URL}/#galeria`);
+    }
     console.log(`Galería ${c.key} "${c.title}": ${sent}/${emails.length}`);
   }
 }
@@ -652,57 +666,45 @@ async function processWhatsappQueue() {
 async function autoPublishDaily() {
   const a = (await automations()).auto_publish;
   if (!a || !a.enabled) return;
-  const hour0 = a?.hour ?? SOCIAL_AUTOPUBLISH_HOUR;
   if (!socialPublishConfigured) return;
+  const start = (a?.hour ?? SOCIAL_AUTOPUBLISH_HOUR) * 60 + (a?.minutes ?? 0);
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   if (readDayState(SOCIAL_AUTOPUBLISH_STATE) === today) return;
-  const hour = now.getHours();
-  if (hour < hour0 || hour >= hour0 + 6) return;
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  if (nowMin < start || nowMin >= start + 360) return;
+  const cfg = a.config || {};
+  const networks = Array.isArray(cfg.networks) && cfg.networks.length ? cfg.networks : ["facebook", "instagram"];
   try {
-    const r = await sb("site_gallery?select=id,image,category&limit=500");
-    const imgs = (await r.json()).filter?.((x) => x.image) || [];
-    if (!imgs.length) return;
-    const pick = imgs[Math.floor(Math.random() * imgs.length)];
-    let catTitle = pick.category || "Villa de Ciria";
-    try {
-      const rc = await sb(`site_gallery_categories?key=eq.${encodeURIComponent(pick.category || "")}&select=title`);
-      const [c] = await rc.json();
-      if (c?.title) catTitle = c.title;
-    } catch {
-      /* ignore */
+    const image = cfg.image === "url" && cfg.image_url ? cfg.image_url : await randomGalleryImage();
+    if (!image) return;
+    const caption = await generateSocialCaption("Villa de Ciria", "Foto del pueblo de Ciria para redes sociales");
+    const res = {};
+    if (networks.includes("facebook")) {
+      try { res.facebook = await publishToFacebook(caption, image); } catch (e) { res.facebook = `error: ${e.message}`; }
     }
-    const caption = await generateSocialCaption(catTitle, `Foto de la categoría ${catTitle}`);
-    const res = { facebook: null, instagram: null };
-    try {
-      res.facebook = await publishToFacebook(caption, pick.image);
-    } catch (e) {
-      res.facebook = `error: ${e.message}`;
+    if (networks.includes("instagram")) {
+      try { res.instagram = await publishToInstagram(caption, image); } catch (e) { res.instagram = `error: ${e.message}`; }
     }
-    try {
-      res.instagram = await publishToInstagram(caption, pick.image);
-    } catch (e) {
-      res.instagram = `error: ${e.message}`;
-    }
-    for (const net of ["facebook", "instagram"]) {
-      const ok = typeof res[net] === "string" && !res[net].startsWith("error");
+    for (const net of networks) {
+      const val = res[net];
+      const ok = typeof val === "string" && !val.startsWith("error");
       await sb("social_posts", {
         method: "POST",
         body: JSON.stringify({
           network: net,
           body: caption,
-          image_url: pick.image,
+          image_url: image,
           source_type: "gallery",
-          source_id: String(pick.id),
           status: ok ? "published" : "failed",
           published_at: ok ? new Date().toISOString() : null,
-          external_id: ok ? res[net] : null,
-          error: ok ? null : res[net],
+          external_id: ok ? val : null,
+          error: ok ? null : val,
         }),
       });
     }
     writeDayState(SOCIAL_AUTOPUBLISH_STATE, today);
-    console.log(`Auto-publicación diaria: FB=${res.facebook} IG=${res.instagram}`);
+    console.log(`Auto-publicación diaria (${networks.join(", ")}):`, res);
   } catch (e) {
     console.error("Auto-publicación:", e.message);
   }

@@ -1617,7 +1617,7 @@ app.get("/automations", requireAdmin, async (_req, res) => {
   try {
     const r = await sb(
       "automations?select=key,label,description,enabled,hour,day,minutes,kind,channel,target," +
-        "content_mode,prompt,text,image_url,schedule,run_at,last_run&order=kind.desc,label",
+        "content_mode,prompt,text,image_url,schedule,run_at,last_run,config&order=kind.desc,label",
     );
     const rows = await r.json();
     res.json(Array.isArray(rows) ? rows : []);
@@ -1684,6 +1684,7 @@ app.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (req
     if ("image_url" in b) fields.image_url = b.image_url ? String(b.image_url).slice(0, 500) : null;
     if ("schedule" in b && ["once", "daily", "weekly"].includes(b.schedule)) fields.schedule = b.schedule;
     if ("run_at" in b) fields.run_at = b.run_at ? new Date(b.run_at).toISOString() : null;
+    if ("config" in b) fields.config = b.config || null;
     await sb(`automations?key=eq.${key}`, { method: "PATCH", body: JSON.stringify(fields) });
     res.json({ ok: true });
   } catch (err) {
