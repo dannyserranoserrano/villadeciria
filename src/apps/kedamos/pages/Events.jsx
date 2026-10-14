@@ -23,20 +23,40 @@ export default function Events() {
   const past = events.filter((e) => new Date(e.date_activity) < now).reverse();
 
   const renderList = (list) => (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {list.map((ev) => (
-        <Link key={ev.id} to={`/eventos/${ev.id}`} className="card p-5 transition-shadow hover:shadow-lg">
-          <p className="text-xs font-medium uppercase tracking-wide text-primary">
-            {ev.activities?.name ?? "Actividad"}
-          </p>
-          <h3 className="mt-1 flex items-center gap-2 text-lg">
-            {ev.icon && <i className={`${ev.icon} text-primary`} />} {ev.name}
-          </h3>
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{formatDate(ev.date_activity)}</p>
-          <p className="mt-2 font-semibold text-gray-800 dark:text-gray-100">{formatPrice(ev.price)}</p>
-          <p className="mt-1 text-xs text-gray-400">Creado por {ev.profiles?.name ?? "Usuario eliminado"}</p>
-        </Link>
-      ))}
+    <div className="space-y-3">
+      {list.map((ev) => {
+        const d = new Date(ev.date_activity);
+        return (
+          <Link
+            key={ev.id}
+            to={`/eventos/${ev.id}`}
+            className="card flex items-center gap-4 p-4 transition-shadow hover:shadow-lg"
+          >
+            <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="text-[11px] font-medium uppercase leading-none">
+                {d.toLocaleDateString("es-ES", { month: "short" }).replace(".", "")}
+              </span>
+              <span className="text-2xl font-bold leading-tight">{d.getDate()}</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium uppercase tracking-wide text-primary">
+                {ev.activities?.name ?? "Actividad"}
+              </p>
+              <h3 className="mt-0.5 flex items-center gap-2 truncate text-lg">
+                {ev.icon && <i className={`${ev.icon} text-primary`} />} {ev.name}
+              </h3>
+              <p className="mt-1 truncate text-sm text-gray-500 dark:text-gray-400">
+                {formatDate(ev.date_activity)} · {ev.profiles?.name ?? "Usuario eliminado"}
+              </p>
+            </div>
+            <div className="hidden shrink-0 text-right sm:block">
+              <p className="font-semibold text-gray-800 dark:text-gray-100">{formatPrice(ev.price)}</p>
+              {ev.signup_enabled === false && <span className="text-xs text-gray-400">Informativa</span>}
+            </div>
+            <i className="ri-arrow-right-s-line shrink-0 text-2xl text-gray-300" />
+          </Link>
+        );
+      })}
     </div>
   );
 
