@@ -43,7 +43,7 @@ export default function AdminAutomatizaciones() {
     getAutomations()
       .then((a) => {
         setRows(a);
-        setDraft(Object.fromEntries(a.map((x) => [x.key, { enabled: x.enabled, hour: x.hour, day: x.day }])));
+        setDraft(Object.fromEntries(a.map((x) => [x.key, { enabled: x.enabled, hour: x.hour, day: x.day, minutes: x.minutes }])));
       })
       .catch((e) => setError(e.message));
 
@@ -64,6 +64,7 @@ export default function AdminAutomatizaciones() {
         enabled: d.enabled,
         hour: d.hour === "" || d.hour === null ? null : Number(d.hour),
         day: d.day === "" || d.day === null ? null : Number(d.day),
+        minutes: d.minutes === "" || d.minutes === null ? null : Number(d.minutes),
       });
       setMsg("Guardado.");
       load();
@@ -305,6 +306,12 @@ export default function AdminAutomatizaciones() {
                         <option key={i} value={i}>{dd}</option>
                       ))}
                     </select>
+                  </div>
+                )}
+                {r.key === "event_reminder" && (
+                  <div>
+                    <label className="label" htmlFor={`m-${r.key}`}>Minutos antes</label>
+                    <input id={`m-${r.key}`} type="number" min="1" max="1440" className="input w-28" value={d.minutes ?? ""} onChange={(e) => set(r.key, { minutes: e.target.value })} />
                   </div>
                 )}
                 {!isCustom ? (

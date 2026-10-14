@@ -791,6 +791,39 @@ async function runDatabaseBackup() {
   }
 }
 
+// Aviso al grupo X minutos antes de cada evento (mensaje con IA).
+async function runEventReminders() {
+  const a = (await automations()).event_reminder;
+  if (a && !a.enabled) return;
+  if (!(await groupNotifyEnabled())) return;
+  const minutes = a?.minutes ?? 10;
+  const now = new Date();
+  const from = now.toISOString();
+  const to = new Date(now.getTime() + minutes * 60000).toISOString();
+  const r = await sb(
+    `events?whatsapp_reminded=eq.false&date_activity=gte.${from}&date_activity=lte.${to}` +
+      `&select=id,name,date_activity&limit=20`,
+  );
+  const events = await r.json();
+  for (const ev of Array.isArray(events) ? events : []) {
+    const when = new Date(ev.date_activity).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    let text;
+    try {
+      text = await generateText(
+        `El evento "${ev.name}" empieza hoy a las ${when} (en unos ${minutes} minutos). Escribe un aviso breve, ` +
+          "cercano y en español para el grupo de WhatsApp del pueblo, animando a la gente a ir.",
+      );
+    } catch {
+      text = `⏰ ¡Va a empezar "${ev.name}" a las ${when}! Nos vemos allí.`;
+    }
+    const ok = await notifyGroup(text);
+    if (ok) {
+      await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ whatsapp_reminded: true }) });
+      console.log(`Aviso de evento ${ev.id} "${ev.name}" enviado al grupo`);
+    }
+  }
+}
+
 async function main() {
   await cleanupChatLogs();
   await processEmailQueue();
@@ -803,6 +836,7 @@ async function main() {
   await notifySocialReport();
   await autoPublishDaily();
   await runCustomAutomations();
+  await runEventReminders();
   await runDatabaseBackup();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();

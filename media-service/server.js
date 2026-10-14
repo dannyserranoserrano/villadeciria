@@ -1615,7 +1615,7 @@ app.post("/social-report-send", requireAdmin, rateLimit({ max: 10 }), async (_re
 app.get("/automations", requireAdmin, async (_req, res) => {
   try {
     const r = await sb(
-      "automations?select=key,label,description,enabled,hour,day,kind,channel,target," +
+      "automations?select=key,label,description,enabled,hour,day,minutes,kind,channel,target," +
         "content_mode,prompt,text,image_url,schedule,run_at,last_run&order=kind.desc,label",
     );
     const rows = await r.json();
@@ -1673,6 +1673,7 @@ app.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (req
     if ("enabled" in b) fields.enabled = Boolean(b.enabled);
     if ("hour" in b) fields.hour = b.hour === null || b.hour === "" ? null : Math.max(0, Math.min(23, Number(b.hour)));
     if ("day" in b) fields.day = b.day === null || b.day === "" ? null : Math.max(0, Math.min(6, Number(b.day)));
+    if ("minutes" in b) fields.minutes = b.minutes === null || b.minutes === "" ? null : Math.max(1, Math.min(1440, Number(b.minutes)));
     if ("label" in b) fields.label = String(b.label || "").slice(0, 80);
     if ("channel" in b && ["whatsapp", "facebook", "instagram", "email"].includes(b.channel)) fields.channel = b.channel;
     if ("target" in b) fields.target = b.target ? String(b.target).slice(0, 200) : null;
