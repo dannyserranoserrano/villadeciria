@@ -131,6 +131,8 @@ export const CHANGELOG = [
       "Se avisa al grupo de WhatsApp cuando se suben fotos nuevas a la galería.",
       "Cada día se publica sola una foto de la galería en Facebook e Instagram, con texto e ideas para redes.",
       "Correo de bienvenida al registrarte y aviso al cambiar la contraseña; las notificaciones quedan activadas por defecto.",
+      "Nuevo panel de Automatizaciones: ver, activar y cambiar el horario de todo lo que se envía o publica solo.",
+      "El calendario de redes permite elegir varias redes a la vez, y la galería sube varias imágenes a la vez.",
     ],
   },
   {

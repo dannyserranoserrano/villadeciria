@@ -116,7 +116,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Fotos del grupo**: bandeja para revisar y publicar en la galería.
 - **Calendario de redes**: planificar publicaciones (red, texto, **imagen
   elegida de la galería** por categoría, fecha), redactarlas con IA y
-  publicarlas. Se publica de verdad en **Facebook** (Página) e **Instagram**
+  publicarlas; se pueden elegir **varias redes a la vez** (crea una publicación
+  por red). Se publica de verdad en **Facebook** (Página) e **Instagram**
   (cuenta profesional vinculada); el resto se marca como publicada (manual).
 - **Informe de redes**: métricas de **Facebook** e **Instagram** (seguidores,
   alcance y últimas publicaciones), en **Panel → Informe de redes**, con envío
@@ -124,6 +125,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Auto-publicación diaria**: elige una foto de la galería, genera el texto con
   IA (temática + hashtags) y la publica en **Facebook** e **Instagram**
   (`SOCIAL_AUTOPUBLISH`, hora configurable). Registra cada envío.
+- **Automatizaciones** (`/admin/automatizaciones`): panel para **ver, activar/
+  desactivar y cambiar el horario** de todas las tareas automáticas (buenos días
+  + tiempo, auto-publicación, informe semanal, resumen de lotería, aviso de
+  galería y avisos al grupo).
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).

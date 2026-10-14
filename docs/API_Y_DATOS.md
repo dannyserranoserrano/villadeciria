@@ -77,6 +77,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/social-posts-delete` | admin (JWT) | Borra una publicación |
 | GET | `/api/media/social-report` | admin (JWT) | Informe de métricas de redes |
 | POST | `/api/media/social-report-send` | admin (JWT) | Envía el informe por correo |
+| GET | `/api/media/automations` | admin (JWT) | Lista las automatizaciones y su estado |
+| POST | `/api/media/automations-update` | admin (JWT) | Activa/desactiva o cambia el horario |
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto a un grupo (o al configurado) |
 | POST | `/api/media/wa-compose` | admin (JWT) | Redacta un mensaje con IA desde unos puntos |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |
