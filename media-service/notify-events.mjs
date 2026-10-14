@@ -23,6 +23,7 @@ import {
   generateText,
   socialPublishConfigured,
 } from "./social-publish.mjs";
+import { backupDatabase } from "./backup-db.mjs";
 
 const {
   SUPABASE_URL,
@@ -113,6 +114,7 @@ const SOCIAL_REPORT_STATE = join(dirname(fileURLToPath(import.meta.url)), ".soci
 const SOCIAL_AUTOPUBLISH = String(process.env.SOCIAL_AUTOPUBLISH || "").toLowerCase() === "true";
 const SOCIAL_AUTOPUBLISH_HOUR = Number(process.env.SOCIAL_AUTOPUBLISH_HOUR ?? 11);
 const SOCIAL_AUTOPUBLISH_STATE = join(dirname(fileURLToPath(import.meta.url)), ".social-autopublish");
+const DB_BACKUP_STATE = join(dirname(fileURLToPath(import.meta.url)), ".db-backup");
 
 // Hora (0-23) a la que se envía el resumen diario de lotería.
 const LOTTERY_DIGEST_HOUR = Number(process.env.LOTTERY_DIGEST_HOUR ?? 20);
@@ -770,6 +772,25 @@ async function runCustomAutomations() {
   }
 }
 
+// Copia de seguridad semanal de la base de datos a R2.
+async function runDatabaseBackup() {
+  const a = (await automations()).db_backup;
+  if (a && !a.enabled) return;
+  const day = a?.day ?? 0;
+  const hour0 = a?.hour ?? 4;
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  if (readDayState(DB_BACKUP_STATE) === today) return;
+  if (now.getDay() !== day || now.getHours() < hour0 || now.getHours() >= hour0 + 6) return;
+  try {
+    const { key, bytes } = await backupDatabase();
+    writeDayState(DB_BACKUP_STATE, today);
+    console.log(`Copia de seguridad: ${key} (${Math.round(bytes / 1024)} KB)`);
+  } catch (e) {
+    console.error("Copia de seguridad:", e.message);
+  }
+}
+
 async function main() {
   await cleanupChatLogs();
   await processEmailQueue();
@@ -782,6 +803,7 @@ async function main() {
   await notifySocialReport();
   await autoPublishDaily();
   await runCustomAutomations();
+  await runDatabaseBackup();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
   if (subs.length === 0 && pushSubs.length === 0 && !(await groupNotifyEnabled())) {
