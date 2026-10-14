@@ -164,9 +164,11 @@ El calendario de redes publica de verdad en la **Página de Facebook** usando un
 para renovar). Se obtiene en **Graph API Explorer** con los permisos
 `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`.
 
-> Los tokens del Explorer **caducan** (~1 h o pocos días). Para producción,
-> generar un token de **usuario del sistema** (Business Manager, sin caducidad) o
-> intercambiar por uno de larga duración y actualizar `FB_PAGE_TOKEN` cuando toque.
+> Los tokens del Explorer **caducan**. La forma recomendada: coger el token de
+> **usuario** del Explorer, cambiarlo por uno de **larga duración**
+> (`/oauth/access_token?grant_type=fb_exchange_token&client_id=…&client_secret=…&fb_exchange_token=…`)
+> y obtener el de la **Página** con `/me/accounts`. Ese token de página **no
+> caduca**. (Alternativa "definitiva": **usuario del sistema** en Business Manager.)
 
 **Threads** (opcional): publicar por API necesita un **token de Threads** con
 `threads_basic` + `threads_content_publish` (se genera en el panel de la app de
