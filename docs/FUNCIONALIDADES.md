@@ -107,19 +107,23 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Usuarios**: listado y cambio de rol.
 - **Galería**: categorías, subcategorías, imágenes, vídeos.
 - **Avisos**: enviar correo informativo a los suscriptores.
-- **Comunidad y WhatsApp** (`/admin/comunidad`): envío de mensajes **a cualquier
-  grupo** de la cuenta (selector), **redacción con IA** a partir de puntos o
-  referencias, últimos mensajes recibidos/enviados, y gestión de los
-  grupos/canales (enlaces de invitación).
-- **Fotos del grupo**: bandeja para revisar y publicar en la galería las fotos
-  enviadas por WhatsApp.
-- **Calendario de redes**: planificar publicaciones (red, texto, imagen, fecha),
-  redactarlas con IA y publicarlas. Se publica de verdad en **Facebook**
-  (Página) e **Instagram** (cuenta profesional vinculada); el resto se marca
-  como publicada (manual). Instagram necesita **imagen**.
+- **Comunidad y WhatsApp** (`/admin/comunidad`, con **pestañas**):
+  - **WhatsApp**: estado, **selector de grupo**, **redacción con IA** (puntos),
+    enviar y últimos mensajes (plegados).
+  - **Grupos y canales**: gestión de enlaces; se puede indicar el **id de
+    WhatsApp** del grupo (queda disponible para enviar) y marcar **recibir fotos
+    y vídeos** de ese grupo.
+  - **Fotos del grupo**: bandeja para revisar y publicar en la galería.
+- **Calendario de redes**: planificar publicaciones (red, texto, **imagen
+  elegida de la galería** por categoría, fecha), redactarlas con IA y
+  publicarlas. Se publica de verdad en **Facebook** (Página) e **Instagram**
+  (cuenta profesional vinculada); el resto se marca como publicada (manual).
 - **Informe de redes**: métricas de **Facebook** e **Instagram** (seguidores,
   alcance y últimas publicaciones), en **Panel → Informe de redes**, con envío
   por **correo**; y **envío semanal automático** si `SOCIAL_REPORT=true`.
+- **Auto-publicación diaria**: elige una foto de la galería, genera el texto con
+  IA (temática + hashtags) y la publica en **Facebook** e **Instagram**
+  (`SOCIAL_AUTOPUBLISH`, hora configurable). Registra cada envío.
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).
@@ -160,6 +164,11 @@ Todas las características de la web y de AppKedamos, por módulo.
   **generar con IA** un texto (frase + hashtags) para Instagram/Facebook,
   editarlo, copiarlo y compartirlo; e **descargar la imagen** para subirla a
   Instagram.
+- **Aviso de galería**: al subir **fotos nuevas a la galería**, se **avisa al
+  grupo de WhatsApp** para que las vean (una sola vez, agrupado).
+- **Correos de cuenta**: **bienvenida** al registrarse, **despedida** al
+  eliminar la cuenta y **aviso** al cambiar la contraseña. Las notificaciones
+  (email) quedan **activadas por defecto** para todos los usuarios.
 
 ## 7. Moderación
 

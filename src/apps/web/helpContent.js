@@ -127,6 +127,10 @@ export const CHANGELOG = [
       "Las publicaciones del calendario se publican directamente en la página de Facebook.",
       "Nuevo informe de redes en el panel: métricas de Facebook e Instagram, con envío semanal por correo.",
       "El panel de WhatsApp ahora está dentro de Comunidad: elige a qué grupo enviar y redacta mensajes con IA a partir de unos puntos.",
+      "Comunidad del panel organizada en pestañas (WhatsApp, grupos y canales, fotos del grupo).",
+      "Se avisa al grupo de WhatsApp cuando se suben fotos nuevas a la galería.",
+      "Cada día se publica sola una foto de la galería en Facebook e Instagram, con texto e ideas para redes.",
+      "Correo de bienvenida al registrarte y aviso al cambiar la contraseña; las notificaciones quedan activadas por defecto.",
     ],
   },
   {

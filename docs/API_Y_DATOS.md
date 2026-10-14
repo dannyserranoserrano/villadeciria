@@ -33,6 +33,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - `sendNotice(subject, message)` → `POST /api/media/notify` (admin).
 - `sendSuggestion({ name, email, message })` → `POST /api/media/suggest` (buzón, público).
 - `deleteAccount()` → `POST /api/media/delete-account`.
+- `notifyPasswordChanged()` → `POST /api/media/password-changed` (aviso por correo).
 - **WhatsApp**: `getWhatsappStatus()`, `getWhatsappGroups()`,
   `getWhatsappMessages(limit)`, `sendWhatsappMessage(text, chatId)`,
   `composeWhatsappMessage(points)`, `setupWhatsappWebhook()` → endpoints
@@ -61,6 +62,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | GET | `/api/media/list` | admin (JWT) | Lista objetos de R2 |
 | DELETE | `/api/media/object` | admin (JWT) | Borra objeto de R2 |
 | GET | `/api/media/health` | público | Estado del servicio |
+| POST | `/api/media/password-changed` | sesión (JWT) | Aviso por correo al cambiar la contraseña |
 | GET | `/api/media/wa-status` | admin (JWT) | Estado de la sesión de WhatsApp (OpenWA) |
 | GET | `/api/media/wa-groups` | admin (JWT) | Grupos de la cuenta de WhatsApp |
 | GET | `/api/media/wa-messages` | admin (JWT) | Últimos mensajes del grupo guardados |

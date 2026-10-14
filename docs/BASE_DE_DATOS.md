@@ -17,7 +17,7 @@ más abajo).
 | `site_gallery` | id, category, group_title, image, position | Imágenes (group_title = subcategoría) |
 | `site_gallery_categories` | key, title, description, cover_image, position, `is_public`, `notified` | Categorías de galería |
 | `site_gallery_subcategories` | id, category, title, cover_image, position | Subcategorías |
-| `community_links` | id, name, description, url, icon, position | Grupos (WhatsApp) |
+| `community_links` | id, name, description, url, icon, position, `chat_id`, `receive_media` | Grupos (WhatsApp) |
 | `newsletter_subscriptions` | user_id, email, enabled, event_notices, new_activities, new_gallery, reminders | Preferencias de avisos |
 | `content_reports` | id, image, reason, kind, content_id, reporter, created_at, resolved | Reportes de moderación |
 
@@ -45,6 +45,7 @@ más abajo).
 | `whatsapp_messages` | id, wa_message_id (UNIQUE), session_id, chat_id, chat_name, is_group, author, author_name, body, media_type, direction, created_at | Mensajes del grupo de WhatsApp (OpenWA) |
 | `whatsapp_media` | id, wa_message_id (UNIQUE), chat_id, author, author_name, media_type, mimetype, r2_key, media_url, caption, status, approved_by, approved_at, gallery_id, created_at | Fotos/vídeos del grupo para la bandeja de aprobación |
 | `social_posts` | id, network, body, image_url, source_type, source_id, status, scheduled_at, published_at, external_id, error, created_by, created_at | Calendario de publicaciones en redes |
+| `whatsapp_queue` | id, text, sent, created_at | Cola de avisos al grupo (nuevas fotos de galería) |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 (`villadeciria@gmail.com`). `is_admin()` = `role >= 1`; `is_owner()` = `role = 2`.
