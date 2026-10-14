@@ -225,7 +225,7 @@ export default function EventDetail() {
           )}
         </dl>
 
-        {Number(event.price) > 0 && (
+        {event.signup_enabled !== false && Number(event.price) > 0 && (
           <div className="mt-4">
             <LegalNotice>
               Evento de pago: la web <b>no recoge dinero</b>. El pago se hace directamente con el organizador
@@ -238,7 +238,11 @@ export default function EventDetail() {
         {message && <p className="mt-4 text-sm text-emerald-600">{message}</p>}
 
         <div className="mt-6 flex flex-wrap gap-2">
-          {user ? (
+          {event.signup_enabled === false ? (
+            <span className="rounded-button bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+              Actividad informativa — no hace falta apuntarse
+            </span>
+          ) : user ? (
             isReserved ? (
               <span className="rounded-button bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
                 Ya estás inscrito
@@ -272,7 +276,7 @@ export default function EventDetail() {
             <i className="ri-calendar-line" /> Añadir a mi calendario
           </button>
           <ShareButtons url={shareUrl} text={`¡Mira este evento en Villa de Ciria: ${event.name}!`} />
-          {Number(event.price) > 0 && event.payment_link && (
+          {event.signup_enabled !== false && Number(event.price) > 0 && event.payment_link && (
             <a href={event.payment_link} target="_blank" rel="noopener noreferrer" className="btn btn-success">
               <i className="ri-secure-payment-line" /> Pagar online
             </a>
@@ -280,20 +284,22 @@ export default function EventDetail() {
         </div>
       </div>
 
-      <div className="card mt-6 p-6">
-        <h2 className="mb-3 text-xl">Participantes ({reserves.length})</h2>
-        {reserves.length === 0 ? (
-          <p className="text-sm text-gray-400">Aún no hay inscritos.</p>
-        ) : (
-          <ul className="space-y-1 text-sm">
-            {reserves.map((r) => (
-              <li key={r.id}>
-                {r.profiles?.name} {r.profiles?.surname}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {event.signup_enabled !== false && (
+        <div className="card mt-6 p-6">
+          <h2 className="mb-3 text-xl">Participantes ({reserves.length})</h2>
+          {reserves.length === 0 ? (
+            <p className="text-sm text-gray-400">Aún no hay inscritos.</p>
+          ) : (
+            <ul className="space-y-1 text-sm">
+              {reserves.map((r) => (
+                <li key={r.id}>
+                  {r.profiles?.name} {r.profiles?.surname}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       <div className="card mt-6 p-6">
         <h2 className="mb-3 text-xl">Imágenes del evento ({images.length})</h2>

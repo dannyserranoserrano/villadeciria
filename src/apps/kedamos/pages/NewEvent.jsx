@@ -21,6 +21,7 @@ export default function NewEvent() {
       paymentDetails: form.payment_details,
       signupDeadline: form.signup_deadline,
       contactEmail: user.email,
+      signupEnabled: form.signup_enabled,
     });
     navigate(`/eventos/${created.id}`);
   };

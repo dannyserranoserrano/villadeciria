@@ -29,6 +29,8 @@ export default function AdminCarteles() {
       const acts = (r.events || []).map((ev) => ({
         ...ev,
         activityId: activities[0]?.id || "",
+        price: "",
+        signup_enabled: false,
       }));
       setEvents(acts);
       setNotice(r.notice || "");
@@ -76,6 +78,8 @@ export default function AdminCarteles() {
             description,
             dateActivity,
             userId: user?.id,
+            price: ev.price,
+            signupEnabled: ev.signup_enabled,
           });
           ok++;
         } catch (err) {
@@ -141,6 +145,14 @@ export default function AdminCarteles() {
                       ))}
                     </select>
                   </div>
+                  <div>
+                    <label className="label">Precio (€)</label>
+                    <input type="number" min="0" step="0.01" className="input" placeholder="vacío = Sin definir" value={ev.price || ""} onChange={(e) => setEv(i, { price: e.target.value })} />
+                  </div>
+                  <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 sm:col-span-2">
+                    <input type="checkbox" checked={ev.signup_enabled !== false} onChange={(e) => setEv(i, { signup_enabled: e.target.checked })} />
+                    Permitir inscripción (si no, es una actividad informativa: solo aviso)
+                  </label>
                   <div className="sm:col-span-2">
                     <label className="label">Descripción</label>
                     <textarea rows={2} className="input" value={ev.description || ""} onChange={(e) => setEv(i, { description: e.target.value })} />

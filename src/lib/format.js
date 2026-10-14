@@ -11,7 +11,9 @@ export function formatDate(value) {
 }
 
 export function formatPrice(value) {
-  const n = Number(value ?? 0);
-  if (!n || n <= 0) return "Gratis";
+  if (value === null || value === undefined || value === "") return "Sin definir";
+  const n = Number(value);
+  if (Number.isNaN(n)) return "Sin definir";
+  if (n <= 0) return "Gratis";
   return n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
 }

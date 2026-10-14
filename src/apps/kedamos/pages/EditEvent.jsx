@@ -27,6 +27,7 @@ export default function EditEvent() {
       payment_link: form.payment_link,
       payment_details: form.payment_details,
       signup_deadline: form.signup_deadline,
+      signup_enabled: form.signup_enabled,
     });
     navigate(`/eventos/${eventId}`);
   };
@@ -49,6 +50,7 @@ export default function EditEvent() {
           payment_link: event.payment_link ?? "",
           payment_details: event.payment_details ?? "",
           signup_deadline: event.signup_deadline ?? "",
+          signup_enabled: event.signup_enabled !== false,
         }}
         onSubmit={handleSubmit}
         submitLabel="Guardar cambios"

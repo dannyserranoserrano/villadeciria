@@ -229,7 +229,12 @@ async function notifyNewEvents(subs, pushSubs = []) {
   });
   for (const ev of Array.isArray(events) ? events : []) {
     const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
-    const precio = Number(ev.price) > 0 ? `${Number(ev.price).toFixed(2)} €` : "Gratis";
+    const precio =
+      ev.price === null || ev.price === undefined || ev.price === ""
+        ? "Sin definir"
+        : Number(ev.price) > 0
+          ? `${Number(ev.price).toFixed(2)} €`
+          : "Gratis";
     const sent = await sendTo(
       emails,
       `Nuevo evento en Ciria: ${ev.name}`,

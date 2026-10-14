@@ -14,6 +14,7 @@ const empty = {
   payment_details: "",
   payment_link: "",
   signup_deadline: "",
+  signup_enabled: true,
 };
 
 export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }) {
@@ -74,6 +75,20 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
         <label className="label" htmlFor="description">Descripción</label>
         <textarea id="description" name="description" required rows={3} className="input" value={form.description} onChange={onChange} />
       </div>
+      <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
+          <input
+            type="checkbox"
+            checked={form.signup_enabled !== false}
+            onChange={(e) => setForm((f) => ({ ...f, signup_enabled: e.target.checked }))}
+          />
+          Permitir inscripción (que la gente se apunte)
+        </label>
+        <p className="mt-1 text-xs text-gray-400">
+          Desmárcalo para una <b>actividad informativa</b>: solo aparecerá en el calendario para
+          avisar, sin apuntarse (y el precio será solo informativo).
+        </p>
+      </div>
       <div>
         <label className="label" htmlFor="activity_id">Tipo de actividad</label>
         <select id="activity_id" name="activity_id" required className="input" value={form.activity_id} onChange={onChange}>
@@ -92,12 +107,13 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
             type="number"
             min="0"
             step="0.01"
-            required
             disabled={isFree}
+            placeholder="0 = gratis · vacío = sin definir"
             className="input disabled:bg-gray-100 dark:disabled:bg-gray-700"
             value={isFree ? "0" : form.price}
             onChange={onChange}
           />
+          <p className="mt-1 text-xs text-gray-400">Déjalo vacío si no lo sabes: se mostrará «Sin definir».</p>
         </div>
         <div>
           <label className="label" htmlFor="date_activity">Fecha y hora</label>
@@ -112,19 +128,21 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
           />
         </div>
       </div>
-      <div>
-        <label className="label" htmlFor="signup_deadline">Fin de inscripciones (opcional)</label>
-        <input
-          id="signup_deadline"
-          name="signup_deadline"
-          type="date"
-          className="input"
-          value={form.signup_deadline ? String(form.signup_deadline).slice(0, 10) : ""}
-          onChange={onChange}
-        />
-        <p className="mt-1 text-xs text-gray-400">Pasada esta fecha ya no se podrá inscribir nadie.</p>
-      </div>
-      {Number(form.price) > 0 && (
+      {form.signup_enabled !== false && (
+        <div>
+          <label className="label" htmlFor="signup_deadline">Fin de inscripciones (opcional)</label>
+          <input
+            id="signup_deadline"
+            name="signup_deadline"
+            type="date"
+            className="input"
+            value={form.signup_deadline ? String(form.signup_deadline).slice(0, 10) : ""}
+            onChange={onChange}
+          />
+          <p className="mt-1 text-xs text-gray-400">Pasada esta fecha ya no se podrá inscribir nadie.</p>
+        </div>
+      )}
+      {form.signup_enabled !== false && Number(form.price) > 0 && (
         <>
           <div>
             <label className="label" htmlFor="payment_method_id">Método de pago</label>

@@ -56,14 +56,15 @@ export async function getEvent(id) {
   return data;
 }
 
-export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId, paymentLink, paymentDetails, signupDeadline, contactEmail }) {
+export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId, paymentLink, paymentDetails, signupDeadline, contactEmail, signupEnabled = true }) {
+  const priceValue = price === "" || price === null || price === undefined ? null : Number(price);
   const { data, error } = await client()
     .from("events")
     .insert({
       activity_id: activityId,
       name,
       description,
-      price,
+      price: priceValue,
       date_activity: dateActivity,
       user_create_id: userId,
       icon,
@@ -72,25 +73,29 @@ export async function createEvent({ activityId, name, description, price, dateAc
       payment_details: paymentDetails || null,
       signup_deadline: signupDeadline || null,
       contact_email: contactEmail || null,
+      signup_enabled: signupEnabled !== false,
     })
     .select()
     .single();
   if (error) throw error;
 
-  // El creador queda inscrito automáticamente.
-  const { error: reserveError } = await client()
-    .from("reserves")
-    .insert({ event_id: data.id, user_id: userId });
-  // 23505 = unique_violation (ya inscrito): no es un error real
-  if (reserveError && reserveError.code !== "23505") throw reserveError;
+  // El creador queda inscrito automáticamente (solo si el evento admite inscripción).
+  if (signupEnabled !== false) {
+    const { error: reserveError } = await client()
+      .from("reserves")
+      .insert({ event_id: data.id, user_id: userId });
+    // 23505 = unique_violation (ya inscrito): no es un error real
+    if (reserveError && reserveError.code !== "23505") throw reserveError;
+  }
 
   return data;
 }
 
-export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id, payment_link, payment_details, signup_deadline }) {
+export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id, payment_link, payment_details, signup_deadline, signup_enabled }) {
+  const priceValue = price === "" || price === null || price === undefined ? null : Number(price);
   const { error } = await client()
     .from("events")
-    .update({ activity_id, name, description, price, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null, payment_details: payment_details || null, signup_deadline: signup_deadline || null })
+    .update({ activity_id, name, description, price: priceValue, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null, payment_details: payment_details || null, signup_deadline: signup_deadline || null, signup_enabled: signup_enabled !== false })
     .eq("id", id);
   if (error) throw error;
 }
