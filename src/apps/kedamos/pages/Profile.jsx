@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { updateProfile } from "@/lib/api";
 import { getMySubscription, getMyPushSubscription, setSubscription } from "@/lib/siteApi";
-import { deleteAccount } from "@/lib/media";
+import { deleteAccount, notifyPasswordChanged } from "@/lib/media";
 import { disablePush, enablePush, pushSupported } from "@/lib/push";
 import { useAuth } from "@/lib/authContext";
 import Collapsible from "@/components/site/Collapsible";
@@ -118,6 +118,7 @@ export default function Profile() {
     try {
       // La contraseña actual se envía en la propia llamada (Supabase la exige).
       await updatePassword(pw.current, pw.password);
+      notifyPasswordChanged().catch(() => {});
       setPw({ current: "", password: "", confirm: "" });
       setPwMsg("Contraseña cambiada.");
     } catch (err) {

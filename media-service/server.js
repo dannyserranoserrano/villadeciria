@@ -691,10 +691,46 @@ app.post("/delete-account", requireAuth, rateLimit({ max: 3 }), async (req, res)
       console.error("delete-account error:", r.status, await r.text());
       return res.status(500).json({ error: "No se pudo eliminar la cuenta." });
     }
+    // Correo de despedida (no bloquea).
+    if (mailer && req.userEmail) {
+      mailer
+        .sendMail({
+          from: `Villa de Ciria <${MAIL_USER}>`,
+          to: req.userEmail,
+          subject: "Tu cuenta de Villa de Ciria se ha eliminado",
+          html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2937">
+            <h2 style="margin:0 0 8px">Hasta pronto</h2>
+            <p>Tu cuenta de Villa de Ciria se ha eliminado. Tu contenido se conserva de forma anónima
+            («Usuario eliminado»). Si vuelves, serás bienvenido/a.</p>
+            <p style="color:#888;font-size:12px">Un saludo, el equipo de Villa de Ciria.</p></div>`,
+        })
+        .catch(() => {});
+    }
     console.log(`delete-account: usuario ${req.userId} eliminado`);
     return res.json({ ok: true });
   } catch (err) {
     console.error("delete-account error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// Aviso por correo cuando el usuario cambia su contraseña.
+app.post("/password-changed", requireAuth, rateLimit({ max: 5 }), async (req, res) => {
+  try {
+    if (!mailer || !req.userEmail) return res.json({ ok: true, skipped: true });
+    await mailer.sendMail({
+      from: `Villa de Ciria <${MAIL_USER}>`,
+      to: req.userEmail,
+      subject: "Tu contraseña ha cambiado — Villa de Ciria",
+      html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2937">
+        <h2 style="margin:0 0 8px">Contraseña actualizada</h2>
+        <p>Tu contraseña de Villa de Ciria se ha cambiado correctamente.</p>
+        <p>Si no has sido tú, restablece tu contraseña cuanto antes desde la web.</p>
+        <p style="color:#888;font-size:12px">Un saludo, el equipo de Villa de Ciria.</p></div>`,
+    });
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("password-changed error:", err);
     return res.status(500).json({ error: err.message });
   }
 });

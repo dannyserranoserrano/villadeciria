@@ -149,6 +149,17 @@ export async function deleteAccount() {
   return res.json();
 }
 
+// Avisa por correo de que la contraseña ha cambiado (tras cambiarla).
+export async function notifyPasswordChanged() {
+  const t = await token();
+  const res = await fetch(`${BASE}/password-changed`, {
+    method: "POST",
+    headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+  });
+  if (!res.ok) return { ok: false };
+  return res.json();
+}
+
 function keyFromUrl(url) {
   const m = String(url || "").match(/\/media-img\/(.+)$/) || String(url || "").match(/r2\.dev\/(.+)$/);
   return m ? m[1] : null;
