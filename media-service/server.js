@@ -1061,6 +1061,16 @@ async function publishToInstagram(caption, imageUrl) {
   });
   const cd = await c.json();
   if (cd.error) throw new Error(cd.error.message || "error de Instagram");
+  // El contenedor tarda unos segundos en procesarse; esperamos a que esté listo.
+  for (let i = 0; i < 15; i++) {
+    const s = await fetch(
+      `https://graph.facebook.com/v21.0/${cd.id}?fields=status_code&access_token=${FB_PAGE_TOKEN}`,
+    );
+    const sd = await s.json();
+    if (sd.status_code === "FINISHED") break;
+    if (sd.status_code === "ERROR") throw new Error("Instagram: el contenedor falló al procesarse");
+    await new Promise((r) => setTimeout(r, 3000));
+  }
   const p = await fetch(`${base}/media_publish`, {
     method: "POST",
     body: new URLSearchParams({ creation_id: cd.id, access_token: FB_PAGE_TOKEN }),
