@@ -31,6 +31,7 @@ import {
 } from "./whatsapp.js";
 import { buildSocialReport, renderSocialReportHtml } from "./social-report.mjs";
 import { publishToFacebook, publishToInstagram } from "./social-publish.mjs";
+import { youtubeConfigured, uploadToYouTube } from "./youtube.mjs";
 
 const {
   R2_ACCOUNT_ID,
@@ -932,7 +933,7 @@ app.get("/wa-media", requireAdmin, async (req, res) => {
       : "pending";
     const r = await sb(
       `whatsapp_media?status=eq.${status}` +
-        `&select=id,author,author_name,media_type,mimetype,media_url,caption,status,created_at` +
+        `&select=id,author,author_name,media_type,mimetype,media_url,caption,status,youtube_id,created_at` +
         `&order=created_at.desc&limit=200`,
     );
     const rows = await r.json();
@@ -1003,6 +1004,36 @@ app.post("/wa-media-reject", requireAdmin, rateLimit({ max: 60 }), async (req, r
     });
     res.json({ ok: true });
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Sube un vídeo de la bandeja a YouTube (como borrador/no listado).
+app.post("/wa-media-youtube", requireAdmin, rateLimit({ max: 10 }), async (req, res) => {
+  try {
+    if (!youtubeConfigured) return res.status(503).json({ error: "YouTube no configurado" });
+    const mid = Number(req.body?.id);
+    if (!mid) return res.status(400).json({ error: "Falta id" });
+    const r = await sb(`whatsapp_media?id=eq.${mid}&select=id,media_url,media_type,mimetype,caption,youtube_id`);
+    const [m] = await r.json();
+    if (!m) return res.status(404).json({ error: "No encontrada" });
+    if (m.media_type !== "video") return res.status(400).json({ error: "Solo se suben vídeos" });
+    if (m.youtube_id) return res.json({ ok: true, youtube_id: m.youtube_id, url: `https://youtu.be/${m.youtube_id}` });
+    const key = String(m.media_url || "").replace(`${R2_PUBLIC_URL}/`, "");
+    if (!key) return res.status(400).json({ error: "Sin archivo" });
+    const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    const buf = Buffer.from(await out.Body.transformToByteArray());
+    const id = await uploadToYouTube(buf, {
+      title: (m.caption || "Villa de Ciria").slice(0, 90),
+      description: "Vídeo enviado al grupo de Villa de Ciria.",
+      privacy: process.env.YOUTUBE_PRIVACY || "unlisted",
+      mimeType: m.mimetype || "video/mp4",
+    });
+    await sb(`whatsapp_media?id=eq.${mid}`, { method: "PATCH", body: JSON.stringify({ youtube_id: id }) });
+    console.log(`wa-media-youtube: ${mid} -> ${id}`);
+    res.json({ ok: true, youtube_id: id, url: `https://youtu.be/${id}` });
+  } catch (err) {
+    console.error("wa-media-youtube:", err);
     res.status(500).json({ error: err.message });
   }
 });

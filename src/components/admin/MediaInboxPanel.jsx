@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getWhatsappMedia, approveWhatsappMedia, rejectWhatsappMedia } from "@/lib/media";
+import { getWhatsappMedia, approveWhatsappMedia, rejectWhatsappMedia, uploadWhatsappMediaToYouTube } from "@/lib/media";
 import { getGalleryCategories, getSubcategories } from "@/lib/siteApi";
 import SocialComposer from "@/components/site/SocialComposer";
 
@@ -17,6 +17,7 @@ export default function MediaInboxPanel() {
   const [subs, setSubs] = useState({});
   const [sel, setSel] = useState({});
   const [busy, setBusy] = useState(false);
+  const [ytBusy, setYtBusy] = useState(null);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
 
@@ -69,6 +70,21 @@ export default function MediaInboxPanel() {
       load();
     } catch (e) {
       setError(e.message);
+    }
+  };
+
+  const onYouTube = async (m) => {
+    setError("");
+    setMsg("");
+    setYtBusy(m.id);
+    try {
+      const r = await uploadWhatsappMediaToYouTube(m.id);
+      setMsg(`Vídeo subido a YouTube (${r.url}). Edítalo y publícalo desde YouTube Studio.`);
+      load();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setYtBusy(null);
     }
   };
 
@@ -162,6 +178,19 @@ export default function MediaInboxPanel() {
                   <p className="mt-3 text-sm text-amber-600 dark:text-amber-400">
                     De momento solo se publican imágenes en la galería. Puedes rechazarlo o publicarlo a mano.
                   </p>
+                )}
+                {!isImage && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {m.youtube_id ? (
+                      <a href={`https://youtu.be/${m.youtube_id}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+                        <i className="ri-youtube-line" /> Ver en YouTube
+                      </a>
+                    ) : (
+                      <button type="button" className="btn btn-outline" disabled={ytBusy === m.id} onClick={() => onYouTube(m)}>
+                        <i className="ri-youtube-line" /> {ytBusy === m.id ? "Subiendo…" : "Subir a YouTube (borrador)"}
+                      </button>
+                    )}
+                  </div>
                 )}
                 {tab === "approved" && isImage && (
                   <SocialComposer title={m.caption || "Foto de Villa de Ciria"} description={m.caption || ""} url="https://villadeciria.com/#galeria" imageUrl={m.media_url} />
