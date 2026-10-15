@@ -32,6 +32,7 @@ export async function waRequest(path = "", opts = {}) {
   if (!waConfigured) throw new Error("OpenWA no está configurado (OPENWA_URL/OPENWA_API_KEY/OPENWA_SESSION_ID)");
   const res = await fetch(`${OPENWA_URL}/api/sessions/${OPENWA_SESSION_ID}${path}`, {
     ...opts,
+    signal: opts.signal || AbortSignal.timeout(30000),
     headers: {
       "X-API-Key": OPENWA_API_KEY,
       "Content-Type": "application/json",

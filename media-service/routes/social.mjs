@@ -16,6 +16,7 @@ import {
 } from "../core.mjs";
 import { buildSocialReport, renderSocialReportHtml } from "../social-report.mjs";
 import { publishToFacebook, publishToInstagram } from "../social-publish.mjs";
+import { waSendText, waSendGroupText } from "../whatsapp.js";
 
 const router = express.Router();
 
@@ -86,6 +87,7 @@ router.post("/social-posts", requireAdmin, rateLimit({ max: 60 }), async (req, r
         network: net,
         body: text,
         image_url: req.body?.image_url || null,
+        target: req.body?.target ? String(req.body.target).slice(0, 200) : null,
         scheduled_at: scheduled,
         source_type: req.body?.source_type || "manual",
         source_id: req.body?.source_id || null,
@@ -109,6 +111,7 @@ router.post("/social-posts-update", requireAdmin, rateLimit({ max: 60 }), async 
     const fields = {};
     if (typeof req.body.body === "string") fields.body = req.body.body.slice(0, 3000);
     if ("image_url" in req.body) fields.image_url = req.body.image_url || null;
+    if ("target" in req.body) fields.target = req.body.target ? String(req.body.target).slice(0, 200) : null;
     if ("scheduled_at" in req.body) {
       fields.scheduled_at = req.body.scheduled_at || null;
       fields.status = req.body.scheduled_at ? "scheduled" : "draft";
@@ -128,7 +131,7 @@ router.post("/social-posts-publish", requireAdmin, rateLimit({ max: 60 }), async
   try {
     const id = Number(req.body?.id);
     if (!id) return res.status(400).json({ error: "Falta id" });
-    const r = await sb(`social_posts?id=eq.${id}&select=id,network,body,image_url`);
+    const r = await sb(`social_posts?id=eq.${id}&select=id,network,body,image_url,target`);
     const [post] = await r.json();
     if (!post) return res.status(404).json({ error: "No encontrada" });
 
@@ -139,6 +142,11 @@ router.post("/social-posts-publish", requireAdmin, rateLimit({ max: 60 }), async
       publish = () => publishToFacebook(post.body, post.image_url);
     } else if (post.network === "instagram" && IG_USER_ID && FB_PAGE_TOKEN) {
       publish = () => publishToInstagram(post.body, post.image_url);
+    } else if (post.network === "whatsapp") {
+      publish = async () => {
+        const out = post.target ? await waSendText(post.target, post.body) : await waSendGroupText(post.body);
+        return out?.messageId || null;
+      };
     }
     if (publish) {
       try {

@@ -6,11 +6,14 @@ import {
   publishSocialPost,
   deleteSocialPost,
   generateSocialCaption,
+  getWhatsappGroups,
+  getWhatsappStatus,
 } from "@/lib/media";
-import { getGalleryCategories, getGallery } from "@/lib/siteApi";
+import { getGalleryCategories, getGallery, getCommunityLinks } from "@/lib/siteApi";
 import ShareButtons from "@/components/site/ShareButtons";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import BackButton from "@/components/layout/BackButton";
 
 const NETWORKS = [
   { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
@@ -29,7 +32,7 @@ const STATUS = {
 
 const netOf = (id) => NETWORKS.find((n) => n.id === id) || { label: id, icon: "ri-share-line" };
 
-const empty = { networks: ["facebook"], theme: "", body: "", image_url: "", scheduled_at: "" };
+const empty = { networks: ["facebook"], theme: "", body: "", image_url: "", scheduled_at: "", target: "" };
 
 export default function AdminRedes() {
   const [posts, setPosts] = useState([]);
@@ -43,12 +46,47 @@ export default function AdminRedes() {
   const [pickerCat, setPickerCat] = useState("");
   const [pickerImgs, setPickerImgs] = useState([]);
   const [showPicker, setShowPicker] = useState(false);
+  const [groups, setGroups] = useState([]);
 
   const load = () => getSocialPosts(filter).then(setPosts).catch((e) => setError(e.message));
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
+
+  // Grupos de WhatsApp disponibles (para elegir el destino).
+  useEffect(() => {
+    (async () => {
+      try {
+        const [g, links, st] = await Promise.all([
+          getWhatsappGroups().catch(() => []),
+          getCommunityLinks().catch(() => []),
+          getWhatsappStatus().catch(() => null),
+        ]);
+        const seen = new Set();
+        const opts = [];
+        if (st?.groupId) {
+          opts.push({ id: st.groupId, name: "Grupo por defecto" });
+          seen.add(st.groupId);
+        }
+        for (const l of links || []) {
+          if (l.chat_id && !seen.has(l.chat_id)) {
+            opts.push({ id: l.chat_id, name: l.name || l.chat_id });
+            seen.add(l.chat_id);
+          }
+        }
+        for (const gr of g || []) {
+          if (gr.id && !seen.has(gr.id)) {
+            opts.push({ id: gr.id, name: gr.name || gr.id });
+            seen.add(gr.id);
+          }
+        }
+        setGroups(opts);
+      } catch {
+        /* ignore */
+      }
+    })();
+  }, []);
 
   useEffect(() => {
     getGalleryCategories()
@@ -90,6 +128,7 @@ export default function AdminRedes() {
           network: form.networks[0],
           body: form.body,
           image_url: form.image_url || null,
+          target: form.networks[0] === "whatsapp" ? form.target || null : null,
           scheduled_at,
         });
       } else {
@@ -98,6 +137,7 @@ export default function AdminRedes() {
             network,
             body: form.body,
             image_url: form.image_url || null,
+            target: network === "whatsapp" ? form.target || null : null,
             scheduled_at,
           });
         }
@@ -121,6 +161,7 @@ export default function AdminRedes() {
       body: p.body || "",
       image_url: p.image_url || "",
       scheduled_at: p.scheduled_at ? new Date(p.scheduled_at).toISOString().slice(0, 16) : "",
+      target: p.target || "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -150,6 +191,7 @@ export default function AdminRedes() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Calendario de redes</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Planifica las publicaciones en redes (borrador o con fecha), redáctalas con IA, elige la
@@ -189,6 +231,17 @@ export default function AdminRedes() {
             <input id="fecha" type="datetime-local" className="input" value={form.scheduled_at} onChange={(e) => setForm({ ...form, scheduled_at: e.target.value })} />
           </div>
         </div>
+        {form.networks.includes("whatsapp") && (
+          <div>
+            <label className="label" htmlFor="wa-group">Grupo de WhatsApp</label>
+            <select id="wa-group" className="input" value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })}>
+              <option value="">— Grupo por defecto —</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>{g.name} — {g.id}</option>
+              ))}
+            </select>
+          </div>
+        )}
         <div>
           <label className="label" htmlFor="texto">Texto</label>
           <textarea id="texto" rows={4} className="input" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
@@ -299,6 +352,11 @@ export default function AdminRedes() {
                     {p.scheduled_at && (
                       <span className="text-xs text-gray-500 dark:text-gray-400">
                         {new Date(p.scheduled_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                      </span>
+                    )}
+                    {p.network === "whatsapp" && (
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <i className="ri-group-line" /> {groups.find((g) => g.id === p.target)?.name || "Grupo por defecto"}
                       </span>
                     )}
                   </div>

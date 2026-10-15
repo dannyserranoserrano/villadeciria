@@ -777,7 +777,7 @@ async function publishScheduledPosts() {
   const cutoff = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const r = await sb(
     `social_posts?status=eq.scheduled&scheduled_at=lte.${nowIso}&scheduled_at=gte.${cutoff}` +
-      `&select=id,network,body,image_url&order=scheduled_at.asc&limit=50`,
+      `&select=id,network,body,image_url,target&order=scheduled_at.asc&limit=50`,
   );
   const posts = await r.json();
   for (const p of Array.isArray(posts) ? posts : []) {
@@ -791,8 +791,11 @@ async function publishScheduledPosts() {
       } else if (p.network === "instagram" && IG_USER_ID && FB_PAGE_TOKEN) {
         externalId = await publishToInstagram(p.body, p.image_url);
         auto = true;
+      } else if (p.network === "whatsapp") {
+        await (p.target ? waSendText(p.target, p.body) : waSendGroupText(p.body));
+        auto = true;
       }
-      // Otras redes (p. ej. WhatsApp) se marcan como publicadas (a mano).
+      // Otras redes se marcan como publicadas (a mano).
     } catch (e) {
       error = e.message;
     }

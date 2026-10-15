@@ -110,8 +110,8 @@ Grupo WhatsApp ──▶ OpenWA ──▶ media-service (webhook)
 - **Calendario**: reparte publicaciones (p. ej. 3/semana) en horas punta. Las
   publicaciones con fecha se **publican solas a su hora** (`notify-events.mjs`,
   cada 2 min; ventana de 24 h por si el servidor estuvo parado).
-- **Publicación**: FB Página e IG Business automáticas; IG/FB personales → aviso
-  con imagen + texto listos para pegar.
+- **Publicación**: FB Página e IG Business automáticas; **WhatsApp** al grupo
+  elegido (OpenWA); IG/FB personales → aviso con imagen + texto listos para pegar.
 - **Difusión**: avisa al grupo de WhatsApp cuando se publica algo nuevo.
 - **Métricas**: alcance/engagement (si la API lo permite) + **informe semanal**
   por email/Telegram.

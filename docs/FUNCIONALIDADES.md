@@ -132,12 +132,12 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Calendario de redes**: planificar publicaciones (red, texto, **imagen
   elegida de la galería** por categoría, fecha), redactarlas con IA y
   publicarlas; se pueden elegir **varias redes a la vez** (crea una publicación
-  por red). Las que llevan **fecha** se publican **solas a su hora** (las de
-  Facebook/Instagram de verdad; el resto se marcan como publicadas). Se publica
-  de verdad en **Facebook** (Página) e **Instagram** (cuenta profesional
-  vinculada). La lista de publicaciones está **plegada por defecto**: los
-  filtros (Todas/Borradores/Programadas/Publicadas) la despliegan, y las
-  publicadas no muestran editar ni compartir.
+  por red). Se publica de verdad en **Facebook** (Página), **Instagram** (cuenta
+  profesional vinculada) y **WhatsApp** (eligiendo el **grupo destino**). Las que
+  llevan **fecha** se publican **solas a su hora**. La lista de publicaciones
+  está **plegada por defecto**: los filtros
+  (Todas/Borradores/Programadas/Publicadas) la despliegan, y las publicadas no
+  muestran editar ni compartir.
 - **Informe de redes**: métricas de **Facebook** e **Instagram** (seguidores,
   alcance y últimas publicaciones), en **Panel → Informe de redes**, con envío
   por **correo**; y **envío semanal automático** si `SOCIAL_REPORT=true`.
