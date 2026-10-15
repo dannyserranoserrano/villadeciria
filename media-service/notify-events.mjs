@@ -24,7 +24,7 @@ import {
   socialPublishConfigured,
 } from "./social-publish.mjs";
 import { backupDatabase } from "./backup-db.mjs";
-import { PUBLIC_URL } from "./site.mjs";
+import { PUBLIC_URL, SITE_URL } from "./site.mjs";
 
 const {
   SUPABASE_URL,
@@ -32,7 +32,6 @@ const {
   SUPABASE_ANON_KEY,
   MAIL_USER,
   MAIL_PSSWD,
-  SITE_URL = "https://villadeciria.com",
   VAPID_PUBLIC_KEY,
   VAPID_PRIVATE_KEY,
   VAPID_SUBJECT = "mailto:villadeciria@gmail.com",
@@ -648,8 +647,8 @@ async function processWhatsappQueue() {
   const n = rows.length;
   const text =
     n === 1
-      ? "📸 ¡Nueva foto en la galería de la web! Échale un vistazo: https://villadeciria.com/#galeria"
-      : `📸 ¡Se han añadido ${n} fotos nuevas a la galería! Échales un vistazo: https://villadeciria.com/#galeria`;
+      ? `📸 ¡Nueva foto en la galería de la web! Échale un vistazo: ${SITE_URL}/#galeria`
+      : `📸 ¡Se han añadido ${n} fotos nuevas a la galería! Échales un vistazo: ${SITE_URL}/#galeria`;
   const ok = await notifyGroup(text, a.target);
   if (ok) {
     await sb(`whatsapp_queue?id=in.(${rows.map((x) => x.id).join(",")})`, {

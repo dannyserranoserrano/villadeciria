@@ -270,7 +270,7 @@ router.post("/wa-media-approve", requireAdmin, rateLimit({ max: 60 }), async (re
     if (row.chat_id) {
       waSendText(
         row.chat_id,
-        "📸 ¡Gracias! La foto ya está publicada en la galería de la web: https://villadeciria.com/#galeria",
+        `📸 ¡Gracias! La foto ya está publicada en la galería de la web: ${SITE_URL}/#galeria`,
       ).catch(() => {});
     }
     res.json({ ok: true, gallery_id: created?.id || null });

@@ -9,7 +9,8 @@ import multer from "multer";
 import sharp from "sharp";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { PUBLIC_URL } from "./site.mjs";
+import { PUBLIC_URL, SITE_URL } from "./site.mjs";
+export { PUBLIC_URL, SITE_URL };
 
 export const {
   R2_ACCOUNT_ID,
@@ -26,7 +27,6 @@ export const {
   VISION_API_KEY,
   VISION_MODEL = "gemini-flash-lite-latest",
   MEDIA_PORT = "8100",
-  SITE_URL = "https://villadeciria.com",
   TURNSTILE_SECRET_KEY,
   N8N_CHAT_URL = "http://127.0.0.1:5678/webhook/villa-chat",
   N8N_CHAT_KEY,
