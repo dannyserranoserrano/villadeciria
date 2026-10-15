@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   getActivities,
   getFestivities,
@@ -12,7 +11,6 @@ import {
 import { listEvents } from "@/lib/api";
 import WeatherWidget from "@/components/site/WeatherWidget";
 import ChatWidget from "@/components/site/ChatWidget";
-import AppKedamos from "@/components/AppKedamos";
 import AppKedamosPromo from "../components/AppKedamosPromo";
 import HomeExtras from "../components/HomeExtras";
 import HomeFun from "../components/HomeFun";
@@ -75,14 +73,6 @@ export default function WebHome() {
           >
             Explorar Ahora
           </button>
-          <div className="mt-8">
-            <Link
-              to="/eventos"
-              className="inline-flex items-center gap-2 rounded-button bg-white/15 px-6 py-3 text-lg font-semibold text-white backdrop-blur transition-colors hover:bg-white/25"
-            >
-              Ir a <AppKedamos className="text-2xl md:text-3xl" /> <i className="ri-arrow-right-line" />
-            </Link>
-          </div>
         </div>
       </section>
 
