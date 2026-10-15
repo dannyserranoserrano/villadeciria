@@ -21,7 +21,7 @@ function StatCard({ icon, value, label, to }) {
     <Link
       to={to}
       aria-label={`Ver ${label.toLowerCase()}`}
-      className="card flex h-full flex-col items-center justify-center p-4 text-center transition-shadow hover:shadow-md"
+      className="card flex h-full flex-col items-center justify-center p-4 text-center transition-shadow hover:shadow-md lg:h-auto lg:aspect-square"
       title={`Ir a ${label.toLowerCase()}`}
     >
       <i className={`${icon} text-2xl text-primary`} />
@@ -48,7 +48,7 @@ function NeighborsWall() {
   const n = neighbors[idx % Math.max(neighbors.length, 1)];
 
   return (
-    <div className="card flex h-full flex-col p-4">
+    <div className="card flex h-full flex-col p-4 lg:h-auto lg:aspect-square">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-earth-line mr-1" /> Vecinos por el mundo
       </p>
@@ -90,7 +90,7 @@ function PosterOrTips() {
 
   if (poster) {
     return (
-      <Link to="/calendario" className="card flex h-full flex-col overflow-hidden p-0 transition-shadow hover:shadow-md" title="Ver el calendario">
+      <Link to="/calendario" className="card flex h-full flex-col overflow-hidden p-0 transition-shadow hover:shadow-md lg:h-auto lg:aspect-square" title="Ver el calendario">
         <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-primary">
           <i className="ri-megaphone-line mr-1" /> {poster.title || "Fiestas"}
         </p>
@@ -101,7 +101,7 @@ function PosterOrTips() {
 
   const t = tips[idx % Math.max(tips.length, 1)];
   return (
-    <div className="card flex h-full flex-col justify-center p-4">
+    <div className="card flex h-full flex-col justify-center p-4 lg:h-auto lg:aspect-square">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-lightbulb-line mr-1" /> ¿Qué puedo hacer?
       </p>
@@ -119,7 +119,7 @@ function PosterOrTips() {
 
 function EventsBox({ count, nextEvent, cd }) {
   return (
-    <div className="card flex h-full flex-col p-4">
+    <div className="card flex h-full flex-col p-4 lg:h-auto lg:aspect-square">
       <Link to="/eventos" title="Ir a eventos" className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">
           <i className="ri-calendar-event-line mr-1" /> Eventos
@@ -169,35 +169,34 @@ function MiniCalendar({ events }) {
   const WD = ["L", "M", "X", "J", "V", "S", "D"];
 
   return (
-    <Link to="/calendario" className="card flex h-full flex-col p-4 transition-shadow hover:shadow-md" title="Ver el calendario">
+    <Link to="/calendario" className="card flex h-full flex-col p-4 transition-shadow hover:shadow-md lg:h-auto lg:aspect-square" title="Ver el calendario">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-calendar-2-line mr-1" /> Calendario
       </p>
       <p className="mt-1 text-sm font-medium capitalize text-gray-700 dark:text-gray-200">{monthName}</p>
-      <div className="mt-2 grid flex-1 grid-cols-7 gap-1 text-center text-[11px]">
+      <div className="mt-1 grid grid-cols-7 gap-x-1 text-center text-[11px]">
         {WD.map((d) => (
           <span key={d} className="text-gray-400">{d}</span>
         ))}
         {cells.map((d, i) => (
-          <span
-            key={i}
-            className={
-              d === null
-                ? ""
-                : `flex aspect-square items-center justify-center rounded-full ${
-                    eventDays.has(d)
-                      ? "bg-primary font-bold text-white"
-                      : d === today
-                        ? "ring-1 ring-primary text-primary"
-                        : "text-gray-600 dark:text-gray-300"
-                  }`
-            }
-          >
-            {d ?? ""}
+          <span key={i} className="flex h-5 items-center justify-center">
+            {d !== null && (
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full ${
+                  eventDays.has(d)
+                    ? "bg-primary font-bold text-white"
+                    : d === today
+                      ? "ring-1 ring-primary text-primary"
+                      : "text-gray-600 dark:text-gray-300"
+                }`}
+              >
+                {d}
+              </span>
+            )}
           </span>
         ))}
       </div>
-      <span className="mt-2 self-start text-xs text-primary">Ver calendario</span>
+      <span className="mt-auto self-start pt-1 text-xs text-primary">Ver calendario</span>
     </Link>
   );
 }
@@ -236,7 +235,7 @@ export default function HomeExtras() {
     <section className="py-10">
       <div className="mx-auto max-w-6xl px-4">
         {/* Tarjetas en 4 columnas; el chat ocupa la última columna y toda la altura */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
           <StatCard icon="ri-image-2-line" value={stats?.photos ?? 0} label="Fotos" to="/#galeria" />
           <StatCard icon="ri-group-line" value={stats?.users ?? 0} label="Miembros" to="/chat" />
