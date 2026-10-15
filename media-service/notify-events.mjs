@@ -11,7 +11,7 @@
 import "dotenv/config";
 import nodemailer from "nodemailer";
 import webpush from "web-push";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { waConfigured, waSendGroupText, waSendText } from "./whatsapp.js";
@@ -592,6 +592,40 @@ async function markRun(key) {
   }
 }
 
+// Recupera la última ejecución de las automatizaciones con fichero de estado
+// (por si no se registró al ejecutarse), usando la fecha de modificación.
+async function syncLastRuns() {
+  const known = {
+    auto_publish: SOCIAL_AUTOPUBLISH_STATE,
+    daily_weather: WEATHER_STATE,
+    social_report: SOCIAL_REPORT_STATE,
+    db_backup: DB_BACKUP_STATE,
+    lottery_digest: DIGEST_STATE,
+  };
+  let rows;
+  try {
+    rows = await (await sb("automations?select=key,last_run")).json();
+  } catch {
+    return;
+  }
+  const byKey = {};
+  for (const a of Array.isArray(rows) ? rows : []) byKey[a.key] = a;
+  for (const [key, file] of Object.entries(known)) {
+    let mtime;
+    try {
+      mtime = statSync(file).mtime;
+    } catch {
+      continue;
+    }
+    const prev = byKey[key]?.last_run ? new Date(byKey[key].last_run).getTime() : 0;
+    if (mtime.getTime() <= prev) continue;
+    await sb(`automations?key=eq.${key}`, {
+      method: "PATCH",
+      body: JSON.stringify({ last_run: mtime.toISOString() }),
+    });
+  }
+}
+
 // Saludo diario + previsión de Ciria al grupo (una vez al día).
 async function notifyDailyWeather() {
   const a = (await automations()).daily_weather;
@@ -863,6 +897,7 @@ async function runEventReminders() {
 }
 
 async function main() {
+  await syncLastRuns();
   await cleanupChatLogs();
   await processEmailQueue();
   await processWhatsappQueue();
