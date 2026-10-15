@@ -111,6 +111,7 @@ export const CHANGELOG = [
       "Las publicaciones programadas del calendario de redes ahora se publican solas a su hora.",
       "En el calendario de redes ya se puede publicar en WhatsApp: al elegir WhatsApp, escoges a qué grupo enviar (y también funciona con las programadas).",
       "Botón «Volver» en todas las páginas para regresar a la pantalla anterior; los diálogos y visores se cierran con la X.",
+      "Panel de control reorganizado por temas (Contenido, Comunicación, Automatización y sistema, Moderación, Configuración) con accesos más compactos.",
       "Corregido: al volver a la portada (botón Atrás) la página ahora te sitúa arriba, en lugar de quedarse en una sección.",
     ],
   },
