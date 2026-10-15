@@ -113,6 +113,7 @@ export const CHANGELOG = [
       "Las publicaciones de WhatsApp ahora adjuntan la imagen (y si no se pudiera, se envía la URL de la imagen).",
       "Botón «Volver» en todas las páginas para regresar a la pantalla anterior; los diálogos y visores se cierran con la X.",
       "Panel de control reorganizado por temas (Contenido, Comunicación, Automatización y sistema, Moderación, Configuración) con accesos más compactos.",
+      "Carteles también recoge el título principal del cartel y el precio de cada acto; el título se antepone al nombre (p. ej. «Halloween 2026 / Manualidades»).",
       "Corregido: al volver a la portada (botón Atrás) la página ahora te sitúa arriba, en lugar de quedarse en una sección.",
     ],
   },

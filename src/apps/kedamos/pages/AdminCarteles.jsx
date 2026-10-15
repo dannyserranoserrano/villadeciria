@@ -10,6 +10,7 @@ export default function AdminCarteles() {
   const { user } = useAuth();
   const [activities, setActivities] = useState([]);
   const [file, setFile] = useState(null);
+  const [title, setTitle] = useState("");
   const [events, setEvents] = useState(null);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,9 +31,10 @@ export default function AdminCarteles() {
       const acts = (r.events || []).map((ev) => ({
         ...ev,
         activityId: activities[0]?.id || "",
-        price: "",
+        price: ev.price ?? "",
         signup_enabled: false,
       }));
+      setTitle(r.title || "");
       setEvents(acts);
       setNotice(r.notice || "");
       if (!acts.length) setMsg("No se han detectado actos. Prueba con una imagen más nítida.");
@@ -66,7 +68,7 @@ export default function AdminCarteles() {
     const dates = (events || []).map((e) => e.date).filter(Boolean).sort();
     const until = dates.length ? dates[dates.length - 1] : "";
     try {
-      await uploadPoster(file, (events && events[0]?.name) || "", until);
+      await uploadPoster(file, title || (events && events[0]?.name) || "", until);
       setMsg(`Cartel publicado en la portada${until ? ` hasta el ${until}` : ""}.`);
     } catch (e) {
       setError(e.message);
@@ -81,12 +83,13 @@ export default function AdminCarteles() {
     let ok = 0;
     try {
       for (const ev of valid) {
+        const fullName = title.trim() ? `${title.trim()} / ${ev.name}` : ev.name;
         try {
           const dateActivity = new Date(`${ev.date}T${ev.time || "12:00"}:00`).toISOString();
           const description = [ev.place ? `Lugar: ${ev.place}.` : "", ev.description || ""].join(" ").trim();
           await createEvent({
             activityId: Number(ev.activityId) || undefined,
-            name: ev.name,
+            name: fullName,
             description,
             dateActivity,
             userId: user?.id,
@@ -95,7 +98,7 @@ export default function AdminCarteles() {
           });
           ok++;
         } catch (err) {
-          setError(`${ev.name}: ${err.message}`);
+          setError(`${fullName}: ${err.message}`);
         }
       }
       setMsg(`Eventos creados: ${ok}/${valid.length}.`);
@@ -127,7 +130,15 @@ export default function AdminCarteles() {
 
       {events && events.length > 0 && (
         <>
-          <h2 className="mt-8 mb-3 text-xl">Actos detectados</h2>
+          <div className="card mt-8 p-4">
+            <label className="label" htmlFor="poster-title">Título del cartel</label>
+            <input id="poster-title" className="input" placeholder="p. ej. Halloween 2026" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Se antepone al nombre de cada acto: <b>Título / Acto</b>.
+            </p>
+          </div>
+
+          <h2 className="mt-6 mb-3 text-xl">Actos detectados</h2>
           <div className="space-y-3">
             {events.map((ev, i) => (
               <div key={i} className="card p-4">
@@ -135,6 +146,9 @@ export default function AdminCarteles() {
                   <div className="sm:col-span-2">
                     <label className="label">Nombre</label>
                     <input className="input" value={ev.name} onChange={(e) => setEv(i, { name: e.target.value })} />
+                    {title.trim() && (
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Se creará como: <b>{title.trim()} / {ev.name}</b></p>
+                    )}
                   </div>
                   <div>
                     <label className="label">Fecha</label>
@@ -159,7 +173,7 @@ export default function AdminCarteles() {
                   </div>
                   <div>
                     <label className="label">Precio (€)</label>
-                    <input type="number" min="0" step="0.01" className="input" placeholder="vacío = Sin definir" value={ev.price || ""} onChange={(e) => setEv(i, { price: e.target.value })} />
+                    <input type="number" min="0" step="0.01" className="input" placeholder="vacío = Sin definir" value={ev.price ?? ""} onChange={(e) => setEv(i, { price: e.target.value })} />
                   </div>
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 sm:col-span-2">
                     <input type="checkbox" checked={ev.signup_enabled !== false} onChange={(e) => setEv(i, { signup_enabled: e.target.checked })} />

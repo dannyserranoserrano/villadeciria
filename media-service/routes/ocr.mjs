@@ -5,15 +5,28 @@ import { PUBLIC_URL } from "../site.mjs";
 
 const router = express.Router();
 
+// Convierte el precio devuelto por la IA a número (0 = gratis, null = sin dato).
+function parsePrice(v) {
+  if (v == null || v === "") return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  const s = String(v).toLowerCase();
+  if (/gratis|gratuit|libre|free/.test(s)) return 0;
+  const n = Number(s.replace(/[^0-9.,]/g, "").replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+}
+
 async function analyzePoster(buffer) {
   const year = new Date().getFullYear();
   const prompt =
-    "Analiza esta imagen de un cartel de fiestas/eventos del pueblo. Extrae TODOS los actos con su " +
-    "fecha, hora y lugar, y redacta un aviso para el grupo de WhatsApp del pueblo. Devuelve SOLO un " +
-    'JSON válido (sin markdown) con esta forma exacta: {"events":[{"name":"...","date":"YYYY-MM-DD",' +
-    '"time":"HH:MM","place":"...","description":"..."}],"notice":"texto del aviso"}. ' +
-    `Usa el año ${year} si el cartel no lo indica. Si no hay hora pon null; si no hay lugar pon "". ` +
-    'El "notice" debe ser cercano y en español, de 2 a 5 líneas, con emojis moderados, resumiendo los actos principales.';
+    "Analiza esta imagen de un cartel de fiestas/eventos del pueblo. Extrae el TÍTULO PRINCIPAL del " +
+    "cartel y TODOS los actos con su fecha, hora, lugar y precio (si lo indica), y redacta un aviso para " +
+    "el grupo de WhatsApp del pueblo. Devuelve SOLO un JSON válido (sin markdown) con esta forma exacta: " +
+    '{"title":"título principal del cartel","events":[{"name":"...","date":"YYYY-MM-DD","time":"HH:MM",' +
+    '"place":"...","price":null,"description":"..."}],"notice":"texto del aviso"}. ' +
+    `Usa el año ${year} si el cartel no lo indica. El "title" es el título grande del cartel (p. ej. ` +
+    '"Halloween 2026"); si no se ve, pon "". El "price" es un número en euros (0 si es gratis, null si no ' +
+    'se indica). Si no hay hora pon null; si no hay lugar pon "". El "notice" debe ser cercano y en ' +
+    "español, de 2 a 5 líneas, con emojis moderados, resumiendo los actos principales.";
   const r = await fetch(VISION_API_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
@@ -49,12 +62,14 @@ async function analyzePoster(buffer) {
       date: /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : null,
       time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : null,
       place: String(e.place || e.lugar || "").slice(0, 120),
+      price: parsePrice(e.price ?? e.precio),
       description: String(e.description || "").slice(0, 500),
     }))
     .filter((e) => e.name);
+  const title = String(parsed?.title || "").slice(0, 120);
   const noticeRaw = String(parsed?.notice || "").slice(0, 1500);
   const notice = noticeRaw.includes(PUBLIC_URL) ? noticeRaw : `${noticeRaw}\n\n${PUBLIC_URL}`.trim();
-  return { events, notice };
+  return { title, events, notice };
 }
 
 router.post("/ocr-poster", requireAdmin, rateLimit({ max: 20 }), upload.single("file"), async (req, res) => {
