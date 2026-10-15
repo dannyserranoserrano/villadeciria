@@ -108,6 +108,9 @@ journalctl -u villadeciria-media -n 30 --no-pager
   hace ping en cada pasada y, si el servidor se para, el servicio externo avisa.
 - **Consulta manual**: panel `/admin/estado` o bot `/estado`.
 
+> Guía paso a paso (UptimeRobot, healthchecks.io y pruebas) en
+> [`docs/MONITORIZACION.md`](MONITORIZACION.md).
+
 ## SEO
 
 - `public/robots.txt` y `public/sitemap.xml` (páginas principales). En

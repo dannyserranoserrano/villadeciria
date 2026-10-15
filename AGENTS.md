@@ -176,6 +176,7 @@ avisos por **email y push (PWA)** y asistente IA. Pendientes en
 - [docs/API_Y_DATOS.md](docs/API_Y_DATOS.md)
 - [docs/ASISTENTE_IA.md](docs/ASISTENTE_IA.md)
 - [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)
+- [docs/MONITORIZACION.md](docs/MONITORIZACION.md)
 - [docs/BOT_TELEGRAM.md](docs/BOT_TELEGRAM.md)
 - [docs/SEGURIDAD.md](docs/SEGURIDAD.md)
 - [docs/ROADMAP.md](docs/ROADMAP.md)
