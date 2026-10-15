@@ -133,7 +133,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   elegida de la galería** por categoría, fecha), redactarlas con IA y
   publicarlas; se pueden elegir **varias redes a la vez** (crea una publicación
   por red). Se publica de verdad en **Facebook** (Página), **Instagram** (cuenta
-  profesional vinculada) y **WhatsApp** (eligiendo el **grupo destino**). Las que
+  profesional vinculada) y **WhatsApp** (eligiendo el **grupo destino**, con la
+  **imagen adjunta**; si el envío de la imagen falla, se manda la URL). Las que
   llevan **fecha** se publican **solas a su hora**. La lista de publicaciones
   está **plegada por defecto**: los filtros
   (Todas/Borradores/Programadas/Publicadas) la despliegan, y las publicadas no

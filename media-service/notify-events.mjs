@@ -14,7 +14,7 @@ import webpush from "web-push";
 import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { waConfigured, waSendGroupText, waSendText } from "./whatsapp.js";
+import { waConfigured, waSendGroupText, waSendText, waSendPost, waSendPostToGroup } from "./whatsapp.js";
 import { buildSocialReport, renderSocialReportHtml, socialReportConfigured } from "./social-report.mjs";
 import {
   publishToFacebook,
@@ -792,7 +792,7 @@ async function publishScheduledPosts() {
         externalId = await publishToInstagram(p.body, p.image_url);
         auto = true;
       } else if (p.network === "whatsapp") {
-        await (p.target ? waSendText(p.target, p.body) : waSendGroupText(p.body));
+        await (p.target ? waSendPost(p.target, p.body, p.image_url) : waSendPostToGroup(p.body, p.image_url));
         auto = true;
       }
       // Otras redes se marcan como publicadas (a mano).
@@ -809,7 +809,7 @@ async function publishScheduledPosts() {
       }),
     });
     if (error) console.error(`Publicación programada ${p.id} (${p.network}) falló:`, error);
-    else console.log(`Publicación programada ${p.id} (${p.network})${auto ? "" : " [marcada]"} publicada`);
+    else console.log(`Publicación programada ${p.id} (${p.network})${p.image_url ? " [imagen]" : ""}${auto ? "" : " [marcada]"} publicada`);
   }
 }
 

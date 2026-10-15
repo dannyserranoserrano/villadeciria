@@ -90,3 +90,34 @@ export async function waSendText(chatId, text) {
     body: JSON.stringify({ chatId, text: withSite(text) }),
   });
 }
+
+// Envía una imagen (por URL) con pie de texto a un chat concreto.
+export async function waSendImage(chatId, url, caption = "") {
+  if (!chatId) throw new Error("Falta el chatId");
+  if (!url) throw new Error("Falta la url de la imagen");
+  return waRequest("/messages/send-image", {
+    method: "POST",
+    body: JSON.stringify({ chatId, url, caption: withSite(caption) }),
+  });
+}
+
+// Envía una publicación a un chat: si lleva imagen, la adjunta; si falla el
+// envío de la imagen, manda el texto con la URL para que se pueda ver igual.
+export async function waSendPost(chatId, text, imageUrl) {
+  if (imageUrl) {
+    try {
+      return await waSendImage(chatId, imageUrl, text);
+    } catch (e) {
+      console.error("wa: no se pudo enviar la imagen, se manda la URL:", e.message);
+      return await waSendText(chatId, `${text}\n\n${imageUrl}`);
+    }
+  }
+  return waSendText(chatId, text);
+}
+
+// Igual que waSendPost pero al grupo configurado por defecto.
+export async function waSendPostToGroup(text, imageUrl) {
+  const chatId = waGroupId();
+  if (!chatId) throw new Error("Falta WHATSAPP_GROUP_ID (id del grupo, termina en @g.us)");
+  return waSendPost(chatId, text, imageUrl);
+}

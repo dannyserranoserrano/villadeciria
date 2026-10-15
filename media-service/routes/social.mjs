@@ -16,7 +16,7 @@ import {
 } from "../core.mjs";
 import { buildSocialReport, renderSocialReportHtml } from "../social-report.mjs";
 import { publishToFacebook, publishToInstagram } from "../social-publish.mjs";
-import { waSendText, waSendGroupText } from "../whatsapp.js";
+import { waSendPost, waSendPostToGroup } from "../whatsapp.js";
 
 const router = express.Router();
 
@@ -144,7 +144,9 @@ router.post("/social-posts-publish", requireAdmin, rateLimit({ max: 60 }), async
       publish = () => publishToInstagram(post.body, post.image_url);
     } else if (post.network === "whatsapp") {
       publish = async () => {
-        const out = post.target ? await waSendText(post.target, post.body) : await waSendGroupText(post.body);
+        const out = post.target
+          ? await waSendPost(post.target, post.body, post.image_url)
+          : await waSendPostToGroup(post.body, post.image_url);
         return out?.messageId || null;
       };
     }
