@@ -296,7 +296,10 @@ Cambiar las claves que hayan podido exponerse. Orden sugerido:
    override de `chat-api`).
 6. **Meta / Google OAuth**: si se cree comprometido, regenerar el secreto de la
    app y volver a generar los tokens (Facebook/Instagram/YouTube).
-7. Reinicia `villadeciria-media` y `chat-api` tras cada cambio.
+7. **Telegram**: en [@BotFather](https://t.me/BotFather) → `/revoke` para
+   regenerar el token del bot; actualiza `TELEGRAM_BOT_TOKEN`. Y cambia
+   `TELEGRAM_BOT_PASSPHRASE` (frase de `/clave`).
+8. Reinicia `villadeciria-media` y `chat-api` tras cada cambio.
 
 > Las claves viven en `.env` (gitignored) y en el override de systemd; nunca en el
 > repo.
