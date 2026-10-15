@@ -21,7 +21,7 @@ function StatCard({ icon, value, label, to }) {
     <Link
       to={to}
       aria-label={`Ver ${label.toLowerCase()}`}
-      className="card flex flex-col items-center justify-center p-4 text-center transition-shadow hover:shadow-md"
+      className="card flex h-full flex-col items-center justify-center p-4 text-center transition-shadow hover:shadow-md"
       title={`Ir a ${label.toLowerCase()}`}
     >
       <i className={`${icon} text-2xl text-primary`} />
@@ -236,7 +236,7 @@ export default function HomeExtras() {
     <section className="py-10">
       <div className="mx-auto max-w-6xl px-4">
         {/* Tarjetas en 4 columnas; el chat ocupa la última columna y toda la altura */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-4">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
           <StatCard icon="ri-image-2-line" value={stats?.photos ?? 0} label="Fotos" to="/#galeria" />
           <StatCard icon="ri-group-line" value={stats?.users ?? 0} label="Miembros" to="/chat" />
@@ -246,7 +246,7 @@ export default function HomeExtras() {
           <NeighborsWall />
 
           <div className="sm:col-span-2 lg:col-span-1 lg:col-start-4 lg:row-start-1 lg:row-span-2">
-            <CommunityChat heightClass="h-full max-h-[34rem] min-h-[24rem]" />
+            <CommunityChat heightClass="h-full max-h-[34rem] min-h-[24rem] lg:max-h-none" />
           </div>
         </div>
       </div>
