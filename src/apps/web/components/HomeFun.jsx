@@ -4,6 +4,7 @@ import { useAuthGate } from "@/lib/useAuthGate";
 import { getPollVotes, getPolls, votePoll } from "@/lib/siteApi";
 import PollCarousel from "@/apps/web/components/PollCarousel";
 import Modal from "@/components/site/Modal";
+import ImageLightbox from "@/components/site/ImageLightbox";
 import { QUIZ_BANK } from "../quizData";
 import { REFRANES, refranDelDia } from "../refranes";
 
@@ -201,6 +202,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   const [factIdx, setFactIdx] = useState(0);
   const [openQuiz, setOpenQuiz] = useState(false);
   const [openPolls, setOpenPolls] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   useEffect(() => {
     const f = setInterval(() => setFactIdx((i) => i + 1), 9000);
@@ -211,7 +213,8 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   // Foto de la semana: derivada del prop (gallery llega por efecto en WebHome),
   // con índice estable según el día para que no cambie en cada render.
   const fotoItems = gallery.filter((g) => g.image);
-  const foto = fotoItems.length ? fotoItems[refran % fotoItems.length].image : null;
+  const fotoIdx = fotoItems.length ? refran % fotoItems.length : 0;
+  const foto = fotoItems.length ? fotoItems[fotoIdx].image : null;
 
   return (
     <section className="py-10">
@@ -221,8 +224,16 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
           {foto && (
             <div className="card flex flex-col overflow-hidden">
               <div className="relative flex-1">
-                <img src={foto} alt="Imagen del día" className="h-44 w-full object-cover md:h-full" />
-                <span className="absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur">
+                <button
+                  type="button"
+                  onClick={() => setPhotoOpen(true)}
+                  className="block h-full w-full cursor-zoom-in"
+                  title="Ampliar la imagen"
+                  aria-label="Ampliar la imagen del día"
+                >
+                  <img src={foto} alt="Imagen del día" className="h-44 w-full object-cover md:h-full" />
+                </button>
+                <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur">
                   <i className="ri-camera-lens-line mr-1" /> Imagen del Día
                 </span>
               </div>
@@ -267,6 +278,17 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
       <Modal open={openPolls} title="Encuestas del pueblo" onClose={() => setOpenPolls(false)}>
         <PollWidget />
       </Modal>
+
+      {photoOpen && (
+        <ImageLightbox
+          src={foto}
+          images={fotoItems.map((g) => g.image)}
+          index={fotoIdx}
+          title="Un rincón de Ciria"
+          alt="Imagen del día"
+          onClose={() => setPhotoOpen(false)}
+        />
+      )}
     </section>
   );
 }
