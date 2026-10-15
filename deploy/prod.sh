@@ -42,6 +42,11 @@ sudo cp "$REPO/deploy/villadeciria-notify.timer" /etc/systemd/system/villadeciri
 sudo systemctl daemon-reload
 sudo systemctl enable --now villadeciria-notify.timer
 
+echo "==> Bot de operaciones por Telegram"
+sudo cp "$REPO/deploy/villadeciria-telegram.service" /etc/systemd/system/villadeciria-telegram.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now villadeciria-telegram
+
 echo "==> Vhost principal de villadeciria.com (con copia .bak)"
 sudo cp "$SITES/villadeciria.com.conf" "$SITES/villadeciria.com.conf.bak.prod" 2>/dev/null || true
 sudo cp "$REPO/deploy/villadeciria.com.conf" "$SITES/villadeciria.com.conf"

@@ -1,0 +1,15 @@
+[Unit]
+Description=Villa de Ciria — bot de operaciones por Telegram
+After=network.target
+
+[Service]
+Type=simple
+User=chronosdrift01
+WorkingDirectory=/home/chronosdrift01/Documents/github/VilladeciriaWeb/media-service
+EnvironmentFile=/home/chronosdrift01/Documents/github/VilladeciriaWeb/media-service/.env
+ExecStart=/usr/bin/node telegram-bot.mjs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

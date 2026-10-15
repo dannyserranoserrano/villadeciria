@@ -41,6 +41,11 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   (`VITE_TURNSTILE_SITE_KEY`) y servidor (`TURNSTILE_SECRET_KEY` en
   `media-service/.env` y en `chat-api`). Sin claves queda desactivado.
 - **Servidor**: Apache (HTTPS, CSP), certbot.
+- **Bot de operaciones (Telegram)**: `media-service/telegram-bot.mjs` (systemd
+  `villadeciria-telegram`). Comandos acotados (`/estado`, `/logs`, `/git`,
+  `/tests`, `/backup`, `/deploy`…) solo para el propietario
+  (`TELEGRAM_CHAT_ID`), con `/clave` (`TELEGRAM_BOT_PASSPHRASE`) para los
+  sensibles. Sin `shell` ni `sudo`. Ver [`docs/BOT_TELEGRAM.md`](docs/BOT_TELEGRAM.md).
 
 ## 3. Comandos
 
@@ -171,5 +176,6 @@ avisos por **email y push (PWA)** y asistente IA. Pendientes en
 - [docs/API_Y_DATOS.md](docs/API_Y_DATOS.md)
 - [docs/ASISTENTE_IA.md](docs/ASISTENTE_IA.md)
 - [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)
+- [docs/BOT_TELEGRAM.md](docs/BOT_TELEGRAM.md)
 - [docs/SEGURIDAD.md](docs/SEGURIDAD.md)
 - [docs/ROADMAP.md](docs/ROADMAP.md)
