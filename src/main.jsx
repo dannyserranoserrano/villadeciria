@@ -7,6 +7,10 @@ import { initErrorLogging } from "./lib/logger";
 
 initErrorLogging();
 
+// El navegador no debe restaurar la posición al volver atrás/adelante: de eso
+// se encarga ScrollToHash (arriba, o a la sección si hay #ancla).
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
 // Service worker (notificaciones push / PWA)
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

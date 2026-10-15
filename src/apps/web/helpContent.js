@@ -108,6 +108,7 @@ export const CHANGELOG = [
       "La auto-publicación respeta los minutos, las redes y la imagen configurados, y el panel de Automatizaciones muestra la última vez que se ejecutó cada una.",
       "La portada deja solo «Explorar Ahora»; el acceso a AppKedamos queda en la cabecera y en su tarjeta.",
       "Calendario de redes más compacto: cada publicación ocupa una fila con su miniatura; los filtros se pliegan al volver a pulsarlos y las publicadas ya no muestran editar ni compartir.",
+      "Corregido: al volver a la portada (botón Atrás) la página ahora te sitúa arriba, en lugar de quedarse en una sección.",
     ],
   },
   {
