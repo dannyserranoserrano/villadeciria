@@ -6,6 +6,8 @@ import {
   listEvents,
   updateActivity,
 } from "@/lib/api";
+import useFlash from "@/lib/useFlash";
+import Flash from "@/components/admin/Flash";
 
 export default function Activities() {
   const [activities, setActivities] = useState([]);
@@ -13,8 +15,7 @@ export default function Activities() {
   const [editId, setEditId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editPay, setEditPay] = useState("Gratis");
-  const [msg, setMsg] = useState("");
-  const [error, setError] = useState("");
+  const { msg, error, setMsg, setError } = useFlash();
 
   const load = () => listActivities().then(setActivities).catch((e) => setError(e.message));
   useEffect(() => {
@@ -116,8 +117,7 @@ export default function Activities() {
         <button type="submit" className="btn btn-success">Añadir</button>
       </form>
 
-      {msg && <p className="mb-4 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
-      {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+      <Flash msg={msg} error={error} className="mb-4" />
 
       <div className="card divide-y divide-gray-100 dark:divide-gray-800">
         {activities.map((a) => (

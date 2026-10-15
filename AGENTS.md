@@ -85,6 +85,9 @@ E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npx playwright test
   perfiles). `src/lib/siteApi.js`: datos del **sitio** (site_*, galería,
   comunidad, suscripción, reportes, stats). `src/lib/media.js`: subida/correo.
 - `src/lib/useAuthGate.js`: `gate(action)` → exige sesión para abrir modales.
+- `src/lib/useFlash.js`: avisos de éxito/error (`msg`/`error` + `ok`/`fail`/`reset`)
+  para las páginas de administración; se muestran con
+  `components/admin/Flash`.
 - **Componentes compartidos**: `components/layout/Header|Footer|Layout`,
   `components/ProtectedRoute`, `components/EventForm`, `components/ThemeToggle`,
   `components/InstallPrompt`, `components/AppKedamos` (marca).

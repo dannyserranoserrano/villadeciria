@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { adminListUsers, adminUpdateUser, adminResetUserPassword, adminSetUserNotifications } from "@/lib/media";
+import useFlash from "@/lib/useFlash";
 
 const ROLES = [
   { value: 0, label: "Usuario" },
@@ -13,8 +14,7 @@ export default function Users() {
   const [users, setUsers] = useState([]);
   const [drafts, setDrafts] = useState({});
   const [q, setQ] = useState("");
-  const [msg, setMsg] = useState("");
-  const [error, setError] = useState("");
+  const { msg, error, setMsg, setError } = useFlash();
   const [busy, setBusy] = useState("");
 
   const load = () =>

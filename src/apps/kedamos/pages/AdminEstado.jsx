@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { getSystemStatus, telegramTest } from "@/lib/media";
+import useFlash from "@/lib/useFlash";
+import Flash from "@/components/admin/Flash";
 
 const Dot = ({ ok, label }) => (
   <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${ok ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"}`}>
@@ -9,11 +11,11 @@ const Dot = ({ ok, label }) => (
 
 export default function AdminEstado() {
   const [s, setS] = useState(null);
-  const [error, setError] = useState("");
+  const { error, setError, reset } = useFlash();
   const [tgMsg, setTgMsg] = useState("");
 
   const load = () => {
-    setError("");
+    reset();
     getSystemStatus().then(setS).catch((e) => setError(e.message));
   };
   useEffect(() => {
@@ -49,7 +51,7 @@ export default function AdminEstado() {
       <p className="mt-2 mb-6 text-gray-600 dark:text-gray-400">
         Comprobación rápida de servicios, conexión de WhatsApp, tokens de redes y automatizaciones.
       </p>
-      {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <Flash error={error} />
       {!s && !error && <p className="text-gray-400">Comprobando…</p>}
 
       {s && (

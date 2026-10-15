@@ -7,6 +7,7 @@ import {
 } from "@/lib/siteApi";
 import WhatsappPanel from "@/components/admin/WhatsappPanel";
 import MediaInboxPanel from "@/components/admin/MediaInboxPanel";
+import useFlash from "@/lib/useFlash";
 
 const ICONS = [
   "ri-whatsapp-line",
@@ -22,8 +23,7 @@ const ICONS = [
 export default function AdminCommunity() {
   const [links, setLinks] = useState([]);
   const [tab, setTab] = useState("whatsapp");
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const { msg: message, error, setError, ok } = useFlash();
   const [form, setForm] = useState({ name: "", description: "", url: "", icon: "ri-whatsapp-line", chat_id: "", receive_media: false });
   const [editId, setEditId] = useState(null);
 
@@ -32,22 +32,16 @@ export default function AdminCommunity() {
     load();
   }, []);
 
-  const flash = (m) => {
-    setMessage(m);
-    setError("");
-    setTimeout(() => setMessage(""), 4000);
-  };
-
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
     try {
       if (editId) {
         await updateCommunityLink(editId, form);
-        flash("Grupo actualizado.");
+        ok("Grupo actualizado.", 4000);
       } else {
         await addCommunityLink({ ...form, position: links.length });
-        flash("Grupo añadido.");
+        ok("Grupo añadido.", 4000);
       }
       setForm({ name: "", description: "", url: "", icon: "ri-whatsapp-line", chat_id: "", receive_media: false });
       setEditId(null);

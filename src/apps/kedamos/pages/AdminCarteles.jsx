@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { analyzePoster, sendWhatsappMessage, uploadPoster } from "@/lib/media";
 import { createEvent, listActivities } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
+import useFlash from "@/lib/useFlash";
+import Flash from "@/components/admin/Flash";
 
 export default function AdminCarteles() {
   const { user } = useAuth();
@@ -11,8 +13,7 @@ export default function AdminCarteles() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [error, setError] = useState("");
+  const { msg, error, setMsg, setError, reset } = useFlash();
 
   useEffect(() => {
     listActivities().then((a) => setActivities(a || [])).catch(() => {});
@@ -20,8 +21,7 @@ export default function AdminCarteles() {
 
   const onAnalyze = async (e) => {
     e.preventDefault();
-    setMsg("");
-    setError("");
+    reset();
     if (!file) return setError("Elige la imagen del cartel.");
     setBusy(true);
     try {
@@ -50,8 +50,7 @@ export default function AdminCarteles() {
   const sendToGroup = async () => {
     if (!notice.trim()) return;
     if (!window.confirm("¿Enviar este aviso al grupo de WhatsApp del pueblo?")) return;
-    setError("");
-    setMsg("");
+    reset();
     try {
       await sendWhatsappMessage(notice);
       setMsg("Aviso enviado al grupo.");
@@ -62,8 +61,7 @@ export default function AdminCarteles() {
 
   const publishToHome = async () => {
     if (!file) return setError("Vuelve a analizar el cartel para poder publicarlo.");
-    setError("");
-    setMsg("");
+    reset();
     const dates = (events || []).map((e) => e.date).filter(Boolean).sort();
     const until = dates.length ? dates[dates.length - 1] : "";
     try {
@@ -75,8 +73,7 @@ export default function AdminCarteles() {
   };
 
   const onCreate = async () => {
-    setMsg("");
-    setError("");
+    reset();
     const valid = events.filter((ev) => ev.name && ev.date);
     if (!valid.length) return setError("Hacen falta al menos un nombre y una fecha.");
     setCreating(true);
@@ -114,8 +111,7 @@ export default function AdminCarteles() {
         Sube la foto de un cartel de fiestas y la IA extrae los actos (fecha, hora y lugar). Revísalos
         y créalos en el calendario de un clic.
       </p>
-      {msg && <p className="mb-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
-      {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <Flash msg={msg} error={error} />
 
       <form onSubmit={onAnalyze} className="card space-y-4 p-6">
         <div>

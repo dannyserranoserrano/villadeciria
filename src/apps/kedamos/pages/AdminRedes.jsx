@@ -9,6 +9,8 @@ import {
 } from "@/lib/media";
 import { getGalleryCategories, getGallery } from "@/lib/siteApi";
 import ShareButtons from "@/components/site/ShareButtons";
+import useFlash from "@/lib/useFlash";
+import Flash from "@/components/admin/Flash";
 
 const NETWORKS = [
   { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
@@ -35,8 +37,7 @@ export default function AdminRedes() {
   const [form, setForm] = useState(empty);
   const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [error, setError] = useState("");
+  const { msg, error, setMsg, setError, reset } = useFlash();
   const [cats, setCats] = useState([]);
   const [pickerCat, setPickerCat] = useState("");
   const [pickerImgs, setPickerImgs] = useState([]);
@@ -76,8 +77,7 @@ export default function AdminRedes() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setMsg("");
+    reset();
     if (!form.body.trim()) return setError("Escribe el texto de la publicación.");
     if (!form.networks.length) return setError("Elige al menos una red.");
     setBusy(true);
@@ -127,8 +127,7 @@ export default function AdminRedes() {
   const onPublish = async (p) => {
     const canAuto = AUTO_PUBLISH.includes(p.network);
     if (!window.confirm(canAuto ? `¿Publicar ahora en ${netOf(p.network).label}?` : "¿Marcar como publicada?")) return;
-    setError("");
-    setMsg("");
+    reset();
     try {
       const r = await publishSocialPost(p.id);
       setMsg(r.auto ? `Publicada en ${netOf(p.network).label} ✅` : "Marcada como publicada.");
@@ -228,8 +227,7 @@ export default function AdminRedes() {
             </div>
           )}
         </div>
-        {msg && <p className="text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        <Flash msg={msg} error={error} className="" />
         <div className="flex flex-wrap gap-2">
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {editingId ? "Guardar cambios" : "Añadir al calendario"}

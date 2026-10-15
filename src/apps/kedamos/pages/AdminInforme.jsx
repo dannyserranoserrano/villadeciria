@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { getSocialReport, sendSocialReport } from "@/lib/media";
+import useFlash from "@/lib/useFlash";
+import Flash from "@/components/admin/Flash";
 
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short" }) : "";
@@ -39,11 +41,10 @@ function PostsTable({ posts, extra }) {
 export default function AdminInforme() {
   const [report, setReport] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [error, setError] = useState("");
+  const { msg, error, setMsg, setError, reset } = useFlash();
 
   const load = () => {
-    setError("");
+    reset();
     getSocialReport()
       .then(setReport)
       .catch((e) => setError(e.message));
@@ -54,8 +55,7 @@ export default function AdminInforme() {
   }, []);
 
   const onSend = async () => {
-    setMsg("");
-    setError("");
+    reset();
     setBusy(true);
     try {
       const r = await sendSocialReport();
@@ -88,8 +88,7 @@ export default function AdminInforme() {
         cada semana si está activado.
       </p>
 
-      {msg && <p className="mt-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
-      {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <Flash msg={msg} error={error} className="mt-3" />
       {!report && !error && <p className="mt-4 text-gray-400">Cargando…</p>}
 
       {fb && (

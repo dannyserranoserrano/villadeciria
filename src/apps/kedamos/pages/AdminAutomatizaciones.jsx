@@ -8,6 +8,8 @@ import {
   getWhatsappStatus,
 } from "@/lib/media";
 import { getCommunityLinks } from "@/lib/siteApi";
+import useFlash from "@/lib/useFlash";
+import Flash from "@/components/admin/Flash";
 
 const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const CHANNELS = [
@@ -64,8 +66,7 @@ export default function AdminAutomatizaciones() {
   const [editingKey, setEditingKey] = useState(null);
   const [editingBuiltin, setEditingBuiltin] = useState(null);
   const [showForm, setShowForm] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [error, setError] = useState("");
+  const { msg, error, setMsg, setError, reset } = useFlash();
   const [busy, setBusy] = useState("");
 
   const load = () => getAutomations().then(setRows).catch((e) => setError(e.message));
@@ -147,8 +148,7 @@ export default function AdminAutomatizaciones() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setMsg("");
-    setError("");
+    reset();
     if (!form.label.trim()) return setError("Ponle un nombre.");
     setBusy("form");
     try {
@@ -229,8 +229,7 @@ export default function AdminAutomatizaciones() {
       <p className="mt-2 mb-6 text-gray-600 dark:text-gray-400">
         Todo lo que se envía o publica solo. Pulsa una para ver el detalle, o edítala.
       </p>
-      {msg && <p className="mb-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
-      {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <Flash msg={msg} error={error} />
 
       {showForm && (
         <form onSubmit={onSubmit} className="card mb-6 space-y-4 p-6">

@@ -20,6 +20,7 @@ import {
 } from "@/lib/siteApi";
 import { deleteEventImageObject, deleteR2Object, uploadImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
+import useFlash from "@/lib/useFlash";
 
 function slugify(text) {
   return text
@@ -65,8 +66,7 @@ export default function AdminGallery() {
   const [gallery, setGallery] = useState([]);
   const [videos, setVideos] = useState([]);
   const [eventsWithImages, setEventsWithImages] = useState([]);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const { msg: message, error, setError, ok, fail } = useFlash();
   const [busy, setBusy] = useState(false);
 
   const [catForm, setCatForm] = useState({ title: "", description: "", cover_image: "", is_public: false });
@@ -123,12 +123,7 @@ export default function AdminGallery() {
     return out;
   }, [gallery]);
 
-  const flash = (msg) => {
-    setMessage(msg);
-    setError("");
-    setTimeout(() => setMessage(""), 4000);
-  };
-  const fail = (err) => setError(err.message);
+  const flash = (m) => ok(m, 4000);
 
   // ---- Categorías ----
   const handleAddCategory = async (e) => {

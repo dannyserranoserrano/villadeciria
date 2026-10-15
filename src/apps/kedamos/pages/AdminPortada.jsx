@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getAllHomeTips, addHomeTip, updateHomeTip, deleteHomeTip } from "@/lib/siteApi";
 import { getPoster, uploadPoster, deletePoster } from "@/lib/media";
+import useFlash from "@/lib/useFlash";
+import Flash from "@/components/admin/Flash";
 
 const ICONS = ["ri-lightbulb-line", "ri-calendar-event-line", "ri-image-add-line", "ri-gift-line", "ri-robot-line", "ri-earth-line", "ri-calendar-2-line", "ri-megaphone-line"];
 
@@ -11,8 +13,7 @@ export default function AdminPortada() {
   const [editId, setEditId] = useState(null);
   const [posterForm, setPosterForm] = useState({ title: "", until_date: "" });
   const [posterFile, setPosterFile] = useState(null);
-  const [msg, setMsg] = useState("");
-  const [error, setError] = useState("");
+  const { msg, error, setMsg, setError, reset } = useFlash();
   const [busy, setBusy] = useState(false);
 
   const load = () => {
@@ -25,8 +26,7 @@ export default function AdminPortada() {
 
   const onSubmitTip = async (e) => {
     e.preventDefault();
-    setError("");
-    setMsg("");
+    reset();
     if (!form.text.trim()) return setError("Escribe el texto.");
     try {
       if (editId) {
@@ -65,8 +65,7 @@ export default function AdminPortada() {
 
   const onPublishPoster = async (e) => {
     e.preventDefault();
-    setError("");
-    setMsg("");
+    reset();
     if (!posterFile) return setError("Elige la imagen del cartel.");
     setBusy(true);
     try {
@@ -99,8 +98,7 @@ export default function AdminPortada() {
         El cartel de fiestas (se muestra hasta su fecha) y las notas/sugerencias que aparecen cuando
         no hay cartel.
       </p>
-      {msg && <p className="mb-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
-      {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <Flash msg={msg} error={error} />
 
       {/* Cartel */}
       <h2 className="mb-3 text-xl">Cartel de la portada</h2>

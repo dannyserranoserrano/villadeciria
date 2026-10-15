@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { sendNotice, sendTestNotice } from "@/lib/media";
 import { getNotifyStats } from "@/lib/siteApi";
+import useFlash from "@/lib/useFlash";
 
 const AUTOMATIC = [
   "Nuevos eventos (a quien tenga activados los avisos de eventos).",
@@ -15,9 +16,8 @@ const AUTOMATIC = [
 export default function AdminNotices() {
   const [form, setForm] = useState({ subject: "", message: "" });
   const [stats, setStats] = useState(null);
-  const [result, setResult] = useState("");
+  const { msg: result, error, setMsg: setResult, setError } = useFlash();
   const [testResult, setTestResult] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
