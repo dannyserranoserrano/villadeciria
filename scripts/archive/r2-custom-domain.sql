@@ -5,7 +5,7 @@
 -- sirviendo el bucket (Settings → Custom Domains en R2).
 --
 -- Uso:
---   psql "$DATABASE_URL" -f scripts/r2-custom-domain.sql
+--   psql "$DATABASE_URL" -f scripts/archive/r2-custom-domain.sql
 --
 -- Nota: es idempotente (solo toca las filas con r2.dev). Las subidas nuevas ya
 -- usarán el dominio propio en cuanto se actualice R2_PUBLIC_URL en

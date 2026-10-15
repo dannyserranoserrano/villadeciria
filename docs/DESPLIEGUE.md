@@ -195,13 +195,13 @@ alcanzable desde fuera:
 - Apache hace de proxy: `/media-img` → `127.0.0.1:8100/image`.
 - `media-service/.env`: `R2_PUBLIC_URL=https://villadeciria.com/media-img` (las
   subidas nuevas devuelven esa URL).
-- Migrar las URLs antiguas:
-  `psql "$DATABASE_URL" -f scripts/r2-own-domain.sql`.
+- Migrar las URLs antiguas (script puntual ya aplicado en producción, se
+  conserva archivado): `psql "$DATABASE_URL" -f scripts/archive/r2-own-domain.sql`.
 - La CSP no cambia (las imágenes pasan a ser del mismo origen, `'self'`).
 
 > Alternativa (opcional, a largo plazo): mover el DNS a Cloudflare y usar un
 > dominio personalizado de R2 (`cdn.villadeciria.com`); ver
-> `scripts/r2-custom-domain.sql`.
+> `scripts/archive/r2-custom-domain.sql`.
 
 ### Subida directa a R2 (fotos de eventos)
 

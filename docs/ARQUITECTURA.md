@@ -73,7 +73,8 @@
   recordatorios) según preferencias, y publicación en el **grupo de WhatsApp**
   si `WHATSAPP_NOTIFY_GROUP=true`. Lo ejecuta un **systemd timer** cada 2 min.
 - `whatsapp.js`: cliente del gateway **OpenWA** (envío al grupo).
-- `import-old-photos.mjs`: importación masiva (fotos antiguas) a R2 + galería.
+- `archive/import-old-photos.mjs`: importación masiva (fotos antiguas) a R2 +
+  galería (script puntual ya ejecutado; se conserva archivado).
 
 ### Asistente IA
 - `chat_api.py` (Python, `127.0.0.1:8099` vía `CHAT_HOST`, systemd `chat-api`):

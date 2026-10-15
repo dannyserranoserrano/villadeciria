@@ -9,7 +9,7 @@
 --      media-service/.env y reiniciar villadeciria-media.
 --
 -- Uso:
---   psql "$DATABASE_URL" -f scripts/r2-own-domain.sql
+--   psql "$DATABASE_URL" -f scripts/archive/r2-own-domain.sql
 
 begin;
 
