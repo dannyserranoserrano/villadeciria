@@ -20,6 +20,7 @@ import {
   publishToFacebook,
   publishToInstagram,
   generateSocialCaption,
+  generateImageCaption,
   generateText,
   socialPublishConfigured,
 } from "./social-publish.mjs";
@@ -140,7 +141,7 @@ let _autoCache = { at: 0, map: {} };
 async function automations() {
   if (Date.now() - _autoCache.at < 60000) return _autoCache.map;
   try {
-    const r = await sb("automations?select=key,enabled,hour,day");
+    const r = await sb("automations?select=key,enabled,hour,minutes,day,config");
     const rows = await r.json();
     const map = {};
     for (const a of Array.isArray(rows) ? rows : []) map[a.key] = a;
@@ -262,6 +263,7 @@ async function notifyNewEvents(subs, pushSubs = []) {
     await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
     if (await groupNotifyType("events")) {
       await notifyGroup(`📅 Nuevo evento en Ciria: ${ev.name}\n${fecha} · ${precio}\n${SITE_URL}/eventos/${ev.id}`);
+      await markRun("whatsapp_notify_group");
     }
     console.log(`Evento ${ev.id} "${ev.name}": ${sent}/${emails.length} email, ${pushed}/${pushRecipients.length} push`);
   }
@@ -281,6 +283,7 @@ async function notifyNewActivities(subs) {
     await sb(`site_activities?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
     if (await groupNotifyType("activities")) {
       await notifyGroup(`🎉 Nueva actividad en Ciria: ${a.name}\n${SITE_URL}/#actividades`);
+      await markRun("whatsapp_notify_group");
     }
     console.log(`Actividad ${a.id} "${a.name}": ${sent}/${emails.length}`);
   }
@@ -300,6 +303,7 @@ async function notifyNewGallery(subs) {
     await sb(`site_gallery_categories?key=eq.${c.key}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
     if (await groupNotifyType("gallery")) {
       await notifyGroup(`🖼️ Nueva galería en Ciria: ${c.title}\n${SITE_URL}/#galeria`);
+      await markRun("whatsapp_notify_group");
     }
     console.log(`Galería ${c.key} "${c.title}": ${sent}/${emails.length}`);
   }
@@ -365,6 +369,7 @@ async function notifyLotteryDigest() {
   const entries = await r.json();
   if (!Array.isArray(entries) || entries.length === 0) {
     writeDigestDate(today);
+    await markRun("lottery_digest");
     return;
   }
 
@@ -438,6 +443,7 @@ async function notifyLotteryDigest() {
   }
 
   writeDigestDate(today);
+  await markRun("lottery_digest");
 }
 
 // Avisa al comprador cuando el organizador retira su compra de lotería.
@@ -574,6 +580,18 @@ function writeDayState(file, date) {
   }
 }
 
+// Registra la última ejecución de una automatización del sistema (para el panel).
+async function markRun(key) {
+  try {
+    await sb(`automations?key=eq.${key}`, {
+      method: "PATCH",
+      body: JSON.stringify({ last_run: new Date().toISOString() }),
+    });
+  } catch (e) {
+    console.error(`No se pudo guardar last_run de ${key}:`, e.message);
+  }
+}
+
 // Saludo diario + previsión de Ciria al grupo (una vez al día).
 async function notifyDailyWeather() {
   const a = (await automations()).daily_weather;
@@ -608,6 +626,7 @@ async function notifyDailyWeather() {
     const ok = await notifyGroup(text, a.target);
     if (ok) {
       writeDayState(WEATHER_STATE, today);
+      await markRun("daily_weather");
       console.log(`Meteo diaria enviada al grupo (${desc}, ${tmin}-${tmax}°)`);
     }
   } catch (e) {
@@ -631,6 +650,7 @@ async function notifySocialReport() {
     const report = await buildSocialReport();
     const sent = await sendTo([MAIL_USER], "Informe de redes — Villa de Ciria", renderSocialReportHtml(report));
     writeDayState(SOCIAL_REPORT_STATE, today);
+    await markRun("social_report");
     console.log(`Informe de redes enviado (${sent})`);
   } catch (e) {
     console.error("Informe de redes:", e.message);
@@ -655,6 +675,7 @@ async function processWhatsappQueue() {
       method: "PATCH",
       body: JSON.stringify({ sent: true }),
     });
+    await markRun("gallery_notify");
     console.log(`Galería: aviso al grupo por ${n} foto(s)`);
   }
   // Limpieza: borra los avisos enviados de hace más de 7 días.
@@ -679,7 +700,9 @@ async function autoPublishDaily() {
   try {
     const image = cfg.image === "url" && cfg.image_url ? cfg.image_url : await randomGalleryImage();
     if (!image) return;
-    const caption = await generateSocialCaption("Villa de Ciria", "Foto del pueblo de Ciria para redes sociales");
+    const caption = await generateImageCaption(image).catch(() =>
+      generateSocialCaption("Villa de Ciria", "Foto del pueblo de Ciria para redes sociales"),
+    );
     const res = {};
     if (networks.includes("facebook")) {
       try { res.facebook = await publishToFacebook(caption, image); } catch (e) { res.facebook = `error: ${e.message}`; }
@@ -705,6 +728,7 @@ async function autoPublishDaily() {
       });
     }
     writeDayState(SOCIAL_AUTOPUBLISH_STATE, today);
+    await markRun("auto_publish");
     console.log(`Auto-publicación diaria (${networks.join(", ")}):`, res);
   } catch (e) {
     console.error("Auto-publicación:", e.message);
@@ -795,6 +819,7 @@ async function runDatabaseBackup() {
   try {
     const { key, bytes } = await backupDatabase();
     writeDayState(DB_BACKUP_STATE, today);
+    await markRun("db_backup");
     console.log(`Copia de seguridad: ${key} (${Math.round(bytes / 1024)} KB)`);
   } catch (e) {
     console.error("Copia de seguridad:", e.message);
@@ -815,6 +840,7 @@ async function runEventReminders() {
       `&select=id,name,date_activity&limit=20`,
   );
   const events = await r.json();
+  let sent = 0;
   for (const ev of Array.isArray(events) ? events : []) {
     const when = new Date(ev.date_activity).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
     let text;
@@ -829,9 +855,11 @@ async function runEventReminders() {
     const ok = await notifyGroup(text, a.target);
     if (ok) {
       await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ whatsapp_reminded: true }) });
+      sent++;
       console.log(`Aviso de evento ${ev.id} "${ev.name}" enviado al grupo`);
     }
   }
+  if (sent > 0) await markRun("event_reminder");
 }
 
 async function main() {

@@ -65,6 +65,41 @@ export async function generateSocialCaption(title, description) {
   return withSite(caption);
 }
 
+// Genera un texto para redes mirando la imagen (IA de visión).
+export async function generateImageCaption(imageUrl) {
+  if (!VISION_API_KEY) throw new Error("IA no configurada");
+  const img = await fetch(imageUrl);
+  if (!img.ok) throw new Error(`no se pudo descargar la imagen (${img.status})`);
+  const mime = img.headers.get("content-type") || "image/jpeg";
+  const b64 = Buffer.from(await img.arrayBuffer()).toString("base64");
+  const prompt =
+    "Mira esta foto del pueblo de Ciria (Soria) y escribe un texto para redes sociales que describa " +
+    "brevemente lo que se ve (lugar, paisaje o ambiente) de forma cercana y atractiva. Devuelve SOLO el " +
+    "texto: 1-2 frases con gancho y, en una segunda línea, de 5 a 8 hashtags relevantes (incluye #Ciria " +
+    "y #Soria, y alguno acorde a lo que se ve). Sin comillas, sin markdown.";
+  const r = await fetch(VISION_API_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: VISION_MODEL,
+      max_tokens: 400,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } },
+          ],
+        },
+      ],
+    }),
+  });
+  const d = await r.json();
+  const text = String(d.choices?.[0]?.message?.content || "").trim();
+  if (!text) throw new Error("No se pudo generar el texto");
+  return withSite(text);
+}
+
 // Genera texto con el LLM. kind: "social" (redes) o "message" (aviso/mensaje).
 export async function generateText(userPrompt, kind = "message") {
   if (!VISION_API_KEY) throw new Error("IA no configurada");

@@ -133,9 +133,11 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Informe de redes**: métricas de **Facebook** e **Instagram** (seguidores,
   alcance y últimas publicaciones), en **Panel → Informe de redes**, con envío
   por **correo**; y **envío semanal automático** si `SOCIAL_REPORT=true`.
-- **Auto-publicación diaria**: elige una foto de la galería, genera el texto con
-  IA (temática + hashtags) y la publica en **Facebook** e **Instagram**
-  (`SOCIAL_AUTOPUBLISH`, hora configurable). Registra cada envío.
+- **Auto-publicación diaria**: elige una foto de la galería, **mira la imagen**
+  (IA de visión) y genera un texto acorde con lo que se ve (+ hashtags), y la
+  publica en **Facebook** e **Instagram** (`SOCIAL_AUTOPUBLISH`, hora, minutos,
+  redes e imagen configurables desde el panel). Registra cada envío y la
+  **última ejecución**.
 - **Automatizaciones** (`/admin/automatizaciones`): lista **plegable** de todo lo
   automático, con **activar/desactivar**, **editar** y **borrar**. Cada una muestra
   solo lo que aplica: **nombre**, **canal**, **grupo** (WhatsApp), **contenido**

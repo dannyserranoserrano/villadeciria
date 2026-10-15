@@ -102,6 +102,14 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-10-15",
+    items: [
+      "La auto-publicación diaria ahora escribe el texto mirando la foto: describe lo que se ve en la imagen (lugar, paisaje o ambiente).",
+      "La auto-publicación respeta los minutos, las redes y la imagen configurados, y el panel de Automatizaciones muestra la última vez que se ejecutó cada una.",
+      "La portada deja solo «Explorar Ahora»; el acceso a AppKedamos queda en la cabecera y en su tarjeta.",
+    ],
+  },
+  {
     date: "2026-10-14",
     items: [
       "Nuevo grupo de WhatsApp del pueblo: los avisos (nuevos eventos, actividades y galerías) se publican solos en el grupo, y cada mañana se manda un saludo con la previsión del tiempo en Ciria.",
