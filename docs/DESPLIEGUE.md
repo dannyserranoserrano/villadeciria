@@ -58,6 +58,33 @@ npm run migrate
 
 Detalles en [BASE_DE_DATOS.md](BASE_DE_DATOS.md).
 
+## Copias de seguridad (y restauración)
+
+Copia semanal automática de la BD a **R2** (`media-service/backup-db.mjs`,
+automatización `db_backup`): volcado `pg_dump -Fc` en `backups/AAAA-MM-DD.dump`
+(se conservan las 8 últimas). También se puede lanzar a mano con el bot
+(`/backup`).
+
+**Probar/restaurar en un Postgres desechable** (sin tocar producción):
+
+```bash
+# 1. Descargar la copia de R2 (con @aws-sdk/client-s3 apuntando a R2) a backup.dump
+# 2. Postgres temporal
+docker run -d --rm --name pgtest -e POSTGRES_HOST_AUTH_METHOD=trust -p 55432:5432 postgres:17
+# 3. Restaurar (los errores de roles/RLS de Supabase son normales aquí)
+pg_restore -h 127.0.0.1 -p 55432 -U postgres -d postgres --no-owner --no-acl --schema=public backup.dump
+psql -h 127.0.0.1 -p 55432 -U postgres -d postgres -c "select count(*) from profiles;"
+docker rm -f pgtest
+```
+
+**Restaurar en producción** (¡sobrescribe datos!):
+
+```bash
+export PGPASSWORD='<DB_PASSWORD>'
+pg_restore --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" backup.dump
+# o solo una tabla:  pg_restore -d "$DATABASE_URL" -t profiles backup.dump
+```
+
 ## Notificaciones push (PWA)
 
 - Requiere **`web-push`** en `media-service` (`npm install --prefix media-service`).
