@@ -27,7 +27,7 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const bottomRef = useRef(null);
+  const listRef = useRef(null);
 
   useEffect(() => {
     if (!user) {
@@ -54,7 +54,9 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
   }, [user]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Baja dentro del propio contenedor del chat (no arrastra la página).
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length]);
 
   const send = async (e) => {
@@ -104,7 +106,7 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
 
   return (
     <div className={`card flex ${heightClass} flex-col overflow-hidden p-0`}>
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4">
         {loading && <p className="text-center text-sm text-gray-400">Cargando mensajes…</p>}
         {!loading && messages.length === 0 && (
           <p className="text-center text-sm text-gray-400">Aún no hay mensajes. ¡Sé el primero!</p>
@@ -132,7 +134,6 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
             </div>
           );
         })}
-        <div ref={bottomRef} />
       </div>
 
       {error && <p className="px-4 text-sm text-red-500">{error}</p>}

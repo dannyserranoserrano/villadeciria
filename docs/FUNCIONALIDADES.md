@@ -174,7 +174,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Suscripción** por usuario con **preferencias** por tipo: avisos de eventos,
   nuevas actividades, nuevas galerías y recordatorios.
 - Envío **automático** (cada 2 min) al crear eventos/actividades/galerías y
-  **recordatorio** el día antes del evento.
+  **recordatorio** el día antes del evento; a quien **se ha apuntado** al evento
+  le llega además un **push** de recordatorio.
 - **Envío manual** de avisos desde el admin.
 - **Lotería**: quien publica una oferta recibe un **resumen diario** (email y
   push) con las solicitudes nuevas (comprador, boletos, importe y pago).

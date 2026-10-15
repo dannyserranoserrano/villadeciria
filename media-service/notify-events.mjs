@@ -321,7 +321,7 @@ async function notifyNewGallery(subs) {
   }
 }
 
-async function sendReminders(subs) {
+async function sendReminders(subs, pushSubs = []) {
   const now = new Date();
   const soon = new Date(now.getTime() + 24 * 3600 * 1000).toISOString();
   const r = await sb(
@@ -339,8 +339,27 @@ async function sendReminders(subs) {
         <p>Mañana se celebra <b>${ev.name}</b> (${fecha}). ¡No te lo pierdas!</p>
         <p><a href="${SITE_URL}/eventos/${ev.id}">Ver evento</a></p>`),
     );
+    // Push a quienes se han apuntado (tienen reserva) a este evento.
+    let pushed = 0;
+    try {
+      const rr = await sb(`reserves?event_id=eq.${ev.id}&select=user_id`);
+      const rows = await rr.json();
+      const userIds = new Set((Array.isArray(rows) ? rows : []).map((x) => x.user_id).filter(Boolean));
+      const recipients = pushSubs.filter(
+        (p) => userIds.has(p.user_id) && (subs.find((s) => s.user_id === p.user_id)?.reminders ?? true) !== false,
+      );
+      if (recipients.length) {
+        pushed = await sendPush(recipients, {
+          title: `Recordatorio: ${ev.name}`,
+          body: `Mañana es «${ev.name}» (${fecha}).`,
+          url: `${SITE_URL}/eventos/${ev.id}`,
+        });
+      }
+    } catch (e) {
+      console.error("Push recordatorio:", e.message);
+    }
     await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ reminded: true }) });
-    console.log(`Recordatorio evento ${ev.id} "${ev.name}": ${sent}/${emails.length}`);
+    console.log(`Recordatorio evento ${ev.id} "${ev.name}": ${sent}/${emails.length} email, ${pushed} push`);
   }
 }
 
@@ -1019,7 +1038,7 @@ async function main() {
   await notifyNewEvents(subs, pushSubs);
   await notifyNewActivities(subs);
   await notifyNewGallery(subs);
-  await sendReminders(subs);
+  await sendReminders(subs, pushSubs);
   console.log("Avisos procesados");
 }
 
