@@ -107,6 +107,10 @@ class ChatHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
 
+    def do_GET(self):
+        # Health check: el panel de la web comprueba que el asistente responde.
+        self._respond(200, {"ok": True, "service": "chat-api"})
+
     def do_POST(self):
         client_ip = self.client_address[0]
         if not _check_rate(client_ip):
@@ -192,7 +196,7 @@ class ChatHandler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode())
 
     def log_message(self, fmt, *args):
-        print(f"[Chat API] {args[0]} {args[1]} {args[2]}")
+        print(f"[Chat API] {fmt % args}")
 
 
 if __name__ == "__main__":
