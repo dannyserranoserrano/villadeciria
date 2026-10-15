@@ -128,6 +128,7 @@ export const CHANGELOG = [
       "Las actividades se editan también en Gratis/Pago; «Fotos del grupo» pasa a ser «Fotos y vídeos de WhatsApp» y los vídeos se pueden previsualizar.",
       "Automatizaciones: lista plegable con editar y borrar; se puede elegir canal, grupo, contenido, imagen, frecuencia y hora con minutos.",
       "Portada renovada: eventos y próximo evento juntos, botón para añadir tu saludo y una tarjeta con el cartel de fiestas (o ideas de qué hacer en la web).",
+      "Todos los mensajes (correo, WhatsApp, Facebook e Instagram) terminan con el enlace a la web.",
     ],
   },
   {

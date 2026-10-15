@@ -203,6 +203,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   grupo un **mensaje con IA** («va a empezar…»). Configurable en Automatizaciones.
 - **Avisos por Telegram**: el propietario puede recibir por Telegram los avisos
   importantes (p. ej. nuevas sugerencias del buzón).
+- **Mención a la web**: **todas** las salidas (correo, WhatsApp, Facebook e
+  Instagram) terminan con `https://www.villadeciria.com`.
 
 ## 7. Moderación
 
