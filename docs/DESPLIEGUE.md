@@ -111,7 +111,9 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `SOCIAL_REPORT_HOUR`), **auto-publicación diaria** (`SOCIAL_AUTOPUBLISH`,
   `SOCIAL_AUTOPUBLISH_HOUR`) y
   **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado), **Telegram**
-  (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) y **copia de seguridad**
+  (bot [@VillaDeCiriaBot](https://t.me/VillaDeCiriaBot): `TELEGRAM_BOT_TOKEN`;
+  para `TELEGRAM_CHAT_ID`, escribe `/start` al bot y mira
+  `https://api.telegram.org/bot<token>/getUpdates`) y **copia de seguridad**
   (`DATABASE_URL`, `PGPASSWORD`).
 
 ## CAPTCHA (Cloudflare Turnstile)
