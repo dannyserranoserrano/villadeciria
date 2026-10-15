@@ -45,15 +45,30 @@
 ## Servicios
 
 ### media-service (`media-service/`)
-- `server.js` (Express):
-  - `POST /upload` (admin): imagen → **WebP** → R2 (`uploads/<folder>/`).
-  - `POST /upload-event` (sesión): imágenes de eventos → R2 (`eventos/<id>/`).
-  - `POST /notify` (admin): correo a suscriptores (nodemailer/Gmail).
-  - `GET /list`, `DELETE /object` (admin).
-  - **WhatsApp** (admin): `GET /wa-status`, `GET /wa-groups`, `GET /wa-messages`,
-    `POST /wa-send`, `POST /wa-setup`, y `POST /wa-webhook` (recepción con firma
-    HMAC `X-OpenWA-Signature`).
-  - Auth por **JWT de Supabase** (JWKS) + comprobación de rol.
+- `server.js` (Express): punto de entrada — CORS, JSON (guarda `rawBody` para la
+  firma HMAC), montaje de los routers, `GET /health` y manejo de errores.
+- `core.mjs`: núcleo compartido — entorno, cliente S3 (R2), JWKS/JWT de Supabase,
+  correo (`nodemailer`), cliente REST `sb()`, `verifyUser`/`requireAuth`/
+  `requireAdmin`/`requireOwner`, `rateLimit`, `upload` (multer), conversión a
+  **WebP** (`toWebp`/`storeImage`), `escapeHtml` y `verifyTurnstile`.
+- `routes/`:
+  - `media.mjs`: `POST /upload`, `POST /upload-event`, subidas firmadas
+    (`/sign-upload*`, `/register-*`), `GET /image/*` (sirve R2 por el dominio),
+    `GET /list`, `DELETE /object`, `POST /delete-event-image`. Moderación IA.
+  - `notify.mjs`: `POST /notify`, `POST /notify-test`, `POST /suggest` (buzón).
+  - `chat.mjs`: `POST /chat-n8n` (respaldo del asistente; exige sesión o captcha).
+  - `account.mjs`: cuenta propia (`/delete-account`, `/password-changed`) y
+    gestión de usuarios del propietario (`/admin-user*`).
+  - `system.mjs`: `GET /system-status`, `POST /telegram-test` y carteles de
+    portada (`GET/POST /poster`, `POST /poster-delete`).
+  - `ocr.mjs`: `POST /ocr-poster` (OCR de carteles con IA de visión).
+  - `whatsapp.mjs`: webhook (`POST /wa-webhook`, firma HMAC `X-OpenWA-Signature`),
+    bandeja de fotos/vídeos (`GET /wa-media`, `/wa-media-approve|reject|delete|
+    youtube`) y envío (`GET /wa-status|groups|messages`, `POST /wa-send|compose|
+    setup`).
+  - `social.mjs`: `POST /social-caption`, calendario de redes (`/social-posts*`),
+    informe (`/social-report*`) y automatizaciones (`/automations*`).
+- Auth por **JWT de Supabase** (JWKS) + comprobación de rol.
 - `notify-events.mjs`: avisos automáticos (eventos, actividades, galerías,
   recordatorios) según preferencias, y publicación en el **grupo de WhatsApp**
   si `WHATSAPP_NOTIFY_GROUP=true`. Lo ejecuta un **systemd timer** cada 2 min.
