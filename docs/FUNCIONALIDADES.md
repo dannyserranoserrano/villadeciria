@@ -41,6 +41,10 @@ Todas las características de la web y de AppKedamos, por módulo.
   por nombre y listado de **fiestas y tradiciones**.
 - **Legal (`/legal/:slug`)**: privacidad, términos, aviso y **aviso de lotería
   y pagos** (la web no recoge dinero).
+- **Volver**: todas las páginas (excepto la portada) tienen arriba un botón
+  **«Volver»** que regresa a la pantalla anterior (o a la sección si entras
+  directo); los diálogos y visores (novedades, galería, vídeo, imagen) se cierran
+  con la **X**.
 - **Buzón de sugerencias (`/sugerencias`)**: cualquiera puede escribirnos (sin
   registro) para proponer mejoras, avisar de errores o hacer consultas; el
   mensaje llega por correo a `villadeciria@gmail.com` (con campo opcional de
@@ -128,8 +132,12 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Calendario de redes**: planificar publicaciones (red, texto, **imagen
   elegida de la galería** por categoría, fecha), redactarlas con IA y
   publicarlas; se pueden elegir **varias redes a la vez** (crea una publicación
-  por red). Se publica de verdad en **Facebook** (Página) e **Instagram**
-  (cuenta profesional vinculada); el resto se marca como publicada (manual).
+  por red). Las que llevan **fecha** se publican **solas a su hora** (las de
+  Facebook/Instagram de verdad; el resto se marcan como publicadas). Se publica
+  de verdad en **Facebook** (Página) e **Instagram** (cuenta profesional
+  vinculada). La lista de publicaciones está **plegada por defecto**: los
+  filtros (Todas/Borradores/Programadas/Publicadas) la despliegan, y las
+  publicadas no muestran editar ni compartir.
 - **Informe de redes**: métricas de **Facebook** e **Instagram** (seguidores,
   alcance y últimas publicaciones), en **Panel → Informe de redes**, con envío
   por **correo**; y **envío semanal automático** si `SOCIAL_REPORT=true`.

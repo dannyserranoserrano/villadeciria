@@ -3,6 +3,7 @@ import { getAllHomeTips, addHomeTip, updateHomeTip, deleteHomeTip } from "@/lib/
 import { getPoster, uploadPoster, deletePoster } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import BackButton from "@/components/layout/BackButton";
 
 const ICONS = ["ri-lightbulb-line", "ri-calendar-event-line", "ri-image-add-line", "ri-gift-line", "ri-robot-line", "ri-earth-line", "ri-calendar-2-line", "ri-megaphone-line"];
 
@@ -93,6 +94,7 @@ export default function AdminPortada() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Portada</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         El cartel de fiestas (se muestra hasta su fecha) y las notas/sugerencias que aparecen cuando

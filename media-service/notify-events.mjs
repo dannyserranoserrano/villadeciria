@@ -769,6 +769,47 @@ async function autoPublishDaily() {
   }
 }
 
+// Publica las publicaciones programadas (social_posts) al llegar su hora.
+// Ventana de 24 h para no soltar de golpe una cola antigua tras un parón.
+async function publishScheduledPosts() {
+  const { FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID } = process.env;
+  const nowIso = new Date().toISOString();
+  const cutoff = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const r = await sb(
+    `social_posts?status=eq.scheduled&scheduled_at=lte.${nowIso}&scheduled_at=gte.${cutoff}` +
+      `&select=id,network,body,image_url&order=scheduled_at.asc&limit=50`,
+  );
+  const posts = await r.json();
+  for (const p of Array.isArray(posts) ? posts : []) {
+    let externalId = null;
+    let auto = false;
+    let error = null;
+    try {
+      if (p.network === "facebook" && FB_PAGE_ID && FB_PAGE_TOKEN) {
+        externalId = await publishToFacebook(p.body, p.image_url);
+        auto = true;
+      } else if (p.network === "instagram" && IG_USER_ID && FB_PAGE_TOKEN) {
+        externalId = await publishToInstagram(p.body, p.image_url);
+        auto = true;
+      }
+      // Otras redes (p. ej. WhatsApp) se marcan como publicadas (a mano).
+    } catch (e) {
+      error = e.message;
+    }
+    await sb(`social_posts?id=eq.${p.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: error ? "failed" : "published",
+        published_at: error ? null : new Date().toISOString(),
+        external_id: error ? null : externalId,
+        error,
+      }),
+    });
+    if (error) console.error(`Publicación programada ${p.id} (${p.network}) falló:`, error);
+    else console.log(`Publicación programada ${p.id} (${p.network})${auto ? "" : " [marcada]"} publicada`);
+  }
+}
+
 // Foto aleatoria de la galería (para automatizaciones con imagen).
 async function randomGalleryImage() {
   const r = await sb("site_gallery?select=image&limit=500");
@@ -908,6 +949,7 @@ async function main() {
   await notifyDailyWeather();
   await notifySocialReport();
   await autoPublishDaily();
+  await publishScheduledPosts();
   await runCustomAutomations();
   await runEventReminders();
   await runDatabaseBackup();

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { sendNotice, sendTestNotice } from "@/lib/media";
 import { getNotifyStats } from "@/lib/siteApi";
 import useFlash from "@/lib/useFlash";
+import BackButton from "@/components/layout/BackButton";
 
 const AUTOMATIC = [
   "Nuevos eventos (a quien tenga activados los avisos de eventos).",
@@ -55,6 +56,7 @@ export default function AdminNotices() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Notificaciones</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Todo lo relacionado con los avisos de la web, en un solo sitio.

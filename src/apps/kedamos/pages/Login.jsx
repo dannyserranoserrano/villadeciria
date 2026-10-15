@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
 import PasswordInput from "@/components/site/PasswordInput";
 import Turnstile, { turnstileEnabled } from "@/components/site/Turnstile";
+import BackButton from "@/components/layout/BackButton";
 
 const PROVIDERS = [
   { id: "google", label: "Google", icon: "ri-google-fill" },
@@ -76,6 +77,7 @@ export default function Login() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
+      <BackButton />
       <h1 className="mb-6 text-center text-3xl">{title}</h1>
       {!isConfigured && (
         <p className="mb-4 rounded-button bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">

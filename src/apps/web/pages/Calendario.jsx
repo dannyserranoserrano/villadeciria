@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
 import { getFestivities } from "@/lib/siteApi";
+import BackButton from "@/components/layout/BackButton";
 
 const MONTHS = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -58,6 +59,7 @@ export default function Calendario() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:py-12">
+      <BackButton />
       <h1 className="font-pacifico text-4xl">Calendario</h1>
       <p className="mt-2 text-gray-600 dark:text-gray-400">
         Próximos eventos de AppKedamos y fiestas del pueblo.

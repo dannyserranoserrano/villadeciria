@@ -5,6 +5,7 @@ import {
   getPaymentMethods,
   updatePaymentMethod,
 } from "@/lib/siteApi";
+import BackButton from "@/components/layout/BackButton";
 
 const TYPES = [
   { value: "en_mano", label: "En mano" },
@@ -69,6 +70,7 @@ export default function AdminPayments() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Métodos de pago</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Configura los <b>tipos</b> de pago disponibles (en mano, Bizum, transferencia…). Los <b>datos concretos</b>

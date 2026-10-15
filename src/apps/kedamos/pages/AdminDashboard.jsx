@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
+import BackButton from "@/components/layout/BackButton";
 
 const ITEMS = [
   { to: "/admin/actividades", icon: "ri-calendar-event-line", title: "Actividades", text: "Catálogo de tipos de actividad" },
@@ -24,6 +25,7 @@ export default function AdminDashboard() {
   const items = ITEMS.filter((i) => !i.ownerOnly || isOwner);
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-6 text-3xl">Panel de control</h1>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((i) => (

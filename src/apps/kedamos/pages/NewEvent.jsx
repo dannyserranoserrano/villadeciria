@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import EventForm from "@/components/EventForm";
 import { createEvent } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
+import BackButton from "@/components/layout/BackButton";
 
 export default function NewEvent() {
   const { user } = useAuth();
@@ -28,6 +29,7 @@ export default function NewEvent() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
+      <BackButton fallback="/eventos" />
       <h1 className="mb-6 text-3xl">Nuevo evento</h1>
       <EventForm onSubmit={handleSubmit} submitLabel="Crear evento" />
     </div>

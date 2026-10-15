@@ -4,6 +4,7 @@ import { listEvents } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
 import AppKedamos from "@/components/AppKedamos";
+import BackButton from "@/components/layout/BackButton";
 
 export default function Events() {
   const { user } = useAuth();
@@ -62,6 +63,7 @@ export default function Events() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
+      <BackButton />
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1>

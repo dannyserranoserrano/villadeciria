@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { getChatLogs } from "@/lib/siteApi";
+import BackButton from "@/components/layout/BackButton";
 
 const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
 
@@ -28,6 +29,7 @@ export default function AdminChatLogs() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Preguntas del asistente</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Qué le pide la gente al asistente de la web. Útil para mejorar el contenido.

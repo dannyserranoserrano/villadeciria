@@ -1,6 +1,9 @@
+import BackButton from "@/components/layout/BackButton";
+
 export default function AdminEstadisticas() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Estadísticas</h1>
         <a href="/matomo/" target="_blank" rel="noopener noreferrer" className="btn btn-outline">

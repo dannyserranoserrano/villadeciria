@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/authContext";
 import { useAuthGate } from "@/lib/useAuthGate";
 import { addPoll, deletePoll, getPollVotes, getPolls, votePoll } from "@/lib/siteApi";
 import PollCarousel from "@/apps/web/components/PollCarousel";
+import BackButton from "@/components/layout/BackButton";
 
 export default function Encuestas() {
   const { user, isAdmin } = useAuth();
@@ -70,6 +71,7 @@ export default function Encuestas() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:py-12">
+      <BackButton />
       <h1 className="font-pacifico text-4xl">Encuestas</h1>
       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Opina sobre las cosas del pueblo. Votar requiere iniciar sesión.</p>
 

@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/authContext";
 import { useAuthGate } from "@/lib/useAuthGate";
 import { addNeighbor, deleteNeighbor, getNeighbors } from "@/lib/siteApi";
 import { flagOf } from "../flags";
+import BackButton from "@/components/layout/BackButton";
 
 const EMPTY = { name: "", city: "", country: "", message: "" };
 
@@ -66,6 +67,7 @@ export default function Vecinos() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
+      <BackButton />
       <h1 className="font-pacifico text-4xl">Vecinos por el mundo</h1>
       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
         El muro de los cirianos y amigos repartidos por el mundo. Deja tu rincón y un saludo (requiere iniciar sesión).

@@ -4,6 +4,7 @@ import { createEvent, listActivities } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import BackButton from "@/components/layout/BackButton";
 
 export default function AdminCarteles() {
   const { user } = useAuth();
@@ -106,6 +107,7 @@ export default function AdminCarteles() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Carteles</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Sube la foto de un cartel de fiestas y la IA extrae los actos (fecha, hora y lugar). Revísalos

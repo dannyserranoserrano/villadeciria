@@ -8,6 +8,7 @@ import {
   resolveModerationFlag,
   resolveReport,
 } from "@/lib/siteApi";
+import BackButton from "@/components/layout/BackButton";
 
 export default function AdminReports() {
   const [reports, setReports] = useState([]);
@@ -76,6 +77,7 @@ export default function AdminReports() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Reportes de contenido</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">Imágenes reportadas por los usuarios para su revisión.</p>
       {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">{error}</p>}

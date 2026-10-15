@@ -10,6 +10,7 @@ import {
 import { getCommunityLinks } from "@/lib/siteApi";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import BackButton from "@/components/layout/BackButton";
 
 const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const CHANNELS = [
@@ -220,6 +221,7 @@ export default function AdminAutomatizaciones() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Automatizaciones</h1>
         <button type="button" className="btn btn-primary" onClick={() => (showForm ? closeForm() : openNew())}>

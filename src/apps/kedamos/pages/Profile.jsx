@@ -4,6 +4,7 @@ import { updateProfile } from "@/lib/api";
 import { getMySubscription, getMyPushSubscription, setSubscription } from "@/lib/siteApi";
 import { deleteAccount, notifyPasswordChanged } from "@/lib/media";
 import { disablePush, enablePush, pushSupported } from "@/lib/push";
+import BackButton from "@/components/layout/BackButton";
 import { useAuth } from "@/lib/authContext";
 import Collapsible from "@/components/site/Collapsible";
 import PasswordInput from "@/components/site/PasswordInput";
@@ -148,6 +149,7 @@ export default function Profile() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
+      <BackButton />
       <h1 className="mb-6 text-3xl">Mi perfil</h1>
 
       <div className="space-y-4">

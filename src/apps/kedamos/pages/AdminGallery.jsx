@@ -21,6 +21,7 @@ import {
 import { deleteEventImageObject, deleteR2Object, uploadImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import useFlash from "@/lib/useFlash";
+import BackButton from "@/components/layout/BackButton";
 
 function slugify(text) {
   return text
@@ -312,6 +313,7 @@ export default function AdminGallery() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-6 text-3xl">Galería (administración)</h1>
       {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{message}</p>}
       {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">{error}</p>}

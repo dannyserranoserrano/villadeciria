@@ -8,6 +8,7 @@ import {
 import WhatsappPanel from "@/components/admin/WhatsappPanel";
 import MediaInboxPanel from "@/components/admin/MediaInboxPanel";
 import useFlash from "@/lib/useFlash";
+import BackButton from "@/components/layout/BackButton";
 
 const ICONS = [
   "ri-whatsapp-line",
@@ -75,6 +76,7 @@ export default function AdminCommunity() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Comunidad</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         El grupo de WhatsApp del pueblo, los grupos/canales y las fotos que envía la gente.

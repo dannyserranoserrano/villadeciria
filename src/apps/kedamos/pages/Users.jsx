@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { adminListUsers, adminUpdateUser, adminResetUserPassword, adminSetUserNotifications } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
+import BackButton from "@/components/layout/BackButton";
 
 const ROLES = [
   { value: 0, label: "Usuario" },
@@ -104,6 +105,7 @@ export default function Users() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Usuarios</h1>
         <button type="button" className="btn btn-primary" onClick={saveAll} disabled={busy === "all"}>

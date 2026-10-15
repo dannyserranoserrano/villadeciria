@@ -8,6 +8,7 @@ import {
 } from "@/lib/api";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import BackButton from "@/components/layout/BackButton";
 
 export default function Activities() {
   const [activities, setActivities] = useState([]);
@@ -88,6 +89,7 @@ export default function Activities() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <h1 className="mb-6 text-3xl">Actividades</h1>
 
       <form onSubmit={handleCreate} className="card mb-6 flex flex-wrap items-end gap-3 p-5">

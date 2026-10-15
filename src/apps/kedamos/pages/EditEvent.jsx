@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import EventForm from "@/components/EventForm";
 import { getEvent, updateEvent } from "@/lib/api";
+import BackButton from "@/components/layout/BackButton";
 
 export default function EditEvent() {
   const { eventId } = useParams();
@@ -37,6 +38,7 @@ export default function EditEvent() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
+      <BackButton fallback="/eventos" />
       <h1 className="mb-6 text-3xl">Modificar evento</h1>
       <EventForm
         initial={{

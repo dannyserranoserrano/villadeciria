@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
 import LegalNotice from "@/components/site/LegalNotice";
 import Modal from "@/components/site/Modal";
+import BackButton from "@/components/layout/BackButton";
 import {
   addLotteryEntry,
   addLotteryOffer,
@@ -312,6 +313,7 @@ export default function Loteria() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
+      <BackButton />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl">Lotería</h1>

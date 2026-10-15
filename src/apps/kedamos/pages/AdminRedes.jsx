@@ -34,6 +34,7 @@ const empty = { networks: ["facebook"], theme: "", body: "", image_url: "", sche
 export default function AdminRedes() {
   const [posts, setPosts] = useState([]);
   const [filter, setFilter] = useState("");
+  const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
   const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -152,7 +153,8 @@ export default function AdminRedes() {
       <h1 className="mb-2 text-3xl">Calendario de redes</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Planifica las publicaciones en redes (borrador o con fecha), redáctalas con IA, elige la
-        imagen de la galería y publícalas en Facebook e Instagram.
+        imagen de la galería y publícalas en Facebook e Instagram. Las que tienen fecha se publican
+        solas a su hora.
       </p>
 
       {/* Formulario */}
@@ -243,79 +245,91 @@ export default function AdminRedes() {
         </div>
       </form>
 
-      {/* Filtros (pulsa de nuevo para plegar / ver todas) */}
+      {/* Filtros: despliegan la lista; pulsar el activo la vuelve a plegar */}
       <div className="mt-6 mb-3 flex flex-wrap gap-2">
         {[["", "Todas"], ["draft", "Borradores"], ["scheduled", "Programadas"], ["published", "Publicadas"]].map(([id, label]) => (
           <button
             key={id}
             type="button"
-            aria-pressed={filter === id}
-            onClick={() => setFilter((f) => (f === id ? "" : id))}
-            className={`btn ${filter === id ? "btn-primary" : "btn-outline"}`}
+            aria-pressed={filter === id && open}
+            aria-expanded={open}
+            onClick={() => {
+              if (filter === id && open) {
+                setOpen(false);
+                return;
+              }
+              setFilter(id);
+              setOpen(true);
+            }}
+            className={`btn ${filter === id && open ? "btn-primary" : "btn-outline"}`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      {posts.length === 0 && (
-        <p className="card p-6 text-sm text-gray-500 dark:text-gray-400">No hay publicaciones.</p>
+      {!open && (
+        <p className="text-sm text-gray-500 dark:text-gray-400">Pulsa una categoría para ver las publicaciones.</p>
       )}
 
-      <div className="space-y-2">
-        {posts.map((p) => {
-          const net = netOf(p.network);
-          const st = STATUS[p.status] || STATUS.draft;
-          const published = p.status === "published";
-          const canAuto = AUTO_PUBLISH.includes(p.network);
-          return (
-            <div key={p.id} className="card flex items-center gap-3 p-3">
-              {p.image_url ? (
-                <img src={p.image_url} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
-              ) : (
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
-                  <i className="ri-image-line text-xl" />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-200">
-                    <i className={`${net.icon} text-lg text-primary`} /> {net.label}
+      {open && (posts.length === 0 ? (
+        <p className="card p-6 text-sm text-gray-500 dark:text-gray-400">No hay publicaciones.</p>
+      ) : (
+        <div className="space-y-2">
+          {posts.map((p) => {
+            const net = netOf(p.network);
+            const st = STATUS[p.status] || STATUS.draft;
+            const published = p.status === "published";
+            const canAuto = AUTO_PUBLISH.includes(p.network);
+            return (
+              <div key={p.id} className="card flex items-center gap-3 p-3">
+                {p.image_url ? (
+                  <img src={p.image_url} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                ) : (
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
+                    <i className="ri-image-line text-xl" />
                   </span>
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${st.cls}`}>{st.label}</span>
-                  {p.scheduled_at && (
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {new Date(p.scheduled_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-200">
+                      <i className={`${net.icon} text-lg text-primary`} /> {net.label}
                     </span>
-                  )}
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${st.cls}`}>{st.label}</span>
+                    {p.scheduled_at && (
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                        {new Date(p.scheduled_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-sm text-gray-700 dark:text-gray-300" title={p.body}>{p.body}</p>
                 </div>
-                <p className="mt-0.5 truncate text-sm text-gray-700 dark:text-gray-300" title={p.body}>{p.body}</p>
-              </div>
-              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                {!published && (
-                  <button type="button" className="btn btn-outline" title="Editar" onClick={() => onEdit(p)}>
-                    <i className="ri-edit-line" />
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                  {!published && (
+                    <button type="button" className="btn btn-outline" title="Editar" onClick={() => onEdit(p)}>
+                      <i className="ri-edit-line" />
+                    </button>
+                  )}
+                  {!published && (
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      title={canAuto ? `Publicar en ${net.label}` : "Marcar publicada"}
+                      onClick={() => onPublish(p)}
+                    >
+                      <i className={canAuto ? "ri-send-plane-line" : "ri-check-line"} />
+                    </button>
+                  )}
+                  <button type="button" className="btn btn-outline" title="Borrar" onClick={() => onDelete(p)}>
+                    <i className="ri-delete-bin-line" />
                   </button>
-                )}
-                {!published && (
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    title={canAuto ? `Publicar en ${net.label}` : "Marcar publicada"}
-                    onClick={() => onPublish(p)}
-                  >
-                    <i className={canAuto ? "ri-send-plane-line" : "ri-check-line"} />
-                  </button>
-                )}
-                <button type="button" className="btn btn-outline" title="Borrar" onClick={() => onDelete(p)}>
-                  <i className="ri-delete-bin-line" />
-                </button>
-                {!published && <ShareButtons url={p.image_url || "https://villadeciria.com/"} text={p.body} compact />}
+                  {!published && <ShareButtons url={p.image_url || "https://villadeciria.com/"} text={p.body} compact />}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

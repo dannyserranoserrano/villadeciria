@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getSystemStatus, telegramTest } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import BackButton from "@/components/layout/BackButton";
 
 const Dot = ({ ok, label }) => (
   <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${ok ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"}`}>
@@ -42,6 +43,7 @@ export default function AdminEstado() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Estado del sistema</h1>
         <button type="button" className="btn btn-outline" onClick={load}>

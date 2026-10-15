@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Modal from "@/components/site/Modal";
 import { CHANGELOG, HELP_SECTIONS } from "../helpContent";
+import BackButton from "@/components/layout/BackButton";
 
 function Novedades() {
   return (
@@ -30,6 +31,7 @@ export default function Ayuda() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:py-12">
+      <BackButton />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-pacifico text-4xl">Ayuda</h1>

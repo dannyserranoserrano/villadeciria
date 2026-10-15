@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getSocialReport, sendSocialReport } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import BackButton from "@/components/layout/BackButton";
 
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short" }) : "";
@@ -72,6 +73,7 @@ export default function AdminInforme() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton fallback="/admin" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Informe de redes</h1>
         <div className="flex gap-2">

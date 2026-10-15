@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { deleteReserve, listMyReserves } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
+import BackButton from "@/components/layout/BackButton";
 
 export default function MyReserves() {
   const { user } = useAuth();
@@ -26,6 +27,7 @@ export default function MyReserves() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <BackButton />
       <h1 className="mb-6 text-3xl">Mis reservas</h1>
       {error && <p className="text-red-600">{error}</p>}
       {reserves.length === 0 && <p className="text-gray-400">No estás inscrito en ningún evento.</p>}

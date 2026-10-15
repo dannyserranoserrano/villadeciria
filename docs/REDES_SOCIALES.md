@@ -107,7 +107,9 @@ Grupo WhatsApp ──▶ OpenWA ──▶ media-service (webhook)
 
 - **Ingesta**: recoge lo aprobado en la web y/o lo que llega al grupo.
 - **Redacción**: genera texto y hashtags adaptados a cada red (Gemini).
-- **Calendario**: reparte publicaciones (p. ej. 3/semana) en horas punta.
+- **Calendario**: reparte publicaciones (p. ej. 3/semana) en horas punta. Las
+  publicaciones con fecha se **publican solas a su hora** (`notify-events.mjs`,
+  cada 2 min; ventana de 24 h por si el servidor estuvo parado).
 - **Publicación**: FB Página e IG Business automáticas; IG/FB personales → aviso
   con imagen + texto listos para pegar.
 - **Difusión**: avisa al grupo de WhatsApp cuando se publica algo nuevo.
