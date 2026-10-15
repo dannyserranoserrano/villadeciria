@@ -52,14 +52,20 @@ export default function Ayuda() {
                 <i className={`${s.icon} text-primary`} /> {s.title}
               </p>
               <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{s.text}</p>
+              {s.howto && (
+                <span className="pointer-events-none absolute left-0 right-0 top-full z-30 mt-1 block rounded-lg bg-gray-900/95 p-3 text-xs leading-relaxed text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-black/90">
+                  <i className="ri-information-line mr-1 text-primary-light" /> {s.howto}
+                </span>
+              )}
             </>
           );
+          const cls = "group card relative block p-4 transition-shadow hover:shadow-md";
           return s.to ? (
-            <Link key={s.title} to={s.to} className="card block p-4 transition-shadow hover:shadow-md">
+            <Link key={s.title} to={s.to} className={cls}>
               {content}
             </Link>
           ) : (
-            <div key={s.title} className="card p-4">
+            <div key={s.title} tabIndex={0} className={cls}>
               {content}
             </div>
           );

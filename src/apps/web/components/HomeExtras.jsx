@@ -246,7 +246,7 @@ export default function HomeExtras() {
           <NeighborsWall />
 
           <div className="sm:col-span-2 lg:col-span-1 lg:col-start-4 lg:row-start-1 lg:row-span-2">
-            <CommunityChat heightClass="h-full min-h-[24rem]" />
+            <CommunityChat heightClass="h-full max-h-[34rem] min-h-[24rem]" />
           </div>
         </div>
       </div>
