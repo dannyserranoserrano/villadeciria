@@ -8,6 +8,7 @@ import { formatDate, formatPrice } from "@/lib/format";
 import ImageLightbox from "@/components/site/ImageLightbox";
 import ShareButtons from "@/components/site/ShareButtons";
 import EventJsonLd from "@/components/site/EventJsonLd";
+import BackButton from "@/components/layout/BackButton";
 import LegalNotice from "@/components/site/LegalNotice";
 import { confetti } from "@/lib/confetti";
 
@@ -178,9 +179,7 @@ export default function EventDetail() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <EventJsonLd event={event} image={images?.[0]?.image} />
-      <Link to="/eventos" className="btn btn-outline">
-        <i className="ri-arrow-left-line" /> Volver a eventos
-      </Link>
+      <BackButton to="/eventos" />
 
       <div className="card mt-4 p-6">
         <p className="text-xs font-medium uppercase tracking-wide text-primary">

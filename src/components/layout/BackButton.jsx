@@ -1,22 +1,17 @@
 import { useNavigate } from "react-router-dom";
 
 /**
- * Botón «Volver» para las páginas: vuelve a la pantalla anterior y, si no hay
- * historial (entrada directa), va a `fallback`.
+ * Botón «Volver»: lleva a la pantalla **superior** (sección padre) o a la
+ * **home**. `to` (por defecto "/") es el destino; en subpáginas de admin se usa
+ * "/admin" y en las de eventos "/eventos". Se acepta `fallback` como alias.
  */
-export default function BackButton({ fallback = "/", label = "Volver", className = "" }) {
+export default function BackButton({ to, fallback = "/", label = "Volver", className = "" }) {
   const navigate = useNavigate();
-
-  const goBack = () => {
-    const idx = window.history.state?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate(fallback);
-  };
-
+  const dest = to || fallback;
   return (
     <button
       type="button"
-      onClick={goBack}
+      onClick={() => navigate(dest)}
       className={`mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline ${className}`}
     >
       <i className="ri-arrow-left-line text-base" /> {label}
