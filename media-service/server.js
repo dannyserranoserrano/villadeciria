@@ -90,6 +90,11 @@ const mailer =
       })
     : null;
 
+// Mención final obligatoria a la web en todos los correos.
+const SITE_PUBLIC = "https://www.villadeciria.com";
+const emailSite = () =>
+  `<p style="font-size:12px;color:#888;margin-top:12px"><a href="${SITE_PUBLIC}">${SITE_PUBLIC}</a></p>`;
+
 // Moderación con IA de visión (Gemini): marca imágenes sensibles para revisión.
 // No bloquea la subida (se ejecuta en segundo plano).
 async function moderateImage(webpBuffer, imageUrl) {
@@ -122,7 +127,7 @@ async function moderateImage(webpBuffer, imageUrl) {
             from: `Villa de Ciria <${MAIL_USER}>`,
             to: MAIL_USER,
             subject: "Imagen marcada por moderación",
-            html: `<p>La imagen <a href="${imageUrl}">${imageUrl}</a> ha sido marcada por moderación automática (<b>${txt}</b>). Revísala en el panel (Reportes).</p>`,
+            html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6"><p>La imagen <a href="${imageUrl}">${imageUrl}</a> ha sido marcada por moderación automática (<b>${txt}</b>). Revísala en el panel (Reportes).</p>${emailSite()}</div>`,
           })
           .catch(() => {});
       }
@@ -181,7 +186,9 @@ async function analyzePoster(buffer) {
       description: String(e.description || "").slice(0, 500),
     }))
     .filter((e) => e.name);
-  return { events, notice: String(parsed?.notice || "").slice(0, 1500) };
+  const noticeRaw = String(parsed?.notice || "").slice(0, 1500);
+  const notice = noticeRaw.includes(SITE_PUBLIC) ? noticeRaw : `${noticeRaw}\n\n${SITE_PUBLIC}`.trim();
+  return { events, notice };
 }
 
 async function getSubscriberEmails() {
@@ -442,7 +449,7 @@ app.post("/notify", requireAdmin, rateLimit({ max: 5 }), async (req, res) => {
           from: `Villa de Ciria <${MAIL_USER}>`,
           to,
           subject,
-          html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">${String(message).replace(/\n/g, "<br>")}</div>`,
+          html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">${String(message).replace(/\n/g, "<br>")}${emailSite()}</div>`,
         });
         sent++;
       } catch (e) {
@@ -466,7 +473,7 @@ app.post("/notify-test", requireAdmin, rateLimit({ max: 3 }), async (req, res) =
       subject: "Prueba de avisos — Villa de Ciria",
       html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">
         <p>Este es un correo de <b>prueba</b> del sistema de avisos de Villa de Ciria.</p>
-        <p>Si lo recibes, el envío de correos funciona correctamente.</p>
+        <p>Si lo recibes, el envío de correos funciona correctamente.</p>${emailSite()}
       </div>`,
     });
     return res.json({ ok: true, to: req.userEmail });
@@ -517,7 +524,7 @@ app.post("/suggest", rateLimit({ windowMs: 3600000, max: 5 }), async (req, res) 
       subject: "Nueva sugerencia desde la web",
       html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2937">
         <p><b>De:</b> ${who ? escapeHtml(who) : "Anónimo"}${from ? ` &lt;${escapeHtml(from)}&gt;` : ""}</p>
-        <p style="white-space:pre-wrap">${escapeHtml(text)}</p>
+        <p style="white-space:pre-wrap">${escapeHtml(text)}</p>${emailSite()}
       </div>`,
     });
     console.log(`suggest: mensaje de ${who || "Anónimo"}${from ? ` <${from}>` : ""}`);
@@ -775,7 +782,7 @@ app.post("/delete-account", requireAuth, rateLimit({ max: 3 }), async (req, res)
             <h2 style="margin:0 0 8px">Hasta pronto</h2>
             <p>Tu cuenta de Villa de Ciria se ha eliminado. Tu contenido se conserva de forma anónima
             («Usuario eliminado»). Si vuelves, serás bienvenido/a.</p>
-            <p style="color:#888;font-size:12px">Un saludo, el equipo de Villa de Ciria.</p></div>`,
+            <p style="color:#888;font-size:12px">Un saludo, el equipo de Villa de Ciria.</p>${emailSite()}</div>`,
         })
         .catch(() => {});
     }
@@ -799,7 +806,7 @@ app.post("/password-changed", requireAuth, rateLimit({ max: 5 }), async (req, re
         <h2 style="margin:0 0 8px">Contraseña actualizada</h2>
         <p>Tu contraseña de Villa de Ciria se ha cambiado correctamente.</p>
         <p>Si no has sido tú, restablece tu contraseña cuanto antes desde la web.</p>
-        <p style="color:#888;font-size:12px">Un saludo, el equipo de Villa de Ciria.</p></div>`,
+        <p style="color:#888;font-size:12px">Un saludo, el equipo de Villa de Ciria.</p>${emailSite()}</div>`,
     });
     return res.json({ ok: true });
   } catch (err) {
@@ -893,7 +900,7 @@ app.post("/admin-user-reset", requireOwner, rateLimit({ max: 10 }), async (req, 
         <h2 style="margin:0 0 8px">Restablecer contraseña</h2>
         <p>Pulsa este enlace para crear una contraseña nueva:</p>
         <p><a href="${link}">Restablecer contraseña</a></p>
-        <p style="color:#888;font-size:12px">Si no lo has pedido, ignora este correo.</p></div>`,
+        <p style="color:#888;font-size:12px">Si no lo has pedido, ignora este correo.</p>${emailSite()}</div>`,
     });
     res.json({ ok: true, to: email });
   } catch (err) {

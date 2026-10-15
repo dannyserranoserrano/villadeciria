@@ -140,5 +140,6 @@ export function renderSocialReportHtml(report) {
     ${section("Facebook", fb)}
     ${section("Instagram", ig)}
     <p style="color:#888;font-size:12px;margin-top:16px">Métricas vía la API de Meta.</p>
+    <p style="font-size:12px"><a href="https://www.villadeciria.com">https://www.villadeciria.com</a></p>
   </div>`;
 }

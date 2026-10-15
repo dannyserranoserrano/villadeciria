@@ -12,12 +12,20 @@ export const socialPublishConfigured = Boolean(
   FB_PAGE_TOKEN && (FB_PAGE_ID || IG_USER_ID),
 );
 
+// Mención final obligatoria a la web en todas las publicaciones.
+const SITE_URL = "https://www.villadeciria.com";
+function withSite(text) {
+  const t = String(text || "").trim();
+  return t.includes(SITE_URL) ? t : `${t}\n\n${SITE_URL}`;
+}
+
 // Publica en la Página de Facebook (foto si hay imagen; si no, texto).
 export async function publishToFacebook(message, imageUrl) {
+  const msg = withSite(message);
   const base = `${GRAPH}/${FB_PAGE_ID}`;
   const params = imageUrl
-    ? new URLSearchParams({ url: imageUrl, caption: message, access_token: FB_PAGE_TOKEN })
-    : new URLSearchParams({ message, access_token: FB_PAGE_TOKEN });
+    ? new URLSearchParams({ url: imageUrl, caption: msg, access_token: FB_PAGE_TOKEN })
+    : new URLSearchParams({ message: msg, access_token: FB_PAGE_TOKEN });
   const r = await fetch(`${base}/${imageUrl ? "photos" : "feed"}`, { method: "POST", body: params });
   const d = await r.json();
   if (d.error) throw new Error(d.error.message || "error de Facebook");
@@ -30,7 +38,7 @@ export async function publishToInstagram(caption, imageUrl) {
   const base = `${GRAPH}/${IG_USER_ID}`;
   const c = await fetch(`${base}/media`, {
     method: "POST",
-    body: new URLSearchParams({ image_url: imageUrl, caption: caption || "", access_token: FB_PAGE_TOKEN }),
+    body: new URLSearchParams({ image_url: imageUrl, caption: withSite(caption), access_token: FB_PAGE_TOKEN }),
   });
   const cd = await c.json();
   if (cd.error) throw new Error(cd.error.message || "error de Instagram");
@@ -52,7 +60,8 @@ export async function publishToInstagram(caption, imageUrl) {
 
 // Genera un texto (frase + hashtags) para redes con el LLM.
 export async function generateSocialCaption(title, description) {
-  return generateText(`Título: ${title}\nDescripción: ${description}\nEscribe el texto para redes.`, "social");
+  const caption = await generateText(`Título: ${title}\nDescripción: ${description}\nEscribe el texto para redes.`, "social");
+  return withSite(caption);
 }
 
 // Genera texto con el LLM. kind: "social" (redes) o "message" (aviso/mensaje).

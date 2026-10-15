@@ -175,6 +175,7 @@ const wrap = (inner) =>
     ${inner}
     <hr style="border:none;border-top:1px solid #e5e7eb">
     <p style="color:#888;font-size:12px">Recibes este correo porque estás suscrito a los avisos de Villa de Ciria. Puedes ajustar tus preferencias en tu perfil.</p>
+    <p style="font-size:12px"><a href="https://www.villadeciria.com">https://www.villadeciria.com</a></p>
   </div>`;
 
 async function sendTo(emails, subject, html) {

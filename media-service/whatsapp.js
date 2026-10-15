@@ -18,6 +18,13 @@ export const waGroupId = () => WHATSAPP_GROUP_ID || null;
 export const waWebhookSecret = () => process.env.WHATSAPP_WEBHOOK_SECRET || "";
 export const waSessionId = () => OPENWA_SESSION_ID || null;
 
+// Mención final obligatoria a la web en todos los mensajes.
+const SITE_URL = "https://www.villadeciria.com";
+function withSite(text) {
+  const t = String(text || "").trim();
+  return t.includes(SITE_URL) ? t : `${t}\n\n${SITE_URL}`;
+}
+
 // Petición a la API de OpenWA, relativa a la sesión.
 // path "" devuelve la sesión; p. ej. "/messages/send-text".
 export async function waRequest(path = "", opts = {}) {
@@ -69,7 +76,7 @@ export async function waSendGroupText(text) {
   if (!chatId) throw new Error("Falta WHATSAPP_GROUP_ID (id del grupo, termina en @g.us)");
   return waRequest("/messages/send-text", {
     method: "POST",
-    body: JSON.stringify({ chatId, text }),
+    body: JSON.stringify({ chatId, text: withSite(text) }),
   });
 }
 
@@ -78,6 +85,6 @@ export async function waSendText(chatId, text) {
   if (!chatId) throw new Error("Falta el chatId");
   return waRequest("/messages/send-text", {
     method: "POST",
-    body: JSON.stringify({ chatId, text }),
+    body: JSON.stringify({ chatId, text: withSite(text) }),
   });
 }
