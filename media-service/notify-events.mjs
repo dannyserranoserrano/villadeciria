@@ -25,6 +25,7 @@ import {
   socialPublishConfigured,
 } from "./social-publish.mjs";
 import { backupDatabase } from "./backup-db.mjs";
+import { sendTelegram } from "./telegram.mjs";
 import { PUBLIC_URL, SITE_URL } from "./site.mjs";
 
 const {
@@ -122,6 +123,17 @@ const DB_BACKUP_STATE = join(dirname(fileURLToPath(import.meta.url)), ".db-backu
 // Hora (0-23) a la que se envía el resumen diario de lotería.
 const LOTTERY_DIGEST_HOUR = Number(process.env.LOTTERY_DIGEST_HOUR ?? 20);
 const DIGEST_STATE = join(dirname(fileURLToPath(import.meta.url)), ".lottery-digest");
+
+// Vigilancia de salud: avisa por Telegram cuando un servicio cae o se recupera.
+// HEALTHCHECK_URL es opcional (ping externo tipo healthchecks.io / dead man's switch).
+const HEALTH_STATE = join(dirname(fileURLToPath(import.meta.url)), ".health-state");
+const HEALTHCHECK_URL = process.env.HEALTHCHECK_URL || "";
+const HEALTH_CHECKS = [
+  { key: "media", label: "Servicio de medios", url: "http://127.0.0.1:8100/health" },
+  { key: "chat", label: "Asistente (chat)", url: "http://127.0.0.1:8099/" },
+  { key: "n8n", label: "n8n", url: "http://127.0.0.1:5678/healthz" },
+  { key: "openwa", label: "OpenWA (WhatsApp)", url: "http://127.0.0.1:2785/api/health/ready" },
+];
 
 async function sb(path, opts = {}) {
   return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -763,9 +775,14 @@ async function autoPublishDaily() {
     }
     writeDayState(SOCIAL_AUTOPUBLISH_STATE, today);
     await markRun("auto_publish");
+    const failed = networks.filter((n) => typeof res[n] === "string" && res[n].startsWith("error"));
+    if (failed.length) {
+      await sendTelegram(`🔴 Auto-publicación diaria falló en ${failed.join(", ")}:\n${failed.map((n) => res[n]).join("\n")}`);
+    }
     console.log(`Auto-publicación diaria (${networks.join(", ")}):`, res);
   } catch (e) {
     console.error("Auto-publicación:", e.message);
+    await sendTelegram(`🔴 Auto-publicación diaria falló: ${e.message}`);
   }
 }
 
@@ -808,8 +825,12 @@ async function publishScheduledPosts() {
         error,
       }),
     });
-    if (error) console.error(`Publicación programada ${p.id} (${p.network}) falló:`, error);
-    else console.log(`Publicación programada ${p.id} (${p.network})${p.image_url ? " [imagen]" : ""}${auto ? "" : " [marcada]"} publicada`);
+    if (error) {
+      console.error(`Publicación programada ${p.id} (${p.network}) falló:`, error);
+      await sendTelegram(`🔴 Publicación programada ${p.id} (${p.network}) falló:\n${error}`);
+    } else {
+      console.log(`Publicación programada ${p.id} (${p.network})${p.image_url ? " [imagen]" : ""}${auto ? "" : " [marcada]"} publicada`);
+    }
   }
 }
 
@@ -940,8 +961,41 @@ async function runEventReminders() {
   if (sent > 0) await markRun("event_reminder");
 }
 
+// Vigila los servicios y avisa por Telegram en los cambios arriba/abajo.
+// También hace un ping externo opcional (dead man's switch).
+async function checkHealth() {
+  if (HEALTHCHECK_URL) fetch(HEALTHCHECK_URL, { signal: AbortSignal.timeout(5000) }).catch(() => {});
+  let prev = {};
+  try {
+    prev = JSON.parse(readFileSync(HEALTH_STATE, "utf8"));
+  } catch {
+    /* primer arranque */
+  }
+  const next = {};
+  const changes = [];
+  for (const c of HEALTH_CHECKS) {
+    let up = false;
+    try {
+      const r = await fetch(c.url, { signal: AbortSignal.timeout(5000) });
+      up = r.status < 500;
+    } catch {
+      up = false;
+    }
+    next[c.key] = up;
+    if (prev[c.key] === true && !up) changes.push(`🔴 <b>${c.label}</b> no responde.`);
+    else if (prev[c.key] === false && up) changes.push(`🟢 <b>${c.label}</b> se ha recuperado.`);
+  }
+  try {
+    writeFileSync(HEALTH_STATE, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+  if (changes.length) await sendTelegram(`⚠️ <b>Estado del sistema</b>\n${changes.join("\n")}`);
+}
+
 async function main() {
   await syncLastRuns();
+  await checkHealth();
   await cleanupChatLogs();
   await processEmailQueue();
   await processWhatsappQueue();

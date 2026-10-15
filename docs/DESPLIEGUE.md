@@ -92,6 +92,37 @@ systemctl list-timers villadeciria-notify.timer
 journalctl -u villadeciria-media -n 30 --no-pager
 ```
 
+## Vigilancia (monitorización)
+
+- **Avisos por Telegram**: `notify-events.mjs` (cada 2 min) comprueba los
+  servicios (media, chat, n8n, OpenWA) y avisa al propietario cuando alguno
+  **cae o se recupera**, y cuando **falla una publicación programada** o la
+  auto-publicación diaria. Requiere `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+  (ver [`docs/BOT_TELEGRAM.md`](BOT_TELEGRAM.md)).
+- **Salud pública**: `https://villadeciria.com/api/media/health` (responde
+  `{"ok":true,"bucket":"villadeciria-web"}`). Úsala en un monitor **externo**
+  (UptimeRobot, BetterStack, etc.) para saber si la web se cae aunque el propio
+  servidor no pueda avisar.
+- **Heartbeat (dead man's switch)**: define `HEALTHCHECK_URL` (p. ej. de
+  [healthchecks.io](https://healthchecks.io)) en `media-service/.env`; el timer
+  hace ping en cada pasada y, si el servidor se para, el servicio externo avisa.
+- **Consulta manual**: panel `/admin/estado` o bot `/estado`.
+
+## SEO
+
+- `public/robots.txt` y `public/sitemap.xml` (páginas principales). En
+  `index.html`: Open Graph + Twitter + JSON-LD `WebSite`. Por ruta:
+  `canonical` y `og:url` (JS); y JSON-LD `Event` en el detalle de cada evento.
+- **Google Search Console**: da de alta el sitio en
+  <https://search.google.com/search-console> (verificación por registro **DNS
+  TXT** del dominio o subiendo el archivo HTML) y envía el sitemap
+  `https://www.villadeciria.com/sitemap.xml`.
+- **Bing Webmaster Tools**: <https://www.bing.com/webmasters> (puede importar
+  desde Google Search Console).
+- Es una **SPA**: Google ejecuta JavaScript y ve el JSON-LD de los eventos, pero
+  las redes sociales leen las etiquetas OG **estáticas** (las del `index.html`);
+  para OG específico por evento haría falta prerender/SSR (pendiente).
+
 ## Configuración (.env)
 
 - `VilladeciriaWeb/.env` (gitignored): `VITE_SUPABASE_URL`,

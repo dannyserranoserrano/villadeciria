@@ -83,6 +83,17 @@ function MatomoTracker() {
   const first = useRef(true);
   useEffect(() => {
     document.title = `${titleFor(pathname)} · Villa de Ciria`;
+    // Canonical + og:url de la página actual (SPA).
+    const url = `https://www.villadeciria.com${pathname}`;
+    let link = document.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
+    link.href = url;
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", url);
     if (first.current) {
       first.current = false;
       return;

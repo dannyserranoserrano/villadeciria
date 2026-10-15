@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /perfil
+Disallow: /mis-reservas
+Disallow: /login
+Disallow: /registro
+Disallow: /api/
+
+Sitemap: https://www.villadeciria.com/sitemap.xml
