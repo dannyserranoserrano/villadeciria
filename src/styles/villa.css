@@ -19,7 +19,7 @@ p {
 /* Hero a pantalla completa con la imagen del castillo (Cloudflare R2) */
 .hero-section {
   background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
-    url("https://pub-904123caa401424b885eabfcec0731d6.r2.dev/site/images/Castillo/DJI_0846.webp");
+    url("https://villadeciria.com/media-img/site/images/Castillo/DJI_0846.webp");
   background-size: cover;
   background-position: center;
   min-height: 100vh;

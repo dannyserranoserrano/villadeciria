@@ -13,10 +13,10 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByText("Actividades y Eventos")).toBeVisible();
   });
 
-  test("las imágenes llegan desde Cloudflare R2", async ({ page }) => {
+  test("las imágenes llegan desde Cloudflare (dominio propio)", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("load");
-    await expect.poll(() => hasLoadedImage(page, "r2.dev"), { timeout: 20000 }).toBe(true);
+    await expect.poll(() => hasLoadedImage(page, "media-img"), { timeout: 20000 }).toBe(true);
   });
 
   test("lugares destacados es un carrusel con flechas", async ({ page }) => {

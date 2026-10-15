@@ -120,12 +120,12 @@ function PosterOrTips() {
 function EventsBox({ count, nextEvent, cd }) {
   return (
     <div className="card flex h-full flex-col p-4">
-      <div className="flex items-center justify-between">
+      <Link to="/eventos" title="Ir a eventos" className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">
           <i className="ri-calendar-event-line mr-1" /> Eventos
         </p>
         <span className="text-2xl font-bold text-primary">{count ?? 0}</span>
-      </div>
+      </Link>
       {nextEvent ? (
         <Link to={`/eventos/${nextEvent.id}`} className="mt-2 flex-1 transition-colors hover:text-primary" title="Ver el evento">
           <p className="text-xs uppercase tracking-wide text-gray-400">Próximo evento</p>

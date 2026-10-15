@@ -24,14 +24,14 @@ export const GALLERY_CARDS = [
     key: "calles",
     title: "Calles Empinadas",
     text: "Recorre las antiguas calles con sus características subidas",
-    image: "https://pub-904123caa401424b885eabfcec0731d6.r2.dev/site/images/Calles/IMG_1015.webp",
+    image: "https://villadeciria.com/media-img/site/images/Calles/IMG_1015.webp",
     objectTop: true,
   },
   {
     key: "paisajes",
     title: "Paisajes Naturales",
     text: "Entornos naturales de extraordinaria belleza que rodean la villa",
-    image: "https://pub-904123caa401424b885eabfcec0731d6.r2.dev/site/images/Paisajes/DSC_0257.webp",
+    image: "https://villadeciria.com/media-img/site/images/Paisajes/DSC_0257.webp",
     objectTop: true,
   },
   {
@@ -39,7 +39,7 @@ export const GALLERY_CARDS = [
     title: "Festividades Locales",
     text: "Fiestas y tradiciones que celebramos cada año con entusiasmo.",
     image:
-      "https://pub-904123caa401424b885eabfcec0731d6.r2.dev/site/images/Festividades/SemanaSanta/IMG_20250420_115930.webp",
+      "https://villadeciria.com/media-img/site/images/Festividades/SemanaSanta/IMG_20250420_115930.webp",
     objectTop: true,
   },
 ];
@@ -47,7 +47,7 @@ export const GALLERY_CARDS = [
 export const VIDEO_CARD = {
   title: "Videos",
   text: "Momentos y paisajes de Ciria en movimiento",
-  image: "https://pub-904123caa401424b885eabfcec0731d6.r2.dev/site/images/Aereas/DJI_0864.webp",
+  image: "https://villadeciria.com/media-img/site/images/Aereas/DJI_0864.webp",
 };
 
 // Iconos representativos para los eventos (Remixicon)
