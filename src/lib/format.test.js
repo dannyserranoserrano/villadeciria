@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { formatDate, formatPrice } from "@/lib/format";
 
 describe("formatPrice", () => {
-  it("devuelve 'Gratis' si el precio es 0 o vacío", () => {
+  it("devuelve 'Gratis' si el precio es 0", () => {
     expect(formatPrice(0)).toBe("Gratis");
-    expect(formatPrice(null)).toBe("Gratis");
-    expect(formatPrice(undefined)).toBe("Gratis");
-    expect(formatPrice("")).toBe("Gratis");
+  });
+
+  it("devuelve 'Sin definir' si el precio no se ha indicado", () => {
+    expect(formatPrice(null)).toBe("Sin definir");
+    expect(formatPrice(undefined)).toBe("Sin definir");
+    expect(formatPrice("")).toBe("Sin definir");
   });
 
   it("formatea un precio en euros (formato español)", () => {

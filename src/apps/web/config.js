@@ -1,5 +1,5 @@
 // Configuración de categorías de actividades (colores como el original)
-export const CATEGORY_CONFIG = {
+const CATEGORY_CONFIG = {
   senderismo: { bg: "bg-emerald-100", text: "text-emerald-800", label: "Senderismo" },
   gastronomia: { bg: "bg-orange-100", text: "text-orange-800", label: "Gastronomía" },
   cultura: { bg: "bg-purple-100", text: "text-purple-800", label: "Cultura" },
@@ -49,8 +49,6 @@ export const VIDEO_CARD = {
   text: "Momentos y paisajes de Ciria en movimiento",
   image: "https://pub-904123caa401424b885eabfcec0731d6.r2.dev/site/images/Aereas/DJI_0864.webp",
 };
-
-export const R2 = "https://pub-904123caa401424b885eabfcec0731d6.r2.dev";
 
 // Iconos representativos para los eventos (Remixicon)
 export const EVENT_ICONS = [

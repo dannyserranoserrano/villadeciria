@@ -34,6 +34,7 @@ import { buildSocialReport, renderSocialReportHtml } from "./social-report.mjs";
 import { publishToFacebook, publishToInstagram } from "./social-publish.mjs";
 import { youtubeConfigured, uploadToYouTube } from "./youtube.mjs";
 import { sendTelegram, telegramConfigured } from "./telegram.mjs";
+import { PUBLIC_URL } from "./site.mjs";
 
 const {
   R2_ACCOUNT_ID,
@@ -91,9 +92,8 @@ const mailer =
     : null;
 
 // Mención final obligatoria a la web en todos los correos.
-const SITE_PUBLIC = "https://www.villadeciria.com";
 const emailSite = () =>
-  `<p style="font-size:12px;color:#888;margin-top:12px"><a href="${SITE_PUBLIC}">${SITE_PUBLIC}</a></p>`;
+  `<p style="font-size:12px;color:#888;margin-top:12px"><a href="${PUBLIC_URL}">${PUBLIC_URL}</a></p>`;
 
 // Moderación con IA de visión (Gemini): marca imágenes sensibles para revisión.
 // No bloquea la subida (se ejecuta en segundo plano).
@@ -187,7 +187,7 @@ async function analyzePoster(buffer) {
     }))
     .filter((e) => e.name);
   const noticeRaw = String(parsed?.notice || "").slice(0, 1500);
-  const notice = noticeRaw.includes(SITE_PUBLIC) ? noticeRaw : `${noticeRaw}\n\n${SITE_PUBLIC}`.trim();
+  const notice = noticeRaw.includes(PUBLIC_URL) ? noticeRaw : `${noticeRaw}\n\n${PUBLIC_URL}`.trim();
   return { events, notice };
 }
 
@@ -328,6 +328,15 @@ app.get("/image/*", async (req, res) => {
   }
 });
 
+// Convierte a WebP reescalando (máx. 1920 px por defecto). Helper común.
+function toWebp(buffer, { size = 1920, quality = 82 } = {}) {
+  return sharp(buffer)
+    .rotate()
+    .resize({ width: size, height: size, fit: "inside", withoutEnlargement: true })
+    .webp({ quality })
+    .toBuffer();
+}
+
 async function storeImage(file, prefix) {
   let buffer;
   let contentType = "image/webp";
@@ -335,11 +344,7 @@ async function storeImage(file, prefix) {
   try {
     // Reescala imágenes muy grandes (mejoran el peso y la compatibilidad) y
     // convierte a WebP.
-    buffer = await sharp(file.buffer)
-      .rotate()
-      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 82 })
-      .toBuffer();
+    buffer = await toWebp(file.buffer);
     // Verifica que el resultado es un WebP decodificable antes de subirlo.
     const meta = await sharp(buffer).metadata();
     if (meta.format !== "webp") throw new Error("la conversión no produjo un WebP válido");
@@ -633,11 +638,7 @@ app.post("/register-event-image", requireAuth, rateLimit({ max: 60 }), async (re
     }
     const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     const buf = Buffer.from(await out.Body.transformToByteArray());
-    const webp = await sharp(buf)
-      .rotate()
-      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 82 })
-      .toBuffer();
+    const webp = await toWebp(buf);
     const newKey = `${key.replace(/\.[a-z0-9]+$/i, "")}.webp`;
     await s3.send(
       new PutObjectCommand({
@@ -700,11 +701,7 @@ app.post("/register-upload", requireAdmin, rateLimit({ max: 60 }), async (req, r
     if (!key || !String(key).startsWith("uploads/")) return res.status(400).json({ error: "Datos no válidos" });
     const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     const buf = Buffer.from(await out.Body.transformToByteArray());
-    const webp = await sharp(buf)
-      .rotate()
-      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 82 })
-      .toBuffer();
+    const webp = await toWebp(buf);
     const newKey = `${key.replace(/\.[a-z0-9]+$/i, "")}.webp`;
     await s3.send(
       new PutObjectCommand({
@@ -1015,11 +1012,7 @@ app.post("/ocr-poster", requireAdmin, rateLimit({ max: 20 }), upload.single("fil
   try {
     if (!VISION_API_KEY) return res.status(503).json({ error: "IA no configurada" });
     if (!req.file) return res.status(400).json({ error: "Sube una imagen del cartel" });
-    const webp = await sharp(req.file.buffer)
-      .rotate()
-      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 85 })
-      .toBuffer();
+    const webp = await toWebp(req.file.buffer, { size: 1600, quality: 85 });
     const result = await analyzePoster(webp);
     res.json(result);
   } catch (err) {

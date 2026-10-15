@@ -4,6 +4,8 @@
 // pairing code/QR. Se usa para enviar avisos a un grupo y recibir sus
 // mensajes (por webhook). Toda la configuración va por entorno.
 // ============================================================
+import { PUBLIC_URL } from "./site.mjs";
+
 const {
   OPENWA_URL,
   OPENWA_API_KEY,
@@ -19,10 +21,9 @@ export const waWebhookSecret = () => process.env.WHATSAPP_WEBHOOK_SECRET || "";
 export const waSessionId = () => OPENWA_SESSION_ID || null;
 
 // Mención final obligatoria a la web en todos los mensajes.
-const SITE_URL = "https://www.villadeciria.com";
 function withSite(text) {
   const t = String(text || "").trim();
-  return t.includes(SITE_URL) ? t : `${t}\n\n${SITE_URL}`;
+  return t.includes(PUBLIC_URL) ? t : `${t}\n\n${PUBLIC_URL}`;
 }
 
 // Petición a la API de OpenWA, relativa a la sesión.

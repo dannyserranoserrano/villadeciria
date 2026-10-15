@@ -156,11 +156,6 @@ export async function getEventImages(eventId) {
   return data ?? [];
 }
 
-export async function addEventImage({ event_id, image, user_id }) {
-  const { error } = await client().from("event_images").insert({ event_id, image, user_id });
-  if (error) throw error;
-}
-
 export async function deleteEventImage(id) {
   const { error } = await client().from("event_images").delete().eq("id", id);
   if (error) throw error;
@@ -269,11 +264,6 @@ export async function getLotteryOffers() {
 
 export async function addLotteryOffer(offer) {
   const { error } = await client().from("lottery_offers").insert(offer);
-  if (error) throw error;
-}
-
-export async function updateLotteryOffer(id, fields) {
-  const { error } = await client().from("lottery_offers").update(fields).eq("id", id);
   if (error) throw error;
 }
 
@@ -484,11 +474,6 @@ export async function getNeighbors() {
 
 export async function addNeighbor(row) {
   const { error } = await client().from("world_neighbors").insert(row);
-  if (error) throw error;
-}
-
-export async function updateNeighbor(id, patch) {
-  const { error } = await client().from("world_neighbors").update(patch).eq("id", id);
   if (error) throw error;
 }
 

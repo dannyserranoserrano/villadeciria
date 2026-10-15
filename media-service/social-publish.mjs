@@ -2,6 +2,8 @@
 // Publicación en redes (Facebook/Instagram) y redacción con IA.
 // Compartido por server.js y notify-events.mjs.
 // ============================================================
+import { PUBLIC_URL } from "./site.mjs";
+
 const { FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, VISION_API_KEY, VISION_MODEL } = process.env;
 const VISION_API_URL =
   process.env.VISION_API_URL ||
@@ -13,10 +15,9 @@ export const socialPublishConfigured = Boolean(
 );
 
 // Mención final obligatoria a la web en todas las publicaciones.
-const SITE_URL = "https://www.villadeciria.com";
 function withSite(text) {
   const t = String(text || "").trim();
-  return t.includes(SITE_URL) ? t : `${t}\n\n${SITE_URL}`;
+  return t.includes(PUBLIC_URL) ? t : `${t}\n\n${PUBLIC_URL}`;
 }
 
 // Publica en la Página de Facebook (foto si hay imagen; si no, texto).

@@ -24,6 +24,7 @@ import {
   socialPublishConfigured,
 } from "./social-publish.mjs";
 import { backupDatabase } from "./backup-db.mjs";
+import { PUBLIC_URL } from "./site.mjs";
 
 const {
   SUPABASE_URL,
@@ -175,7 +176,7 @@ const wrap = (inner) =>
     ${inner}
     <hr style="border:none;border-top:1px solid #e5e7eb">
     <p style="color:#888;font-size:12px">Recibes este correo porque estás suscrito a los avisos de Villa de Ciria. Puedes ajustar tus preferencias en tu perfil.</p>
-    <p style="font-size:12px"><a href="https://www.villadeciria.com">https://www.villadeciria.com</a></p>
+    <p style="font-size:12px"><a href="${PUBLIC_URL}">${PUBLIC_URL}</a></p>
   </div>`;
 
 async function sendTo(emails, subject, html) {

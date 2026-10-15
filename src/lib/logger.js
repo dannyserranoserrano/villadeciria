@@ -4,7 +4,7 @@
 const errors = [];
 const MAX = 100;
 
-export function logError(error, context = "app") {
+function logError(error, context = "app") {
   const entry = {
     time: new Date().toISOString(),
     context,
@@ -16,10 +16,6 @@ export function logError(error, context = "app") {
   // eslint-disable-next-line no-console
   console.error("[app-error]", entry);
   return entry;
-}
-
-export function getErrors() {
-  return errors.slice();
 }
 
 export function initErrorLogging() {

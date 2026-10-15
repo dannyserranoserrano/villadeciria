@@ -3,6 +3,8 @@
 // Usa el token de la Página (sin caducidad). Best-effort: si una métrica
 // falla, se omite sin romper el informe.
 // ============================================================
+import { PUBLIC_URL } from "./site.mjs";
+
 const GRAPH = "https://graph.facebook.com/v21.0";
 const { FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID } = process.env;
 
@@ -140,6 +142,6 @@ export function renderSocialReportHtml(report) {
     ${section("Facebook", fb)}
     ${section("Instagram", ig)}
     <p style="color:#888;font-size:12px;margin-top:16px">Métricas vía la API de Meta.</p>
-    <p style="font-size:12px"><a href="https://www.villadeciria.com">https://www.villadeciria.com</a></p>
+    <p style="font-size:12px"><a href="${PUBLIC_URL}">${PUBLIC_URL}</a></p>
   </div>`;
 }

@@ -136,15 +136,6 @@ export async function deleteReserve(reserveId) {
 }
 
 // ---------- Perfiles (admin) ----------
-export async function listProfiles() {
-  const { data, error } = await client()
-    .from("profiles")
-    .select("id, name, surname, city, role, created_at")
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
-}
-
 export async function updateProfile(id, fields) {
   const { error } = await client().from("profiles").update(fields).eq("id", id);
   if (error) throw error;
