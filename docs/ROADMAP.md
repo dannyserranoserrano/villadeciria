@@ -46,9 +46,6 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 > (modelo de IA). Ver también `docs/SEGURIDAD.md`.
 
 ### Configuración (usuario)
-- [ ] **Rotar credenciales** que pasaron por el chat: Supabase secret,
-      contraseña de BD, R2, Gmail (contraseña de app) y OpenCode Zen.
-      *(Prioritario.)*
 - [ ] Configurar proveedores **Google** y **GitHub** (OAuth) en Supabase.
 - [ ] Pegar las **URLs de WhatsApp** en `/admin/comunidad`.
 - [ ] Confirmar reglas de **`ufw`** (`hardening.sh`); Ollama y Postgres ya
