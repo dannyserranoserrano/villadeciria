@@ -47,6 +47,16 @@ sudo cp "$REPO/deploy/villadeciria-telegram.service" /etc/systemd/system/villade
 sudo systemctl daemon-reload
 sudo systemctl enable --now villadeciria-telegram
 
+echo "==> Matomo: sacar de la raíz vieja"
+if [ -d /var/www/villadeciria.com/matomo ] && [ ! -e /var/www/matomo ]; then
+  sudo mv /var/www/villadeciria.com/matomo /var/www/matomo
+fi
+
+echo "==> Retirar la raíz vieja (ya no la usa nada)"
+if [ -d /var/www/matomo ] && [ -d /var/www/villadeciria.com ]; then
+  sudo rm -rf /var/www/villadeciria.com
+fi
+
 echo "==> Vhost principal de villadeciria.com (con copia .bak)"
 sudo cp "$SITES/villadeciria.com.conf" "$SITES/villadeciria.com.conf.bak.prod" 2>/dev/null || true
 sudo cp "$REPO/deploy/villadeciria.com.conf" "$SITES/villadeciria.com.conf"

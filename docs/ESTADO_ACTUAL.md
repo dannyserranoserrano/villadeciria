@@ -114,8 +114,8 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   `chat-api` y se despliega con `./deploy/publish-ai.sh`.
 - **Entorno de pruebas renombrado**: `nueva.villadeciria.com` →
   **`test.villadeciria.com`** (vhosts `test-*`, cert y `/var/www/villadeciria-test`).
-- **Raíz vieja** `/var/www/villadeciria.com` limpia (solo queda Matomo);
-  asistente de test en `chat-api-test` (`:8199`).
+- **Raíz vieja retirada**: Matomo se movió a `/var/www/matomo` y se eliminó
+  `/var/www/villadeciria.com`; asistente de test en `chat-api-test` (`:8199`).
 - Documentación y `AGENTS.md` actualizados; repo `villaDeCiriaPRO` archivado.
 - **Automatizaciones**: botón **«Ejecutar ahora»**, **historial** de envíos
   (`automation_runs`) y **anti-repetición**; ya no se elige el grupo-comunidad
