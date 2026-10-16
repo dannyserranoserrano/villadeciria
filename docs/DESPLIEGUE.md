@@ -24,7 +24,7 @@ Producción en **Apache** (`villadeciria.com`), servidor propio detrás de NAT
 | Script | Hace |
 |---|---|
 | `publish.sh` | Compila y copia `dist/` a producción (rápido, para iterar) |
-| `prod.sh` | Build + media-service + **timer de avisos** + vhosts + reload |
+| `prod.sh` | Build + media-service + **timer de avisos** + vhosts + reload **y despliega también el entorno de test** (`deploy.sh`) |
 | `deploy.sh` | Despliegue del entorno de **test** (`test.villadeciria.com`) |
 | `villadeciria.com.conf` | vhost (SPA + proxies + CSP) |
 | `kedamos-redirect*.conf` | redirección a `/eventos` |

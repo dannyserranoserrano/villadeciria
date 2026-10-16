@@ -74,4 +74,7 @@ echo "==> Aplicando configuración de Apache"
 sudo apachectl configtest
 sudo systemctl reload apache2
 
+echo "==> Desplegando también en el entorno de TEST (deploy.sh)"
+"$REPO/deploy/deploy.sh"
+
 echo "==> Listo: https://villadeciria.com"
