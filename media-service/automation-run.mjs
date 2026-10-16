@@ -3,7 +3,7 @@
 // Compartido por el timer (notify-events.mjs) y el panel (routes/social.mjs).
 // ============================================================
 import { sb, mailer, MAIL_USER, PUBLIC_URL } from "./core.mjs";
-import { waSendText } from "./whatsapp.js";
+import { waSendText, waSendPost } from "./whatsapp.js";
 import { publishToFacebook, publishToInstagram, generateText } from "./social-publish.mjs";
 
 const wrap = (inner) =>
@@ -76,7 +76,9 @@ export async function executeAutomation(a, { manual = false } = {}) {
     if (a.channel === "whatsapp") {
       const chatId = a.target || process.env.WHATSAPP_GROUP_ID;
       if (!chatId) throw new Error("sin grupo destino");
-      await waSendText(chatId, text);
+      // Si la automatización lleva imagen (p. ej. una captura de /help/), se adjunta.
+      if (a.image_url) await waSendPost(chatId, text, a.image_url);
+      else await waSendText(chatId, text);
       result.target = chatId;
     } else if (a.channel === "facebook") {
       await publishToFacebook(text, image);

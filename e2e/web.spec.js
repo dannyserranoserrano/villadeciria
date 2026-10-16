@@ -226,12 +226,18 @@ test.describe("Páginas independientes", () => {
     await expect(page.getByText(/0 eventos que coinciden/)).toBeVisible();
   });
 
-  test("la sección de ayuda carga y abre las novedades en modal", async ({ page }) => {
+  test("la sección de ayuda carga (manual con capturas, guía y novedades)", async ({ page }) => {
     await page.goto("/ayuda");
     await expect(page.getByRole("heading", { level: 1, name: "Ayuda" })).toBeVisible();
+    // Manual por defecto, con capturas reales
+    await expect(page.getByText("Primeros pasos")).toBeVisible();
+    await expect(page.locator('img[alt^="Captura:"]').first()).toBeVisible();
+    // Guía
+    await page.getByTestId("help-tab-guia").click();
     await expect(page.getByText("AppKedamos (eventos)")).toBeVisible();
-    await page.getByRole("button", { name: /Ver novedades/ }).click();
-    await expect(page.getByRole("heading", { name: "Novedades" })).toBeVisible();
+    // Novedades
+    await page.getByTestId("help-tab-novedades").click();
+    await expect(page.getByText("Verificación en dos pasos")).toBeVisible();
   });
 
   test("la página legal carga", async ({ page }) => {

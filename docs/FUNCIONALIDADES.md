@@ -395,7 +395,10 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 
 ## 16. Ayuda y novedades
 
-- Página **`/ayuda`**: guía de **cada sección de la web y de AppKedamos**, con
-  enlaces directos a cada parte.
-- Botón **«Ver novedades»** que abre en **modal** el registro de lo añadido con
-  **fecha** (historial de cambios).
+- Página **`/ayuda`** con **tres pestañas** y **buscador**:
+  - **Manual de uso**: pasos por apartado con **capturas reales** de la web
+    (`public/help/*.jpg`, generadas con `scripts/capturas-ayuda.mjs`).
+  - **Guía**: descripción de cada sección, con enlaces directos.
+  - **Novedades**: registro de cambios con fecha (lo más reciente primero).
+- Las capturas también se pueden usar como **imagen** en las automatizaciones de
+  WhatsApp (p. ej. `https://www.villadeciria.com/help/loteria.jpg`).
