@@ -58,6 +58,7 @@ src/
 ├── styles/villa.css
 └── App.jsx         rutas
 media-service/      servicio Node (R2 + WebP + correo + avisos + push + WhatsApp/OpenWA)
+assistant/          asistente IA (Python RAG: Ollama + Qdrant + LLM)
 supabase/           migraciones SQL (migrations/) + histórico (archive/)
 scripts/            smoke y runner de migraciones (migrate.mjs)
 e2e/ · src/**/*.test   tests (Playwright + Vitest)

@@ -30,7 +30,7 @@ Producción en **Apache** (`villadeciria.com`), servidor propio detrás de NAT
 | `kedamos-redirect*.conf` | redirección a `/eventos` |
 | `villadeciria-media.service` | systemd del media-service |
 | `villadeciria-notify.service` / `.timer` | avisos automáticos |
-| IA (`deploy-ai.sh`) | En el repo `villaDeCiriaPRO`: copia `chat_api.py`/ingesta y reinicia `chat-api` |
+| IA (`publish-ai.sh`) | Instala/reinicia el asistente (`chat-api`, corre desde `assistant/`) |
 
 ### Desplegar
 
@@ -110,8 +110,10 @@ pg_restore --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" backup.dum
   `media-service/.env`).
 - `villadeciria-notify.timer`: ejecuta `notify-events.mjs` cada 2 min
   (email **y push**).
-- `chat-api.service`: `chat_api.py` (Python, **`127.0.0.1:8099`** vía
-  `CHAT_HOST`), con `ZEN_API_KEY`/`ZEN_MODEL` en un override.
+- `chat-api.service`: `assistant/chat_api.py` (Python, **`127.0.0.1:8099`** vía
+  `CHAT_HOST`), con las variables en `assistant/.env` (gitignored). Se instala
+  con `./deploy/publish-ai.sh`. Hay una instancia de pruebas
+  (`chat-api-nueva`, `:8199`, `./deploy/publish-ai.sh nueva`).
 
 ```bash
 systemctl status villadeciria-media
@@ -189,8 +191,8 @@ Igual que en GastosControl. Pasos (una vez):
    *Secret Key* → `media-service/.env` (`TURNSTILE_SECRET_KEY`) **y** en el
    servicio `chat-api` (override de systemd: `TURNSTILE_SECRET_KEY`,
    `SUPABASE_URL`, `SUPABASE_ANON_KEY`).
-4. Desplegar: `./deploy/prod.sh` (web + media-service) y `./deploy/deploy-ai.sh`
-   (chat). El CSP ya permite `challenges.cloudflare.com`.
+4. Desplegar: `./deploy/prod.sh` (web + media-service) y
+   `./deploy/publish-ai.sh` (chat). El CSP ya permite `challenges.cloudflare.com`.
    Sin claves, el CAPTCHA queda desactivado (no rompe nada).
 
 ## n8n (respaldo del chat)

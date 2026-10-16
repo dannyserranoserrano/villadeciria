@@ -7,9 +7,11 @@ la información en un sitio y poder retomarlo sin perder contexto.
 
 | Repo | Qué es | Carpeta local |
 | --- | --- | --- |
-| `villadeciria-bot/VilladeciriaWeb` | Web + AppKedamos + `media-service` (Node) + migraciones | `~/Documents/github/VilladeciriaWeb` |
-| `villadeciria-bot/villaDeCiriaPRO` | Asistente IA (Python: `chat_api.py`, `ingest_knowledge.py`) | `~/Documents/github/villaDeCiriaPRO` |
+| `villadeciria-bot/VilladeciriaWeb` | Web + AppKedamos + `media-service` (Node) + asistente IA (`assistant/`, Python) + migraciones | `~/Documents/github/VilladeciriaWeb` |
 | `villadeciria-bot/GastoControl` | App de gastos (Vite + FastAPI OCR) | `~/Documents/github/GastosControl` |
+
+> El asistente IA antes vivía en un repo aparte (`villaDeCiriaPRO`); ya está
+> **integrado** en `assistant/` de este mismo repo.
 
 Flujo: 1 cambio = 1 commit (español), actualizar docs + **Novedades**
 (`src/apps/web/helpContent.js`), `git push`; el usuario despliega.
@@ -30,7 +32,7 @@ Flujo: 1 cambio = 1 commit (español), actualizar docs + **Novedades**
 | n8n / Qdrant | Docker | — |
 
 Desplegar: `./deploy/publish.sh` (solo web) o `./deploy/prod.sh` (web + vhosts +
-media-service + notify + bot). La IA: `./deploy/deploy-ai.sh` (repo PRO).
+media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
 
 ## 3. Funcionalidades (resumen)
 
@@ -64,8 +66,8 @@ media-service + notify + bot). La IA: `./deploy/deploy-ai.sh` (repo PRO).
   Turnstile (`TURNSTILE_SECRET_KEY`), Telegram (`TELEGRAM_BOT_TOKEN`,
   `TELEGRAM_CHAT_ID`, `TELEGRAM_BOT_PASSPHRASE`), `HEALTHCHECK_URL`,
   `DATABASE_URL`, `PGPASSWORD`.
-- `chat-api` (repo PRO): `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL`, `CHAT_HOST`,
-  `TURNSTILE_SECRET_KEY`.
+- `assistant/.env` (gitignored): `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL`,
+  `CHAT_HOST`/`CHAT_PORT`, `TURNSTILE_SECRET_KEY`, `SUPABASE_*`.
 - Migraciones aplicadas: `0020`–`0035` (`0035_social_posts_target`).
 
 ## 5. Monitorización

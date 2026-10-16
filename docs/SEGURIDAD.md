@@ -52,7 +52,7 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 - **Estado verificado:** **Qdrant, Ollama, Postgres y n8n** escuchan ya en
   `127.0.0.1`. **Portainer** recreado con `-p 127.0.0.1:9443:9443` (solo local).
   **chat_api** pasa a `127.0.0.1` en código (`CHAT_HOST`, por defecto
-  `127.0.0.1`) — pendiente de desplegar con `villaDeCiriaPRO/deploy/deploy-ai.sh`.
+  `127.0.0.1`) — desplegado con `./deploy/publish-ai.sh`.
 - **Nota:** `ufw` activo y el servidor tras NAT (solo 80/443 reenviados); además
   hay **Tailscale** para acceso privado. Otros servicios del host (Samba/Plex/
   Synergy) son de uso doméstico y se dejan como están a propósito.
@@ -132,7 +132,7 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 
 | Prioridad | Acción | Estado |
 |---|---|---|
-| Alta | Bindear Qdrant/Ollama/Postgres/chat/n8n/Portainer a localhost | ✅ (chat: deploy-ai.sh) |
+| Alta | Bindear Qdrant/Ollama/Postgres/chat/n8n/Portainer a localhost | ✅ (chat: publish-ai.sh) |
 | Alta | Rate limiting en media-service y chat | ✅ |
 | Media | Restringir la lectura pública de perfiles (PII) | ✅ (`public_stats`) |
 | Media | CORS acotado en media-service | ✅ |

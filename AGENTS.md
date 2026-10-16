@@ -32,7 +32,8 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   **confirmaciones** de reservas/apuntes (`email_queue`) y **borra** los
   eventos/loterías ya pasados avisando al organizador.
 - **IA**: Ollama (`nomic-embed-text`) + Qdrant (`villadeciria`) + n8n
-  (webhook `/api/chat-n8n`) con respaldo Python (`/api/chat`, `chat_api.py`).
+  (webhook `/api/chat-n8n`) con respaldo Python (`/api/chat`,
+  `assistant/chat_api.py`, systemd `chat-api`).
   El widget usa **Python primero**, n8n como respaldo. El LLM se configura con
   `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL` (por defecto **Google AI Studio**,
   `gemini-flash-lite-latest`).
@@ -67,7 +68,7 @@ Despliegue:
 ```bash
 ./deploy/publish.sh         # solo web (rápido, para iterar)
 ./deploy/prod.sh            # web + vhost + media service + timer de avisos
-# IA (chat_api.py) en el repo villaDeCiriaPRO: ./deploy/deploy-ai.sh
+# IA (assistant/chat_api.py, systemd chat-api): ./deploy/publish-ai.sh
 ```
 
 Tests E2E contra producción:

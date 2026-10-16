@@ -50,7 +50,7 @@ Definidas en `docs/FUENTES_EXTERNAS.md`. Cada URL se scrapea con `HTMLTextExtrac
 Editar `data/datos.json` y re-ejecutar la ingesta:
 
 ```bash
-python3 api/ingest_knowledge.py --recreate
+python3 assistant/ingest_knowledge.py --recreate
 ```
 
 #### Añadir un nuevo punto de interés
@@ -104,7 +104,7 @@ Añadir a `festData[]`:
 ### Opción B: Añadir chunks directamente desde terminal
 
 ```bash
-python3 api/qdrant_admin.py add "nombre_fuente" "Texto del contenido a insertar"
+python3 assistant/qdrant_admin.py add "nombre_fuente" "Texto del contenido a insertar"
 ```
 
 ### Opción C: Fuentes externas (PDFs/webs)
@@ -116,33 +116,33 @@ Añadir la URL a `docs/FUENTES_EXTERNAS.md` (tipo `web` o `pdf`) y re-ejecutar l
 ## Ejecutar ingesta
 
 ```bash
-# Desde /var/www/villadeciria.com/
+# Desde la raíz del repo
 
 # Ingesta completa (añade sin borrar)
-python3 api/ingest_knowledge.py
+python3 assistant/ingest_knowledge.py
 
 # Recrear colección desde cero
-python3 api/ingest_knowledge.py --recreate
+python3 assistant/ingest_knowledge.py --recreate
 
 # Solo ver qué se ingeriría (sin ejecutar)
-python3 api/ingest_knowledge.py --dry-run
+python3 assistant/ingest_knowledge.py --dry-run
 
 # Sin fuentes externas
-python3 api/ingest_knowledge.py --no-sources
+python3 assistant/ingest_knowledge.py --no-sources
 
 # Ver estadísticas
-python3 api/qdrant_admin.py stats
+python3 assistant/qdrant_admin.py stats
 
 # Buscar en la base vectorial
-python3 api/qdrant_admin.py search "texto de búsqueda"
+python3 assistant/qdrant_admin.py search "texto de búsqueda"
 
 # Listar todos los documentos
-python3 api/qdrant_admin.py list
+python3 assistant/qdrant_admin.py list
 ```
 
 ## Chat API Python (fallback)
 
-El script `api/chat_api.py` corre en `http://localhost:8099` y replica la misma lógica RAG (Ollama → Qdrant → DeepSeek AI). Usado como fallback si n8n no responde.
+El script `assistant/chat_api.py` corre en `http://localhost:8099` y es la vía **principal** del asistente (Ollama → Qdrant → LLM, por defecto Google AI Studio). n8n queda como respaldo. Las variables se cargan desde `assistant/.env` (servicio systemd `chat-api`).
 
 ### Parámetros configurables via env vars
 

@@ -108,7 +108,7 @@ Cada entrada sigue esta estructura:
 3. Ejecuta la ingesta:
 
 ```bash
-python3 /var/www/villadeciria.com/api/ingest_knowledge.py --recreate
+python3 assistant/ingest_knowledge.py --recreate
 ```
 
 ## Notas
@@ -117,4 +117,4 @@ python3 /var/www/villadeciria.com/api/ingest_knowledge.py --recreate
 - `tipo: youtube` → se extraería la transcripción
 - `tipo: pdf` → se descargaría y extraería el texto
 - Las etiquetas se guardan en metadatos para filtrar búsquedas
-- El script parsea este archivo con `parse_fuentes_md()` en `api/ingest_knowledge.py`
+- El script parsea este archivo con `parse_fuentes_md()` en `assistant/ingest_knowledge.py`

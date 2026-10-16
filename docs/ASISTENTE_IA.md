@@ -3,6 +3,9 @@
 Chat del pueblo con **RAG** (recuperación aumentada): responde sobre historia,
 rutas, gastronomía, servicios, fiestas… usando el contenido real de la web.
 
+El código del asistente vive en `assistant/` de **este repositorio** (antes era
+un repo aparte, `villaDeCiriaPRO`, ya integrado).
+
 ## Arquitectura
 
 ```
@@ -28,11 +31,11 @@ falla, **`/api/chat-n8n`**.
 | Ollama | 11434 | `nomic-embed-text` (embeddings 768d) |
 | Qdrant | 6333 | colección `villadeciria` |
 | n8n | 5678 | workflow de respaldo |
-| chat_api.py | 8099 | servicio Python (systemd `chat-api`) |
+| `assistant/chat_api.py` | 8099 | servicio Python (systemd `chat-api`) |
 
 ## Ingesta de conocimiento
 
-`api/ingest_knowledge.py` (repo `villaDeCiriaPRO`):
+`assistant/ingest_knowledge.py` (en este mismo repo):
 - Lee el contenido **de Supabase** (`site_*`) — se mantiene sincronizado.
 - Añade **servicios** estáticos.
 - Fuentes externas: scraping **solo de texto limpio** (descarta PDF/binarios y
@@ -40,7 +43,7 @@ falla, **`/api/chat-n8n`**.
 - Genera embeddings y sube a Qdrant (dedup por id).
 
 ```bash
-PROJECT_DIR=/ruta/al/proyecto python3 api/ingest_knowledge.py --recreate --no-sources
+python3 assistant/ingest_knowledge.py --recreate --no-sources
 ```
 
 > Histórico: hubo una ingesta defectuosa que metió **70.581 vectores basura**
