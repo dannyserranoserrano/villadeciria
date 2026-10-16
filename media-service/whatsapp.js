@@ -68,8 +68,13 @@ export async function waStatus() {
 }
 
 // Lista de grupos de la cuenta (para localizar el id del grupo del pueblo).
+// Excluye los grupos "comunidad" (padres): OpenWA acepta el envío pero WhatsApp
+// no lo entrega a los miembros; solo son contenedores de subgrupos.
 export async function waListGroups() {
-  return waRequest("/groups");
+  const groups = await waRequest("/groups");
+  const list = Array.isArray(groups) ? groups : [];
+  const parents = new Set(list.map((g) => g.linkedParentJID).filter(Boolean));
+  return list.filter((g) => !parents.has(g.id));
 }
 
 // Envía un texto al grupo configurado. Devuelve { messageId, timestamp }.
