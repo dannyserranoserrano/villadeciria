@@ -63,7 +63,8 @@ _http = requests.Session()
 def get_embedding(text):
     resp = _http.post(
         f"{OLLAMA_URL}/api/embeddings",
-        json={"model": EMBED_MODEL, "prompt": text},
+        # nomic-embed-text rinde mejor con el prefijo de tarea del documento.
+        json={"model": EMBED_MODEL, "prompt": f"search_document: {text}"},
         timeout=60,
     )
     resp.raise_for_status()
@@ -242,7 +243,7 @@ def ingest_supabase():
             today = date.today().isoformat()
             for e in _sb("events", f"select=name,description,date_activity,price&date_activity=gte.{today}&order=date_activity.asc&limit=40"):
                 when = (e.get("date_activity") or "")[:10]
-                text = f"Evento: {e.get('name')} ({when}). {e.get('description') or ''}"
+                text = f"Próximo evento programado en Villa de Ciria: {e.get('name')}, el {when}. {e.get('description') or ''}"
                 price = e.get("price")
                 if price not in (None, "", 0):
                     text += f" Precio: {price} €."

@@ -136,7 +136,7 @@ class ChatHandler(BaseHTTPRequestHandler):
 
         try:
             emb = _http.post(f"{OLLAMA_URL}/api/embeddings",
-                             json={"model": EMBED_MODEL, "prompt": question}, timeout=30).json()["embedding"]
+                             json={"model": EMBED_MODEL, "prompt": f"search_query: {question}"}, timeout=30).json()["embedding"]
 
             search = _http.post(
                 f"{QDRANT_URL}/collections/{COLLECTION}/points/search",

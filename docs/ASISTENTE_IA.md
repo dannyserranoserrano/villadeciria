@@ -54,11 +54,13 @@ python3 assistant/qdrant_admin.py stats               # nº de vectores
 python3 assistant/qdrant_admin.py search "¿qué hay este finde?"
 ```
 
-> **Cuándo re-ejecutarla:** al cambiar contenido en Supabase relevante para el
-> chat (lugares, info, actividades, festividades, **eventos**). No hace falta
-> reiniciar `chat-api` (consulta Qdrant en cada pregunta). Si quieres que el chat
-> responda sobre los **próximos eventos**, la ingesta debe ejecutarse con
-> normalidad (ya los incluye).
+> **Recomendado:** usar `--no-sources`. Las **fuentes externas** (web scraping)
+> meten mucho texto genérico (menús, avisos…) que **degrada las respuestas**;
+> el contenido propio de Supabase (incluidos los **eventos**) es más fiable.
+>
+> La ingesta embebe los documentos con el prefijo `search_document:` y el chat
+> consulta con `search_query:` (nomic-embed-text rinde mejor así): si cambias uno,
+> re-ingesta y **reinicia `chat-api`**.
 
 > Histórico: hubo una ingesta defectuosa que metió **70.581 vectores basura**
 > (PDFs tratados como texto). Se reconstruyó a ~50 vectores limpios.

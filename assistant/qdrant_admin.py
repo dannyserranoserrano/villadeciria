@@ -61,7 +61,7 @@ def cmd_list():
     print(f"\n  Total: {count} documentos")
 
 def cmd_search(text):
-    vec = embedding(text)
+    vec = embedding("search_query: " + text)
     result = qdrant("POST", f"collections/{COLLECTION}/points/search", {
         "vector": vec, "limit": 10, "with_payload": True
     })
