@@ -158,7 +158,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   fecha, hora, lugar y **precio** si lo indica) **y propone el texto del aviso**;
   el título se antepone al nombre de cada acto (**Título / Acto**, p. ej.
   «Halloween 2026 / Manualidades»). Se revisan, se **crean en el calendario** y el
-  aviso se puede editar, copiar o **enviar al grupo**.
+  aviso se puede editar, copiar o **enviar al grupo**; el cartel se puede publicar
+  en la **portada** y en **Facebook/Instagram** (con el texto del aviso).
 - **Estado del sistema** (`/admin/estado`): servicios, conexión de WhatsApp,
   tokens de redes, avisos de Telegram y última ejecución de cada automatización.
 - **Estadísticas** (`/admin/estadisticas`): visitas de la web (Matomo).

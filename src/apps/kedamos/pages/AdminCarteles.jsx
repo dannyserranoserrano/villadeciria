@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { analyzePoster, sendWhatsappMessage, uploadPoster } from "@/lib/media";
+import { analyzePoster, sendWhatsappMessage, uploadPoster, uploadImageDirect, createSocialPost, publishSocialPost } from "@/lib/media";
 import { createEvent, listActivities } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import useFlash from "@/lib/useFlash";
@@ -15,6 +15,8 @@ export default function AdminCarteles() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [socialBusy, setSocialBusy] = useState("");
+  const [posterUrl, setPosterUrl] = useState(null);
   const { msg, error, setMsg, setError, reset } = useFlash();
 
   useEffect(() => {
@@ -37,6 +39,7 @@ export default function AdminCarteles() {
       setTitle(r.title || "");
       setEvents(acts);
       setNotice(r.notice || "");
+      setPosterUrl(null);
       if (!acts.length) setMsg("No se han detectado actos. Prueba con una imagen más nítida.");
     } catch (err) {
       setError(err.message);
@@ -72,6 +75,31 @@ export default function AdminCarteles() {
       setMsg(`Cartel publicado en la portada${until ? ` hasta el ${until}` : ""}.`);
     } catch (e) {
       setError(e.message);
+    }
+  };
+
+  const publishSocial = async (network) => {
+    if (!file) return setError("Vuelve a analizar el cartel para poder publicarlo.");
+    if (!notice.trim()) return setError("El aviso (texto) está vacío.");
+    reset();
+    setSocialBusy(network);
+    try {
+      let url = posterUrl;
+      if (!url) {
+        const up = await uploadImageDirect(file, "posters");
+        url = up.url;
+        setPosterUrl(url);
+      }
+      const created = await createSocialPost({ network, body: notice, image_url: url });
+      const id = created?.post?.id;
+      if (!id) throw new Error("No se pudo crear la publicación.");
+      const r = await publishSocialPost(id);
+      const label = network === "instagram" ? "Instagram" : "Facebook";
+      setMsg(r.auto ? `Cartel publicado en ${label} ✅` : `Marcado como publicado en ${label}.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSocialBusy("");
     }
   };
 
@@ -218,6 +246,21 @@ export default function AdminCarteles() {
             <button type="button" className="btn btn-primary" onClick={publishToHome}>
               <i className="ri-image-2-line" /> Publicar en la portada
             </button>
+          </div>
+
+          <div className="card mt-6 p-6">
+            <h2 className="mb-2 text-lg">Publicar en redes</h2>
+            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+              Publica el cartel en Facebook e Instagram con el texto del aviso.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-outline" disabled={socialBusy !== ""} onClick={() => publishSocial("facebook")}>
+                <i className="ri-facebook-fill" /> {socialBusy === "facebook" ? "Publicando…" : "Facebook"}
+              </button>
+              <button type="button" className="btn btn-outline" disabled={socialBusy !== ""} onClick={() => publishSocial("instagram")}>
+                <i className="ri-instagram-line" /> {socialBusy === "instagram" ? "Publicando…" : "Instagram"}
+              </button>
+            </div>
           </div>
         </>
       )}

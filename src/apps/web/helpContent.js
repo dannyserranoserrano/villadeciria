@@ -121,6 +121,7 @@ export const CHANGELOG = [
     date: "2026-10-15",
     items: [
       "Carteles: además de los actos, la IA lee el título del cartel y el precio de cada acto (el título se antepone al nombre, p. ej. «Halloween 2026 / Manualidades»).",
+      "Desde Carteles también se puede publicar el cartel en Facebook e Instagram, con el texto del aviso.",
       "Calendario de redes: las publicaciones con fecha se publican solas a su hora, y ya se puede publicar en WhatsApp eligiendo el grupo (con la imagen adjunta).",
       "La auto-publicación diaria escribe el texto mirando la foto (describe lo que se ve).",
       "La «Imagen del día» de la portada se abre a pantalla completa (con compartir y reportar) al pulsarla.",
