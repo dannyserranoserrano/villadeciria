@@ -6,7 +6,6 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { SOCIAL } from "@/lib/social";
 
 const MOBILE_NAV = [
-  { to: "/", label: "Inicio" },
   { to: "/#destacados", label: "Destacados" },
   { to: "/#galeria", label: "Galería" },
   { to: "/#mapa", label: "Mapa" },
@@ -63,8 +62,6 @@ export default function Header() {
 
         {/* Navegación de escritorio */}
         <nav className="hidden items-center space-x-1 lg:flex">
-          <Link to="/" className={linkCls}>Inicio</Link>
-
           <div className="group relative">
             <button className={`${linkCls} inline-flex items-center gap-1`}>
               El pueblo <i className="ri-arrow-down-s-line" />

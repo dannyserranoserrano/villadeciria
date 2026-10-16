@@ -9,7 +9,8 @@ Todas las características de la web y de AppKedamos, por módulo.
     tiempo** (Open-Meteo).
   - **Banner AppKedamos** con contador de eventos y CTAs.
   - Rejilla de **4 columnas**: **eventos** (número + próximo evento con cuenta
-    atrás en el mismo recuadro), **fotos**, **miembros**, **calendario** (mes real
+    atrás en el mismo recuadro), **fotos** (o los **números de lotería** vigentes
+    con botón **«Solicitar»**), **miembros**, **calendario** (mes real
     con los días con eventos marcados; al pulsar va al calendario),
     **cartel/noticias** (el cartel de fiestas vigente o notas/sugerencias) y
     **vecinos por el mundo** (con botón **«Añadir saludo»**), con el **chat de la
@@ -285,9 +286,16 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
   (`/legal/loteria`).
 - El oferente puede añadir un **enlace de pago** opcional (Bizum del banco,
   Revolut…) para que el comprador pague **sin ver su teléfono**.
-- Cada oferta: título, descripción, precio por participación, fecha límite,
-  **método de pago** y **datos de pago** (los pone quien ofrece los números) y
-  quién la ofrece.
+- Cada oferta: título, **número que se juega** (obligatorio), descripción, precio
+  por participación, fecha límite, **método de pago** y **datos de pago** (los
+  pone quien ofrece los números) y quién la ofrece.
+- **Gestión exclusiva del creador**: solo quien crea la oferta puede borrarla y
+  marcar sus apuntes como pagados (el propietario/admins pueden ver la lista).
+- **Números en la portada**: mientras un número tiene el plazo abierto, el
+  recuadro de la portada muestra **cada número con un botón «Solicitar»**; al
+  pulsarlo se abre un **modal** para indicar **nombre, referencia y número de
+  participaciones**. Los números **desaparecen** al pasar su fecha límite. Si no
+  hay números publicados, ese recuadro muestra el contador de **fotos**.
 - **Apuntarse** con: **nombre**, **referencia del pueblo** (p. ej. "familia
   Polo"), **cantidad** y notas; importe calculado. El método de pago es el que
   fijó quien publicó la oferta.

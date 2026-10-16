@@ -6,6 +6,7 @@ import { getPoster } from "@/lib/media";
 import { formatDate } from "@/lib/format";
 import { flagOf } from "../flags";
 import CommunityChat from "@/components/site/CommunityChat";
+import LotteryBox from "./LotteryBox";
 
 function Unit({ value, label }) {
   return (
@@ -237,7 +238,7 @@ export default function HomeExtras() {
         {/* Tarjetas en 4 columnas; el chat ocupa la última columna y toda la altura */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
-          <StatCard icon="ri-image-2-line" value={stats?.photos ?? 0} label="Fotos" to="/#galeria" />
+          <LotteryBox fallback={<StatCard icon="ri-image-2-line" value={stats?.photos ?? 0} label="Fotos" to="/#galeria" />} />
           <StatCard icon="ri-group-line" value={stats?.users ?? 0} label="Miembros" to="/chat" />
 
           <MiniCalendar events={upcoming} />

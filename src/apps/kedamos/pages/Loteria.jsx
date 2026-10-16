@@ -26,9 +26,9 @@ function OfferCard({ offer, user, isAdmin }) {
   const [reason, setReason] = useState("");
 
   const isOrganizer = Boolean(user && offer.user_id === user.id);
-  // La lista de compradores solo la ven el organizador, el propietario y los admins.
+  // La lista de compradores y la gestión son del organizador; los admins/owner también pueden ver la lista.
   const canSeeList = isAdmin || isOrganizer;
-  const canDeleteOffer = isAdmin || isOrganizer;
+  const canDeleteOffer = isOrganizer;
 
   const load = () =>
     Promise.all([getLotteryEntries(offer.id), getLotteryTotal(offer.id)])
@@ -141,6 +141,11 @@ function OfferCard({ offer, user, isAdmin }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-xl">{offer.title}</h2>
+          <p className="mt-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-mono text-sm font-semibold text-primary">
+              <i className="ri-hashtag" /> {offer.number || "—"}
+            </span>
+          </p>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Ofrecido por {offer.profiles?.name ?? "Usuario eliminado"} · {Number(offer.price) > 0 ? `${Number(offer.price).toFixed(2)} €/participación` : "Gratis"}
             {Number(offer.price) > 0 && offer.payment_methods?.name ? ` · Pago: ${offer.payment_methods.name}` : ""}
@@ -277,7 +282,7 @@ export default function Loteria() {
   const { user, isAdmin } = useAuth();
   const [offers, setOffers] = useState([]);
   const [methods, setMethods] = useState([]);
-  const [form, setForm] = useState({ title: "", description: "", price: "", deadline: "", payment_method_id: "", payment_details: "", payment_link: "" });
+  const [form, setForm] = useState({ title: "", number: "", description: "", price: "", deadline: "", payment_method_id: "", payment_details: "", payment_link: "" });
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
 
@@ -294,6 +299,7 @@ export default function Loteria() {
       await addLotteryOffer({
         user_id: user.id,
         title: form.title,
+        number: form.number.trim(),
         description: form.description || null,
         price: Number(form.price) || 0,
         deadline: form.deadline || null,
@@ -303,7 +309,7 @@ export default function Loteria() {
         contact_email: user.email || null,
         active: true,
       });
-      setForm({ title: "", description: "", price: "", deadline: "", payment_method_id: "", payment_details: "", payment_link: "" });
+      setForm({ title: "", number: "", description: "", price: "", deadline: "", payment_method_id: "", payment_details: "", payment_link: "" });
       setShowForm(false);
       await load();
     } catch (err) {
@@ -333,6 +339,7 @@ export default function Loteria() {
       {showForm && (
         <form onSubmit={createOffer} className="card mb-6 grid gap-3 p-6 sm:grid-cols-2">
           <input className="input sm:col-span-2" placeholder="Título (p. ej. Lotería de Navidad 2026)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+          <input className="input sm:col-span-2" placeholder="Número que se juega (obligatorio)" value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} required />
           <input className="input sm:col-span-2" placeholder="Descripción" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <input className="input" type="number" step="0.01" min="0" placeholder="Precio por participación (€)" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
           <input className="input" type="date" placeholder="Fecha límite" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
