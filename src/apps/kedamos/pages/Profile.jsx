@@ -277,6 +277,10 @@ export default function Profile() {
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Capa extra de seguridad. Necesitarás una app de autenticación (Google Authenticator, Authy…).
               </p>
+              <p className="rounded bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+                <i className="ri-alert-line" /> No hay códigos de recuperación: guarda la <b>clave secreta</b> en un
+                lugar seguro. Si pierdes la app, el acceso se restablece desde el panel de Supabase.
+              </p>
               {mfa.loading ? (
                 <p className="text-sm text-gray-400">Cargando…</p>
               ) : mfa.factor ? (
