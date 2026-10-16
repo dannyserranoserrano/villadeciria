@@ -4,7 +4,7 @@ var _paq = (window._paq = window._paq || []);
 _paq.push(["trackPageView"]);
 _paq.push(["enableLinkTracking"]);
 (function () {
-  var u = "//villadeciria.com/matomo/";
+  var u = "/matomo/";
   _paq.push(["setTrackerUrl", u + "matomo.php"]);
   _paq.push(["setSiteId", "1"]);
   var d = document;
