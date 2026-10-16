@@ -114,12 +114,12 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page).toHaveURL(/#galeria/);
   });
 
-  test("el contador de eventos lleva a AppKedamos (requiere login)", async ({ page }) => {
+  test("el contador de eventos lleva a AppKedamos", async ({ page }) => {
     await page.goto("/");
     const eventos = page.getByTitle("Ir a eventos");
     await eventos.scrollIntoViewIfNeeded();
     await eventos.click();
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/eventos/);
   });
 
   test("el quiz y las encuestas requieren login (anónimo redirige)", async ({ page }) => {

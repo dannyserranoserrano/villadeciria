@@ -71,7 +71,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 - Los campos de contraseña permiten **verla al mantener pulsado** el icono del
   ojo (se oculta al soltar), para comprobar que está bien escrita.
 - **Gating**: sin sesión solo se ve lo básico (hero, destacados, galería-resumen,
-  mapa, info); **los modales y la sección de eventos requieren login**.
+  mapa, info) **y los eventos** (lista y fichas, solo lectura); **los modales de
+  galería y las acciones** (inscribirse, crear/editar eventos, lotería, chat)
+  requieren login.
 - **CAPTCHA (Cloudflare Turnstile)**: verificación de seguridad en el
   **login/registro/recuperación**, en el **buzón de sugerencias** y en el **chat
   del asistente** para quien **no ha iniciado sesión** (con sesión no se pide).
@@ -81,7 +83,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 ## 3. AppKedamos (eventos y actividades)
 
-- **Eventos** (`/eventos`): lista de próximos y pasados; crear/editar/borrar.
+- **Eventos** (`/eventos`): lista de próximos y pasados (**visible sin sesión**);
+  crear/editar/borrar requiere sesión.
   Se puede fijar una **fecha de fin de inscripción**: pasada esa fecha ya no se
   admite a nadie (bloqueado también en la base de datos). Cuando el evento ya ha
   pasado, se **elimina solo** y se **avisa por correo al organizador**.

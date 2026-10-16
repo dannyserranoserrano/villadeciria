@@ -90,8 +90,8 @@ export const HELP_SECTIONS = [
     icon: "ri-calendar-check-line",
     title: "AppKedamos (eventos)",
     to: "/eventos",
-    text: "Crea eventos y quedadas, apúntate (y añade acompañantes), consulta tus reservas y comparte por WhatsApp. Requiere iniciar sesión.",
-    howto: "Inicia sesión, pulsa «Crear evento» para publicar uno nuevo o «Inscribirme» en los existentes; tras apuntarte puedes añadir los nombres de quien va contigo. Tus apuntes están en «Mis reservas».",
+    text: "Eventos y quedadas del pueblo: míralos sin registrarte (crear eventos y apuntarte requieren sesión).",
+    howto: "Abre «Eventos» en el menú; para crear uno o apuntarte, inicia sesión. Tras apuntarte puedes añadir acompañantes.",
   },
   {
     icon: "ri-user-3-line",

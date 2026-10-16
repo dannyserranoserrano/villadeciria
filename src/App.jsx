@@ -158,15 +158,17 @@ export default function App() {
             <Route path="sugerencias" element={<Sugerencias />} />
             <Route path="legal/:slug" element={<Legal />} />
 
+            {/* Kedamos público (solo lectura): ver eventos sin sesión */}
+            <Route path="eventos" element={<Events />} />
+            <Route path="eventos/:eventId" element={<EventDetail />} />
+
             {/* Auth */}
             <Route path="login" element={<Login />} />
             <Route path="registro" element={<Register />} />
 
             {/* Kedamos (requiere sesión) */}
             <Route element={<ProtectedRoute />}>
-              <Route path="eventos" element={<Events />} />
               <Route path="eventos/nuevo" element={<NewEvent />} />
-              <Route path="eventos/:eventId" element={<EventDetail />} />
               <Route path="eventos/:eventId/editar" element={<EditEvent />} />
               <Route path="mis-reservas" element={<MyReserves />} />
               <Route path="mis-loterias" element={<MyLotteries />} />
