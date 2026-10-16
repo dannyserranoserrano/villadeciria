@@ -171,6 +171,7 @@ avisos por **email y push (PWA)** y asistente IA. Pendientes en
 ## 9. Enlaces
 
 - [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)
+- [docs/ESTADO_ACTUAL.md](docs/ESTADO_ACTUAL.md)
 - [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md)
 - [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md)
 - [docs/API_Y_DATOS.md](docs/API_Y_DATOS.md)
