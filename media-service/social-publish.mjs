@@ -23,6 +23,41 @@ export const socialPublishConfigured = Boolean(
   FB_PAGE_TOKEN && (FB_PAGE_ID || IG_USER_ID),
 );
 
+// --- Guardia anti-alucinación: solo secciones reales ---
+const ALLOWED_SECTIONS = [
+  "portada", "destacados", "galería", "galeria", "mapa", "información", "informacion",
+  "servicios", "actividades", "eventos", "calendario", "comunidad", "chat", "encuestas",
+  "vecinos", "lotería", "loteria", "ayuda", "sugerencias",
+];
+const FORBIDDEN_HINTS = ["actualidad", "bando", "noticias", "blog", "foro", "clasificados", "anuncios"];
+const SECTION_MATCH =
+  /(?:secci[oó]n|apartado|pesta[ñn]a|men[úu])\s+(?:de\s+)?[«"]?([a-záéíóúüñ][a-záéíóúüñ\s]{2,25})/gi;
+
+function inventedSections(text) {
+  const out = [];
+  SECTION_MATCH.lastIndex = 0;
+  let m;
+  while ((m = SECTION_MATCH.exec(text || ""))) {
+    const name = m[1].trim().toLowerCase().replace(/[."»«]/g, "");
+    if (!ALLOWED_SECTIONS.some((s) => name.startsWith(s) || s.startsWith(name))) out.push(name);
+  }
+  return out;
+}
+
+// ¿El texto menciona solo secciones reales?
+export function isGroundedText(text) {
+  const t = String(text || "").toLowerCase();
+  if (FORBIDDEN_HINTS.some((w) => t.includes(w))) return false;
+  return inventedSections(text).length === 0;
+}
+
+// Último recurso si la IA insiste en inventar: texto de plantilla 100% seguro.
+function safeFallback(kind) {
+  return kind === "social"
+    ? "Un rincón de Villa de Ciria (Soria): historia, naturaleza y buena gente.\n\nDescúbrelo en https://www.villadeciria.com\n\n#Ciria #Soria #SoriaRural #PueblosDeEspaña #Naturaleza"
+    : "¡Hola, vecinos! Toda la información del pueblo (eventos, galería, comunidad y más) está en https://www.villadeciria.com 🙂";
+}
+
 // Mención final obligatoria a la web en todas las publicaciones.
 function withSite(text) {
   const t = String(text || "").trim();
@@ -81,31 +116,37 @@ export async function generateImageCaption(imageUrl) {
   if (!img.ok) throw new Error(`no se pudo descargar la imagen (${img.status})`);
   const mime = img.headers.get("content-type") || "image/jpeg";
   const b64 = Buffer.from(await img.arrayBuffer()).toString("base64");
-  const prompt =
+  const base =
     "Mira esta foto del pueblo de Ciria (Soria) y escribe un texto para redes sociales que describa " +
     "brevemente lo que se ve (lugar, paisaje o ambiente) de forma cercana y atractiva. Devuelve SOLO el " +
     "texto: 1-2 frases con gancho y, en una segunda línea, de 5 a 8 hashtags relevantes (incluye #Ciria " +
-    "y #Soria, y alguno acorde a lo que se ve). Sin comillas, sin markdown." + GROUND_RULE;
-  const r = await fetch(VISION_API_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: VISION_MODEL,
-      max_tokens: 400,
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            { type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } },
-          ],
-        },
-      ],
-    }),
-  });
-  const d = await r.json();
-  const text = String(d.choices?.[0]?.message?.content || "").trim();
-  if (!text) throw new Error("No se pudo generar el texto");
+    "y #Soria, y alguno acorde a lo que se ve). Sin comillas, sin markdown.";
+  const attempt = async (prompt) => {
+    const r = await fetch(VISION_API_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: VISION_MODEL,
+        max_tokens: 400,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              { type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } },
+            ],
+          },
+        ],
+      }),
+    });
+    const d = await r.json();
+    return String(d.choices?.[0]?.message?.content || "").trim();
+  };
+  let text = await attempt(base + GROUND_RULE);
+  if (text && !isGroundedText(text)) {
+    text = await attempt(base + GROUND_RULE + " Revisa: NO menciones secciones que no existan.");
+  }
+  if (!text || !isGroundedText(text)) text = safeFallback("social");
   return withSite(text);
 }
 
@@ -121,20 +162,26 @@ export async function generateText(userPrompt, kind = "message") {
       : "Eres quien gestiona los avisos de Villa de Ciria (un pueblo de Soria). Escribe un mensaje " +
         "claro, cercano y en español para los vecinos, de 2 a 5 líneas, con emojis moderados. " +
         "Devuelve SOLO el texto final, en texto plano (sin markdown)." + GROUND_RULE;
-  const r = await fetch(VISION_API_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: VISION_MODEL,
-      max_tokens: 400,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: userPrompt },
-      ],
-    }),
-  });
-  const d = await r.json();
-  const text = String(d.choices?.[0]?.message?.content || "").trim();
-  if (!text) throw new Error("No se pudo generar el texto");
+  const call = async (content) => {
+    const r = await fetch(VISION_API_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: VISION_MODEL,
+        max_tokens: 400,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content },
+        ],
+      }),
+    });
+    const d = await r.json();
+    return String(d.choices?.[0]?.message?.content || "").trim();
+  };
+  let text = await call(userPrompt);
+  if (text && !isGroundedText(text)) {
+    text = await call(`${userPrompt}\n\nIMPORTANTE: no menciones secciones que no existan. ${REAL_SECTIONS}`);
+  }
+  if (!text || !isGroundedText(text)) text = safeFallback(kind);
   return text;
 }
