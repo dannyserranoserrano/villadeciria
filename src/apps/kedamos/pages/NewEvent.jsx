@@ -23,6 +23,7 @@ export default function NewEvent() {
       signupDeadline: form.signup_deadline,
       contactEmail: user.email,
       signupEnabled: form.signup_enabled,
+      capacity: form.capacity,
     });
     navigate(`/eventos/${created.id}`);
   };

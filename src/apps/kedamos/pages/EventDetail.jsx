@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { createReserve, deleteEvent, getEvent, listReservesForEvent } from "@/lib/api";
+import { createReserve, deleteEvent, getEvent, listReservesForEvent, listEventWaitlist, joinEventWaitlist, leaveEventWaitlist } from "@/lib/api";
 import { deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
 import { deleteEventImageObject, uploadEventImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
@@ -18,6 +18,7 @@ export default function EventDetail() {
   const { user, isAdmin } = useAuth();
   const [event, setEvent] = useState(null);
   const [reserves, setReserves] = useState([]);
+  const [waitlist, setWaitlist] = useState([]);
   const [images, setImages] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -29,14 +30,16 @@ export default function EventDetail() {
 
   const load = useCallback(async () => {
     try {
-      const [ev, rs, imgs] = await Promise.all([
+      const [ev, rs, imgs, wl] = await Promise.all([
         getEvent(eventId),
         listReservesForEvent(eventId).catch(() => []),
         getEventImages(eventId).catch(() => []),
+        listEventWaitlist(eventId).catch(() => []),
       ]);
       setEvent(ev);
       setReserves(rs);
       setImages(imgs);
+      setWaitlist(wl);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -53,6 +56,10 @@ export default function EventDetail() {
   const signupClosed = event?.signup_deadline
     ? String(event.signup_deadline).slice(0, 10) < new Date().toISOString().slice(0, 10)
     : false;
+  const capacity = event?.capacity ?? null;
+  const isFull = capacity != null && reserves.length >= capacity;
+  const myWaitIdx = user ? waitlist.findIndex((w) => w.user_id === user.id) : -1;
+  const onWaitlist = myWaitIdx >= 0;
 
   const handleReserve = async () => {
     setError("");
@@ -71,6 +78,30 @@ export default function EventDetail() {
             <p><a href="${window.location.origin}/eventos/${eventId}">Ver el evento</a></p>`,
         }).catch(() => {});
       }
+      await load();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const handleJoinWaitlist = async () => {
+    setError("");
+    setMessage("");
+    try {
+      await joinEventWaitlist(eventId, user.id);
+      setMessage("Te has apuntado a la lista de espera. Te avisaremos si se libera plaza.");
+      await load();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const handleLeaveWaitlist = async () => {
+    setError("");
+    setMessage("");
+    try {
+      await leaveEventWaitlist(eventId, user.id);
+      setMessage("Has salido de la lista de espera.");
       await load();
     } catch (e) {
       setError(e.message);
@@ -252,6 +283,21 @@ export default function EventDetail() {
               <span className="rounded-button bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
                 Inscripciones cerradas
               </span>
+            ) : isFull ? (
+              onWaitlist ? (
+                <>
+                  <span className="rounded-button bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                    En lista de espera (n.º {myWaitIdx + 1})
+                  </span>
+                  <button type="button" onClick={handleLeaveWaitlist} className="btn btn-outline">
+                    Salir de la lista
+                  </button>
+                </>
+              ) : (
+                <button type="button" onClick={handleJoinWaitlist} className="btn btn-outline">
+                  <i className="ri-time-line" /> Apuntarme a la lista de espera
+                </button>
+              )
             ) : (
               <button type="button" onClick={handleReserve} className="btn btn-success">
                 Inscribirme
@@ -261,6 +307,8 @@ export default function EventDetail() {
             <span className="rounded-button bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
               Inscripciones cerradas
             </span>
+          ) : isFull ? (
+            <Link to="/login" className="btn btn-outline">Entra para apuntarte a la lista de espera</Link>
           ) : (
             <Link to="/login" className="btn btn-primary">Entra para inscribirte</Link>
           )}
@@ -287,7 +335,17 @@ export default function EventDetail() {
 
       {event.signup_enabled !== false && (
         <div className="card mt-6 p-6">
-          <h2 className="mb-3 text-xl">Participantes ({reserves.length})</h2>
+          <h2 className="mb-3 text-xl">Participantes ({reserves.length}{capacity != null ? `/${capacity}` : ""})</h2>
+          {capacity != null && (
+            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+              {isFull ? "Aforo completo." : `Quedan ${capacity - reserves.length} plaza(s).`}
+            </p>
+          )}
+          {canManage && waitlist.length > 0 && (
+            <p className="mb-2 text-sm text-amber-600 dark:text-amber-400">
+              En lista de espera: {waitlist.length}
+            </p>
+          )}
           {reserves.length === 0 ? (
             <p className="text-sm text-gray-400">Aún no hay inscritos.</p>
           ) : (

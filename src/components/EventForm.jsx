@@ -15,6 +15,7 @@ const empty = {
   payment_link: "",
   signup_deadline: "",
   signup_enabled: true,
+  capacity: "",
 };
 
 export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }) {
@@ -129,17 +130,33 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
         </div>
       </div>
       {form.signup_enabled !== false && (
-        <div>
-          <label className="label" htmlFor="signup_deadline">Fin de inscripciones (opcional)</label>
-          <input
-            id="signup_deadline"
-            name="signup_deadline"
-            type="date"
-            className="input"
-            value={form.signup_deadline ? String(form.signup_deadline).slice(0, 10) : ""}
-            onChange={onChange}
-          />
-          <p className="mt-1 text-xs text-gray-400">Pasada esta fecha ya no se podrá inscribir nadie.</p>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="signup_deadline">Fin de inscripciones (opcional)</label>
+            <input
+              id="signup_deadline"
+              name="signup_deadline"
+              type="date"
+              className="input"
+              value={form.signup_deadline ? String(form.signup_deadline).slice(0, 10) : ""}
+              onChange={onChange}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="capacity">Aforo / plazas (opcional)</label>
+            <input
+              id="capacity"
+              name="capacity"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="vacío = sin límite"
+              className="input"
+              value={form.capacity}
+              onChange={onChange}
+            />
+            <p className="mt-1 text-xs text-gray-400">Si se llena, la gente podrá apuntarse a la <b>lista de espera</b>.</p>
+          </div>
         </div>
       )}
       {form.signup_enabled !== false && Number(form.price) > 0 && (

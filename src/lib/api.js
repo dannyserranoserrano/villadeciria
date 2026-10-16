@@ -56,8 +56,9 @@ export async function getEvent(id) {
   return data;
 }
 
-export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId, paymentLink, paymentDetails, signupDeadline, contactEmail, signupEnabled = true }) {
+export async function createEvent({ activityId, name, description, price, dateActivity, userId, icon, paymentMethodId, paymentLink, paymentDetails, signupDeadline, contactEmail, signupEnabled = true, capacity }) {
   const priceValue = price === "" || price === null || price === undefined ? null : Number(price);
+  const capValue = capacity === "" || capacity === null || capacity === undefined ? null : Number(capacity);
   const { data, error } = await client()
     .from("events")
     .insert({
@@ -65,6 +66,7 @@ export async function createEvent({ activityId, name, description, price, dateAc
       name,
       description,
       price: priceValue,
+      capacity: capValue,
       date_activity: dateActivity,
       user_create_id: userId,
       icon,
@@ -91,11 +93,12 @@ export async function createEvent({ activityId, name, description, price, dateAc
   return data;
 }
 
-export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id, payment_link, payment_details, signup_deadline, signup_enabled }) {
+export async function updateEvent(id, { activity_id, name, description, price, date_activity, icon, payment_method_id, payment_link, payment_details, signup_deadline, signup_enabled, capacity }) {
   const priceValue = price === "" || price === null || price === undefined ? null : Number(price);
+  const capValue = capacity === "" || capacity === null || capacity === undefined ? null : Number(capacity);
   const { error } = await client()
     .from("events")
-    .update({ activity_id, name, description, price: priceValue, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null, payment_details: payment_details || null, signup_deadline: signup_deadline || null, signup_enabled: signup_enabled !== false })
+    .update({ activity_id, name, description, price: priceValue, capacity: capValue, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null, payment_details: payment_details || null, signup_deadline: signup_deadline || null, signup_enabled: signup_enabled !== false })
     .eq("id", id);
   if (error) throw error;
 }
@@ -132,6 +135,27 @@ export async function createReserve(eventId, userId) {
 
 export async function deleteReserve(reserveId) {
   const { error } = await client().from("reserves").delete().eq("id", reserveId);
+  if (error) throw error;
+}
+
+// ---------- Lista de espera ----------
+export async function listEventWaitlist(eventId) {
+  const { data, error } = await client()
+    .from("event_waitlist")
+    .select("id, event_id, user_id, notified, created_at, profiles(name, surname)")
+    .eq("event_id", eventId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function joinEventWaitlist(eventId, userId) {
+  const { error } = await client().from("event_waitlist").insert({ event_id: eventId, user_id: userId });
+  if (error && error.code !== "23505") throw error;
+}
+
+export async function leaveEventWaitlist(eventId, userId) {
+  const { error } = await client().from("event_waitlist").delete().eq("event_id", eventId).eq("user_id", userId);
   if (error) throw error;
 }
 

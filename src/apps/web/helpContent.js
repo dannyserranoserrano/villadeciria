@@ -126,6 +126,7 @@ export const CHANGELOG = [
       "La auto-publicación diaria escribe el texto mirando la foto (describe lo que se ve).",
       "La «Imagen del día» de la portada se abre a pantalla completa (con compartir y reportar) al pulsarla.",
       "Si te apuntas a un evento, el día antes recibes un recordatorio por notificación.",
+      "Eventos con aforo: si se llenan, puedes apuntarte a la lista de espera y te avisamos (correo y push) si se libera una plaza.",
       "Botón «Volver» en todas las páginas; los diálogos y visores se cierran con la X.",
       "Corregido: la portada te sitúa arriba al abrirla (ya no baja sola).",
     ],

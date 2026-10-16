@@ -1012,8 +1012,64 @@ async function checkHealth() {
   if (changes.length) await sendTelegram(`⚠️ <b>Estado del sistema</b>\n${changes.join("\n")}`);
 }
 
+// Avisa por correo y push a quien está en lista de espera cuando se libera plaza.
+async function notifyWaitlist() {
+  const r = await sb(
+    `event_waitlist?notified=eq.false&select=id,event_id,user_id,created_at,events(id,name,date_activity,capacity)&order=created_at.asc&limit=100`,
+  );
+  const rows = await r.json();
+  if (!Array.isArray(rows) || rows.length === 0) return;
+
+  const byEvent = {};
+  for (const w of rows) {
+    if (!w.events || w.events.capacity == null) continue;
+    (byEvent[w.event_id] ||= { ev: w.events, entries: [] }).entries.push(w);
+  }
+
+  for (const { ev, entries } of Object.values(byEvent)) {
+    const cr = await sb(`reserves?event_id=eq.${ev.id}&select=id`);
+    const count = (await cr.json()).length;
+    let free = ev.capacity - count;
+    if (free <= 0) continue;
+    const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
+    for (const w of entries) {
+      if (free <= 0) break;
+      try {
+        const sr = await sb(`newsletter_subscriptions?user_id=eq.${w.user_id}&select=email`);
+        const [sub] = await sr.json();
+        if (sub?.email) {
+          await sendTo(
+            [sub.email],
+            `¡Se ha liberado una plaza en "${ev.name}"!`,
+            wrap(`<h2 style="margin:0 0 8px">Se ha liberado una plaza</h2>
+              <p>Estabas en la <b>lista de espera</b> de <b>${ev.name}</b> (${fecha}) y se ha liberado una plaza.</p>
+              <p><a href="${SITE_URL}/eventos/${ev.id}">Apúntate cuanto antes</a></p>`),
+          );
+        }
+        if (pushEnabled) {
+          const pr = await sb(`push_subscriptions?user_id=eq.${w.user_id}&select=user_id,subscription`);
+          const pushRows = await pr.json();
+          if (Array.isArray(pushRows) && pushRows.length) {
+            await sendPush(pushRows, {
+              title: `Plaza libre: ${ev.name}`,
+              body: "Se ha liberado una plaza. ¡Apúntate!",
+              url: `${SITE_URL}/eventos/${ev.id}`,
+            });
+          }
+        }
+        await sb(`event_waitlist?id=eq.${w.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
+        free--;
+        console.log(`Lista de espera: avisado ${w.user_id} de "${ev.name}"`);
+      } catch (e) {
+        console.error("Lista de espera:", e.message);
+      }
+    }
+  }
+}
+
 async function main() {
   await syncLastRuns();
+  await notifyWaitlist();
   await checkHealth();
   await cleanupChatLogs();
   await processEmailQueue();

@@ -27,8 +27,9 @@ más abajo).
 |---|---|---|
 | `profiles` | id (=auth.users), name, surname, city, role (0/1) | Se crea por trigger al registrarse |
 | `activities` | id, name, pay ('Gratis'/'Pago') | Catálogo de tipos de actividad |
-| `events` | id, activity_id, name, description, price, user_create_id, date_activity, `signup_deadline`, `icon`, `notified`, `reminded`, `whatsapp_reminded`, `signup_enabled`, `payment_method_id`, `payment_details`, `payment_link`, `contact_email` | Eventos |
+| `events` | id, activity_id, name, description, price, user_create_id, date_activity, `signup_deadline`, `icon`, `notified`, `reminded`, `whatsapp_reminded`, `signup_enabled`, `capacity`, `payment_method_id`, `payment_details`, `payment_link`, `contact_email` | Eventos |
 | `reserves` | id, event_id, user_id, created_at, UNIQUE(event_id,user_id) | Inscripciones |
+| `event_waitlist` | id, event_id, user_id, notified, created_at, UNIQUE(event_id,user_id) | Lista de espera (eventos con aforo lleno) |
 | `event_images` | id, event_id, image, user_id, created_at | Imágenes de eventos |
 | `payment_methods` | id, name, type, active, position | Tipos de pago (catálogo del panel) |
 | `lottery_offers` | id, user_id, title, description, price, deadline, `payment_method_id`, `payment_details`, `payment_link`, `contact_email`, active | Ofertas de lotería |

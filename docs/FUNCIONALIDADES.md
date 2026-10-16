@@ -86,7 +86,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   cantidad) — **nunca** se muestra como «Gratis» por error (0 € = Gratis).
 - **Detalle** (`/eventos/:id`): datos, **participantes**, **inscribirse**
   (con confeti), **compartir por WhatsApp**, **imágenes del evento** y
-  **«Añadir a mi calendario»** (.ics para el móvil).
+  **«Añadir a mi calendario»** (.ics para el móvil). Los eventos pueden tener
+  **aforo (plazas)**; si se llena, se puede **apuntar a la lista de espera** y se
+  **avisa (correo y push)** cuando se libera una plaza.
 - **Iconos** representativos por evento.
 - **Mis reservas** (`/mis-reservas`): ver y cancelar.
 - **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**
