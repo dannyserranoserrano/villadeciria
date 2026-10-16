@@ -10,7 +10,7 @@ const GROUPS = [
     items: [
       { to: "/admin/portada", icon: "ri-layout-masonry-line", title: "Portada", text: "Cartel de fiestas, notas y carteles con IA" },
       { to: "/admin/galeria", icon: "ri-image-line", title: "Galería", text: "Categorías, imágenes y vídeos" },
-      { to: "/admin/multimedia", icon: "ri-folders-line", title: "Gestión de Archivos Multimedia", text: "Fotos/vídeos de WhatsApp y subir imágenes" },
+      { to: "/admin/multimedia", icon: "ri-folders-line", title: "Gestión de Archivos", text: "Fotos/vídeos de WhatsApp y subir imágenes" },
     ],
   },
   {

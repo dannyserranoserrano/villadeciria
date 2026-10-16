@@ -6,7 +6,7 @@ export default function AdminMultimedia() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <BackButton fallback="/admin" />
-      <h1 className="mb-2 text-3xl">Gestión de Archivos Multimedia</h1>
+      <h1 className="mb-2 text-3xl">Gestión de Archivos</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Sube imágenes a la galería y revisa/publica las fotos y vídeos que envía la gente por WhatsApp.
       </p>

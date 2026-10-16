@@ -478,7 +478,7 @@ export default function AdminGallery() {
         {eventosRealizados.length === 0 ? (
           <p className="text-sm text-gray-400">
             No hay imágenes en la categoría «eventos-realizados». Se rellenan al borrar un evento (sus
-            fotos pasan aquí) o al subirlas desde «Gestión de Archivos Multimedia».
+            fotos pasan aquí) o al subirlas desde «Gestión de Archivos».
           </p>
         ) : (
           <div className="space-y-4">

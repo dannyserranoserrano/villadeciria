@@ -130,7 +130,7 @@ encontrar cada opción.
   ciudad), cambio de rol, **activar/desactivar los avisos**, **guardar todo** y
   **enviar al usuario un enlace para restablecer la contraseña**.
 - **Galería**: categorías, subcategorías, imágenes, vídeos.
-- **Gestión de Archivos Multimedia** (`/admin/multimedia`): **subir imágenes** a
+- **Gestión de Archivos** (`/admin/multimedia`): **subir imágenes** a
   la galería y la **bandeja de fotos/vídeos** del grupo de WhatsApp (revisar y
   publicar en la galería, rechazar o subir vídeos a YouTube).
 - **Emails** (`/admin/avisos`): enviar correo informativo a los suscriptores.
@@ -139,7 +139,7 @@ encontrar cada opción.
     enviar y últimos mensajes (plegados).
   - **Grupos y canales**: gestión de enlaces; se puede indicar el **id de
     WhatsApp** del grupo (queda disponible para enviar) y marcar **recibir fotos
-    y vídeos** de ese grupo (se gestionan en **Gestión de Archivos Multimedia**).
+    y vídeos** de ese grupo (se gestionan en **Gestión de Archivos**).
 - **Calendario de redes**: planificar publicaciones (red, texto, **imagen
   elegida de la galería** por categoría, fecha), redactarlas con IA y
   publicarlas; se pueden elegir **varias redes a la vez** (crea una publicación
