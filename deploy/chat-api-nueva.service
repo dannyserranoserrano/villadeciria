@@ -1,0 +1,21 @@
+[Unit]
+Description=Villa de Ciria — asistente IA (PRUEBAS, chat RAG)
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=simple
+User=chronosdrift01
+WorkingDirectory=/home/chronosdrift01/Documents/github/VilladeciriaWeb/assistant
+EnvironmentFile=/home/chronosdrift01/Documents/github/VilladeciriaWeb/assistant/.env
+# Puerto distinto al de produccion (8099) para no interferir.
+Environment=CHAT_PORT=8199
+ExecStart=/usr/bin/python3 /home/chronosdrift01/Documents/github/VilladeciriaWeb/assistant/chat_api.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
