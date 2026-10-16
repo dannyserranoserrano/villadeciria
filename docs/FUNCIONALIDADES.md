@@ -119,6 +119,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 ## 5. Panel de control (admin, `/admin`)
 
+Agrupado en secciones (**Contenido**, **Comunidad**, **Gestión de Usuarios y
+Eventos**, **Automatización y sistema**, **Moderación**) con un **buscador** para
+encontrar cada opción.
+
 - **Actividades**: catálogo de tipos (nombre, gratis/pago). Una actividad **en
   uso por eventos no se puede borrar** hasta reasignar esos eventos.
 - **Usuarios** (solo propietario): **buscador** (nombre, correo, ciudad o rol),
@@ -126,14 +130,16 @@ Todas las características de la web y de AppKedamos, por módulo.
   ciudad), cambio de rol, **activar/desactivar los avisos**, **guardar todo** y
   **enviar al usuario un enlace para restablecer la contraseña**.
 - **Galería**: categorías, subcategorías, imágenes, vídeos.
-- **Avisos**: enviar correo informativo a los suscriptores.
+- **Gestión de Archivos Multimedia** (`/admin/multimedia`): **subir imágenes** a
+  la galería y la **bandeja de fotos/vídeos** del grupo de WhatsApp (revisar y
+  publicar en la galería, rechazar o subir vídeos a YouTube).
+- **Emails** (`/admin/avisos`): enviar correo informativo a los suscriptores.
 - **Comunidad y WhatsApp** (`/admin/comunidad`, con **pestañas**):
   - **WhatsApp**: estado, **selector de grupo**, **redacción con IA** (puntos),
     enviar y últimos mensajes (plegados).
   - **Grupos y canales**: gestión de enlaces; se puede indicar el **id de
     WhatsApp** del grupo (queda disponible para enviar) y marcar **recibir fotos
-    y vídeos** de ese grupo.
-  - **Fotos del grupo**: bandeja para revisar y publicar en la galería.
+    y vídeos** de ese grupo (se gestionan en **Gestión de Archivos Multimedia**).
 - **Calendario de redes**: planificar publicaciones (red, texto, **imagen
   elegida de la galería** por categoría, fecha), redactarlas con IA y
   publicarlas; se pueden elegir **varias redes a la vez** (crea una publicación
@@ -162,7 +168,7 @@ Todas las características de la web y de AppKedamos, por módulo.
   y muestran su **historial de ejecuciones** (fecha, resultado OK/error y el texto
   enviado). Si el contenido es **IA**, evita **repetir** el mensaje de días
   anteriores.
-- **Carteles** (`/admin/carteles`): sube la foto de un **cartel de fiestas** y la
+- **Carteles (IA)** (dentro de **Portada**): sube la foto de un **cartel de fiestas** y la
   **IA de visión** extrae el **título principal** del cartel y los actos (nombre,
   fecha, hora, lugar y **precio** si lo indica) **y propone el texto del aviso**;
   el título se antepone al nombre de cada acto (**Título / Acto**, p. ej.
@@ -172,9 +178,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Estado del sistema** (`/admin/estado`): servicios, conexión de WhatsApp,
   tokens de redes, avisos de Telegram y última ejecución de cada automatización.
 - **Estadísticas** (`/admin/estadisticas`): visitas de la web (Matomo).
-- **Portada** (`/admin/portada`): publicar el **cartel de fiestas** (visible hasta
-  su fecha de celebración) y gestionar las **notas/sugerencias** que se muestran
-  cuando no hay cartel. (También se puede publicar el cartel desde **Carteles**.)
+- **Portada** (`/admin/portada`, con pestañas **Cartel y notas** / **Carteles (IA)**):
+  publicar el **cartel de fiestas** (visible hasta su fecha de celebración),
+  gestionar las **notas/sugerencias** que se muestran cuando no hay cartel, y el
+  análisis de **carteles con IA** (ver más abajo).
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).

@@ -6,10 +6,8 @@ import {
   addVideo,
   deleteGalleryCategory,
   deleteGalleryImage,
-  deleteEventImage,
   deleteSubcategory,
   deleteVideo,
-  getEventsWithImages,
   getGallery,
   getGalleryCategories,
   getSubcategories,
@@ -18,7 +16,7 @@ import {
   updateGalleryImage,
   updateSubcategory,
 } from "@/lib/siteApi";
-import { deleteEventImageObject, deleteR2Object, uploadImageDirect } from "@/lib/media";
+import { deleteR2Object, uploadImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import useFlash from "@/lib/useFlash";
 import BackButton from "@/components/layout/BackButton";
@@ -66,7 +64,6 @@ export default function AdminGallery() {
   const [subcategories, setSubcategories] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [videos, setVideos] = useState([]);
-  const [eventsWithImages, setEventsWithImages] = useState([]);
   const { msg: message, error, setError, ok, fail } = useFlash();
   const [busy, setBusy] = useState(false);
 
@@ -79,27 +76,22 @@ export default function AdminGallery() {
   const [editSub, setEditSub] = useState(null); // { id, title, cover_image }
   const [editSubFile, setEditSubFile] = useState(null);
 
-  const [imgForm, setImgForm] = useState({ category: "", group_title: "" });
-  const [imgFiles, setImgFiles] = useState([]);
   const [editImg, setEditImg] = useState(null); // { id, category, group_title }
 
   const [videoForm, setVideoForm] = useState({ url: "", title: "" });
 
   const load = async () => {
     try {
-      const [c, s, g, v, evs] = await Promise.all([
+      const [c, s, g, v] = await Promise.all([
         getGalleryCategories(),
         getSubcategories(),
         getGallery(),
         getVideos(),
-        getEventsWithImages().catch(() => []),
       ]);
       setCategories(c);
       setSubcategories(s);
       setGallery(g);
       setVideos(v);
-      setEventsWithImages(evs);
-      setImgForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
       setSubForm((f) => ({ ...f, category: f.category || c[0]?.key || "" }));
       setSubCat((v) => v || c[0]?.key || "");
     } catch (e) {
@@ -122,6 +114,19 @@ export default function AdminGallery() {
       out[cat][sub].push(im);
     }
     return out;
+  }, [gallery]);
+
+  // Imágenes de la categoría "eventos-realizados" (agrupadas por evento).
+  const eventosRealizados = useMemo(() => {
+    const map = {};
+    for (const im of gallery) {
+      if (im.category !== "eventos-realizados") continue;
+      const sub = im.group_title || "Sin evento";
+      (map[sub] = map[sub] || []).push(im);
+    }
+    return Object.entries(map)
+      .map(([name, items]) => ({ name, items }))
+      .sort((a, b) => a.name.localeCompare(b.name));
   }, [gallery]);
 
   const flash = (m) => ok(m, 4000);
@@ -222,33 +227,6 @@ export default function AdminGallery() {
   };
 
   // ---- Imágenes ----
-  const handleUploadImage = async (e) => {
-    e.preventDefault();
-    if (!imgFiles.length) return setError("Selecciona al menos una imagen.");
-    if (!imgForm.category) return setError("Selecciona una categoría.");
-    setBusy(true);
-    try {
-      let ok = 0;
-      for (const file of imgFiles) {
-        try {
-          const { url } = await uploadImageDirect(file, imgForm.category);
-          await addGalleryImage({ category: imgForm.category, group_title: imgForm.group_title, image: url });
-          ok++;
-        } catch (err) {
-          setError(`${file.name}: ${err.message}`);
-        }
-      }
-      setImgFiles([]);
-      setImgForm((f) => ({ ...f, group_title: "" }));
-      flash(`Imagen(es) subida(s): ${ok}/${imgFiles.length}.`);
-      await load();
-    } catch (err) {
-      fail(err);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleSaveImage = async () => {
     try {
       await updateGalleryImage(editImg.id, { category: editImg.category, group_title: editImg.group_title });
@@ -266,18 +244,6 @@ export default function AdminGallery() {
       // Borra también el objeto de R2 (sin bloquear si falla).
       await deleteR2Object(im.image).catch(() => {});
       await deleteGalleryImage(im.id);
-      await load();
-    } catch (err) {
-      fail(err);
-    }
-  };
-
-  // Imágenes de "Eventos realizados" (se crean al subir fotos en un evento).
-  const handleDeleteEventImage = async (im) => {
-    if (!window.confirm("¿Quitar esta imagen del evento? Se borra también de Cloudflare.")) return;
-    try {
-      await deleteEventImageObject(im.image).catch(() => {});
-      await deleteEventImage(im.id);
       await load();
     } catch (err) {
       fail(err);
@@ -428,30 +394,6 @@ export default function AdminGallery() {
         </div>
       </Section>
 
-      {/* SUBIR IMAGEN */}
-      <Section title="Subir imagen">
-        <form onSubmit={handleUploadImage}>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <select className="input" value={imgForm.category} onChange={(e) => setImgForm({ ...imgForm, category: e.target.value, group_title: "" })}>
-              <option value="">Categoría…</option>
-              {categories.map((c) => (
-                <option key={c.key} value={c.key}>{c.title}</option>
-              ))}
-            </select>
-            <select className="input" value={imgForm.group_title} onChange={(e) => setImgForm({ ...imgForm, group_title: e.target.value })}>
-              <option value="">Subcategoría (opcional)…</option>
-              {subsOf(imgForm.category).map((s) => (
-                <option key={s.id} value={s.title}>{s.title}</option>
-              ))}
-            </select>
-            <input type="file" accept="image/*" multiple className="input" onChange={(e) => setImgFiles(Array.from(e.target.files || []))} />
-          </div>
-          <div className="mt-3">
-            <button type="submit" className="btn btn-success" disabled={busy}>Subir a Cloudflare R2</button>
-          </div>
-        </form>
-      </Section>
-
       {/* VÍDEOS */}
       <Section title="Vídeos (YouTube)" count={videos.length}>
         <form onSubmit={handleAddVideo} className="mb-4">
@@ -532,15 +474,16 @@ export default function AdminGallery() {
       </Section>
 
       {/* EVENTOS REALIZADOS */}
-      <Section title="Eventos realizados" count={eventsWithImages.length}>
-        {eventsWithImages.length === 0 ? (
+      <Section title="Eventos realizados" count={eventosRealizados.length}>
+        {eventosRealizados.length === 0 ? (
           <p className="text-sm text-gray-400">
-            No hay imágenes de eventos. Se crean al subir fotos desde la ficha de un evento (aparecen en la portada, en «Eventos realizados»).
+            No hay imágenes en la categoría «eventos-realizados». Se rellenan al borrar un evento (sus
+            fotos pasan aquí) o al subirlas desde «Gestión de Archivos Multimedia».
           </p>
         ) : (
           <div className="space-y-4">
-            {eventsWithImages.map((ev) => (
-              <div key={ev.id} className="rounded border border-gray-100 p-3 dark:border-gray-700">
+            {eventosRealizados.map((ev) => (
+              <div key={ev.name} className="rounded border border-gray-100 p-3 dark:border-gray-700">
                 <p className="font-medium capitalize">
                   {ev.name} <span className="text-sm font-normal text-gray-400">({ev.items.length})</span>
                 </p>
@@ -548,7 +491,7 @@ export default function AdminGallery() {
                   {ev.items.map((im) => (
                     <div key={im.id} className="rounded-lg border border-gray-100 p-1 dark:border-gray-700">
                       <img src={im.image} alt="" className="h-28 w-full rounded object-cover" />
-                      <button onClick={() => handleDeleteEventImage(im)} className="btn btn-danger mt-1 w-full text-xs">Quitar</button>
+                      <button onClick={() => handleDeleteImage(im)} className="btn btn-danger mt-1 w-full text-xs">Quitar</button>
                     </div>
                   ))}
                 </div>

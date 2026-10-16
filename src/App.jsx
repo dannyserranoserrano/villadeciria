@@ -38,7 +38,7 @@ const AdminChatLogs = lazy(() => import("@/apps/kedamos/pages/AdminChatLogs"));
 const AdminRedes = lazy(() => import("@/apps/kedamos/pages/AdminRedes"));
 const AdminInforme = lazy(() => import("@/apps/kedamos/pages/AdminInforme"));
 const AdminAutomatizaciones = lazy(() => import("@/apps/kedamos/pages/AdminAutomatizaciones"));
-const AdminCarteles = lazy(() => import("@/apps/kedamos/pages/AdminCarteles"));
+const AdminMultimedia = lazy(() => import("@/apps/kedamos/pages/AdminMultimedia"));
 const AdminEstado = lazy(() => import("@/apps/kedamos/pages/AdminEstado"));
 const AdminEstadisticas = lazy(() => import("@/apps/kedamos/pages/AdminEstadisticas"));
 const AdminPortada = lazy(() => import("@/apps/kedamos/pages/AdminPortada"));
@@ -177,11 +177,11 @@ export default function App() {
               <Route path="admin" element={<AdminDashboard />} />
               <Route path="admin/actividades" element={<Activities />} />
               <Route path="admin/galeria" element={<AdminGallery />} />
+              <Route path="admin/multimedia" element={<AdminMultimedia />} />
               <Route path="admin/avisos" element={<AdminNotices />} />
               <Route path="admin/redes" element={<AdminRedes />} />
               <Route path="admin/informe-redes" element={<AdminInforme />} />
               <Route path="admin/automatizaciones" element={<AdminAutomatizaciones />} />
-              <Route path="admin/carteles" element={<AdminCarteles />} />
               <Route path="admin/estado" element={<AdminEstado />} />
               <Route path="admin/estadisticas" element={<AdminEstadisticas />} />
               <Route path="admin/portada" element={<AdminPortada />} />

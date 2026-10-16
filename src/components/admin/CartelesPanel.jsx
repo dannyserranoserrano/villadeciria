@@ -4,9 +4,9 @@ import { createEvent, listActivities } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
-import BackButton from "@/components/layout/BackButton";
 
-export default function AdminCarteles() {
+// Análisis de carteles con IA (antes página propia; ahora dentro de Portada).
+export default function CartelesPanel() {
   const { user } = useAuth();
   const [activities, setActivities] = useState([]);
   const [file, setFile] = useState(null);
@@ -137,10 +137,8 @@ export default function AdminCarteles() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <BackButton fallback="/admin" />
-      <h1 className="mb-2 text-3xl">Carteles</h1>
-      <p className="mb-6 text-gray-600 dark:text-gray-400">
+    <div>
+      <p className="mb-4 text-gray-600 dark:text-gray-400">
         Sube la foto de un cartel de fiestas y la IA extrae los actos (fecha, hora y lugar). Revísalos
         y créalos en el calendario de un clic.
       </p>

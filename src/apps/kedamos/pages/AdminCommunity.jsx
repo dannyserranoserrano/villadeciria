@@ -6,7 +6,6 @@ import {
   updateCommunityLink,
 } from "@/lib/siteApi";
 import WhatsappPanel from "@/components/admin/WhatsappPanel";
-import MediaInboxPanel from "@/components/admin/MediaInboxPanel";
 import useFlash from "@/lib/useFlash";
 import BackButton from "@/components/layout/BackButton";
 
@@ -79,7 +78,7 @@ export default function AdminCommunity() {
       <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Comunidad</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
-        El grupo de WhatsApp del pueblo, los grupos/canales y las fotos que envía la gente.
+        El grupo de WhatsApp del pueblo y los grupos/canales.
       </p>
       {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{message}</p>}
       {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">{error}</p>}
@@ -88,7 +87,6 @@ export default function AdminCommunity() {
         {[
           { id: "whatsapp", label: "WhatsApp", icon: "ri-whatsapp-line" },
           { id: "grupos", label: "Grupos y canales", icon: "ri-group-line" },
-          { id: "fotos", label: "Fotos y vídeos de WhatsApp", icon: "ri-image-add-line" },
         ].map((t) => (
           <button
             key={t.id}
@@ -104,12 +102,6 @@ export default function AdminCommunity() {
       {tab === "whatsapp" && (
         <div className="card p-6">
           <WhatsappPanel />
-        </div>
-      )}
-
-      {tab === "fotos" && (
-        <div className="card p-6">
-          <MediaInboxPanel />
         </div>
       )}
 

@@ -3,6 +3,7 @@ import { getAllHomeTips, addHomeTip, updateHomeTip, deleteHomeTip } from "@/lib/
 import { getPoster, uploadPoster, deletePoster } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import CartelesPanel from "@/components/admin/CartelesPanel";
 import BackButton from "@/components/layout/BackButton";
 
 const ICONS = ["ri-lightbulb-line", "ri-calendar-event-line", "ri-image-add-line", "ri-gift-line", "ri-robot-line", "ri-earth-line", "ri-calendar-2-line", "ri-megaphone-line"];
@@ -16,6 +17,7 @@ export default function AdminPortada() {
   const [posterFile, setPosterFile] = useState(null);
   const { msg, error, setMsg, setError, reset } = useFlash();
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState("portada");
 
   const load = () => {
     getAllHomeTips().then(setTips).catch((e) => setError(e.message));
@@ -102,6 +104,26 @@ export default function AdminPortada() {
       </p>
       <Flash msg={msg} error={error} />
 
+      <div className="mb-4 flex flex-wrap gap-2">
+        {[
+          { id: "portada", label: "Cartel y notas", icon: "ri-layout-masonry-line" },
+          { id: "carteles", label: "Carteles (IA)", icon: "ri-scan-2-line" },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`btn ${tab === t.id ? "btn-primary" : "btn-outline"}`}
+          >
+            <i className={t.icon} /> {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "carteles" ? (
+        <CartelesPanel />
+      ) : (
+        <>
       {/* Cartel */}
       <h2 className="mb-3 text-xl">Cartel de la portada</h2>
       {poster && (
@@ -162,6 +184,8 @@ export default function AdminPortada() {
         ))}
         {tips.length === 0 && <p className="p-4 text-sm text-gray-400">No hay notas.</p>}
       </div>
+        </>
+      )}
     </div>
   );
 }
