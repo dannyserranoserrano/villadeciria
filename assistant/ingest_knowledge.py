@@ -319,6 +319,28 @@ def ingest_services():
 
 
 # ----------------------------------------------------------------------
+# Ayuda y Novedades de la web (script prebuild -> assistant/data/help.json)
+# ----------------------------------------------------------------------
+def ingest_help():
+    filepath = os.path.join(PROJECT_DIR, "data/help.json")
+    if not os.path.exists(filepath):
+        return []
+    with open(filepath, encoding="utf-8") as fh:
+        data = json.load(fh)
+    chunks = []
+    for s in data.get("sections", []):
+        title = s.get("title") or ""
+        body = clean_text(f"Ayuda de la web — {title}: {s.get('text') or ''} {s.get('howto') or ''}")
+        chunks.append({"text": body, "source": "ayuda", "metadata": {"section": title}})
+    for entry in data.get("changelog", [])[:2]:
+        date = entry.get("date")
+        for item in entry.get("items", []):
+            chunks.append({"text": clean_text(f"Novedad de la web ({date}): {item}"),
+                           "source": "novedad", "metadata": {"date": date}})
+    return [c for c in chunks if is_usable(c["text"])]
+
+
+# ----------------------------------------------------------------------
 # Fuentes externas
 # ----------------------------------------------------------------------
 class HTMLTextExtractor(HTMLParser):
@@ -432,8 +454,8 @@ def main():
         chunks = ingest_datos_json()
         print(f"  {len(chunks)} chunks desde datos.json (respaldo)")
 
-    print("\n[3/5] Servicios...")
-    svc = ingest_services()
+    print("\n[3/5] Ayuda y servicios...")
+    svc = ingest_services() + ingest_help()
     chunks.extend(svc)
     print(f"  {len(svc)} chunks")
 

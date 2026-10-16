@@ -42,6 +42,12 @@ sudo cp "$REPO/deploy/villadeciria-notify.timer" /etc/systemd/system/villadeciri
 sudo systemctl daemon-reload
 sudo systemctl enable --now villadeciria-notify.timer
 
+echo "==> Reindexado diario del asistente (timer)"
+sudo cp "$REPO/deploy/villadeciria-reindex.service" /etc/systemd/system/villadeciria-reindex.service
+sudo cp "$REPO/deploy/villadeciria-reindex.timer" /etc/systemd/system/villadeciria-reindex.timer
+sudo systemctl daemon-reload
+sudo systemctl enable --now villadeciria-reindex.timer
+
 echo "==> Bot de operaciones por Telegram"
 sudo cp "$REPO/deploy/villadeciria-telegram.service" /etc/systemd/system/villadeciria-telegram.service
 sudo systemctl daemon-reload

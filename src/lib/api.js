@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { reindexAssistant } from "./media";
 
 function client() {
   if (!supabase) throw new Error("Supabase no configurado. Revisa el .env");
@@ -90,6 +91,7 @@ export async function createEvent({ activityId, name, description, price, dateAc
     if (reserveError && reserveError.code !== "23505") throw reserveError;
   }
 
+  reindexAssistant(true).catch(() => {}); // el asistente aprende el evento nuevo
   return data;
 }
 
@@ -101,11 +103,13 @@ export async function updateEvent(id, { activity_id, name, description, price, d
     .update({ activity_id, name, description, price: priceValue, capacity: capValue, date_activity, icon, payment_method_id: payment_method_id || null, payment_link: payment_link || null, payment_details: payment_details || null, signup_deadline: signup_deadline || null, signup_enabled: signup_enabled !== false })
     .eq("id", id);
   if (error) throw error;
+  reindexAssistant(true).catch(() => {}); // el asistente aprende el cambio
 }
 
 export async function deleteEvent(id) {
   const { error } = await client().from("events").delete().eq("id", id);
   if (error) throw error;
+  reindexAssistant(true).catch(() => {});
 }
 
 // ---------- Reservas ----------

@@ -1,0 +1,10 @@
+[Unit]
+Description=Villa de Ciria — reindexar la base de conocimiento del asistente
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+User=chronosdrift01
+WorkingDirectory=/home/chronosdrift01/Documents/github/VilladeciriaWeb/assistant
+ExecStart=/usr/bin/python3 /home/chronosdrift01/Documents/github/VilladeciriaWeb/assistant/ingest_knowledge.py --recreate --no-sources

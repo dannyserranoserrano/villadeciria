@@ -38,7 +38,8 @@ falla, **`/api/chat-n8n`**.
 `assistant/ingest_knowledge.py` (en este mismo repo):
 - Lee el contenido **de Supabase** (`site_*` y los **próximos eventos**) — se
   mantiene sincronizado.
-- Añade **servicios** estáticos.
+- Añade **servicios** estáticos, la **Ayuda** y las **Novedades** de la web (que
+  se generan en el build a `assistant/data/help.json`).
 - Fuentes externas: scraping **solo de texto limpio** (descarta PDF/binarios y
   fragmentos corruptos). **No recomendadas** (meten ruido): usar `--no-sources`.
 - Genera embeddings y sube a Qdrant (dedup por id).

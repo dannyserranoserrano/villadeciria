@@ -192,7 +192,9 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 - **Estado del sistema** (`/admin/estado`): servicios, conexión de WhatsApp,
   tokens de redes, avisos de Telegram, última ejecución de cada automatización y
   botón **«Reindexar asistente»** (actualiza lo que sabe el chat: lugares,
-  información, actividades, festividades y **eventos**).
+  información, actividades, festividades, eventos, **Ayuda y Novedades**).
+  Además el asistente se **reindexa solo cada día** (timer) y **al crear/editar/
+  borrar un evento**.
 - **Estadísticas** (Matomo): abre Matomo (`/matomo/`) en una **ventana nueva**.
 - **Portada** (`/admin/portada`, con pestañas **Notas** / **Carteles**): en
   **Notas** se gestionan las notas/sugerencias que se muestran cuando no hay

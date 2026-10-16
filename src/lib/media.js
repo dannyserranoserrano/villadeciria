@@ -189,7 +189,8 @@ export async function analyzePoster(file) {
 // Estado del sistema (panel de salud).
 export const getSystemStatus = () => waFetch("/system-status");
 export const telegramTest = () => waFetch("/telegram-test", { method: "POST" });
-export const reindexAssistant = () => waFetch("/reindex-knowledge", { method: "POST" });
+export const reindexAssistant = (append = false) =>
+  waFetch(`/reindex-knowledge${append ? "?mode=append" : ""}`, { method: "POST" });
 
 // Cartel de la portada.
 export async function getPoster() {

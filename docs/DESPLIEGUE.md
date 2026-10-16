@@ -110,6 +110,8 @@ pg_restore --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" backup.dum
   `media-service/.env`).
 - `villadeciria-notify.timer`: ejecuta `notify-events.mjs` cada 2 min
   (email **y push**).
+- `villadeciria-reindex.timer`: reindexa la base de conocimiento del asistente
+  (Qdrant) **cada día** a las 04:30 (`assistant/ingest_knowledge.py`).
 - `chat-api.service`: `assistant/chat_api.py` (Python, **`127.0.0.1:8099`** vía
   `CHAT_HOST`), con las variables en `assistant/.env` (gitignored). Se instala
   con `./deploy/publish-ai.sh`. Existe un objetivo opcional de test

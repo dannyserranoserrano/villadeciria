@@ -36,6 +36,8 @@ __pycache__/
 
 # Sitemap generado en el build (scripts/gen-sitemap.mjs)
 public/sitemap.xml
+# Ayuda/Novedades para la ingesta (scripts/gen-help-json.mjs)
+assistant/data/help.json
 
 # Tests
 /playwright-report
