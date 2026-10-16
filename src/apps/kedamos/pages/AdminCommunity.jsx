@@ -6,6 +6,7 @@ import {
   updateCommunityLink,
 } from "@/lib/siteApi";
 import WhatsappPanel from "@/components/admin/WhatsappPanel";
+import EmailsPanel from "@/components/admin/EmailsPanel";
 import useFlash from "@/lib/useFlash";
 import BackButton from "@/components/layout/BackButton";
 
@@ -22,7 +23,7 @@ const ICONS = [
 
 export default function AdminCommunity() {
   const [links, setLinks] = useState([]);
-  const [tab, setTab] = useState("whatsapp");
+  const [tab, setTab] = useState("emails");
   const { msg: message, error, setError, ok } = useFlash();
   const [form, setForm] = useState({ name: "", description: "", url: "", icon: "ri-whatsapp-line", chat_id: "", receive_media: false });
   const [editId, setEditId] = useState(null);
@@ -76,17 +77,18 @@ export default function AdminCommunity() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <BackButton fallback="/admin" />
-      <h1 className="mb-2 text-3xl">Comunidad</h1>
+      <h1 className="mb-2 text-3xl">Notificaciones</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
-        El grupo de WhatsApp del pueblo y los grupos/canales.
+        Emails, el grupo de WhatsApp del pueblo y los grupos/canales.
       </p>
       {message && <p className="mb-4 rounded bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{message}</p>}
       {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">{error}</p>}
 
       <div className="mb-4 flex flex-wrap gap-2">
         {[
+          { id: "emails", label: "Emails", icon: "ri-mail-send-line" },
           { id: "whatsapp", label: "WhatsApp", icon: "ri-whatsapp-line" },
-          { id: "grupos", label: "Grupos y canales", icon: "ri-group-line" },
+          { id: "grupos", label: "Configuración de Grupos", icon: "ri-group-line" },
         ].map((t) => (
           <button
             key={t.id}
@@ -98,6 +100,12 @@ export default function AdminCommunity() {
           </button>
         ))}
       </div>
+
+      {tab === "emails" && (
+        <div className="card p-6">
+          <EmailsPanel />
+        </div>
+      )}
 
       {tab === "whatsapp" && (
         <div className="card p-6">
@@ -114,7 +122,7 @@ export default function AdminCommunity() {
             <input className="input sm:col-span-2" placeholder="Id del grupo de WhatsApp (opcional; p. ej. 1203...@g.us)" value={form.chat_id} onChange={(e) => setForm({ ...form, chat_id: e.target.value })} />
             <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 sm:col-span-2">
               <input type="checkbox" checked={form.receive_media} onChange={(e) => setForm({ ...form, receive_media: e.target.checked })} />
-              Recibir fotos y vídeos de este grupo (bandeja «Fotos del grupo»)
+              Recibir fotos y vídeos de este grupo (se gestionan en «Gestión de Archivos»)
             </label>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               {ICONS.map((ic) => (

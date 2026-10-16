@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { sendNotice, sendTestNotice } from "@/lib/media";
 import { getNotifyStats } from "@/lib/siteApi";
 import useFlash from "@/lib/useFlash";
-import BackButton from "@/components/layout/BackButton";
 
-export default function AdminNotices() {
+// Envío de correos a suscriptores (antes página "Notificaciones"/"Avisos").
+export default function EmailsPanel() {
   const [form, setForm] = useState({ subject: "", message: "" });
   const [stats, setStats] = useState(null);
   const { msg: result, error, setMsg: setResult, setError } = useFlash();
@@ -45,14 +45,7 @@ export default function AdminNotices() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <BackButton fallback="/admin" />
-      <h1 className="mb-2 text-3xl">Emails</h1>
-      <p className="mb-6 text-gray-600 dark:text-gray-400">
-        Todo lo relacionado con los avisos de la web, en un solo sitio.
-      </p>
-
-      {/* Estado */}
+    <div>
       <div className="grid grid-cols-2 gap-3">
         <div className="card p-4 text-center">
           <i className="ri-mail-line text-2xl text-primary" />
@@ -66,9 +59,8 @@ export default function AdminNotices() {
         </div>
       </div>
 
-      {/* Aviso manual */}
-      <h2 className="mt-8 text-xl">Enviar un aviso manual</h2>
-      <form onSubmit={onSubmit} className="card mt-3 space-y-4 p-6">
+      <h2 className="mt-6 mb-3 text-xl">Enviar un aviso manual</h2>
+      <form onSubmit={onSubmit} className="card space-y-4 p-6">
         <div>
           <label className="label" htmlFor="subject">Asunto</label>
           <input id="subject" className="input" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} required />

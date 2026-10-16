@@ -133,11 +133,12 @@ encontrar cada opción.
 - **Gestión de Archivos** (`/admin/multimedia`): **subir imágenes** a
   la galería y la **bandeja de fotos/vídeos** del grupo de WhatsApp (revisar y
   publicar en la galería, rechazar o subir vídeos a YouTube).
-- **Emails** (`/admin/avisos`): enviar correo informativo a los suscriptores.
-- **Comunidad y WhatsApp** (`/admin/comunidad`, con **pestañas**):
+- **Notificaciones** (`/admin/comunidad`, con **pestañas**):
+  - **Emails**: enviar correo informativo a los suscriptores (con contador de
+    suscriptores y push).
   - **WhatsApp**: estado, **selector de grupo**, **redacción con IA** (puntos),
     enviar y últimos mensajes (plegados).
-  - **Grupos y canales**: gestión de enlaces; se puede indicar el **id de
+  - **Configuración de Grupos**: gestión de enlaces; se puede indicar el **id de
     WhatsApp** del grupo (queda disponible para enviar) y marcar **recibir fotos
     y vídeos** de ese grupo (se gestionan en **Gestión de Archivos**).
 - **Calendario de redes**: planificar publicaciones (red, texto, **imagen

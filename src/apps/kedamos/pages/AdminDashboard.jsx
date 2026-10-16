@@ -17,8 +17,7 @@ const GROUPS = [
     title: "Comunidad",
     icon: "ri-megaphone-line",
     items: [
-      { to: "/admin/avisos", icon: "ri-mail-send-line", title: "Emails", text: "Avisos, suscriptores y push" },
-      { to: "/admin/comunidad", icon: "ri-whatsapp-line", title: "Comunidad y WhatsApp", text: "Grupos y canales" },
+      { to: "/admin/comunidad", icon: "ri-mail-send-line", title: "Notificaciones", text: "Emails, WhatsApp y configuración de grupos" },
       { to: "/admin/redes", icon: "ri-calendar-schedule-line", title: "Calendario de redes", text: "Planificar y redactar" },
       { to: "/admin/informe-redes", icon: "ri-bar-chart-2-line", title: "Informe de redes", text: "Métricas de Facebook e Instagram" },
     ],

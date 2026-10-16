@@ -29,7 +29,6 @@ const Users = lazy(() => import("@/apps/kedamos/pages/Users"));
 const Loteria = lazy(() => import("@/apps/kedamos/pages/Loteria"));
 const Chat = lazy(() => import("@/apps/kedamos/pages/Chat"));
 const AdminGallery = lazy(() => import("@/apps/kedamos/pages/AdminGallery"));
-const AdminNotices = lazy(() => import("@/apps/kedamos/pages/AdminNotices"));
 const AdminCommunity = lazy(() => import("@/apps/kedamos/pages/AdminCommunity"));
 const AdminDashboard = lazy(() => import("@/apps/kedamos/pages/AdminDashboard"));
 const AdminReports = lazy(() => import("@/apps/kedamos/pages/AdminReports"));
@@ -178,7 +177,6 @@ export default function App() {
               <Route path="admin/actividades" element={<Activities />} />
               <Route path="admin/galeria" element={<AdminGallery />} />
               <Route path="admin/multimedia" element={<AdminMultimedia />} />
-              <Route path="admin/avisos" element={<AdminNotices />} />
               <Route path="admin/redes" element={<AdminRedes />} />
               <Route path="admin/informe-redes" element={<AdminInforme />} />
               <Route path="admin/automatizaciones" element={<AdminAutomatizaciones />} />
