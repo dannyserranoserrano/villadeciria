@@ -394,28 +394,6 @@ export default function AdminGallery() {
         </div>
       </Section>
 
-      {/* VÍDEOS */}
-      <Section title="Vídeos (YouTube)" count={videos.length}>
-        <form onSubmit={handleAddVideo} className="mb-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input className="input" placeholder="URL del vídeo de YouTube" value={videoForm.url} onChange={(e) => setVideoForm({ ...videoForm, url: e.target.value })} />
-            <input className="input" placeholder="Título" value={videoForm.title} onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })} />
-          </div>
-          <div className="mt-3">
-            <button type="submit" className="btn btn-success" disabled={busy}>Añadir vídeo</button>
-          </div>
-        </form>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {videos.map((v) => (
-            <div key={v.id} className="group relative overflow-hidden rounded-lg">
-              <img src={`https://img.youtube.com/vi/${v.youtube_id}/hqdefault.jpg`} alt="" className="h-24 w-full object-cover" />
-              <button onClick={() => handleDeleteVideo(v.id)} className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block">Quitar</button>
-              <span className="absolute bottom-0 left-0 right-0 truncate bg-black/50 px-2 py-1 text-[10px] text-white">{v.title}</span>
-            </div>
-          ))}
-        </div>
-      </Section>
-
       {/* IMÁGENES */}
       <Section title="Imágenes" count={gallery.length}>
         <div className="space-y-3">
@@ -499,6 +477,28 @@ export default function AdminGallery() {
             ))}
           </div>
         )}
+      </Section>
+
+      {/* VÍDEOS */}
+      <Section title="Vídeos (YouTube)" count={videos.length}>
+        <form onSubmit={handleAddVideo} className="mb-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input className="input" placeholder="URL del vídeo de YouTube" value={videoForm.url} onChange={(e) => setVideoForm({ ...videoForm, url: e.target.value })} />
+            <input className="input" placeholder="Título" value={videoForm.title} onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })} />
+          </div>
+          <div className="mt-3">
+            <button type="submit" className="btn btn-success" disabled={busy}>Añadir vídeo</button>
+          </div>
+        </form>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {videos.map((v) => (
+            <div key={v.id} className="group relative overflow-hidden rounded-lg">
+              <img src={`https://img.youtube.com/vi/${v.youtube_id}/hqdefault.jpg`} alt="" className="h-24 w-full object-cover" />
+              <button onClick={() => handleDeleteVideo(v.id)} className="absolute right-1 top-1 hidden rounded-full bg-red-600 px-2 py-1 text-xs text-white group-hover:block">Quitar</button>
+              <span className="absolute bottom-0 left-0 right-0 truncate bg-black/50 px-2 py-1 text-[10px] text-white">{v.title}</span>
+            </div>
+          ))}
+        </div>
       </Section>
     </div>
   );
