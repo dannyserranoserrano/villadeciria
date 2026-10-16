@@ -72,6 +72,18 @@ export function AuthProvider({ children }) {
       })
       .finally(() => mounted && setLoading(false));
 
+    // Enlace de recuperación con token_hash (correo que envía el propietario).
+    const params = new URLSearchParams(window.location.search);
+    const tokenHash = params.get("token_hash");
+    if (tokenHash && params.get("type") === "recovery") {
+      supabase.auth
+        .verifyOtp({ token_hash: tokenHash, type: "recovery" })
+        .then(({ error }) => {
+          if (!error) setRecovering(true);
+          window.history.replaceState({}, "", window.location.pathname);
+        });
+    }
+
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
       loadProfile(session?.user ?? null);

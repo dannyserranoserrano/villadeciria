@@ -134,10 +134,13 @@ router.post("/admin-user-reset", requireOwner, rateLimit({ max: 10 }), async (re
       body: JSON.stringify({ type: "recovery", email, redirect_to: `${SITE_URL}/login` }),
     });
     const d = await r.json();
-    const link = d.action_link || d.properties?.action_link;
-    if (d.error || !link) {
+    const tokenHash = d.properties?.hashed_token || d.hashed_token;
+    if (d.error || !tokenHash) {
       return res.status(400).json({ error: d.error?.message || d.msg || "No se pudo generar el enlace" });
     }
+    // Enlace propio con token_hash: el cliente lo verifica con verifyOtp (no
+    // depende del flujo PKCE/implícito ni de la Redirect URL de Supabase).
+    const link = `${SITE_URL}/login?token_hash=${encodeURIComponent(tokenHash)}&type=recovery`;
     await mailer.sendMail({
       from: `Villa de Ciria <${MAIL_USER}>`,
       to: email,
