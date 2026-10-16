@@ -1,18 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { sendNotice, sendTestNotice } from "@/lib/media";
 import { getNotifyStats } from "@/lib/siteApi";
 import useFlash from "@/lib/useFlash";
 import BackButton from "@/components/layout/BackButton";
-
-const AUTOMATIC = [
-  "Nuevos eventos (a quien tenga activados los avisos de eventos).",
-  "Nuevas actividades y nuevas categorías de galería.",
-  "Recordatorio el día antes de cada evento.",
-  "Resumen diario de solicitudes de lotería a quien publica la oferta.",
-  "Aviso al comprador si el organizador retira su compra de lotería.",
-  "Notificaciones push (PWA) a quien las tenga activadas en su perfil.",
-];
 
 export default function AdminNotices() {
   const [form, setForm] = useState({ subject: "", message: "" });
@@ -57,7 +47,7 @@ export default function AdminNotices() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <BackButton fallback="/admin" />
-      <h1 className="mb-2 text-3xl">Notificaciones</h1>
+      <h1 className="mb-2 text-3xl">Emails</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Todo lo relacionado con los avisos de la web, en un solo sitio.
       </p>
@@ -99,20 +89,6 @@ export default function AdminNotices() {
         </div>
         {testResult && <p className="text-sm text-emerald-600 dark:text-emerald-400">{testResult}</p>}
       </form>
-
-      {/* Avisos automáticos */}
-      <h2 className="mt-8 text-xl">Avisos automáticos</h2>
-      <div className="card mt-3 p-6">
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          Estos correos y notificaciones se envían solos. Cada persona elige cuáles quiere en
-          <Link to="/perfil" className="ml-1 font-medium text-primary hover:underline">su perfil</Link>.
-        </p>
-        <ul className="mt-3 list-disc space-y-1 pl-6 text-sm text-gray-700 dark:text-gray-300">
-          {AUTOMATIC.map((a) => (
-            <li key={a}>{a}</li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }
