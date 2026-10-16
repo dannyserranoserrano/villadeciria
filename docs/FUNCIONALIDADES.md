@@ -186,6 +186,8 @@ encontrar cada opción.
   cartel; en **Carteles** se publica el **cartel de la portada** (visible hasta su
   fecha) y el análisis de **carteles con IA** (ver más abajo).
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
+- **Mensajes del chat** (`/admin/mensajes`): revisar y borrar mensajes del chat
+  de la comunidad (con buscador).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).
 
