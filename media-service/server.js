@@ -15,6 +15,7 @@ import systemRouter from "./routes/system.mjs";
 import ocrRouter from "./routes/ocr.mjs";
 import whatsappRouter from "./routes/whatsapp.mjs";
 import socialRouter from "./routes/social.mjs";
+import ogRouter from "./routes/og.mjs";
 
 const app = express();
 app.use(cors({
@@ -36,6 +37,7 @@ app.use(systemRouter);
 app.use(ocrRouter);
 app.use(whatsappRouter);
 app.use(socialRouter);
+app.use(ogRouter);
 
 // Manejo de errores (p. ej. imágenes demasiado grandes): responde JSON en vez
 // de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.

@@ -152,9 +152,11 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `https://www.villadeciria.com/sitemap.xml`.
 - **Bing Webmaster Tools**: <https://www.bing.com/webmasters> (puede importar
   desde Google Search Console).
-- Es una **SPA**: Google ejecuta JavaScript y ve el JSON-LD de los eventos, pero
-  las redes sociales leen las etiquetas OG **estáticas** (las del `index.html`);
-  para OG específico por evento haría falta prerender/SSR (pendiente).
+- Es una **SPA**: Google ejecuta JavaScript y ve el JSON-LD de los eventos. Para
+  las **redes sociales** (que no ejecutan JS) el vhost reenvía a los bots las
+  peticiones de `/eventos/:id` al media-service (`GET /og/evento/:id`), que
+  devuelve HTML con **Open Graph del evento** (nombre, descripción e imagen) y
+  redirige a las personas a la ficha normal.
 
 ## Configuración (.env)
 
