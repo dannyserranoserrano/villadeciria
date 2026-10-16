@@ -300,9 +300,9 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
   Polo"), **cantidad** y notas; importe calculado. El método de pago es el que
   fijó quien publicó la oferta.
 - **Privacidad**: la **lista de compradores** (nombre, referencia, boletos,
-  importe y pago) solo la ven el **organizador**, el **propietario** y los
-  **administradores**. El resto solo ve el **total de boletos vendidos** y sus
-  propios apuntes.
+  importe y estado de pago) y el **estado** solo los ve el **organizador de esa
+  oferta** (y cada comprador, sus propios apuntes). El resto solo ve el **total
+  de décimos/boletos vendidos**.
 - **Marcar pagado/pendiente** solo lo puede hacer el **organizador** (quien
   cobra). El **organizador** o el **propio comprador** pueden **quitar** un
   apunte.

@@ -17,7 +17,7 @@ import {
   updateLotteryEntry,
 } from "@/lib/siteApi";
 
-function OfferCard({ offer, user, isAdmin }) {
+function OfferCard({ offer, user }) {
   const [entries, setEntries] = useState([]);
   const [total, setTotal] = useState(0);
   const [form, setForm] = useState({ name: "", reference: "", quantity: 1, notes: "" });
@@ -26,8 +26,9 @@ function OfferCard({ offer, user, isAdmin }) {
   const [reason, setReason] = useState("");
 
   const isOrganizer = Boolean(user && offer.user_id === user.id);
-  // La lista de compradores y la gestión son del organizador; los admins/owner también pueden ver la lista.
-  const canSeeList = isAdmin || isOrganizer;
+  // La lista de compradores y el estado solo los ve el organizador de esa oferta;
+  // el resto solo ve el total de boletos vendidos.
+  const canSeeList = isOrganizer;
   const canDeleteOffer = isOrganizer;
 
   const load = () =>
@@ -279,7 +280,7 @@ function OfferCard({ offer, user, isAdmin }) {
 }
 
 export default function Loteria() {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const [offers, setOffers] = useState([]);
   const [methods, setMethods] = useState([]);
   const [form, setForm] = useState({ title: "", number: "", description: "", price: "", deadline: "", payment_method_id: "", payment_details: "", payment_link: "" });
@@ -365,7 +366,7 @@ export default function Loteria() {
 
       <div className="space-y-6">
         {offers.map((o) => (
-          <OfferCard key={o.id} offer={o} user={user} isAdmin={isAdmin} />
+          <OfferCard key={o.id} offer={o} user={user} />
         ))}
         {offers.length === 0 && <p className="text-gray-400">No hay ofertas de lotería todavía.</p>}
       </div>
