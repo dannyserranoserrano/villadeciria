@@ -13,6 +13,9 @@ Uso:
 """
 
 import json, sys, uuid, urllib.request, urllib.error, re
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
 
 QDRANT_URL = "http://localhost:6333"
 COLLECTION = "villadeciria"
@@ -114,7 +117,7 @@ def cmd_stats():
         print("  Error: {}".format(e))
 
 def cmd_reindex():
-    with open("/var/www/villadeciria.com/data/datos.json") as f:
+    with open(SCRIPT_DIR / "data/datos.json") as f:
         data = json.load(f)
 
     qdrant("POST", f"collections/{COLLECTION}/points/delete", {"filter": {}})
@@ -193,7 +196,7 @@ if __name__ == "__main__":
         "add": lambda: cmd_add(args[0], " ".join(args[1:])) if len(args) >= 2 else print("Uso: add <source> \"<text>\""),
         "delete": lambda: cmd_delete(args[0]) if args else print("Uso: delete <id>"),
         "reindex": cmd_reindex,
-        "ingest": lambda: __import__('subprocess').run([__import__('sys').executable, "/var/www/villadeciria.com/api/ingest_knowledge.py"]),
+        "ingest": lambda: __import__('subprocess').run([__import__('sys').executable, str(SCRIPT_DIR / "ingest_knowledge.py")]),
         "stats": cmd_stats,
     }
     if cmd in cmds:

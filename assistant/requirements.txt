@@ -1,0 +1,3 @@
+# Asistente IA (Python) — dependencias
+# Solo se necesita `requests`; el resto es biblioteca estándar.
+requests>=2.31.0

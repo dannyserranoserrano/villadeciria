@@ -7,10 +7,10 @@ Ingesta de conocimiento para el asistente de Villa de Ciria.
 - Fuentes externas: solo se ingiere contenido textual limpio (HTML/texto).
   Se descartan binarios/PDF y fragmentos con caracteres corruptos.
 
-Uso:
-  python3 api/ingest_knowledge.py --recreate
-  python3 api/ingest_knowledge.py --dry-run
-  python3 api/ingest_knowledge.py --no-sources
+Uso (desde la raíz del repo):
+  python3 assistant/ingest_knowledge.py --recreate
+  python3 assistant/ingest_knowledge.py --dry-run
+  python3 assistant/ingest_knowledge.py --no-sources
 """
 import argparse
 import hashlib
@@ -28,7 +28,7 @@ QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
 COLLECTION = "villadeciria"
 EMBED_MODEL = "nomic-embed-text"
 EMBED_DIM = 768
-PROJECT_DIR = os.environ.get("PROJECT_DIR", "/var/www/villadeciria.com")
+PROJECT_DIR = os.environ.get("PROJECT_DIR", str(Path(__file__).resolve().parent))
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://uqwsknfgbpfzfahpgngh.supabase.co")
 SUPABASE_KEY = os.environ.get("SUPABASE_ANON_KEY", "sb_publishable_cmq-XrFb2U-xEeAuskY_YA_i_MFQanX")
 MAX_CHUNK_LENGTH = 600

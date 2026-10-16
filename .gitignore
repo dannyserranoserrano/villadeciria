@@ -28,6 +28,12 @@ media-service/.social-report
 media-service/.db-backup
 media-service/.peticiones.log
 
+# Asistente IA (Python)
+assistant/.env
+__pycache__/
+*.pyc
+*.pyo
+
 # Tests
 /playwright-report
 /test-results
