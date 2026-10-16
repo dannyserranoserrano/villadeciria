@@ -35,6 +35,7 @@ const AdminReports = lazy(() => import("@/apps/kedamos/pages/AdminReports"));
 const AdminPayments = lazy(() => import("@/apps/kedamos/pages/AdminPayments"));
 const AdminChatLogs = lazy(() => import("@/apps/kedamos/pages/AdminChatLogs"));
 const AdminChatModeration = lazy(() => import("@/apps/kedamos/pages/AdminChatModeration"));
+const AdminPolls = lazy(() => import("@/apps/kedamos/pages/AdminPolls"));
 const AdminRedes = lazy(() => import("@/apps/kedamos/pages/AdminRedes"));
 const AdminInforme = lazy(() => import("@/apps/kedamos/pages/AdminInforme"));
 const AdminAutomatizaciones = lazy(() => import("@/apps/kedamos/pages/AdminAutomatizaciones"));
@@ -174,21 +175,22 @@ export default function App() {
             </Route>
             <Route element={<ProtectedRoute admin />}>
               <Route path="admin" element={<AdminDashboard />} />
+              <Route path="admin/portada" element={<AdminPortada />} />
               <Route path="admin/actividades" element={<Activities />} />
+              <Route path="admin/encuestas" element={<AdminPolls />} />
+            </Route>
+            <Route element={<ProtectedRoute owner />}>
               <Route path="admin/galeria" element={<AdminGallery />} />
               <Route path="admin/multimedia" element={<AdminMultimedia />} />
               <Route path="admin/redes" element={<AdminRedes />} />
               <Route path="admin/informe-redes" element={<AdminInforme />} />
               <Route path="admin/automatizaciones" element={<AdminAutomatizaciones />} />
               <Route path="admin/estado" element={<AdminEstado />} />
-              <Route path="admin/portada" element={<AdminPortada />} />
               <Route path="admin/comunidad" element={<AdminCommunity />} />
               <Route path="admin/reportes" element={<AdminReports />} />
               <Route path="admin/pagos" element={<AdminPayments />} />
               <Route path="admin/preguntas" element={<AdminChatLogs />} />
               <Route path="admin/mensajes" element={<AdminChatModeration />} />
-            </Route>
-            <Route element={<ProtectedRoute owner />}>
               <Route path="admin/usuarios" element={<Users />} />
             </Route>
 

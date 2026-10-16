@@ -121,7 +121,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 Agrupado en secciones (**Contenido**, **Comunidad**, **Gestión de Usuarios y
 Eventos**, **Automatización y sistema**, **Moderación**) con un **buscador** para
-encontrar cada opción.
+encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades** y
+**Gestión de encuestas**; el resto es exclusivo del **propietario**.
 
 - **Actividades**: catálogo de tipos (nombre, gratis/pago). Una actividad **en
   uso por eventos no se puede borrar** hasta reasignar esos eventos.
@@ -133,6 +134,8 @@ encontrar cada opción.
 - **Gestión de Archivos** (`/admin/multimedia`): **subir imágenes** a
   la galería y la **bandeja de fotos/vídeos** del grupo de WhatsApp (revisar y
   publicar en la galería, rechazar o subir vídeos a YouTube).
+- **Gestión de encuestas** (`/admin/encuestas`): crear encuestas (pregunta +
+  opciones, una por línea, y fecha de fin opcional) y ver/borrar las existentes.
 - **Notificaciones** (`/admin/comunidad`, con **pestañas**):
   - **Emails**: enviar correo informativo a los suscriptores (con contador de
     suscriptores y push).
@@ -328,9 +331,9 @@ encontrar cada opción.
 
 - `0` **Usuario**, `1` **Administrador**, `2` **Propietario**
   (`villadeciria@gmail.com`, no degradable).
-- El **propietario** gestiona usuarios y roles; el **administrador** gestiona
-  contenido (eventos, actividades, galería, comunidad, avisos, reportes, pagos);
-  el **usuario** participa y gestiona lo suyo.
+- El **propietario** gestiona todo (usuarios, roles y el resto del panel); el
+  **administrador** se limita en el panel a **Portada**, **Actividades** y
+  **Gestión de encuestas**; el **usuario** participa y gestiona lo suyo.
 - Los eventos muestran **quién los creó** y cada foto de evento **quién la subió**.
 
 ## 13. Chat de la comunidad
@@ -350,9 +353,9 @@ encontrar cada opción.
   (requiere sesión) que abre un **modal**.
 - Si hay **varias encuestas**, se muestran en **carrusel** (una a la vez, con
   flechas e indicadores); con una sola, se muestra directamente.
-- El **admin** crea encuestas (pregunta + opciones, una por línea) y puede
-  borrarlas; los usuarios **votan** (requiere sesión) y pueden **cambiar su
-  voto**. Se muestran **barras con porcentajes** y total de votos.
+- El **administrador** crea las encuestas desde el panel (**Gestión de encuestas**,
+  `/admin/encuestas`) y puede borrarlas; los usuarios **votan** (requiere sesión)
+  y pueden **cambiar su voto**. Se muestran **barras con porcentajes** y total de votos.
 - Se puede fijar una **fecha de fin**: pasada esa fecha se **cierra la votación**
   y se muestran **solo los resultados** (bloqueado también en la base de datos).
 

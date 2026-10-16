@@ -9,44 +9,45 @@ const GROUPS = [
     icon: "ri-layout-2-line",
     items: [
       { to: "/admin/portada", icon: "ri-layout-masonry-line", title: "Portada", text: "Cartel de fiestas, notas y carteles con IA" },
-      { to: "/admin/galeria", icon: "ri-image-line", title: "Galería", text: "Categorías, imágenes y vídeos" },
-      { to: "/admin/multimedia", icon: "ri-folders-line", title: "Gestión de Archivos", text: "Fotos/vídeos de WhatsApp y subir imágenes" },
+      { to: "/admin/encuestas", icon: "ri-questionnaire-line", title: "Gestión de encuestas", text: "Crear encuestas y ver los votos" },
+      { to: "/admin/galeria", icon: "ri-image-line", title: "Galería", text: "Categorías, imágenes y vídeos", ownerOnly: true },
+      { to: "/admin/multimedia", icon: "ri-folders-line", title: "Gestión de Archivos", text: "Fotos/vídeos de WhatsApp y subir imágenes", ownerOnly: true },
     ],
   },
   {
     title: "Comunidad",
     icon: "ri-megaphone-line",
     items: [
-      { to: "/admin/comunidad", icon: "ri-mail-send-line", title: "Notificaciones", text: "Emails, WhatsApp y configuración de grupos" },
-      { to: "/admin/redes", icon: "ri-calendar-schedule-line", title: "Publicaciones en Redes", text: "Planificar, redactar y publicar" },
-      { to: "/admin/informe-redes", icon: "ri-bar-chart-2-line", title: "Informe de redes", text: "Métricas de Facebook e Instagram" },
+      { to: "/admin/comunidad", icon: "ri-mail-send-line", title: "Notificaciones", text: "Emails, WhatsApp y configuración de grupos", ownerOnly: true },
+      { to: "/admin/redes", icon: "ri-calendar-schedule-line", title: "Publicaciones en Redes", text: "Planificar, redactar y publicar", ownerOnly: true },
+      { to: "/admin/informe-redes", icon: "ri-bar-chart-2-line", title: "Informe de redes", text: "Métricas de Facebook e Instagram", ownerOnly: true },
     ],
   },
   {
     title: "Gestión de Usuarios y Eventos",
     icon: "ri-settings-3-line",
     items: [
-      { to: "/admin/usuarios", icon: "ri-group-line", title: "Usuarios", text: "Gestionar usuarios y roles", ownerOnly: true },
       { to: "/admin/actividades", icon: "ri-calendar-event-line", title: "Actividades", text: "Catálogo de actividades" },
-      { to: "/admin/pagos", icon: "ri-bank-card-line", title: "Métodos de pago", text: "Bizum, transferencia, en mano" },
+      { to: "/admin/usuarios", icon: "ri-group-line", title: "Usuarios", text: "Gestionar usuarios y roles", ownerOnly: true },
+      { to: "/admin/pagos", icon: "ri-bank-card-line", title: "Métodos de pago", text: "Bizum, transferencia, en mano", ownerOnly: true },
     ],
   },
   {
     title: "Automatización y sistema",
     icon: "ri-robot-2-line",
     items: [
-      { to: "/admin/automatizaciones", icon: "ri-robot-2-line", title: "Automatizaciones", text: "Avisos y publicaciones automáticas" },
-      { to: "/admin/estado", icon: "ri-pulse-line", title: "Estado del sistema", text: "Servicios, WhatsApp y tokens" },
-      { to: "/matomo/", external: true, icon: "ri-line-chart-line", title: "Estadísticas", text: "Visitas de la web (Matomo)" },
+      { to: "/admin/automatizaciones", icon: "ri-robot-2-line", title: "Automatizaciones", text: "Avisos y publicaciones automáticas", ownerOnly: true },
+      { to: "/admin/estado", icon: "ri-pulse-line", title: "Estado del sistema", text: "Servicios, WhatsApp y tokens", ownerOnly: true },
+      { to: "/matomo/", external: true, icon: "ri-line-chart-line", title: "Estadísticas", text: "Visitas de la web (Matomo)", ownerOnly: true },
     ],
   },
   {
     title: "Moderación",
     icon: "ri-shield-check-line",
     items: [
-      { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas" },
-      { to: "/admin/mensajes", icon: "ri-chat-delete-line", title: "Mensajes del chat", text: "Borrar mensajes irrespetuosos" },
-      { to: "/admin/preguntas", icon: "ri-question-answer-line", title: "Preguntas del asistente", text: "Qué le pide la gente al chat" },
+      { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas", ownerOnly: true },
+      { to: "/admin/mensajes", icon: "ri-chat-delete-line", title: "Mensajes del chat", text: "Borrar mensajes irrespetuosos", ownerOnly: true },
+      { to: "/admin/preguntas", icon: "ri-question-answer-line", title: "Preguntas del asistente", text: "Qué le pide la gente al chat", ownerOnly: true },
     ],
   },
 ];
