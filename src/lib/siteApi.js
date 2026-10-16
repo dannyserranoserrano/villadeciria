@@ -349,7 +349,7 @@ export async function getMyPushSubscription(userId) {
 export async function getMessages(limit = 100) {
   const { data, error } = await client()
     .from("messages")
-    .select("id,content,created_at,user_id")
+    .select("id,content,created_at,user_id,edited_at")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
@@ -366,19 +366,30 @@ export async function deleteMessage(id) {
   if (error) throw error;
 }
 
+export async function updateMessage(id, content) {
+  const { error } = await client()
+    .from("messages")
+    .update({ content: content.trim(), edited_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
 export async function listProfileNames() {
   const { data, error } = await client().from("profiles").select("id,name,surname");
   if (error) throw error;
   return data || [];
 }
 
-export function subscribeMessages({ onInsert, onDelete } = {}) {
+export function subscribeMessages({ onInsert, onDelete, onUpdate } = {}) {
   let channel = client().channel("messages");
   if (onInsert) {
     channel = channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, onInsert);
   }
   if (onDelete) {
     channel = channel.on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, onDelete);
+  }
+  if (onUpdate) {
+    channel = channel.on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, onUpdate);
   }
   return channel.subscribe();
 }

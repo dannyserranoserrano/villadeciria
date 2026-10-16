@@ -356,9 +356,9 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
   vecinos y amigos. Si no has iniciado sesión, los mensajes se muestran
   **encriptados** con el aviso «No estás logueado».
 - Mensajes en **tiempo real** (Supabase Realtime): aparecen sin recargar.
-- Cada uno puede **borrar sus** mensajes; el **administrador** y el
-  **propietario** pueden borrar cualquiera (moderación de mensajes
-  irrespetuosos). Las altas y bajas se reflejan en **tiempo real**.
+- Cada uno puede **editar y borrar sus** mensajes (al editar se marca «editado»);
+  el **administrador** y el **propietario** pueden borrar cualquiera (moderación
+  de mensajes irrespetuosos). Las altas y bajas se reflejan en **tiempo real**.
 - El autor se muestra por su **nombre** (perfil); límite de 1000 caracteres.
 
 ## 14. Encuestas

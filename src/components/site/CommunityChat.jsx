@@ -8,6 +8,7 @@ import {
   sendMessage,
   subscribeMessages,
   unsubscribe,
+  updateMessage,
 } from "@/lib/siteApi";
 
 const fmtTime = (iso) =>
@@ -25,6 +26,7 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
   const [messages, setMessages] = useState([]);
   const [names, setNames] = useState({});
   const [text, setText] = useState("");
+  const [editing, setEditing] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const listRef = useRef(null);
@@ -48,6 +50,7 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
       channel = subscribeMessages({
         onInsert: (payload) => setMessages((m) => (m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new])),
         onDelete: (payload) => setMessages((m) => m.filter((x) => x.id !== payload.old.id)),
+        onUpdate: (payload) => setMessages((m) => m.map((x) => (x.id === payload.new.id ? { ...x, ...payload.new } : x))),
       });
     })();
     return () => unsubscribe(channel);
@@ -77,6 +80,19 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
     try {
       await deleteMessage(id);
       setMessages((m) => m.filter((x) => x.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    const content = editing.text.trim();
+    if (!content) return;
+    try {
+      await updateMessage(editing.id, content);
+      setMessages((m) => m.map((x) => (x.id === editing.id ? { ...x, content, edited_at: new Date().toISOString() } : x)));
+      setEditing(null);
     } catch (err) {
       setError(err.message);
     }
@@ -113,14 +129,45 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
         )}
         {messages.map((m) => {
           const mine = user && m.user_id === user.id;
+          const isEditing = editing?.id === m.id;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`group max-w-[80%] rounded-2xl px-4 py-2 ${mine ? "bg-primary text-white" : "bg-gray-100 dark:bg-gray-700"}`}>
                 {!mine && <p className="text-xs font-semibold text-primary">{nameOf(m.user_id)}</p>}
-                <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>
+                {isEditing ? (
+                  <div className="space-y-2">
+                    <textarea
+                      className="input text-sm text-gray-900"
+                      rows={2}
+                      value={editing.text}
+                      onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+                      autoFocus
+                    />
+                    <div className="flex gap-2">
+                      <button className="btn btn-success text-xs" disabled={!editing.text.trim()} onClick={saveEdit}>
+                        Guardar
+                      </button>
+                      <button className="btn btn-outline text-xs" onClick={() => setEditing(null)}>
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>
+                )}
                 <div className={`mt-1 flex items-center gap-2 text-[10px] ${mine ? "text-white/70" : "text-gray-400"}`}>
                   <span>{fmtTime(m.created_at)}</span>
-                  {(mine || isAdmin) && (
+                  {m.edited_at && <span>· editado</span>}
+                  {mine && !isEditing && (
+                    <button
+                      className="transition opacity-0 group-hover:opacity-100"
+                      onClick={() => setEditing({ id: m.id, text: m.content })}
+                      title="Editar mi mensaje"
+                    >
+                      <i className="ri-pencil-line" />
+                    </button>
+                  )}
+                  {(mine || isAdmin) && !isEditing && (
                     <button
                       className={`transition ${isAdmin ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
                       onClick={() => remove(m.id)}
