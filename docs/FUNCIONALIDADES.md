@@ -291,8 +291,9 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 - Cada oferta: título, **número que se juega** (obligatorio), descripción, precio
   por participación, fecha límite, **método de pago** y **datos de pago** (los
   pone quien ofrece los números) y quién la ofrece.
-- **Gestión exclusiva del creador**: solo quien crea la oferta puede borrarla y
-  marcar sus apuntes como pagados (el propietario/admins pueden ver la lista).
+- **Gestión**: el **creador** puede borrar su oferta y **marcar los apuntes**
+  como pagados; el **propietario** también puede **borrar** cualquier oferta. La
+  **lista de compradores** solo la ve el organizador de esa oferta.
 - **Números en la portada**: mientras un número tiene el plazo abierto, el
   recuadro de la portada muestra **cada número con un botón «Solicitar»**; al
   pulsarlo se abre un **modal** para indicar **nombre, referencia y número de
@@ -311,8 +312,8 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 - Si el **organizador retira** la compra de otra persona, debe indicar un
   **motivo**; el comprador recibe un **correo** avisándole de la retirada y el
   motivo.
-- El oferente (o admin) borra la oferta. Cualquier usuario logueado puede crear
-  una oferta.
+- El oferente (o el **propietario**) borra la oferta. Cualquier usuario logueado
+  puede crear una oferta.
 - Pasada la **fecha límite** ya no se admiten más apuntes (bloqueado también en
   la base de datos) y la oferta se **cierra** (deja de mostrarse en `/loteria`;
   se conserva para el **historial**), avisando por correo al organizador.
