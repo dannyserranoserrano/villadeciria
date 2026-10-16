@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [aal, setAal] = useState({ current: null, next: null });
+  const [aal, setAal] = useState({ current: null, next: null, methods: [] });
   const [recovering, setRecovering] = useState(false);
 
   const loadProfile = useCallback(async (currentUser) => {
@@ -48,7 +48,11 @@ export function AuthProvider({ children }) {
   const refreshAal = useCallback(async () => {
     if (!supabase) return;
     const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    setAal({ current: data?.currentLevel ?? null, next: data?.nextLevel ?? null });
+    setAal({
+      current: data?.currentLevel ?? null,
+      next: data?.nextLevel ?? null,
+      methods: data?.currentAuthenticationMethods ?? [],
+    });
   }, []);
 
   useEffect(() => {
@@ -194,10 +198,12 @@ export function AuthProvider({ children }) {
   );
 
   // El 2FA (TOTP) se pide solo tras un inicio de sesión con email/contraseña.
-  // En Google/GitHub el proveedor ya ha autenticado; no se pide el código.
-  const provider = user?.app_metadata?.provider;
+  // Si la sesión se inició con OAuth (Google/GitHub), no se pide el código.
+  const oauthProvider = user?.app_metadata?.provider;
+  const signedWithOAuth =
+    (aal.methods || []).some((m) => m.method === "oauth") || (oauthProvider && oauthProvider !== "email");
   const needsMfa = Boolean(
-    user && !recovering && aal.next === "aal2" && aal.current !== "aal2" && provider === "email",
+    user && !recovering && aal.next === "aal2" && aal.current !== "aal2" && !signedWithOAuth,
   );
 
   const completePasswordReset = useCallback(async (password) => {

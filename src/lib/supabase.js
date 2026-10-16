@@ -40,7 +40,10 @@ export const supabase = isConfigured
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
-        flowType: "pkce",
+        // Flujo implícito: los enlaces de correo (recuperación) traen los tokens
+        // en el hash y funcionan aunque el enlace se abra en otro dispositivo.
+        // Con PKCE, el enlace de recuperación fallaba (no había code_verifier).
+        flowType: "implicit",
         ...(cookieDomain ? { storage: createCookieStorage(cookieDomain) } : {}),
       },
     })
