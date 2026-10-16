@@ -9,7 +9,6 @@ import { AuthProvider } from "@/lib/authContext";
 const WebHome = lazy(() => import("@/apps/web/pages/WebHome"));
 const Comunidad = lazy(() => import("@/apps/web/pages/Comunidad"));
 const Legal = lazy(() => import("@/apps/web/pages/Legal"));
-const Encuestas = lazy(() => import("@/apps/web/pages/Encuestas"));
 const Vecinos = lazy(() => import("@/apps/web/pages/Vecinos"));
 const Calendario = lazy(() => import("@/apps/web/pages/Calendario"));
 const Ayuda = lazy(() => import("@/apps/web/pages/Ayuda"));
@@ -58,7 +57,6 @@ const PAGE_TITLES = {
   "/eventos": "Eventos",
   "/calendario": "Calendario",
   "/comunidad": "Comunidad",
-  "/encuestas": "Encuestas",
   "/vecinos": "Vecinos por el mundo",
   "/chat": "Chat de la comunidad",
   "/loteria": "Lotería",
@@ -151,7 +149,6 @@ export default function App() {
             <Route path="servicios" element={<Navigate to="/#servicios" replace />} />
             <Route path="actividades" element={<Navigate to="/#actividades" replace />} />
             <Route path="comunidad" element={<Comunidad />} />
-            <Route path="encuestas" element={<Encuestas />} />
             <Route path="vecinos" element={<Vecinos />} />
             <Route path="calendario" element={<Calendario />} />
             <Route path="ayuda" element={<Ayuda />} />

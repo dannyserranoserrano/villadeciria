@@ -65,7 +65,7 @@ export default function AdminPolls() {
       <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Gestión de encuestas</h1>
       <p className="mb-4 text-gray-600 dark:text-gray-400">
-        Crea encuestas para la web y consulta los votos. Los usuarios votan en <b>/encuestas</b>.
+        Crea encuestas para la web y consulta los votos. Los usuarios votan desde la portada (botón «Ver encuestas»).
       </p>
       <Flash msg={msg} error={error} />
 

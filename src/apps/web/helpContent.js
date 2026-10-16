@@ -68,9 +68,9 @@ export const HELP_SECTIONS = [
   {
     icon: "ri-bar-chart-2-line",
     title: "Encuestas",
-    to: "/encuestas",
-    text: "Vota sobre las cosas del pueblo (requiere sesión) y cambia tu voto cuando quieras. Si hay varias, se recorren en carrusel.",
-    howto: "Inicia sesión, pulsa una opción para votar; puedes cambiar tu voto cuando quieras.",
+    to: "/",
+    text: "Vota sobre las cosas del pueblo (requiere sesión) y cambia tu voto cuando quieras. Se abren con el botón «Ver encuestas» de la portada.",
+    howto: "Inicia sesión, pulsa «Ver encuestas» en la portada y elige una opción; puedes cambiar tu voto.",
   },
   {
     icon: "ri-earth-line",

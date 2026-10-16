@@ -349,8 +349,8 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 
 ## 14. Encuestas
 
-- Página **`/encuestas`** y acceso desde la **portada** mediante un botón
-  (requiere sesión) que abre un **modal**.
+- Se abre como **modal** desde el botón **«Ver encuestas»** de la portada
+  (requiere sesión).
 - Si hay **varias encuestas**, se muestran en **carrusel** (una a la vez, con
   flechas e indicadores); con una sola, se muestra directamente.
 - El **administrador** crea las encuestas desde el panel (**Gestión de encuestas**,

@@ -16,7 +16,6 @@ const MOBILE_NAV = [
   { to: "/comunidad", label: "Comunidad" },
   { to: "/loteria", label: "Lotería" },
   { to: "/chat", label: "Chat" },
-  { to: "/encuestas", label: "Encuestas" },
   { to: "/vecinos", label: "Vecinos por el mundo" },
 ];
 
@@ -87,7 +86,6 @@ export default function Header() {
             <div className="invisible absolute left-0 mt-1 w-52 rounded-lg bg-gray-900/95 py-2 opacity-0 shadow-xl backdrop-blur transition-all group-hover:visible group-hover:opacity-100">
               <Link to="/comunidad" className={dropdownItem}><i className="ri-whatsapp-line mr-1" /> Grupos de WhatsApp</Link>
               <Link to="/chat" className={dropdownItem}><i className="ri-chat-3-line mr-1" /> Chat</Link>
-              <Link to="/encuestas" className={dropdownItem}><i className="ri-bar-chart-2-line mr-1" /> Encuestas</Link>
               <Link to="/vecinos" className={dropdownItem}><i className="ri-earth-line mr-1" /> Vecinos por el mundo</Link>
               <Link to="/loteria" className={dropdownItem}><i className="ri-gift-line mr-1" /> Lotería</Link>
               <div className="my-1 border-t border-white/10" />
