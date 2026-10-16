@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import Layout from "@/components/layout/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import MfaGate from "@/components/site/MfaGate";
+import PasswordRecoveryGate from "@/components/site/PasswordRecoveryGate";
 import { AuthProvider } from "@/lib/authContext";
 
 // Web (lazy: se cargan al navegar)
@@ -140,6 +141,7 @@ export default function App() {
         <ScrollToHash />
         <MatomoTracker />
         <MfaGate />
+        <PasswordRecoveryGate />
         <Routes>
           <Route element={<Layout />}>
             {/* Web */}

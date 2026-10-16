@@ -62,10 +62,12 @@ Todas las características de la web y de AppKedamos, por módulo.
 - Registro y login con **email/contraseña** (Supabase).
 - **Login social**: **Google** y **GitHub** (OAuth).
 - **Enlace mágico** (acceso sin contraseña por email).
-- **Recuperación de contraseña**; **cambio de contraseña** (pide la actual).
+- **Recuperación de contraseña**: el enlace del correo abre un aviso para
+  **escribir la nueva contraseña** (también al restablecerla el propietario).
+  **Cambio de contraseña** en «Mi perfil» (pide la actual).
 - **Verificación en dos pasos (2FA/TOTP)**: opcional para el **propietario**
-  (se activa desde **Mi perfil**, con app de autenticación); al entrar pide el
-  código.
+  (se activa desde **Mi perfil**, con app de autenticación). Se pide al entrar
+  con **email/contraseña**; con **Google/GitHub** no (el proveedor ya autentica).
 - Los campos de contraseña permiten **verla al mantener pulsado** el icono del
   ojo (se oculta al soltar), para comprobar que está bien escrita.
 - **Gating**: sin sesión solo se ve lo básico (hero, destacados, galería-resumen,

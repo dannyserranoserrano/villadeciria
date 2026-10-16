@@ -131,7 +131,7 @@ router.post("/admin-user-reset", requireOwner, rateLimit({ max: 10 }), async (re
     const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, {
       method: "POST",
       headers: { apikey: SUPABASE_SECRET_KEY, Authorization: `Bearer ${SUPABASE_SECRET_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "recovery", email, options: { redirectTo: `${SITE_URL}/login` } }),
+      body: JSON.stringify({ type: "recovery", email, redirect_to: `${SITE_URL}/login` }),
     });
     const d = await r.json();
     const link = d.action_link || d.properties?.action_link;

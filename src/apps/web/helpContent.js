@@ -129,7 +129,7 @@ export const CHANGELOG = [
       "Panel de control reorganizado por secciones (Contenido, Comunidad, Gestión de Usuarios y Eventos, …) con un buscador. El administrador gestiona Portada, Actividades y Encuestas.",
       "Las encuestas se crean y se borran desde el panel; se votan en la portada (ventana «Ver encuestas»).",
       "Al compartir un evento por WhatsApp o redes ahora aparece su información (título, descripción e imagen).",
-      "Verificación en dos pasos (2FA) opcional para el propietario, desde «Mi perfil».",
+      "Verificación en dos pasos (2FA) opcional para el propietario, desde «Mi perfil» (se pide al entrar con contraseña; con Google o GitHub no).",
       "Automatizaciones: se pueden probar al momento («Ejecutar ahora»), guardan un historial y el consejo diario ya no repite el del día anterior.",
       "Las estadísticas de visitas se abren en una pestaña nueva.",
     ],

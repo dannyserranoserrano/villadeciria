@@ -23,6 +23,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [aal, setAal] = useState({ current: null, next: null });
+  const [recovering, setRecovering] = useState(false);
 
   const loadProfile = useCallback(async (currentUser) => {
     if (!supabase || !currentUser) {
@@ -67,10 +68,12 @@ export function AuthProvider({ children }) {
       })
       .finally(() => mounted && setLoading(false));
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
       loadProfile(session?.user ?? null);
       refreshAal();
+      // Enlace de recuperación de contraseña: se pide la nueva al usuario.
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
     });
 
     return () => {
@@ -190,7 +193,19 @@ export function AuthProvider({ children }) {
     [refreshAal],
   );
 
-  const needsMfa = Boolean(user && aal.next && aal.current && aal.next !== aal.current);
+  // El 2FA (TOTP) se pide solo tras un inicio de sesión con email/contraseña.
+  // En Google/GitHub el proveedor ya ha autenticado; no se pide el código.
+  const provider = user?.app_metadata?.provider;
+  const needsMfa = Boolean(
+    user && !recovering && aal.next === "aal2" && aal.current !== "aal2" && provider === "email",
+  );
+
+  const completePasswordReset = useCallback(async (password) => {
+    if (!supabase) throw new Error("Supabase no configurado");
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    setRecovering(false);
+  }, []);
 
   const value = {
     user,
@@ -200,6 +215,7 @@ export function AuthProvider({ children }) {
     isAdmin: (profile?.role ?? 0) >= 1,
     isOwner: profile?.role === 2,
     needsMfa,
+    recovering,
     signIn,
     signUp,
     signInWithOAuth,
@@ -208,6 +224,7 @@ export function AuthProvider({ children }) {
     updatePassword,
     sendPasswordReset,
     refreshProfile,
+    completePasswordReset,
     mfaListFactors,
     mfaEnroll,
     mfaChallengeAndVerify,
