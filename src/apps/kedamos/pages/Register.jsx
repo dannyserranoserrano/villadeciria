@@ -64,7 +64,7 @@ export default function Register() {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
         <h1 className="mb-3 text-3xl">¡Casi listo!</h1>
-        <p className="text-gray-600 dark:text-gray-400">
+        <p className="text-gray-600 dark:text-gray-500">
           Te hemos enviado un correo para confirmar tu cuenta. Confírmalo y luego inicia sesión.
         </p>
         <Link to="/login" className="btn btn-primary mt-6">
@@ -90,7 +90,7 @@ export default function Register() {
           </button>
         ))}
       </div>
-      <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
+      <div className="my-5 flex items-center gap-3 text-xs text-gray-500">
         <hr className="flex-1 border-gray-200" /> o con tu email <hr className="flex-1 border-gray-200" />
       </div>
       <form onSubmit={onSubmit} className="card space-y-4 p-6">
@@ -121,9 +121,9 @@ export default function Register() {
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>
           {loading ? "Creando…" : "Registrarme"}
         </button>
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-center text-sm text-gray-500 dark:text-gray-500">
           ¿Ya tienes cuenta?{" "}
-          <Link to="/login" className="text-primary hover:underline">
+          <Link to="/login" className="text-primary underline">
             Entra
           </Link>
         </p>

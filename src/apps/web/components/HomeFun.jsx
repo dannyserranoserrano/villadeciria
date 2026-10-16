@@ -78,7 +78,7 @@ function Quiz({ places }) {
   });
 
   if (questions.length === 0) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay preguntas disponibles.</p>;
+    return <p className="text-sm text-gray-500 dark:text-gray-500">Todavía no hay preguntas disponibles.</p>;
   }
 
   const reset = () => {
@@ -95,7 +95,7 @@ function Quiz({ places }) {
         <p className="text-lg">
           Has acertado <b className="text-primary">{score}</b> de {questions.length}.
         </p>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-500">
           <i className="ri-trophy-line text-amber-500" /> Mejor marca: {best}/{questions.length}
         </p>
         <button className="btn btn-primary mt-4" onClick={reset}>Jugar otra vez</button>
@@ -130,16 +130,16 @@ function Quiz({ places }) {
     <div>
       <div className="flex items-center justify-between">
         {best > 0 && (
-          <span className="text-sm text-gray-500 dark:text-gray-400">
+          <span className="text-sm text-gray-500 dark:text-gray-500">
             <i className="ri-trophy-line text-amber-500" /> Mejor: {best}
           </span>
         )}
-        <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{idx + 1}/{questions.length}</span>
+        <span className="ml-auto text-sm text-gray-500 dark:text-gray-500">{idx + 1}/{questions.length}</span>
       </div>
       {q.isPlace ? (
         <>
           <p className="mt-1 text-gray-700 dark:text-gray-300">¿A qué lugar de Ciria corresponde esta descripción?</p>
-          <p className="mt-1 italic text-gray-600 dark:text-gray-400">"{q.question}"</p>
+          <p className="mt-1 italic text-gray-600 dark:text-gray-500">"{q.question}"</p>
         </>
       ) : (
         <p className="mt-1 text-lg font-medium text-gray-800 dark:text-gray-100">{q.question}</p>
@@ -184,8 +184,8 @@ function PollWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!loaded) return <p className="text-sm text-gray-400 dark:text-gray-500">Cargando…</p>;
-  if (polls.length === 0) return <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay encuestas.</p>;
+  if (!loaded) return <p className="text-sm text-gray-500 dark:text-gray-500">Cargando…</p>;
+  if (polls.length === 0) return <p className="text-sm text-gray-500 dark:text-gray-500">Todavía no hay encuestas.</p>;
 
   const vote = (pollId, i) =>
     gate(async () => {
@@ -238,7 +238,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
                 </span>
               </div>
               <div className="p-3">
-                <p className="text-sm text-gray-500 dark:text-gray-400">Un rincón de Ciria.</p>
+                <p className="text-sm text-gray-500 dark:text-gray-500">Un rincón de Ciria.</p>
               </div>
             </div>
           )}

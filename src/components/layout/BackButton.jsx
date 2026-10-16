@@ -12,7 +12,7 @@ export default function BackButton({ to, fallback = "/", label = "Volver", class
     <button
       type="button"
       onClick={() => navigate(dest)}
-      className={`mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline ${className}`}
+      className={`mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline ${className}`}
     >
       <i className="ri-arrow-left-line text-base" /> {label}
     </button>

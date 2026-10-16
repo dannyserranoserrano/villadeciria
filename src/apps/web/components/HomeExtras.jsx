@@ -12,7 +12,7 @@ function Unit({ value, label }) {
   return (
     <div className="rounded-lg bg-white/60 px-2 py-1 text-center shadow-sm dark:bg-gray-700/40">
       <div className="text-xl font-bold text-primary">{String(value).padStart(2, "0")}</div>
-      <div className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</div>
+      <div className="text-[10px] uppercase tracking-wide text-gray-500 dark:text-gray-500">{label}</div>
     </div>
   );
 }
@@ -27,7 +27,7 @@ function StatCard({ icon, value, label, to }) {
     >
       <i className={`${icon} text-2xl text-primary`} />
       <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{value}</div>
-      <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</div>
+      <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-500">{label}</div>
     </Link>
   );
 }
@@ -57,14 +57,14 @@ function NeighborsWall() {
         <>
           <p className="mt-2 text-sm font-semibold">
             <span aria-hidden>{flagOf(n.country)}</span> {n.name}
-            {n.city ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.city}</span> : null}
+            {n.city ? <span className="font-normal text-gray-500 dark:text-gray-500"> · {n.city}</span> : null}
           </p>
           <p className="mt-1 flex-1 text-sm italic text-gray-600 dark:text-gray-300">
             <i className="ri-double-quotes-l text-primary/60" /> {n.message || "Un saludo desde aquí."}
           </p>
         </>
       ) : (
-        <p className="mt-2 flex-1 text-sm text-gray-400">Todavía no hay mensajes.</p>
+        <p className="mt-2 flex-1 text-sm text-gray-500">Todavía no hay mensajes.</p>
       )}
       <Link to="/vecinos" className="btn btn-outline mt-3 self-start" title="Añadir tu saludo">
         <i className="ri-add-line" /> Añadir saludo
@@ -111,9 +111,9 @@ function PosterOrTips() {
           <i className={`${t.icon || "ri-lightbulb-line"} mr-1 text-primary`} /> {t.text}
         </p>
       ) : (
-        <p className="mt-2 text-sm text-gray-400">Pronto habrá novedades.</p>
+        <p className="mt-2 text-sm text-gray-500">Pronto habrá novedades.</p>
       )}
-      <Link to="/ayuda" className="mt-3 self-start text-xs text-primary hover:underline">Ver más en Ayuda</Link>
+      <Link to="/ayuda" className="mt-3 self-start text-xs text-primary underline">Ver más en Ayuda</Link>
     </div>
   );
 }
@@ -129,9 +129,9 @@ function EventsBox({ count, nextEvent, cd }) {
       </Link>
       {nextEvent ? (
         <Link to={`/eventos/${nextEvent.id}`} className="mt-2 flex-1 transition-colors hover:text-primary" title="Ver el evento">
-          <p className="text-xs uppercase tracking-wide text-gray-400">Próximo evento</p>
+          <p className="text-xs uppercase tracking-wide text-gray-500">Próximo evento</p>
           <h3 className="mt-0.5 text-base">{nextEvent.name}</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(nextEvent.date_activity)}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-500">{formatDate(nextEvent.date_activity)}</p>
           {cd ? (
             <div className="mt-3 grid grid-cols-3 gap-2">
               <Unit value={cd.d} label="Días" />
@@ -139,11 +139,11 @@ function EventsBox({ count, nextEvent, cd }) {
               <Unit value={cd.m} label="Min" />
             </div>
           ) : (
-            <p className="mt-3 text-sm text-gray-400 dark:text-gray-500">¡Ya casi es hoy!</p>
+            <p className="mt-3 text-sm text-gray-500 dark:text-gray-500">¡Ya casi es hoy!</p>
           )}
         </Link>
       ) : (
-        <p className="mt-2 flex-1 text-sm text-gray-400">No hay eventos próximos.</p>
+        <p className="mt-2 flex-1 text-sm text-gray-500">No hay eventos próximos.</p>
       )}
     </div>
   );
@@ -177,7 +177,7 @@ function MiniCalendar({ events }) {
       <p className="mt-1 text-sm font-medium capitalize text-gray-700 dark:text-gray-200">{monthName}</p>
       <div className="mt-1 grid grid-cols-7 gap-x-1 text-center text-[11px]">
         {WD.map((d) => (
-          <span key={d} className="text-gray-400">{d}</span>
+          <span key={d} className="text-gray-500">{d}</span>
         ))}
         {cells.map((d, i) => (
           <span key={i} className="flex h-5 items-center justify-center">

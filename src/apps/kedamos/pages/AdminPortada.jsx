@@ -160,7 +160,7 @@ export default function AdminPortada() {
             <div className="flex flex-wrap gap-2">
               {ICONS.map((ic) => (
                 <button type="button" key={ic} onClick={() => setForm({ ...form, icon: ic })}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-lg ${form.icon === ic ? "border-primary bg-primary/10 text-primary" : "border-gray-200 text-gray-600 dark:text-gray-400"}`}>
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-lg ${form.icon === ic ? "border-primary bg-primary/10 text-primary-dark" : "border-gray-200 text-gray-600 dark:text-gray-400"}`}>
                   <i className={ic} />
                 </button>
               ))}

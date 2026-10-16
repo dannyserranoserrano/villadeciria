@@ -61,12 +61,12 @@ export default function Calendario() {
     <div className="mx-auto max-w-4xl px-4 py-8 md:py-12">
       <BackButton />
       <h1 className="font-pacifico text-4xl">Calendario</h1>
-      <p className="mt-2 text-gray-600 dark:text-gray-400">
+      <p className="mt-2 text-gray-600 dark:text-gray-500">
         Próximos eventos de AppKedamos y fiestas del pueblo.
       </p>
 
       <div className="relative mt-4">
-        <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
         <input
           className="input pl-9"
           placeholder="Buscar evento por nombre…"
@@ -86,12 +86,12 @@ export default function Calendario() {
                 <span>
                   {e.icon && <i className={`${e.icon} mr-1 text-primary`} />}
                   <b>{e.name}</b>
-                  {e.activities?.name ? <span className="text-sm text-gray-500 dark:text-gray-400"> · {e.activities.name}</span> : null}
+                  {e.activities?.name ? <span className="text-sm text-gray-500 dark:text-gray-500"> · {e.activities.name}</span> : null}
                 </span>
-                <span className="text-sm text-gray-500 dark:text-gray-400">{new Date(e.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" })}</span>
+                <span className="text-sm text-gray-500 dark:text-gray-500">{new Date(e.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" })}</span>
               </li>
             ))}
-            {matches.length === 0 && <li className="text-sm text-gray-400">Sin coincidencias.</li>}
+            {matches.length === 0 && <li className="text-sm text-gray-500">Sin coincidencias.</li>}
           </ul>
         </div>
       ) : (
@@ -116,7 +116,7 @@ export default function Calendario() {
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-gray-400">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-gray-500">
           {WEEKDAYS.map((w, i) => (
             <div key={i}>{w}</div>
           ))}
@@ -139,7 +139,7 @@ export default function Calendario() {
                   isSelected
                     ? "bg-primary text-white"
                     : isToday
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-primary/10 text-primary-dark-dark"
                       : "hover:bg-gray-100 dark:hover:bg-gray-700"
                 }`}
               >
@@ -158,12 +158,12 @@ export default function Calendario() {
               {selected.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}
             </p>
             {selectedEvents.length === 0 ? (
-              <p className="mt-1 text-sm text-gray-400">Sin eventos este día.</p>
+              <p className="mt-1 text-sm text-gray-500">Sin eventos este día.</p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {selectedEvents.map((e) => (
                   <li key={e.id}>
-                    <Link to={`/eventos/${e.id}`} className="flex items-center gap-2 text-sm text-primary hover:underline">
+                    <Link to={`/eventos/${e.id}`} className="flex items-center gap-2 text-sm text-primary underline">
                       {e.icon && <i className={e.icon} />} {e.name}
                     </Link>
                   </li>
@@ -178,13 +178,13 @@ export default function Calendario() {
       <div className="card mt-6 p-6">
         <h2 className="text-xl">Fiestas y tradiciones</h2>
         {festivities.length === 0 ? (
-          <p className="mt-2 text-sm text-gray-400">Todavía no hay fiestas registradas.</p>
+          <p className="mt-2 text-sm text-gray-500">Todavía no hay fiestas registradas.</p>
         ) : (
           <ul className="mt-3 space-y-3">
             {festivities.map((f) => (
               <li key={f.id} className="border-b border-gray-100 pb-2 last:border-0 dark:border-gray-700">
                 <p className="font-medium">{f.name}</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-gray-500 dark:text-gray-500">
                   {f.date}
                   {f.place ? ` · ${f.place}` : ""}
                 </p>

@@ -40,7 +40,7 @@ export default function SuggestionBox() {
       <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
         ¿Se te ocurre algo para mejorar la web, has visto un error o quieres contarnos algo? Escríbenos
         y lo leeremos. También puedes escribirnos a{" "}
-        <a href="mailto:villadeciria@gmail.com" className="font-medium text-primary hover:underline">
+        <a href="mailto:villadeciria@gmail.com" className="font-medium text-primary underline">
           villadeciria@gmail.com
         </a>
         .

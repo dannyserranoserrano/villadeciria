@@ -35,6 +35,7 @@ export default function Footer() {
                   href={s.href}
                   target="_blank"
                   rel="noopener"
+                  aria-label={s.label}
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-700 transition-colors hover:bg-primary"
                 >
                   <i className={`${s.icon} text-white`} />

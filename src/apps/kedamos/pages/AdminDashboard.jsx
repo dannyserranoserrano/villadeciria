@@ -94,7 +94,7 @@ export default function AdminDashboard() {
               const cls = "card flex items-center gap-3 p-3 transition-colors hover:border-primary";
               const inner = (
                 <>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-dark">
                     <i className={`${i.icon} text-lg`} />
                   </span>
                   <span className="min-w-0">

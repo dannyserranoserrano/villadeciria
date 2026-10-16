@@ -13,7 +13,7 @@ export default function Comunidad() {
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
       <BackButton />
       <h1 className="font-pacifico text-4xl">Comunidad</h1>
-      <p className="mt-2 text-gray-600 dark:text-gray-400">Únete a los grupos y canales de Villa de Ciria.</p>
+      <p className="mt-2 text-gray-600 dark:text-gray-500">Únete a los grupos y canales de Villa de Ciria.</p>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {links.map((l) => (
@@ -24,23 +24,23 @@ export default function Comunidad() {
               </span>
               <h3 className="text-lg">{l.name}</h3>
             </div>
-            <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">{l.description}</p>
+            <p className="mt-3 text-sm text-gray-500 dark:text-gray-500">{l.description}</p>
             <div className="mt-4">
               {l.url ? (
                 <a href={l.url} target="_blank" rel="noopener" className="btn btn-success">
                   <i className="ri-whatsapp-line" /> Unirse
                 </a>
               ) : (
-                <span className="text-sm text-gray-400">Enlace próximamente</span>
+                <span className="text-sm text-gray-500">Enlace próximamente</span>
               )}
             </div>
           </div>
         ))}
-        {links.length === 0 && <p className="text-gray-400">Aún no hay grupos.</p>}
+        {links.length === 0 && <p className="text-gray-500">Aún no hay grupos.</p>}
       </div>
 
-      <p className="mt-8 text-sm text-gray-500 dark:text-gray-400">
-        ¿Falta un grupo? Escríbenos a <a href="mailto:villadeciria@gmail.com" className="text-primary hover:underline">villadeciria@gmail.com</a> y lo añadimos.
+      <p className="mt-8 text-sm text-gray-500 dark:text-gray-500">
+        ¿Falta un grupo? Escríbenos a <a href="mailto:villadeciria@gmail.com" className="text-primary underline">villadeciria@gmail.com</a> y lo añadimos.
       </p>
     </div>
   );

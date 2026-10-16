@@ -40,17 +40,22 @@ export default function MapaInteractivo({ places }) {
             <div
               className="flex h-[320px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 dark:bg-gray-800 md:h-[500px] md:w-1/5"
               id="interestColumn"
+              role="region"
+              aria-label="Puntos de interés"
+              tabIndex={0}
             >
               <h3 className="mb-2 text-center text-base font-bold">Puntos de Interés</h3>
               <ul className="grid grid-cols-2 gap-1 md:block">
                 {points.map((p) => (
-                  <li
-                    key={p.id}
-                    onClick={() => selectPoint(p)}
-                    className="flex cursor-pointer items-center gap-1 rounded bg-white px-1 py-1 text-xs shadow-sm dark:bg-gray-700 transition-colors hover:bg-primary hover:text-white md:px-2 md:py-2 md:text-sm"
-                  >
-                    <i className={`${p.icon || "ri-map-pin-line"} mr-1 text-base md:text-lg`} />
-                    <span>{p.name}</span>
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => selectPoint(p)}
+                      className="flex w-full cursor-pointer items-center gap-1 rounded bg-white px-1 py-1 text-left text-xs shadow-sm dark:bg-gray-700 transition-colors hover:bg-primary hover:text-white md:px-2 md:py-2 md:text-sm"
+                    >
+                      <i className={`${p.icon || "ri-map-pin-line"} mr-1 text-base md:text-lg`} />
+                      <span>{p.name}</span>
+                    </button>
                   </li>
                 ))}
               </ul>

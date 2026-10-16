@@ -113,7 +113,7 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
           ))}
           <div className="rounded-2xl bg-primary/10 p-4 text-center text-sm text-gray-700 dark:text-gray-200">
             <i className="ri-lock-line" /> <b>No estás logueado.</b>
-            <Link to="/login" className="ml-1 font-medium text-primary hover:underline">Entra para ver y escribir</Link>.
+            <Link to="/login" className="ml-1 font-medium text-primary underline">Entra para ver y escribir</Link>.
           </div>
         </div>
       </div>

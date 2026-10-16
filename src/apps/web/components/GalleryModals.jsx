@@ -36,7 +36,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
         <div className="flex-1 overflow-y-auto p-8">
           {sub && (
             <button
-              className="mb-3 inline-flex items-center gap-1 text-sm text-primary hover:underline"
+              className="mb-3 inline-flex items-center gap-1 text-sm text-primary underline"
               onClick={() => setSub(null)}
             >
               <i className="ri-arrow-left-line" /> Subcategorías
@@ -45,7 +45,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
           <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">{sub || title}</h3>
 
           <div className="relative mb-4">
-            <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
             <input className="input pl-9" placeholder="Buscar por subcategoría…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
 
@@ -188,7 +188,7 @@ export function EventsGalleryModal({ open, events, onClose, onSelect }) {
         <div className="flex-1 overflow-y-auto p-8">
           <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">Eventos realizados</h3>
           {events.length === 0 ? (
-            <p className="text-gray-400">Aún no hay imágenes de eventos.</p>
+            <p className="text-gray-500">Aún no hay imágenes de eventos.</p>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {events.map((ev) => (

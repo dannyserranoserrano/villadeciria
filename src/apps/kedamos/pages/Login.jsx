@@ -99,7 +99,7 @@ export default function Login() {
               </button>
             ))}
           </div>
-          <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
+          <div className="my-5 flex items-center gap-3 text-xs text-gray-500">
             <hr className="flex-1 border-gray-200" /> o con tu email <hr className="flex-1 border-gray-200" />
           </div>
         </>
@@ -107,7 +107,7 @@ export default function Login() {
 
       <form onSubmit={handleSubmit} className="card space-y-4 p-6">
         {mode !== "login" && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-500">
             {mode === "reset"
               ? "Escribe tu email y te enviaremos un enlace para restablecer la contraseña."
               : "Escribe tu email y te enviaremos un enlace para entrar sin contraseña."}
@@ -141,16 +141,16 @@ export default function Login() {
               </button>
             </>
           ) : (
-            <button type="button" className="block w-full text-primary hover:underline" onClick={() => { reset(); setMode("login"); }}>
+            <button type="button" className="block w-full text-primary underline" onClick={() => { reset(); setMode("login"); }}>
               ← Volver a entrar
             </button>
           )}
         </div>
 
         {mode === "login" && (
-          <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-center text-sm text-gray-500 dark:text-gray-500">
             ¿No tienes cuenta?{" "}
-            <Link to="/registro" className="text-primary hover:underline">Regístrate</Link>
+            <Link to="/registro" className="text-primary underline">Regístrate</Link>
           </p>
         )}
       </form>

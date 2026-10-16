@@ -214,7 +214,7 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
               aria-label={ic}
               className={`flex h-10 w-10 items-center justify-center rounded-lg border text-xl transition-colors ${
                 form.icon === ic
-                  ? "border-primary bg-primary/10 text-primary"
+                  ? "border-primary bg-primary/10 text-primary-dark"
                   : "border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
               }`}
             >

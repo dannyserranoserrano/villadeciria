@@ -33,7 +33,7 @@ export default function Events() {
             to={`/eventos/${ev.id}`}
             className="card flex items-center gap-4 p-4 transition-shadow hover:shadow-lg"
           >
-            <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary-dark-dark">
               <span className="text-[11px] font-medium uppercase leading-none">
                 {d.toLocaleDateString("es-ES", { month: "short" }).replace(".", "")}
               </span>
@@ -46,13 +46,13 @@ export default function Events() {
               <h3 className="mt-0.5 flex items-center gap-2 truncate text-lg">
                 {ev.icon && <i className={`${ev.icon} text-primary`} />} {ev.name}
               </h3>
-              <p className="mt-1 truncate text-sm text-gray-500 dark:text-gray-400">
+              <p className="mt-1 truncate text-sm text-gray-500 dark:text-gray-500">
                 {formatDate(ev.date_activity)} · {ev.profiles?.name ?? "Usuario eliminado"}
               </p>
             </div>
             <div className="hidden shrink-0 text-right sm:block">
               <p className="font-semibold text-gray-800 dark:text-gray-100">{formatPrice(ev.price)}</p>
-              {ev.signup_enabled === false && <span className="text-xs text-gray-400">Informativa</span>}
+              {ev.signup_enabled === false && <span className="text-xs text-gray-500">Informativa</span>}
             </div>
             <i className="ri-arrow-right-s-line shrink-0 text-2xl text-gray-300" />
           </Link>
@@ -69,7 +69,7 @@ export default function Events() {
           <h1>
             <AppKedamos className="text-4xl md:text-5xl" />
           </h1>
-          <p className="mt-1 text-gray-600 dark:text-gray-400">Eventos y quedadas de Villa de Ciria</p>
+          <p className="mt-1 text-gray-600 dark:text-gray-500">Eventos y quedadas de Villa de Ciria</p>
         </div>
         {user && (
           <Link to="/eventos/nuevo" className="btn btn-primary">
@@ -78,17 +78,17 @@ export default function Events() {
         )}
       </div>
 
-      {loading && <p className="text-gray-400">Cargando eventos…</p>}
+      {loading && <p className="text-gray-500">Cargando eventos…</p>}
       {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
         <>
           <h2 className="mb-3 text-xl">Próximos</h2>
-          {upcoming.length ? renderList(upcoming) : <p className="text-gray-400">No hay eventos próximos.</p>}
+          {upcoming.length ? renderList(upcoming) : <p className="text-gray-500">No hay eventos próximos.</p>}
 
           {past.length > 0 && (
             <>
-              <h2 className="mb-3 mt-10 text-xl text-gray-400">Eventos pasados</h2>
+              <h2 className="mb-3 mt-10 text-xl text-gray-500">Eventos pasados</h2>
               <div className="opacity-70">{renderList(past)}</div>
             </>
           )}

@@ -69,7 +69,7 @@ export default function Vecinos() {
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
       <BackButton />
       <h1 className="font-pacifico text-4xl">Vecinos por el mundo</h1>
-      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-500">
         El muro de los cirianos y amigos repartidos por el mundo. Deja tu rincón y un saludo (requiere iniciar sesión).
       </p>
 
@@ -92,9 +92,9 @@ export default function Vecinos() {
 
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
 
-      {loading && <p className="mt-6 text-sm text-gray-400">Cargando…</p>}
+      {loading && <p className="mt-6 text-sm text-gray-500">Cargando…</p>}
       {!loading && list.length === 0 && (
-        <p className="mt-6 text-sm text-gray-400">El muro está vacío. ¡Sé el primero en clavar tu mensaje!</p>
+        <p className="mt-6 text-sm text-gray-500">El muro está vacío. ¡Sé el primero en clavar tu mensaje!</p>
       )}
 
       <div className="mt-6 space-y-6 md:space-y-8">
@@ -102,7 +102,7 @@ export default function Vecinos() {
           <div key={country}>
             <h2 className="flex items-center gap-2 text-xl">
               <span aria-hidden>{flagOf(country)}</span> {country}
-              <span className="text-sm font-normal text-gray-400">({people.length})</span>
+              <span className="text-sm font-normal text-gray-500">({people.length})</span>
             </h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {people.map((n) => (
@@ -111,10 +111,10 @@ export default function Vecinos() {
                     <p className="font-semibold">
                       <i className="ri-map-pin-2-line mr-1 text-primary" />
                       {n.name}
-                      {n.city ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.city}</span> : null}
+                      {n.city ? <span className="font-normal text-gray-500 dark:text-gray-500"> · {n.city}</span> : null}
                     </p>
                     {(isAdmin || n.user_id === user?.id) && (
-                      <button className="text-gray-400 hover:text-red-500" onClick={() => remove(n.id)} title="Quitar del muro">
+                      <button className="text-gray-500 hover:text-red-500" onClick={() => remove(n.id)} title="Quitar del muro">
                         <i className="ri-close-line" />
                       </button>
                     )}

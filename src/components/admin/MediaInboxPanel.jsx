@@ -151,7 +151,7 @@ export default function MediaInboxPanel() {
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                      className="inline-flex items-center gap-1 text-primary underline"
                     >
                       <i className="ri-download-line" /> Descargar
                     </a>

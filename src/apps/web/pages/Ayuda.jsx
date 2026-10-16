@@ -35,7 +35,7 @@ export default function Ayuda() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-pacifico text-4xl">Ayuda</h1>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
+          <p className="mt-2 text-gray-600 dark:text-gray-500">
             Una guía rápida de cada parte de la web y de AppKedamos. Pulsa en cualquiera para ir a esa sección.
           </p>
         </div>

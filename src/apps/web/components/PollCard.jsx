@@ -12,7 +12,7 @@ export default function PollCard({ poll, votes = [], userId, onVote, onDelete })
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-xl">{poll.question}</h3>
         {onDelete && (
-          <button className="text-gray-400 hover:text-red-500" onClick={() => onDelete(poll.id)} title="Eliminar encuesta">
+          <button className="text-gray-500 hover:text-red-500" onClick={() => onDelete(poll.id)} title="Eliminar encuesta">
             <i className="ri-delete-bin-line" />
           </button>
         )}
@@ -37,14 +37,14 @@ export default function PollCard({ poll, votes = [], userId, onVote, onDelete })
                   {mine && <i className="ri-check-line text-primary" />}
                   {opt}
                 </span>
-                {showResults && <span className="text-gray-500 dark:text-gray-400">{pct}% · {counts[i]}</span>}
+                {showResults && <span className="text-gray-500 dark:text-gray-500">{pct}% · {counts[i]}</span>}
               </span>
             </button>
           );
         })}
       </div>
 
-      <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
+      <p className="mt-3 text-xs text-gray-500 dark:text-gray-500">
         {total} voto{total === 1 ? "" : "s"}
         {closed ? " · encuesta cerrada" : voted ? " · puedes cambiar tu voto" : ""}
       </p>

@@ -67,9 +67,10 @@ test.describe("Portada de Villa de Ciria", () => {
   test("el menú de Comunidad incluye las redes sociales", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: /Comunidad/ }).hover();
-    await expect(page.getByRole("link", { name: "Instagram" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Facebook" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "YouTube" })).toBeVisible();
+    const header = page.locator("header");
+    await expect(header.getByRole("link", { name: "Instagram" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "Facebook" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "YouTube" })).toBeVisible();
   });
 
   test("el enlace a Destacados lleva a la sección aunque tarde en cargar", async ({ page }) => {
