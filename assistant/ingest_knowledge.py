@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -235,6 +236,20 @@ def ingest_supabase():
         for l in _sb("site_legal", "select=*"):
             chunks.append({"text": clean_text(f"{l.get('title') or ''}: {l.get('description') or ''}"),
                            "source": "legal", "metadata": {"section": l.get("key")}})
+
+        # Próximos eventos (AppKedamos), para responder «¿qué hay este finde?».
+        try:
+            today = date.today().isoformat()
+            for e in _sb("events", f"select=name,description,date_activity,price&date_activity=gte.{today}&order=date_activity.asc&limit=40"):
+                when = (e.get("date_activity") or "")[:10]
+                text = f"Evento: {e.get('name')} ({when}). {e.get('description') or ''}"
+                price = e.get("price")
+                if price not in (None, "", 0):
+                    text += f" Precio: {price} €."
+                chunks.append({"text": clean_text(text), "source": "evento",
+                               "metadata": {"name": e.get("name"), "date": when}})
+        except Exception as e:
+            print(f"  [!] Eventos no disponibles ({e})")
     except Exception as e:
         print(f"  [!] Supabase no disponible ({e}); se usará datos.json")
         return []

@@ -36,7 +36,8 @@ falla, **`/api/chat-n8n`**.
 ## Ingesta de conocimiento
 
 `assistant/ingest_knowledge.py` (en este mismo repo):
-- Lee el contenido **de Supabase** (`site_*`) — se mantiene sincronizado.
+- Lee el contenido **de Supabase** (`site_*` y los **próximos eventos**) — se
+  mantiene sincronizado.
 - Añade **servicios** estáticos.
 - Fuentes externas: scraping **solo de texto limpio** (descarta PDF/binarios y
   fragmentos corruptos).
