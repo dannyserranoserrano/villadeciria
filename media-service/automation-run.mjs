@@ -23,6 +23,21 @@ async function randomGalleryImage() {
   }
 }
 
+// Últimos textos enviados por una automatización (para no repetir ideas).
+async function recentTexts(key, limit = 8) {
+  try {
+    const r = await sb(
+      `automation_runs?automation_key=eq.${key}&select=text&order=created_at.desc&limit=${limit}`,
+    );
+    const rows = await r.json();
+    return (Array.isArray(rows) ? rows : [])
+      .map((x) => (x.text || "").trim())
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 // Genera el contenido (si es IA), lo envía por el canal y registra el resultado
 // en `automation_runs`. `manual: true` cuando lo lanza el panel (prueba), para no
 // confundirlo con la ejecución programada.
@@ -42,7 +57,14 @@ export async function executeAutomation(a, { manual = false } = {}) {
     let text = a.text || "";
     if (a.content_mode === "ai") {
       const kind = a.channel === "facebook" || a.channel === "instagram" ? "social" : "message";
-      text = await generateText(a.prompt || a.label, kind);
+      let prompt = a.prompt || a.label;
+      const prev = await recentTexts(a.key);
+      if (prev.length) {
+        prompt +=
+          "\n\nImportante: no repitas ni parafrasees estos mensajes ya enviados; usa otro tema/enfoque:\n- " +
+          prev.join("\n- ");
+      }
+      text = await generateText(prompt, kind);
     }
     if (!text) throw new Error("sin texto");
     result.text = text;

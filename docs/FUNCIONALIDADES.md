@@ -157,7 +157,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   avisos al grupo elegir **qué avisos** publicar (eventos/actividades/galerías).
   Las **personalizadas** se pueden **probar al momento** con **«Ejecutar ahora»**
   y muestran su **historial de ejecuciones** (fecha, resultado OK/error y el texto
-  enviado).
+  enviado). Si el contenido es **IA**, evita **repetir** el mensaje de días
+  anteriores.
 - **Carteles** (`/admin/carteles`): sube la foto de un **cartel de fiestas** y la
   **IA de visión** extrae el **título principal** del cartel y los actos (nombre,
   fecha, hora, lugar y **precio** si lo indica) **y propone el texto del aviso**;
