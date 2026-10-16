@@ -312,8 +312,12 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 - El oferente (o admin) borra la oferta. Cualquier usuario logueado puede crear
   una oferta.
 - Pasada la **fecha límite** ya no se admiten más apuntes (bloqueado también en
-  la base de datos) y la oferta se **elimina sola**, avisando por correo al
-  organizador.
+  la base de datos) y la oferta se **cierra** (deja de mostrarse en `/loteria`;
+  se conserva para el **historial**), avisando por correo al organizador.
+- **Mis loterías** (`/mis-loterias`, en el menú de usuario): tus solicitudes con
+  **cantidad**, importe y **estado** (pagado/pendiente), en dos pestañas:
+  **Actuales** (plazo abierto) e **Historial** (todas las compradas, desde
+  siempre).
 - **Avisos al oferente**: recibe por **email** (y push, si la tiene activada) un
   **resumen diario** con las solicitudes nuevas —comprador, nº de boletos,
   importe y estado del pago—. Se envía una vez al día (por defecto a las 20:00)

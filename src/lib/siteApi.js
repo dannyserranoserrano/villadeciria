@@ -257,6 +257,18 @@ export async function getLotteryOffers() {
   const { data, error } = await client()
     .from("lottery_offers")
     .select("*, profiles(name, surname), payment_methods(name)")
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+// Apuntes del propio usuario (con la oferta), para «Mis loterías» e historial.
+export async function getMyLotteryEntries(userId) {
+  const { data, error } = await client()
+    .from("lottery_entries")
+    .select("*, lottery_offers(id,title,number,deadline,active,payment_methods(name)), payment_methods(name)")
+    .eq("user_id", userId)
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data ?? [];

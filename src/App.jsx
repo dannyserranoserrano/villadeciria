@@ -22,6 +22,7 @@ const EventDetail = lazy(() => import("@/apps/kedamos/pages/EventDetail"));
 const NewEvent = lazy(() => import("@/apps/kedamos/pages/NewEvent"));
 const EditEvent = lazy(() => import("@/apps/kedamos/pages/EditEvent"));
 const MyReserves = lazy(() => import("@/apps/kedamos/pages/MyReserves"));
+const MyLotteries = lazy(() => import("@/apps/kedamos/pages/MyLotteries"));
 const Profile = lazy(() => import("@/apps/kedamos/pages/Profile"));
 const Activities = lazy(() => import("@/apps/kedamos/pages/Activities"));
 const Users = lazy(() => import("@/apps/kedamos/pages/Users"));
@@ -166,6 +167,7 @@ export default function App() {
               <Route path="eventos/:eventId" element={<EventDetail />} />
               <Route path="eventos/:eventId/editar" element={<EditEvent />} />
               <Route path="mis-reservas" element={<MyReserves />} />
+              <Route path="mis-loterias" element={<MyLotteries />} />
               <Route path="perfil" element={<Profile />} />
               <Route path="loteria" element={<Loteria />} />
               <Route path="chat" element={<Chat />} />

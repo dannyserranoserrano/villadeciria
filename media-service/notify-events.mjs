@@ -564,13 +564,16 @@ async function cleanupExpiredLotteries() {
     if (to) {
       await sendTo(
         [to],
-        `Tu venta de lotería "${o.title}" se ha eliminado`,
-        wrap(`<h2 style="margin:0 0 8px">Venta de lotería eliminada</h2>
-          <p>La venta <b>${o.title}</b> (fecha límite ${o.deadline}) ya ha pasado, así que se ha eliminado de la web.</p>`),
+        `Tu venta de lotería "${o.title}" se ha cerrado`,
+        wrap(`<h2 style="margin:0 0 8px">Venta de lotería cerrada</h2>
+          <p>La venta <b>${o.title}</b> (fecha límite ${o.deadline}) ya ha pasado, así que se ha cerrado y ya no se puede solicitar. Se conserva en el historial.</p>`),
       );
     }
-    await sb(`lottery_offers?id=eq.${o.id}`, { method: "DELETE" });
-    console.log(`Lotería ${o.id} "${o.title}" eliminada (ya pasada).`);
+    await sb(`lottery_offers?id=eq.${o.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ active: false }),
+    });
+    console.log(`Lotería ${o.id} "${o.title}" cerrada (ya pasada).`);
   }
 }
 

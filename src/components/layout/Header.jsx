@@ -124,6 +124,7 @@ export default function Header() {
                 )}
                 <Link to="/eventos/nuevo" className={dropdownItem}>Crear evento</Link>
                 <Link to="/mis-reservas" className={dropdownItem}>Mis reservas</Link>
+                <Link to="/mis-loterias" className={dropdownItem}>Mis loterías</Link>
                 <Link to="/perfil" className={dropdownItem}>Mi perfil</Link>
 
                 <div className="my-1 border-t border-white/10" />
@@ -200,6 +201,7 @@ export default function Header() {
                   )}
                   <Link to="/eventos/nuevo" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Crear evento</Link>
                   <Link to="/mis-reservas" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Mis reservas</Link>
+                  <Link to="/mis-loterias" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Mis loterías</Link>
                   <Link to="/perfil" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Mi perfil</Link>
                   <div className="my-2 border-t border-white/10" />
                   <button onClick={handleSignOut} className="block py-2 text-sm text-red-400">Salir</button>
