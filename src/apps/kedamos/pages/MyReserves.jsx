@@ -40,6 +40,11 @@ export default function MyReserves() {
               </Link>
               <p className="text-sm text-gray-500 dark:text-gray-400">{formatDate(r.events?.date_activity)}</p>
               <p className="text-sm text-gray-500 dark:text-gray-400">{formatPrice(r.events?.price)}</p>
+              {Array.isArray(r.guests) && r.guests.length > 0 && (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <i className="ri-group-line" /> Acompañantes ({r.guests.length}): {r.guests.join(", ")}
+                </p>
+              )}
             </div>
             <button type="button" onClick={() => handleDelete(r.id)} className="btn btn-danger">
               Cancelar

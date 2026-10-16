@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { createReserve, deleteEvent, getEvent, listReservesForEvent, listEventWaitlist, joinEventWaitlist, leaveEventWaitlist } from "@/lib/api";
+import { createReserve, deleteEvent, getEvent, listReservesForEvent, listEventWaitlist, joinEventWaitlist, leaveEventWaitlist, updateReserveGuests } from "@/lib/api";
 import { deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
 import { deleteEventImageObject, uploadEventImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
@@ -27,6 +27,9 @@ export default function EventDetail() {
   const [progress, setProgress] = useState(null);
   const [lightbox, setLightbox] = useState(null);
   const [consent, setConsent] = useState(false);
+  const [guestOpen, setGuestOpen] = useState(false);
+  const [guestText, setGuestText] = useState("");
+  const [savingGuests, setSavingGuests] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -57,9 +60,22 @@ export default function EventDetail() {
     ? String(event.signup_deadline).slice(0, 10) < new Date().toISOString().slice(0, 10)
     : false;
   const capacity = event?.capacity ?? null;
-  const isFull = capacity != null && reserves.length >= capacity;
+  // Ocupación = personas inscritas + sus acompañantes.
+  const peopleCount = reserves.reduce((n, r) => n + 1 + (Array.isArray(r.guests) ? r.guests.length : 0), 0);
+  const isFull = capacity != null && peopleCount >= capacity;
+  const myReserve = user ? reserves.find((r) => r.user_id === user.id) : null;
   const myWaitIdx = user ? waitlist.findIndex((w) => w.user_id === user.id) : -1;
   const onWaitlist = myWaitIdx >= 0;
+
+  useEffect(() => {
+    if (myReserve && Array.isArray(myReserve.guests) && myReserve.guests.length) {
+      setGuestText(myReserve.guests.join("\n"));
+      setGuestOpen(true);
+    } else {
+      setGuestText("");
+      setGuestOpen(false);
+    }
+  }, [myReserve?.id, myReserve?.guests]);
 
   const handleReserve = async () => {
     setError("");
@@ -81,6 +97,27 @@ export default function EventDetail() {
       await load();
     } catch (e) {
       setError(e.message);
+    }
+  };
+
+  const saveGuests = async () => {
+    setError("");
+    setMessage("");
+    if (!myReserve) return;
+    const guests = guestText.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 20);
+    const current = Array.isArray(myReserve.guests) ? myReserve.guests.length : 0;
+    if (capacity != null && peopleCount - 1 - current + 1 + guests.length > capacity) {
+      return setError("El aforo del evento no permite tantos acompañantes.");
+    }
+    setSavingGuests(true);
+    try {
+      await updateReserveGuests(myReserve.id, guests);
+      setMessage("Acompañantes guardados.");
+      await load();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSavingGuests(false);
     }
   };
 
@@ -331,14 +368,46 @@ export default function EventDetail() {
             </a>
           )}
         </div>
+
+        {user && isReserved && myReserve && (
+          <div className="mt-4 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
+              <input
+                type="checkbox"
+                checked={guestOpen}
+                onChange={(e) => {
+                  setGuestOpen(e.target.checked);
+                  if (!e.target.checked) setGuestText("");
+                }}
+              />
+              <i className="ri-group-line text-primary" /> Voy con más gente (añadir acompañantes)
+            </label>
+            {guestOpen && (
+              <div className="mt-3 space-y-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400">Escribe un nombre por línea (máx. 20).</p>
+                <textarea
+                  className="input"
+                  rows={3}
+                  value={guestText}
+                  onChange={(e) => setGuestText(e.target.value)}
+                  placeholder={"Juan Pérez\nAna García"}
+                  data-testid="guest-names"
+                />
+                <button type="button" className="btn btn-primary" disabled={savingGuests} onClick={saveGuests}>
+                  {savingGuests ? "Guardando…" : "Guardar acompañantes"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {event.signup_enabled !== false && (
         <div className="card mt-6 p-6">
-          <h2 className="mb-3 text-xl">Participantes ({reserves.length}{capacity != null ? `/${capacity}` : ""})</h2>
+          <h2 className="mb-3 text-xl">Participantes ({peopleCount}{capacity != null ? `/${capacity}` : ""})</h2>
           {capacity != null && (
             <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-              {isFull ? "Aforo completo." : `Quedan ${capacity - reserves.length} plaza(s).`}
+              {isFull ? "Aforo completo." : `Quedan ${capacity - peopleCount} plaza(s).`}
             </p>
           )}
           {canManage && waitlist.length > 0 && (
@@ -353,6 +422,9 @@ export default function EventDetail() {
               {reserves.map((r) => (
                 <li key={r.id}>
                   {r.profiles?.name} {r.profiles?.surname}
+                  {Array.isArray(r.guests) && r.guests.length > 0 && (
+                    <span className="text-gray-400"> + {r.guests.length} ({r.guests.join(", ")})</span>
+                  )}
                 </li>
               ))}
             </ul>

@@ -112,7 +112,7 @@ export async function deleteEvent(id) {
 export async function listReservesForEvent(eventId) {
   const { data, error } = await client()
     .from("reserves")
-    .select("id, event_id, user_id, created_at, profiles(name, surname)")
+    .select("id, event_id, user_id, created_at, guests, profiles(name, surname)")
     .eq("event_id", eventId);
   if (error) throw error;
   return data ?? [];
@@ -121,7 +121,7 @@ export async function listReservesForEvent(eventId) {
 export async function listMyReserves(userId) {
   const { data, error } = await client()
     .from("reserves")
-    .select("id, event_id, created_at, events(id, name, date_activity, price)")
+    .select("id, event_id, created_at, guests, events(id, name, date_activity, price)")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -130,6 +130,12 @@ export async function listMyReserves(userId) {
 
 export async function createReserve(eventId, userId) {
   const { error } = await client().from("reserves").insert({ event_id: eventId, user_id: userId });
+  if (error) throw error;
+}
+
+// Acompañantes de una inscripción (solo el dueño; lo garantiza la RLS).
+export async function updateReserveGuests(reserveId, guests) {
+  const { error } = await client().from("reserves").update({ guests }).eq("id", reserveId);
   if (error) throw error;
 }
 

@@ -92,7 +92,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   (con confeti), **compartir por WhatsApp**, **imágenes del evento** y
   **«Añadir a mi calendario»** (.ics para el móvil). Los eventos pueden tener
   **aforo (plazas)**; si se llena, se puede **apuntar a la lista de espera** y se
-  **avisa (correo y push)** cuando se libera una plaza.
+  **avisa (correo y push)** cuando se libera una plaza. Tras inscribirte puedes
+  **añadir acompañantes** (nombres): cuentan para el **aforo** y solo tú los
+  editas (los demás ven el total de personas).
 - **Iconos** representativos por evento.
 - **Mis reservas** (`/mis-reservas`): ver y cancelar.
 - **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**
