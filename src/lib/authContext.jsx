@@ -24,6 +24,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [aal, setAal] = useState({ current: null, next: null, methods: [] });
   const [recovering, setRecovering] = useState(false);
+  const [recoveryError, setRecoveryError] = useState("");
 
   const loadProfile = useCallback(async (currentUser) => {
     if (!supabase || !currentUser) {
@@ -75,11 +76,13 @@ export function AuthProvider({ children }) {
     // Enlace de recuperación con token_hash (correo que envía el propietario).
     const params = new URLSearchParams(window.location.search);
     const tokenHash = params.get("token_hash");
-    if (tokenHash && params.get("type") === "recovery") {
+    const type = params.get("type");
+    if (tokenHash && (!type || type === "recovery")) {
       supabase.auth
         .verifyOtp({ token_hash: tokenHash, type: "recovery" })
         .then(({ error }) => {
-          if (!error) setRecovering(true);
+          if (error) setRecoveryError(error.message || "El enlace no es válido o ha caducado.");
+          else setRecovering(true);
           window.history.replaceState({}, "", window.location.pathname);
         });
     }
@@ -234,6 +237,7 @@ export function AuthProvider({ children }) {
     isOwner: profile?.role === 2,
     needsMfa,
     recovering,
+    recoveryError,
     signIn,
     signUp,
     signInWithOAuth,

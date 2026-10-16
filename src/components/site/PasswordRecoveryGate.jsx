@@ -5,12 +5,29 @@ import PasswordInput from "@/components/site/PasswordInput";
 // Se muestra cuando el usuario llega desde un enlace de recuperación (Supabase
 // emite PASSWORD_RECOVERY): pide la nueva contraseña.
 export default function PasswordRecoveryGate() {
-  const { recovering, completePasswordReset, signOut } = useAuth();
+  const { recovering, recoveryError, completePasswordReset, signOut } = useAuth();
   const [pw, setPw] = useState({ a: "", b: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (!recovering) return null;
+  if (!recovering && !recoveryError) return null;
+
+  if (recoveryError) {
+    return (
+      <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-gray-900/80 p-4">
+        <div className="card w-full max-w-sm space-y-3 p-6">
+          <h2 className="text-lg">No se pudo abrir el enlace</h2>
+          <p className="text-sm text-red-600">{recoveryError}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Pide un nuevo enlace de recuperación (o que el propietario te lo reenvíe).
+          </p>
+          <button type="button" className="btn btn-outline" onClick={() => signOut()}>
+            Cerrar
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const submit = async (e) => {
     e.preventDefault();
