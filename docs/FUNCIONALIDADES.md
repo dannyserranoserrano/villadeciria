@@ -155,6 +155,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   (manual/IA), **imagen**, **frecuencia** y **hora con minutos**; la de redes
   permite elegir **Facebook/Instagram** y la **imagen** (aleatoria o URL), y la de
   avisos al grupo elegir **qué avisos** publicar (eventos/actividades/galerías).
+  Las **personalizadas** se pueden **probar al momento** con **«Ejecutar ahora»**
+  y muestran su **historial de ejecuciones** (fecha, resultado OK/error y el texto
+  enviado).
 - **Carteles** (`/admin/carteles`): sube la foto de un **cartel de fiestas** y la
   **IA de visión** extrae el **título principal** del cartel y los actos (nombre,
   fecha, hora, lugar y **precio** si lo indica) **y propone el texto del aviso**;
