@@ -104,8 +104,8 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - **UptimeRobot**: crear el monitor.
 - **healthchecks.io**: añadir la integración de **Email** para las alertas.
 - **Rotar credenciales**: **aparcado hasta nuevo aviso** (ver `docs/DESPLIEGUE.md`).
-- Mejoras opcionales: 2FA (TOTP) del propietario, listas de espera en eventos,
-  publicar el cartel de fiestas también en redes.
+- Mejoras opcionales: feed de Instagram en la web (Fase 4 de
+  [`REDES_SOCIALES.md`](REDES_SOCIALES.md)).
 
 ## 9. Lo hecho (2026-10-16)
 
@@ -117,6 +117,11 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - **Raíz vieja** `/var/www/villadeciria.com` limpia (solo queda Matomo);
   asistente de test en `chat-api-test` (`:8199`).
 - Documentación y `AGENTS.md` actualizados; repo `villaDeCiriaPRO` archivado.
+- **Automatizaciones**: botón **«Ejecutar ahora»**, **historial** de envíos
+  (`automation_runs`) y **anti-repetición**; ya no se elige el grupo-comunidad
+  (no entregable).
+- **SEO**: tarjeta **Open Graph por evento** para bots (WhatsApp/Facebook…).
+- **2FA (TOTP)** opcional del propietario (MFA de Supabase).
 
 ## 10. Lo hecho en la sesión anterior (2026-10-15)
 

@@ -62,6 +62,9 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Login social**: **Google** y **GitHub** (OAuth).
 - **Enlace mágico** (acceso sin contraseña por email).
 - **Recuperación de contraseña**; **cambio de contraseña** (pide la actual).
+- **Verificación en dos pasos (2FA/TOTP)**: opcional para el **propietario**
+  (se activa desde **Mi perfil**, con app de autenticación); al entrar pide el
+  código.
 - Los campos de contraseña permiten **verla al mantener pulsado** el icono del
   ojo (se oculta al soltar), para comprobar que está bien escrita.
 - **Gating**: sin sesión solo se ve lo básico (hero, destacados, galería-resumen,

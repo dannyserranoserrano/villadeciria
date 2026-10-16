@@ -2,6 +2,7 @@ import { lazy, useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import MfaGate from "@/components/site/MfaGate";
 import { AuthProvider } from "@/lib/authContext";
 
 // Web (lazy: se cargan al navegar)
@@ -139,6 +140,7 @@ export default function App() {
       <AuthProvider>
         <ScrollToHash />
         <MatomoTracker />
+        <MfaGate />
         <Routes>
           <Route element={<Layout />}>
             {/* Web */}

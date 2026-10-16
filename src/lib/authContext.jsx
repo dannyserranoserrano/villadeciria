@@ -22,6 +22,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [aal, setAal] = useState({ current: null, next: null });
 
   const loadProfile = useCallback(async (currentUser) => {
     if (!supabase || !currentUser) {
@@ -41,6 +42,14 @@ export function AuthProvider({ children }) {
     setProfile(data ?? null);
   }, []);
 
+  // Nivel de garantía (para 2FA): si `next` es aal2 y `current` aal1, hay que
+  // verificar el código del autenticador antes de dar acceso.
+  const refreshAal = useCallback(async () => {
+    if (!supabase) return;
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    setAal({ current: data?.currentLevel ?? null, next: data?.nextLevel ?? null });
+  }, []);
+
   useEffect(() => {
     if (!isConfigured || !supabase) {
       setLoading(false);
@@ -54,19 +63,21 @@ export function AuthProvider({ children }) {
         if (!mounted) return;
         setUser(data.session?.user ?? null);
         loadProfile(data.session?.user ?? null);
+        refreshAal();
       })
       .finally(() => mounted && setLoading(false));
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       loadProfile(session?.user ?? null);
+      refreshAal();
     });
 
     return () => {
       mounted = false;
       data.subscription.unsubscribe();
     };
-  }, [loadProfile]);
+  }, [loadProfile, refreshAal]);
 
   const signIn = useCallback(async (email, password, captchaToken) => {
     if (!supabase) throw new Error("Supabase no configurado");
@@ -133,6 +144,54 @@ export function AuthProvider({ children }) {
     await loadProfile(user);
   }, [loadProfile, user]);
 
+  const mfaListFactors = useCallback(async () => {
+    if (!supabase) return { all: [], totp: [] };
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (error) throw error;
+    return data;
+  }, []);
+
+  const mfaEnroll = useCallback(async () => {
+    if (!supabase) throw new Error("Supabase no configurado");
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "Villa de Ciria",
+    });
+    if (error) throw error;
+    return data;
+  }, []);
+
+  // Verifica un código TOTP. Sin factorId, usa el factor verificado del usuario.
+  const mfaChallengeAndVerify = useCallback(
+    async (code, factorId) => {
+      if (!supabase) throw new Error("Supabase no configurado");
+      let id = factorId;
+      if (!id) {
+        const { data } = await supabase.auth.mfa.listFactors();
+        id = (data?.totp || []).find((f) => f.status === "verified")?.id;
+      }
+      if (!id) throw new Error("No hay 2FA activo en esta cuenta.");
+      const { data: ch, error: e1 } = await supabase.auth.mfa.challenge({ factorId: id });
+      if (e1) throw e1;
+      const { error: e2 } = await supabase.auth.mfa.verify({ factorId: id, challengeId: ch.id, code });
+      if (e2) throw e2;
+      await refreshAal();
+    },
+    [refreshAal],
+  );
+
+  const mfaUnenroll = useCallback(
+    async (factorId) => {
+      if (!supabase) throw new Error("Supabase no configurado");
+      const { error } = await supabase.auth.mfa.unenroll({ factorId });
+      if (error) throw error;
+      await refreshAal();
+    },
+    [refreshAal],
+  );
+
+  const needsMfa = Boolean(user && aal.next && aal.current && aal.next !== aal.current);
+
   const value = {
     user,
     profile,
@@ -140,6 +199,7 @@ export function AuthProvider({ children }) {
     isConfigured,
     isAdmin: (profile?.role ?? 0) >= 1,
     isOwner: profile?.role === 2,
+    needsMfa,
     signIn,
     signUp,
     signInWithOAuth,
@@ -148,6 +208,10 @@ export function AuthProvider({ children }) {
     updatePassword,
     sendPasswordReset,
     refreshProfile,
+    mfaListFactors,
+    mfaEnroll,
+    mfaChallengeAndVerify,
+    mfaUnenroll,
   };
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

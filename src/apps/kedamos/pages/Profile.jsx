@@ -10,7 +10,7 @@ import Collapsible from "@/components/site/Collapsible";
 import PasswordInput from "@/components/site/PasswordInput";
 
 export default function Profile() {
-  const { user, profile, refreshProfile, updatePassword, signOut } = useAuth();
+  const { user, profile, refreshProfile, updatePassword, signOut, mfaListFactors, mfaEnroll, mfaChallengeAndVerify, mfaUnenroll } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", surname: "", city: "" });
   const [message, setMessage] = useState("");
@@ -29,6 +29,12 @@ export default function Profile() {
   const [pushOn, setPushOn] = useState(false);
   const [pushMsg, setPushMsg] = useState("");
   const [deleteMsg, setDeleteMsg] = useState("");
+  const [mfa, setMfa] = useState({ loading: true, factor: null });
+  const [mfaEnrollData, setMfaEnrollData] = useState(null);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaMsg, setMfaMsg] = useState("");
+  const [mfaErr, setMfaErr] = useState("");
+  const [mfaBusy, setMfaBusy] = useState(false);
 
   useEffect(() => {
     if (profile) {
@@ -76,6 +82,64 @@ export default function Profile() {
       .then((s) => setPushOn(!!s))
       .catch(() => {});
   }, [user]);
+
+  // Estado del 2FA (solo propietario).
+  useEffect(() => {
+    if (!profile || profile.role !== 2) return;
+    mfaListFactors()
+      .then((d) => {
+        const factor = (d?.totp || []).find((f) => f.status === "verified") || null;
+        setMfa({ loading: false, factor });
+      })
+      .catch(() => setMfa({ loading: false, factor: null }));
+  }, [profile, mfaListFactors]);
+
+  const startEnroll = async () => {
+    setMfaErr("");
+    setMfaMsg("");
+    setMfaBusy(true);
+    try {
+      setMfaEnrollData(await mfaEnroll());
+    } catch (err) {
+      setMfaErr(err.message);
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const confirmEnroll = async (e) => {
+    e.preventDefault();
+    setMfaErr("");
+    setMfaMsg("");
+    setMfaBusy(true);
+    try {
+      await mfaChallengeAndVerify(mfaCode.trim(), mfaEnrollData.id);
+      setMfa({ loading: false, factor: { id: mfaEnrollData.id, status: "verified" } });
+      setMfaEnrollData(null);
+      setMfaCode("");
+      setMfaMsg("Verificación en dos pasos activada.");
+    } catch (err) {
+      setMfaErr(err.message);
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const disableMfa = async () => {
+    if (!window.confirm("¿Desactivar la verificación en dos pasos?")) return;
+    setMfaErr("");
+    setMfaMsg("");
+    setMfaBusy(true);
+    try {
+      await mfaUnenroll(mfa.factor.id);
+      setMfa({ loading: false, factor: null });
+      setMfaMsg("Verificación en dos pasos desactivada.");
+    } catch (err) {
+      setMfaErr(err.message);
+    } finally {
+      setMfaBusy(false);
+    }
+  };
 
   const togglePush = async () => {
     setPushMsg("");
@@ -206,6 +270,69 @@ export default function Profile() {
             <button type="submit" className="btn btn-outline">Cambiar contraseña</button>
           </form>
         </Collapsible>
+
+        {profile?.role === 2 && (
+          <Collapsible title="Verificación en dos pasos (2FA)" icon="ri-shield-keyhole-line">
+            <div className="space-y-3">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Capa extra de seguridad. Necesitarás una app de autenticación (Google Authenticator, Authy…).
+              </p>
+              {mfa.loading ? (
+                <p className="text-sm text-gray-400">Cargando…</p>
+              ) : mfa.factor ? (
+                <>
+                  <p className="text-sm text-emerald-600">2FA activado.</p>
+                  <button type="button" className="btn btn-outline" disabled={mfaBusy} onClick={disableMfa}>
+                    Desactivar 2FA
+                  </button>
+                </>
+              ) : mfaEnrollData ? (
+                <form onSubmit={confirmEnroll} className="space-y-3">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                    1) Escanea el código con tu app y 2) escribe el código que genera.
+                  </p>
+                  {mfaEnrollData.totp?.qr_code && (
+                    <img src={mfaEnrollData.totp.qr_code} alt="QR 2FA" className="h-40 w-40 rounded bg-white p-2" />
+                  )}
+                  {mfaEnrollData.totp?.secret && (
+                    <p className="break-all text-xs text-gray-500 dark:text-gray-400">
+                      Clave manual: <span className="font-mono">{mfaEnrollData.totp.secret}</span>
+                    </p>
+                  )}
+                  <input
+                    className="input"
+                    inputMode="numeric"
+                    placeholder="Código de 6 dígitos"
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value)}
+                    data-testid="mfa-enroll-code"
+                  />
+                  <div className="flex gap-2">
+                    <button type="submit" className="btn btn-primary" disabled={mfaBusy || mfaCode.trim().length < 6}>
+                      Activar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => {
+                        setMfaEnrollData(null);
+                        setMfaCode("");
+                      }}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button type="button" className="btn btn-primary" disabled={mfaBusy} onClick={startEnroll}>
+                  <i className="ri-shield-keyhole-line" /> Activar 2FA
+                </button>
+              )}
+              {mfaMsg && <p className="text-sm text-emerald-600">{mfaMsg}</p>}
+              {mfaErr && <p className="text-sm text-red-600">{mfaErr}</p>}
+            </div>
+          </Collapsible>
+        )}
 
         <Collapsible title="Avisos por email" icon="ri-mail-line">
           <div className="space-y-3">
