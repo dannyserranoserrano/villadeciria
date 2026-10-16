@@ -113,15 +113,16 @@ export default function Header() {
                 <i className="ri-arrow-down-s-line" />
               </button>
               <div className="invisible absolute right-0 mt-1 w-56 rounded-lg bg-gray-900/95 py-2 opacity-0 shadow-xl backdrop-blur transition-all group-hover:visible group-hover:opacity-100">
-                <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-white/40">Mi usuario</p>
                 {isAdmin && (
                   <>
+                    <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-white/40">Administración</p>
                     <Link to="/admin" className={dropdownItem}>
                       <i className="ri-dashboard-line mr-1" /> Panel de control
                     </Link>
                     <div className="my-1 border-t border-white/10" />
                   </>
                 )}
+                <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-white/40">Mi usuario</p>
                 <Link to="/eventos/nuevo" className={dropdownItem}>Crear evento</Link>
                 <Link to="/mis-reservas" className={dropdownItem}>Mis reservas</Link>
                 <Link to="/mis-loterias" className={dropdownItem}>Mis loterías</Link>
@@ -190,15 +191,16 @@ export default function Header() {
             <div className="pt-3">
               {user ? (
                 <>
-                  <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-white/40">Mi usuario</p>
                   {isAdmin && (
                     <>
+                      <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-white/40">Administración</p>
                       <Link to="/admin" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>
                         <i className="ri-dashboard-line mr-1" /> Panel de control
                       </Link>
                       <div className="my-2 border-t border-white/10" />
                     </>
                   )}
+                  <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-white/40">Mi usuario</p>
                   <Link to="/eventos/nuevo" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Crear evento</Link>
                   <Link to="/mis-reservas" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Mis reservas</Link>
                   <Link to="/mis-loterias" className="block py-2 text-sm text-white/90" onClick={() => setOpen(false)}>Mis loterías</Link>
