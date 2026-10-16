@@ -23,6 +23,25 @@ from pathlib import Path
 
 import requests
 
+
+# Carga assistant/.env (si existe) para ejecuciones manuales, sin sobrescribir
+# lo ya definido en el entorno. Así la ingesta usa la misma config que el servicio
+# (p. ej. SUPABASE_URL, SUPABASE_ANON_KEY, OLLAMA_URL, QDRANT_URL).
+def _load_env(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                os.environ.setdefault(key.strip(), value.strip())
+    except FileNotFoundError:
+        pass
+
+
+_load_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
 COLLECTION = "villadeciria"
@@ -339,15 +358,16 @@ def parse_fuentes_md(filepath):
     entries, current = [], None
     if not os.path.exists(filepath):
         return entries
-    for line in open(filepath, encoding="utf-8"):
-        line = line.rstrip()
-        m = re.match(r'\s*-?\s*url:\s*"([^"]+)"', line)
-        if m:
-            if current:
-                entries.append(current)
-            current = {"url": m.group(1), "type": "web"}
-        elif current and line.strip().startswith("tipo:"):
-            current["type"] = line.split(":", 1)[1].strip().strip('"')
+    with open(filepath, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip()
+            m = re.match(r'\s*-?\s*url:\s*"([^"]+)"', line)
+            if m:
+                if current:
+                    entries.append(current)
+                current = {"url": m.group(1), "type": "web"}
+            elif current and line.strip().startswith("tipo:"):
+                current["type"] = line.split(":", 1)[1].strip().strip('"')
     if current:
         entries.append(current)
     return entries
