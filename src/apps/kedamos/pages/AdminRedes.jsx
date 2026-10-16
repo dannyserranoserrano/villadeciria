@@ -32,7 +32,7 @@ const STATUS = {
 
 const netOf = (id) => NETWORKS.find((n) => n.id === id) || { label: id, icon: "ri-share-line" };
 
-const empty = { networks: ["facebook"], theme: "", body: "", image_url: "", scheduled_at: "", target: "" };
+const empty = { networks: [], theme: "", body: "", image_url: "", scheduled_at: "", target: "" };
 
 export default function AdminRedes() {
   const [posts, setPosts] = useState([]);
@@ -153,6 +153,39 @@ export default function AdminRedes() {
     }
   };
 
+  // Crear y publicar al momento (sin esperar a la fecha).
+  const onPublishNow = async () => {
+    reset();
+    if (!form.body.trim()) return setError("Escribe el texto de la publicación.");
+    if (!form.networks.length) return setError("Elige al menos una red.");
+    setBusy(true);
+    try {
+      let done = 0;
+      for (const network of form.networks) {
+        const created = await createSocialPost({
+          network,
+          body: form.body,
+          image_url: form.image_url || null,
+          target: network === "whatsapp" ? form.target || null : null,
+          scheduled_at: null,
+        });
+        const id = created?.post?.id;
+        if (id) {
+          await publishSocialPost(id);
+          done++;
+        }
+      }
+      setMsg(`Publicado ahora: ${done}/${form.networks.length}.`);
+      setForm(empty);
+      setEditingId(null);
+      load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onEdit = (p) => {
     setEditingId(p.id);
     setForm({
@@ -192,7 +225,7 @@ export default function AdminRedes() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <BackButton fallback="/admin" />
-      <h1 className="mb-2 text-3xl">Calendario de redes</h1>
+      <h1 className="mb-2 text-3xl">Publicaciones en Redes</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
         Planifica las publicaciones en redes (borrador o con fecha), redáctalas con IA, elige la
         imagen de la galería y publícalas en Facebook e Instagram. Las que tienen fecha se publican
@@ -287,6 +320,11 @@ export default function AdminRedes() {
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {editingId ? "Guardar cambios" : "Añadir al calendario"}
           </button>
+          {!editingId && (
+            <button type="button" className="btn btn-success" disabled={busy} onClick={onPublishNow}>
+              <i className="ri-send-plane-fill" /> Publicar ahora
+            </button>
+          )}
           <button type="button" className="btn btn-outline" onClick={onGenerate}>
             <i className="ri-magic-line" /> Redactar con IA
           </button>

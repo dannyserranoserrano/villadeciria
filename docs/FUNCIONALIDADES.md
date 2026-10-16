@@ -141,9 +141,11 @@ encontrar cada opción.
   - **Configuración de Grupos**: gestión de enlaces; se puede indicar el **id de
     WhatsApp** del grupo (queda disponible para enviar) y marcar **recibir fotos
     y vídeos** de ese grupo (se gestionan en **Gestión de Archivos**).
-- **Calendario de redes**: planificar publicaciones (red, texto, **imagen
-  elegida de la galería** por categoría, fecha), redactarlas con IA y
-  publicarlas; se pueden elegir **varias redes a la vez** (crea una publicación
+- **Publicaciones en Redes** (`/admin/redes`, ex «Calendario de redes»): planificar
+  publicaciones (red, texto, **imagen elegida de la galería** por categoría,
+  fecha), redactarlas con IA y publicarlas (**«Publicar ahora»** para enviar al
+  momento, sin esperar fecha); las redes se marcan con **checks** (por defecto
+  ninguna marcada); se pueden elegir **varias redes a la vez** (crea una publicación
   por red). Se publica de verdad en **Facebook** (Página), **Instagram** (cuenta
   profesional vinculada) y **WhatsApp** (eligiendo el **grupo destino**, con la
   **imagen adjunta**; si el envío de la imagen falla, se manda la URL). Las que
