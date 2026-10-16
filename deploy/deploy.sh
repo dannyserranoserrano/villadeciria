@@ -38,9 +38,18 @@ sudo chown -R www-data:www-data "$WEB"
 echo "==> Vhost HTTP"
 sudo cp "$REPO/deploy/test-http.conf" /etc/apache2/sites-available/test.conf
 sudo a2ensite test >/dev/null
-# Limpieza del nombre antiguo (nueva.*)
+
+echo "==> Redirección del nombre antiguo (nueva -> test)"
+sudo cp "$REPO/deploy/nueva-redirect.conf" /etc/apache2/sites-available/nueva-redirect.conf
+sudo a2ensite nueva-redirect >/dev/null
+if sudo test -d "/etc/letsencrypt/live/nueva.villadeciria.com"; then
+  sudo cp "$REPO/deploy/nueva-redirect-le-ssl.conf" /etc/apache2/sites-available/nueva-redirect-le-ssl.conf
+  sudo a2ensite nueva-redirect-le-ssl >/dev/null
+fi
+# Quita los vhosts completos del nombre antiguo
 sudo a2dissite nueva nueva-le-ssl 2>/dev/null || true
 sudo rm -f /etc/apache2/sites-available/nueva.conf /etc/apache2/sites-available/nueva-le-ssl.conf
+
 sudo apachectl configtest
 sudo systemctl reload apache2
 
