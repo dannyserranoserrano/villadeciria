@@ -37,7 +37,7 @@ const GROUPS = [
     items: [
       { to: "/admin/automatizaciones", icon: "ri-robot-2-line", title: "Automatizaciones", text: "Avisos y publicaciones automáticas" },
       { to: "/admin/estado", icon: "ri-pulse-line", title: "Estado del sistema", text: "Servicios, WhatsApp y tokens" },
-      { to: "/admin/estadisticas", icon: "ri-line-chart-line", title: "Estadísticas", text: "Visitas de la web (Matomo)" },
+      { to: "/matomo/", external: true, icon: "ri-line-chart-line", title: "Estadísticas", text: "Visitas de la web (Matomo)" },
     ],
   },
   {
@@ -88,21 +88,32 @@ export default function AdminDashboard() {
             <i className={`${g.icon} text-base text-primary`} /> {g.title}
           </h2>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {g.items.map((i) => (
-              <Link
-                key={i.to}
-                to={i.to}
-                className="card flex items-center gap-3 p-3 transition-colors hover:border-primary"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <i className={`${i.icon} text-lg`} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-gray-800 dark:text-gray-100">{i.title}</span>
-                  <span className="block truncate text-xs text-gray-500 dark:text-gray-400">{i.text}</span>
-                </span>
-              </Link>
-            ))}
+            {g.items.map((i) => {
+              const cls = "card flex items-center gap-3 p-3 transition-colors hover:border-primary";
+              const inner = (
+                <>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <i className={`${i.icon} text-lg`} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-gray-800 dark:text-gray-100">
+                      {i.title}
+                      {i.external && <i className="ri-external-link-line ml-1 text-xs text-gray-400" />}
+                    </span>
+                    <span className="block truncate text-xs text-gray-500 dark:text-gray-400">{i.text}</span>
+                  </span>
+                </>
+              );
+              return i.external || /^https?:/.test(i.to) ? (
+                <a key={i.to} href={i.to} target="_blank" rel="noopener noreferrer" className={cls}>
+                  {inner}
+                </a>
+              ) : (
+                <Link key={i.to} to={i.to} className={cls}>
+                  {inner}
+                </Link>
+              );
+            })}
           </div>
         </section>
       ))}

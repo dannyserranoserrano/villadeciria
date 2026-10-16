@@ -180,7 +180,7 @@ encontrar cada opción.
   en la **portada** y en **Facebook/Instagram** (con el texto del aviso).
 - **Estado del sistema** (`/admin/estado`): servicios, conexión de WhatsApp,
   tokens de redes, avisos de Telegram y última ejecución de cada automatización.
-- **Estadísticas** (`/admin/estadisticas`): visitas de la web (Matomo).
+- **Estadísticas** (Matomo): abre Matomo (`/matomo/`) en una **ventana nueva**.
 - **Portada** (`/admin/portada`, con pestañas **Notas** / **Carteles**): en
   **Notas** se gestionan las notas/sugerencias que se muestran cuando no hay
   cartel; en **Carteles** se publica el **cartel de la portada** (visible hasta su

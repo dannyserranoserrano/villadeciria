@@ -39,7 +39,6 @@ const AdminInforme = lazy(() => import("@/apps/kedamos/pages/AdminInforme"));
 const AdminAutomatizaciones = lazy(() => import("@/apps/kedamos/pages/AdminAutomatizaciones"));
 const AdminMultimedia = lazy(() => import("@/apps/kedamos/pages/AdminMultimedia"));
 const AdminEstado = lazy(() => import("@/apps/kedamos/pages/AdminEstado"));
-const AdminEstadisticas = lazy(() => import("@/apps/kedamos/pages/AdminEstadisticas"));
 const AdminPortada = lazy(() => import("@/apps/kedamos/pages/AdminPortada"));
 
 function NotFound() {
@@ -181,7 +180,6 @@ export default function App() {
               <Route path="admin/informe-redes" element={<AdminInforme />} />
               <Route path="admin/automatizaciones" element={<AdminAutomatizaciones />} />
               <Route path="admin/estado" element={<AdminEstado />} />
-              <Route path="admin/estadisticas" element={<AdminEstadisticas />} />
               <Route path="admin/portada" element={<AdminPortada />} />
               <Route path="admin/comunidad" element={<AdminCommunity />} />
               <Route path="admin/reportes" element={<AdminReports />} />
