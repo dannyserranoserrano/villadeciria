@@ -10,6 +10,15 @@ const VISION_API_URL =
   "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 const GRAPH = "https://graph.facebook.com/v21.0";
 
+// Secciones REALES de la web. La IA no debe inventar otras (p. ej. «actualidad y
+// avisos», que no existe). Lista única, usada en los prompts.
+const REAL_SECTIONS =
+  "Portada, Galería, Mapa, Información, Servicios, Actividades y Eventos, Calendario, " +
+  "Comunidad (grupos de WhatsApp), Chat, Encuestas, Vecinos por el mundo, Lotería, Ayuda y Sugerencias";
+export const GROUND_RULE =
+  ` No inventes secciones, funciones ni servicios que no existan. Si mencionas la web, cita ` +
+  `SOLO estas secciones reales: ${REAL_SECTIONS}. La web es https://www.villadeciria.com.`;
+
 export const socialPublishConfigured = Boolean(
   FB_PAGE_TOKEN && (FB_PAGE_ID || IG_USER_ID),
 );
@@ -76,7 +85,7 @@ export async function generateImageCaption(imageUrl) {
     "Mira esta foto del pueblo de Ciria (Soria) y escribe un texto para redes sociales que describa " +
     "brevemente lo que se ve (lugar, paisaje o ambiente) de forma cercana y atractiva. Devuelve SOLO el " +
     "texto: 1-2 frases con gancho y, en una segunda línea, de 5 a 8 hashtags relevantes (incluye #Ciria " +
-    "y #Soria, y alguno acorde a lo que se ve). Sin comillas, sin markdown.";
+    "y #Soria, y alguno acorde a lo que se ve). Sin comillas, sin markdown." + GROUND_RULE;
   const r = await fetch(VISION_API_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },
@@ -108,10 +117,10 @@ export async function generateText(userPrompt, kind = "message") {
       ? "Eres el community manager de Villa de Ciria (un pueblo de Soria). Escribes textos breves, " +
         "cercanos y en español para redes sociales (Instagram, Facebook). Devuelve SOLO el texto final: " +
         "1-2 frases con gancho y, en una segunda línea, de 5 a 8 hashtags relevantes (incluye #Ciria y " +
-        "#Soria, y alguno de naturaleza, pueblo, etc.). Sin comillas, sin markdown."
+        "#Soria, y alguno de naturaleza, pueblo, etc.). Sin comillas, sin markdown." + GROUND_RULE
       : "Eres quien gestiona los avisos de Villa de Ciria (un pueblo de Soria). Escribe un mensaje " +
         "claro, cercano y en español para los vecinos, de 2 a 5 líneas, con emojis moderados. " +
-        "Devuelve SOLO el texto final, en texto plano (sin markdown).";
+        "Devuelve SOLO el texto final, en texto plano (sin markdown)." + GROUND_RULE;
   const r = await fetch(VISION_API_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${VISION_API_KEY}`, "Content-Type": "application/json" },

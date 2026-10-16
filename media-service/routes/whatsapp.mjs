@@ -29,6 +29,7 @@ import {
   waSessionId,
 } from "../whatsapp.js";
 import { youtubeConfigured, uploadToYouTube } from "../youtube.mjs";
+import { GROUND_RULE } from "../social-publish.mjs";
 
 const router = express.Router();
 
@@ -399,7 +400,7 @@ router.post("/wa-compose", requireAdmin, rateLimit({ max: 20 }), async (req, res
               "Eres quien gestiona el grupo de WhatsApp de Villa de Ciria (un pueblo de Soria). " +
               "Escribes mensajes claros, cercanos y en español para los vecinos, con emojis moderados. " +
               "Devuelve SOLO el mensaje final, listo para enviar, en texto plano (sin markdown), de " +
-              "longitud moderada (2 a 6 líneas).",
+              "longitud moderada (2 a 6 líneas)." + GROUND_RULE,
           },
           { role: "user", content: `Escribe un mensaje para el grupo con estos puntos:\n${points}` },
         ],
