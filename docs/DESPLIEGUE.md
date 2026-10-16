@@ -28,7 +28,6 @@ Producción en **Apache** (`villadeciria.com`), servidor propio detrás de NAT
 | `deploy.sh` | Despliegue del entorno de **test** (`test.villadeciria.com`) |
 | `villadeciria.com.conf` | vhost (SPA + proxies + CSP) |
 | `kedamos-redirect*.conf` | redirección a `/eventos` |
-| `nueva-redirect*.conf` | redirección de `nueva.villadeciria.com` → `test.villadeciria.com` |
 | `villadeciria-media.service` | systemd del media-service |
 | `villadeciria-notify.service` / `.timer` | avisos automáticos |
 | IA (`publish-ai.sh`) | Instala/reinicia el asistente (`chat-api`, corre desde `assistant/`) |
