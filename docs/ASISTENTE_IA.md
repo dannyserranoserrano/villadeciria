@@ -44,8 +44,21 @@ falla, **`/api/chat-n8n`**.
 - Genera embeddings y sube a Qdrant (dedup por id).
 
 ```bash
-python3 assistant/ingest_knowledge.py --recreate --no-sources
+# Desde la raíz del repo (así carga assistant/.env solo). Requiere Ollama y Qdrant.
+python3 assistant/ingest_knowledge.py --recreate      # recrear la colección (limpio)
+python3 assistant/ingest_knowledge.py                 # añadir sin borrar
+python3 assistant/ingest_knowledge.py --no-sources    # sin scrapear fuentes externas
+python3 assistant/ingest_knowledge.py --dry-run       # ver qué se ingeriría
+
+python3 assistant/qdrant_admin.py stats               # nº de vectores
+python3 assistant/qdrant_admin.py search "¿qué hay este finde?"
 ```
+
+> **Cuándo re-ejecutarla:** al cambiar contenido en Supabase relevante para el
+> chat (lugares, info, actividades, festividades, **eventos**). No hace falta
+> reiniciar `chat-api` (consulta Qdrant en cada pregunta). Si quieres que el chat
+> responda sobre los **próximos eventos**, la ingesta debe ejecutarse con
+> normalidad (ya los incluye).
 
 > Histórico: hubo una ingesta defectuosa que metió **70.581 vectores basura**
 > (PDFs tratados como texto). Se reconstruyó a ~50 vectores limpios.
