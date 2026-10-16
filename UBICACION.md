@@ -11,11 +11,13 @@ Este repositorio alberga el **asistente IA (chatbot) de la Villa de Ciria**, en
 - `api/chat_api.py` — servidor HTTP del asistente (puerto `8099`).
 - `api/ingest_knowledge.py` — ingesta de contenido a Qdrant.
 - `api/qdrant_admin.py` — utilidades de administración de Qdrant.
-- `deploy/` — scripts de despliegue (`deploy-ai.sh`, `deploy-auth.sh`).
+- `data/datos.json` — fuente de respaldo de la ingesta (la principal es Supabase).
+- `docs/` — reglas del asistente, fuentes externas e ingesta.
+- `deploy/deploy-ai.sh` — despliegue del asistente (copia y reinicia `chat-api`).
 
-> El resto (sitio estático en `index.html`, `css/`, `js/`, `assets/`) es la
-> **versión anterior** de la web, ya sustituida por el proyecto
-> [`VilladeciriaWeb`](../VilladeciriaWeb). Lo que sigue **en uso es `api/`**.
+> La web estática antigua (`index.html`, `css/`, `js/`, `assets/`) se **eliminó**
+> de este repo; ahora es el proyecto
+> [`VilladeciriaWeb`](../VilladeciriaWeb). Aquí solo vive el asistente (`api/`).
 
 ## Dónde está desplegado
 

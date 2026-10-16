@@ -1,7 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "instructions": [
-    "docs/PROYECTO.md",
     "docs/FUENTES_EXTERNAS.md",
     "docs/INGESTA_VALORES.md",
     "docs/ASISTENTE.md"

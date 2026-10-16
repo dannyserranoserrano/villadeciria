@@ -65,7 +65,6 @@ Añadir a `placeData[]`:
   "icon": "ri-map-pin-line",
   "tags": ["naturaleza", "historia"],
   "coords": "41.618876,-1.966736",
-  "image": "assets/images/Categoria/imagen.webp",
   "service_contact": ""
 }
 ```
@@ -81,8 +80,7 @@ Añadir a `activityData[]`:
   "description": "Descripción de la ruta.",
   "type": "senderismo",
   "difficulty": "media",
-  "season": "Primavera / Otoño",
-  "image": "assets/images/Categoria/imagen.webp"
+  "season": "Primavera / Otoño"
 }
 ```
 
@@ -99,8 +97,7 @@ Añadir a `festData[]`:
   "description": "Descripción de la celebración.",
   "type": "festividades",
   "place": "Lugar",
-  "date": "Fecha o periodo",
-  "image": "assets/images/Categoria/imagen.webp"
+  "date": "Fecha o periodo"
 }
 ```
 
@@ -110,9 +107,9 @@ Añadir a `festData[]`:
 python3 api/qdrant_admin.py add "nombre_fuente" "Texto del contenido a insertar"
 ```
 
-### Opción C: Subir archivos PDF (pendiente de implementar)
+### Opción C: Fuentes externas (PDFs/webs)
 
-Colocar PDFs en `assets/guias/` y añadir la lectura en `ingest_knowledge.py`.
+Añadir la URL a `docs/FUENTES_EXTERNAS.md` (tipo `web` o `pdf`) y re-ejecutar la ingesta.
 
 ---
 
