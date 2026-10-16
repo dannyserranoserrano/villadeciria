@@ -6,8 +6,8 @@ export const HELP_SECTIONS = [
     icon: "ri-home-5-line",
     title: "Portada",
     to: "/",
-    text: "Resumen del pueblo: tiempo, estadísticas (eventos, fotos y miembros), cuenta atrás del próximo evento, destacados, galería, mapa, información, servicios, actividades y juegos y curiosidades.",
-    howto: "Es la página de inicio. Baja para recorrer las secciones o usa el menú superior; las tarjetas de estadísticas llevan a cada sección.",
+    text: "Resumen del pueblo: tiempo, estadísticas (eventos, fotos y miembros), cuenta atrás del próximo evento, destacados, galería, mapa, información, servicios, actividades y juegos y curiosidades. Cuando hay números de lotería publicados, ese recuadro muestra los números con su botón «Solicitar».",
+    howto: "Es la página de inicio. Baja para recorrer las secciones o usa el menú superior; las tarjetas de estadísticas llevan a cada sección, y «Solicitar» bajo un número de lotería pide participaciones.",
   },
   {
     icon: "ri-image-2-line",
@@ -62,8 +62,8 @@ export const HELP_SECTIONS = [
     icon: "ri-chat-3-line",
     title: "Chat",
     to: "/chat",
-    text: "Sala de la comunidad en tiempo real (requiere sesión). Cada uno puede borrar sus mensajes; los administradores moderan los irrespetuosos.",
-    howto: "Inicia sesión para leer y escribir; escribe abajo y pulsa Enviar. Puedes borrar tus propios mensajes.",
+    text: "Sala de la comunidad en tiempo real (requiere sesión). Cada uno puede editar y borrar sus mensajes; los administradores moderan los irrespetuosos.",
+    howto: "Inicia sesión para leer y escribir; escribe abajo y pulsa Enviar. Puedes editar o borrar tus propios mensajes.",
   },
   {
     icon: "ri-bar-chart-2-line",
@@ -83,15 +83,15 @@ export const HELP_SECTIONS = [
     icon: "ri-gift-line",
     title: "Lotería",
     to: "/loteria",
-    text: "Ofertas de participaciones que ofrecen los vecinos y apuntes. La web no vende lotería ni recoge dinero: es solo un punto de contacto.",
-    howto: "Inicia sesión y pulsa «Apuntarme» en una oferta; el organizador recibirá tu solicitud por correo.",
+    text: "Ofertas de participaciones de los vecinos, con el número que se juega. La web no vende lotería ni recoge dinero: es solo un punto de contacto. En «Mis loterías» ves lo que has solicitado.",
+    howto: "Desde la portada, pulsa «Solicitar» bajo el número que te interese y rellena tus datos; en «Mis loterías» (menú de usuario) verás tus solicitudes y si están pagadas.",
   },
   {
     icon: "ri-calendar-check-line",
     title: "AppKedamos (eventos)",
     to: "/eventos",
-    text: "Crea eventos y quedadas, apúntate en un clic, consulta tus reservas y comparte por WhatsApp. Requiere iniciar sesión.",
-    howto: "Inicia sesión, pulsa «Crear evento» para publicar uno nuevo o «Apuntarme» en los existentes. Tus apuntes están en «Mis reservas».",
+    text: "Crea eventos y quedadas, apúntate (y añade acompañantes), consulta tus reservas y comparte por WhatsApp. Requiere iniciar sesión.",
+    howto: "Inicia sesión, pulsa «Crear evento» para publicar uno nuevo o «Inscribirme» en los existentes; tras apuntarte puedes añadir los nombres de quien va contigo. Tus apuntes están en «Mis reservas».",
   },
   {
     icon: "ri-user-3-line",
@@ -117,6 +117,22 @@ export const HELP_SECTIONS = [
 ];
 
 export const CHANGELOG = [
+  {
+    date: "2026-10-16",
+    items: [
+      "Chat: ya puedes editar tus mensajes, además de borrarlos (aparece la marca «editado»).",
+      "Eventos: al apuntarte puedes añadir acompañantes con sus nombres; cuentan para el aforo y solo tú los gestionas.",
+      "Lotería: cada oferta indica el número que se juega. Desde la portada puedes pedir participaciones con el botón «Solicitar» (rellenas tus datos y cuántas quieres).",
+      "Nueva página «Mis loterías»: ves lo que has solicitado, cuántas participaciones y si están pagadas, con el historial completo.",
+      "Lotería: solo quien organiza el número ve quién se ha apuntado y el estado del pago; los demás ven cuántos décimos se han vendido.",
+      "Panel de control reorganizado por secciones (Contenido, Comunidad, Gestión de Usuarios y Eventos, …) con un buscador. El administrador gestiona Portada, Actividades y Encuestas.",
+      "Las encuestas se crean y se borran desde el panel; se votan en la portada (ventana «Ver encuestas»).",
+      "Al compartir un evento por WhatsApp o redes ahora aparece su información (título, descripción e imagen).",
+      "Verificación en dos pasos (2FA) opcional para el propietario, desde «Mi perfil».",
+      "Automatizaciones: se pueden probar al momento («Ejecutar ahora»), guardan un historial y el consejo diario ya no repite el del día anterior.",
+      "Las estadísticas de visitas se abren en una pestaña nueva.",
+    ],
+  },
   {
     date: "2026-10-15",
     items: [

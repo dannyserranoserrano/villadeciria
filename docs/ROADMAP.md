@@ -38,6 +38,17 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **Chat interno** de la comunidad (Supabase Realtime, `/chat`).
 - [x] **Grupo de WhatsApp**: avisos automáticos y recepción de mensajes con el
   gateway autoalojado **OpenWA** (`deploy/openwa/`, panel `/admin/whatsapp`).
+- [x] **Asistente IA** unificado en `assistant/` (mismo repo; ya no es un repo aparte).
+- [x] **Panel de control** por secciones + buscador; el administrador solo ve
+      Portada, Actividades y Gestión de encuestas; Carteles dentro de Portada.
+- [x] **Lotería**: número que se juega, números con **«Solicitar»** en la portada,
+      **«Mis loterías»** (actuales + historial) y privacidad por organizador.
+- [x] **Eventos**: **acompañantes** por inscripción (cuentan para el aforo).
+- [x] **Chat**: **editar** los mensajes propios.
+- [x] **Encuestas** gestionadas desde el panel (se votan en la portada).
+- [x] **SEO**: tarjeta **Open Graph por evento** (para redes).
+- [x] **2FA (TOTP)** opcional del propietario.
+- [x] **Automatizaciones**: «Ejecutar ahora», historial y anti-repetición.
 
 ## Pendiente
 
@@ -89,7 +100,7 @@ Plan detallado en [`REDES_SOCIALES.md`](REDES_SOCIALES.md).
       **bandeja de aprobación** en el panel y publicación en la galería.
 - [x] **Fase 2**: botones **«Compartir»** en redes (Facebook/Instagram/WhatsApp,
       sin APIs) y **redactor** de textos con IA (Gemini) en el panel.
-- [x] **Fase 3 (parcial)**: **calendario de redes** (`social_posts`) para
+- [x] **Fase 3 (parcial)**: **publicaciones en redes** (`social_posts`) para
       planificar/redactar publicaciones y marcarlas; **aviso al grupo** al
       publicar una foto suya; **auto-publicar en Facebook** (Página) e
       **Instagram** (cuenta profesional vinculada).

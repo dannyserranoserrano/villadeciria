@@ -28,16 +28,16 @@ más abajo).
 | `profiles` | id (=auth.users), name, surname, city, role (0/1) | Se crea por trigger al registrarse |
 | `activities` | id, name, pay ('Gratis'/'Pago') | Catálogo de tipos de actividad |
 | `events` | id, activity_id, name, description, price, user_create_id, date_activity, `signup_deadline`, `icon`, `notified`, `reminded`, `whatsapp_reminded`, `signup_enabled`, `capacity`, `payment_method_id`, `payment_details`, `payment_link`, `contact_email` | Eventos |
-| `reserves` | id, event_id, user_id, created_at, UNIQUE(event_id,user_id) | Inscripciones |
+| `reserves` | id, event_id, user_id, created_at, `guests` (jsonb; acompañantes), UNIQUE(event_id,user_id) | Inscripciones |
 | `event_waitlist` | id, event_id, user_id, notified, created_at, UNIQUE(event_id,user_id) | Lista de espera (eventos con aforo lleno) |
 | `event_images` | id, event_id, image, user_id, created_at | Imágenes de eventos |
 | `payment_methods` | id, name, type, active, position | Tipos de pago (catálogo del panel) |
-| `lottery_offers` | id, user_id, title, description, price, deadline, `payment_method_id`, `payment_details`, `payment_link`, `contact_email`, active | Ofertas de lotería |
+| `lottery_offers` | id, user_id, title, `number`, description, price, deadline, `payment_method_id`, `payment_details`, `payment_link`, `contact_email`, active | Ofertas de lotería |
 | `lottery_entries` | id, offer_id, user_id, name, reference, quantity, amount, payment_method_id, paid, `notified`, `buyer_email`, notes | Apuntes de lotería |
 | `lottery_removals` | id, `offer_id`, offer_title, buyer_user_id, buyer_email, buyer_name, quantity, amount, reason, sent, created_at | Retiradas pendientes de avisar |
 | `email_queue` | id, to_email, subject, html, sent, created_at | Cola de correos de confirmación |
 | `push_subscriptions` | id, user_id (UNIQUE), subscription (jsonb), created_at | Suscripciones push (PWA) |
-| `messages` | id, user_id, content, created_at | Chat de la comunidad (Realtime) |
+| `messages` | id, user_id, content, `edited_at`, created_at | Chat de la comunidad (Realtime) |
 | `polls` | id, question, options (jsonb), active, `ends_at`, created_by, created_at | Encuestas |
 | `poll_votes` | id, poll_id, user_id, option_index, UNIQUE(poll_id,user_id) | Votos de encuestas |
 | `world_neighbors` | id, user_id, name, city, country, message, created_at | Vecinos por el mundo |
@@ -48,6 +48,7 @@ más abajo).
 | `social_posts` | id, network, body, image_url, source_type, source_id, status, scheduled_at, published_at, external_id, error, created_by, created_at | Calendario de publicaciones en redes |
 | `whatsapp_queue` | id, text, sent, created_at | Cola de avisos al grupo (nuevas fotos de galería) |
 | `automations` | key, label, description, enabled, hour, day, minutes, kind, channel, target, content_mode, prompt, text, image_url, schedule, run_at, last_run, updated_at | Configuración y automatizaciones personalizadas (panel) |
+| `automation_runs` | id, automation_key, label, channel, target, text, image_url, status, error, manual, created_at | Historial de ejecuciones de automatizaciones |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 (`villadeciria@gmail.com`). `is_admin()` = `role >= 1`; `is_owner()` = `role = 2`.
@@ -60,11 +61,11 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 | `profiles` | solo autenticados | propio (`auth.uid()=id`) o propietario |
 | `activities` | pública | admin |
 | `events` | pública | insert: `auth.uid()=user_create_id`; update: creador/admin; delete: admin |
-| `reserves` | pública | insert: `auth.uid()=user_id`; delete: propio/admin |
+| `reserves` | pública | insert: `auth.uid()=user_id`; **update: propio** (acompañantes); delete: propio/admin |
 | `event_images` | pública | insert: creador del evento/admin; delete: admin/creador |
 | `newsletter_subscriptions` | propio o admin | propio |
 | `push_subscriptions` | propio (`auth.uid()=user_id`) | propio |
-| `messages` | autenticados | insert: propio; delete: propio o admin |
+| `messages` | autenticados | insert: propio; **update: propio** (editar); delete: propio o admin |
 | `polls` | pública | admin |
 | `poll_votes` | pública | insert: propio; **update: propio** (cambiar voto); delete: propio o admin |
 | `world_neighbors` | pública | insert: propio; update/delete: propio o admin |
@@ -76,12 +77,16 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 `public.is_admin()`: función `SECURITY DEFINER` que comprueba
 `profiles.role = 1` para `auth.uid()`.
 
-**Privacidad de la lotería:** la lista de apuntes (`lottery_entries`) solo la
-leen el **organizador** de la oferta, el **propietario/administradores**
-(`is_admin()`) y el **propio comprador** (sus apuntes). El resto solo ve el
-total de boletos vendidos con `public.lottery_total(offer_id)` (SECURITY
-DEFINER). `lottery_removals` (avisos de retirada) solo la leen los admins; la
-escribe cualquier autenticado y la procesa `notify-events.mjs`.
+**Privacidad de la lotería:** la lista de apuntes (`lottery_entries`) y el
+**estado de pago** solo los ve el **organizador de esa oferta** y cada
+**comprador** (sus propios apuntes). Los administradores de la web **ya no** la
+ven. El resto solo ve el total de décimos vendidos con
+`public.lottery_total(offer_id)` (SECURITY DEFINER). `lottery_removals` (avisos
+de retirada) solo la leen los admins; la escribe cualquier autenticado y la
+procesa `notify-events.mjs`.
+
+> Las ofertas caducadas **no se borran**: se marcan `active=false` (se cierran),
+> para conservar el **historial** de apuntes («Mis loterías»).
 
 ## Relaciones
 

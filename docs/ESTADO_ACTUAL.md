@@ -43,12 +43,14 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
   perfil; eventos informativos vs con inscripción; `.ics`; push.
 - **media-service**: subida a R2 (WebP), correo, WhatsApp (OpenWA), redes
   (Facebook/Instagram), OCR de carteles, automatizaciones, backups.
-- **Redes**: compartir, calendario de redes (con publicar programado y WhatsApp
-  con grupo + imagen), auto-publicación diaria (texto por visión), informe.
+- **Redes**: compartir, publicaciones en redes (con publicar programado y
+  WhatsApp con grupo + imagen), auto-publicación diaria (texto por visión),
+  informe.
 - **Automatizaciones** (`/admin/automatizaciones`): avisos/publicaciones
   automáticas del sistema y personalizadas.
-- **Carteles** (`/admin/carteles`): OCR extrae **título**, actos (fecha, hora,
-  lugar) y **precio**; el título se antepone al nombre (`Título / Acto`).
+- **Carteles** (dentro de **Portada**, pestaña Carteles): OCR extrae **título**,
+  actos (fecha, hora, lugar) y **precio**; el título se antepone al nombre
+  (`Título / Acto`).
 - **Bot de operaciones por Telegram**: comandos seguros (ver §6).
 - **Vigilancia**: avisos por Telegram de servicios caídos, fallos de
   publicación, heartbeat externo (healthchecks.io).
@@ -122,6 +124,19 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   (no entregable).
 - **SEO**: tarjeta **Open Graph por evento** para bots (WhatsApp/Facebook…).
 - **2FA (TOTP)** opcional del propietario (MFA de Supabase).
+- **Panel de control** reorganizado por secciones (Contenido, Comunidad,
+  Gestión de Usuarios y Eventos, …) con **buscador**; el administrador solo ve
+  **Portada, Actividades y Gestión de encuestas**. Carteles se integra en
+  **Portada**; Galería, «Gestión de Archivos», Notificaciones, Publicaciones en
+  Redes, etc. Mantiene el **historial de automatizaciones**.
+- **Lotería**: número obligatorio que se juega; **números con botón «Solicitar»**
+  (modal) en el recuadro de la portada; **«Mis loterías»** (actuales + historial);
+  la lista de compradores y el estado solo los ve el organizador; ofertas
+  caducadas se **cierran** (no se borran) para conservar el historial.
+- **Eventos**: al apuntarte puedes añadir **acompañantes** (cuentan para el aforo).
+- **Chat**: se pueden **editar** los mensajes propios (además de borrarlos).
+- **Encuestas**: gestión (crear/borrar) desde el panel; se votan en la portada
+  (modal); se eliminó la página `/encuestas`. «Inicio» fuera del menú.
 
 ## 10. Lo hecho en la sesión anterior (2026-10-15)
 

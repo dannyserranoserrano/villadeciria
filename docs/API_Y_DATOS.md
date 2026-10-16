@@ -42,7 +42,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
   `approveWhatsappMedia(id, category, group_title)`, `rejectWhatsappMedia(id)`,
   `generateSocialCaption(title, description)`. Compartir en redes: componente
   `ShareButtons` (WhatsApp/Facebook/Instagram/copiar).
-- **Calendario de redes**: `getSocialPosts(status)`, `createSocialPost(data)`,
+- **Publicaciones en redes**: `getSocialPosts(status)`, `createSocialPost(data)`,
   `updateSocialPost(data)`, `publishSocialPost(id)`, `deleteSocialPost(id)`.
 - **Informe de redes**: `getSocialReport()`, `sendSocialReport()`.
 - **Usuarios (propietario)**: `adminListUsers()`, `adminUpdateUser(data)`,
@@ -92,12 +92,15 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/automations-update` | admin (JWT) | Activa/desactiva o cambia el horario |
 | POST | `/api/media/automations-create` | admin (JWT) | Crea una automatización personalizada |
 | POST | `/api/media/automations-delete` | admin (JWT) | Borra una automatización personalizada |
+| POST | `/api/media/automations-run` | admin (JWT) | Ejecuta una automatización ahora (prueba) y la registra |
+| GET | `/api/media/automations-runs` | admin (JWT) | Historial de ejecuciones (opcional `?key=`) |
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto a un grupo (o al configurado) |
 | POST | `/api/media/wa-compose` | admin (JWT) | Redacta un mensaje con IA desde unos puntos |
 | POST | `/api/media/wa-setup` | admin (JWT) | Registra el webhook de recepción en OpenWA |
 | POST | `/api/media/wa-webhook` | firma HMAC | Recepción de mensajes del grupo (OpenWA) |
 | POST | `/api/media/chat-n8n` | captcha o sesión | Respaldo del asistente (n8n) vía media-service |
 | POST | `/api/chat` | público (captcha si sin sesión) | Asistente IA (Python, principal) |
+| GET | `/api/media/og/evento/:id` | público | HTML con Open Graph del evento (para bots/redes) |
 
 Auth del media-service: **JWT de Supabase** verificado con **JWKS** +
 comprobación de `role=1` (admin) o sesión válida.
