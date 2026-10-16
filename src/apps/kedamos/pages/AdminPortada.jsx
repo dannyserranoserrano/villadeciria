@@ -17,7 +17,7 @@ export default function AdminPortada() {
   const [posterFile, setPosterFile] = useState(null);
   const { msg, error, setMsg, setError, reset } = useFlash();
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState("portada");
+  const [tab, setTab] = useState("notas");
 
   const load = () => {
     getAllHomeTips().then(setTips).catch((e) => setError(e.message));
@@ -99,15 +99,14 @@ export default function AdminPortada() {
       <BackButton fallback="/admin" />
       <h1 className="mb-2 text-3xl">Portada</h1>
       <p className="mb-6 text-gray-600 dark:text-gray-400">
-        El cartel de fiestas (se muestra hasta su fecha) y las notas/sugerencias que aparecen cuando
-        no hay cartel.
+        Las notas/sugerencias de la portada y el cartel de fiestas (con análisis de carteles).
       </p>
       <Flash msg={msg} error={error} />
 
       <div className="mb-4 flex flex-wrap gap-2">
         {[
-          { id: "portada", label: "Cartel y notas", icon: "ri-layout-masonry-line" },
-          { id: "carteles", label: "Carteles (IA)", icon: "ri-scan-2-line" },
+          { id: "notas", label: "Notas", icon: "ri-lightbulb-line" },
+          { id: "carteles", label: "Carteles", icon: "ri-scan-2-line" },
         ].map((t) => (
           <button
             key={t.id}
@@ -121,69 +120,73 @@ export default function AdminPortada() {
       </div>
 
       {tab === "carteles" ? (
-        <CartelesPanel />
+        <>
+          {/* Cartel de la portada */}
+          <h2 className="mb-3 text-xl">Cartel de la portada</h2>
+          {poster && (
+            <div className="card mb-3 flex items-center gap-4 p-4">
+              <img src={poster.image} alt="" className="h-24 w-24 rounded-lg object-cover" />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-gray-800 dark:text-gray-100">{poster.title || "Cartel"}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {poster.until_date ? `Visible hasta ${poster.until_date}` : "Sin fecha de fin"}
+                </p>
+              </div>
+              <button type="button" className="btn btn-danger" onClick={onClearPoster}>Quitar</button>
+            </div>
+          )}
+          <form onSubmit={onPublishPoster} className="card grid gap-3 p-4 sm:grid-cols-2">
+            <input type="file" accept="image/*" className="input sm:col-span-2" onChange={(e) => setPosterFile(e.target.files?.[0] || null)} />
+            <input className="input" placeholder="Título (opcional)" value={posterForm.title} onChange={(e) => setPosterForm({ ...posterForm, title: e.target.value })} />
+            <div>
+              <label className="label" htmlFor="until">Visible hasta (fecha de la fiesta)</label>
+              <input id="until" type="date" className="input" value={posterForm.until_date} onChange={(e) => setPosterForm({ ...posterForm, until_date: e.target.value })} />
+            </div>
+            <button type="submit" className="btn btn-primary sm:col-span-2" disabled={busy}>
+              {busy ? "Publicando…" : "Publicar cartel"}
+            </button>
+          </form>
+
+          <div className="mt-8">
+            <CartelesPanel />
+          </div>
+        </>
       ) : (
         <>
-      {/* Cartel */}
-      <h2 className="mb-3 text-xl">Cartel de la portada</h2>
-      {poster && (
-        <div className="card mb-3 flex items-center gap-4 p-4">
-          <img src={poster.image} alt="" className="h-24 w-24 rounded-lg object-cover" />
-          <div className="min-w-0 flex-1">
-            <p className="font-medium text-gray-800 dark:text-gray-100">{poster.title || "Cartel"}</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {poster.until_date ? `Visible hasta ${poster.until_date}` : "Sin fecha de fin"}
-            </p>
-          </div>
-          <button type="button" className="btn btn-danger" onClick={onClearPoster}>Quitar</button>
-        </div>
-      )}
-      <form onSubmit={onPublishPoster} className="card grid gap-3 p-4 sm:grid-cols-2">
-        <input type="file" accept="image/*" className="input sm:col-span-2" onChange={(e) => setPosterFile(e.target.files?.[0] || null)} />
-        <input className="input" placeholder="Título (opcional)" value={posterForm.title} onChange={(e) => setPosterForm({ ...posterForm, title: e.target.value })} />
-        <div>
-          <label className="label" htmlFor="until">Visible hasta (fecha de la fiesta)</label>
-          <input id="until" type="date" className="input" value={posterForm.until_date} onChange={(e) => setPosterForm({ ...posterForm, until_date: e.target.value })} />
-        </div>
-        <button type="submit" className="btn btn-primary sm:col-span-2" disabled={busy}>
-          {busy ? "Publicando…" : "Publicar cartel"}
-        </button>
-      </form>
-
-      {/* Notas */}
-      <h2 className="mb-3 mt-8 text-xl">Notas / sugerencias (cuando no hay cartel)</h2>
-      <form onSubmit={onSubmitTip} className="card mb-4 space-y-3 p-4">
-        <input className="input" placeholder="p. ej. Crea un evento y avisa a los vecinos" value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
-        <div className="flex flex-wrap gap-2">
-          {ICONS.map((ic) => (
-            <button type="button" key={ic} onClick={() => setForm({ ...form, icon: ic })}
-              className={`flex h-9 w-9 items-center justify-center rounded-lg border text-lg ${form.icon === ic ? "border-primary bg-primary/10 text-primary" : "border-gray-200 text-gray-600 dark:text-gray-400"}`}>
-              <i className={ic} />
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <button type="submit" className="btn btn-primary">{editId ? "Guardar" : "Añadir"}</button>
-          {editId && <button type="button" className="btn btn-outline" onClick={() => { setEditId(null); setForm({ text: "", icon: "ri-lightbulb-line" }); }}>Cancelar</button>}
-        </div>
-      </form>
-
-      <div className="card divide-y divide-gray-100 dark:divide-gray-800">
-        {tips.map((t) => (
-          <div key={t.id} className="flex items-center justify-between gap-3 p-4">
-            <div className="flex min-w-0 items-center gap-2">
-              <i className={`${t.icon || "ri-lightbulb-line"} text-primary`} />
-              <span className={`truncate text-sm ${t.active ? "text-gray-800 dark:text-gray-100" : "text-gray-400 line-through"}`}>{t.text}</span>
+          {/* Notas */}
+          <h2 className="mb-3 text-xl">Notas / sugerencias (cuando no hay cartel)</h2>
+          <form onSubmit={onSubmitTip} className="card mb-4 space-y-3 p-4">
+            <input className="input" placeholder="p. ej. Crea un evento y avisa a los vecinos" value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
+            <div className="flex flex-wrap gap-2">
+              {ICONS.map((ic) => (
+                <button type="button" key={ic} onClick={() => setForm({ ...form, icon: ic })}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-lg ${form.icon === ic ? "border-primary bg-primary/10 text-primary" : "border-gray-200 text-gray-600 dark:text-gray-400"}`}>
+                  <i className={ic} />
+                </button>
+              ))}
             </div>
-            <div className="flex shrink-0 gap-2">
-              <button type="button" className="btn btn-outline" onClick={() => onToggleTip(t)}>{t.active ? "Ocultar" : "Mostrar"}</button>
-              <button type="button" className="btn btn-outline" onClick={() => { setEditId(t.id); setForm({ text: t.text, icon: t.icon || "ri-lightbulb-line" }); }}>Editar</button>
-              <button type="button" className="btn btn-danger" onClick={() => onDeleteTip(t)}>Borrar</button>
+            <div className="flex gap-2">
+              <button type="submit" className="btn btn-primary">{editId ? "Guardar" : "Añadir"}</button>
+              {editId && <button type="button" className="btn btn-outline" onClick={() => { setEditId(null); setForm({ text: "", icon: "ri-lightbulb-line" }); }}>Cancelar</button>}
             </div>
+          </form>
+
+          <div className="card divide-y divide-gray-100 dark:divide-gray-800">
+            {tips.map((t) => (
+              <div key={t.id} className="flex items-center justify-between gap-3 p-4">
+                <div className="flex min-w-0 items-center gap-2">
+                  <i className={`${t.icon || "ri-lightbulb-line"} text-primary`} />
+                  <span className={`truncate text-sm ${t.active ? "text-gray-800 dark:text-gray-100" : "text-gray-400 line-through"}`}>{t.text}</span>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <button type="button" className="btn btn-outline" onClick={() => onToggleTip(t)}>{t.active ? "Ocultar" : "Mostrar"}</button>
+                  <button type="button" className="btn btn-outline" onClick={() => { setEditId(t.id); setForm({ text: t.text, icon: t.icon || "ri-lightbulb-line" }); }}>Editar</button>
+                  <button type="button" className="btn btn-danger" onClick={() => onDeleteTip(t)}>Borrar</button>
+                </div>
+              </div>
+            ))}
+            {tips.length === 0 && <p className="p-4 text-sm text-gray-400">No hay notas.</p>}
           </div>
-        ))}
-        {tips.length === 0 && <p className="p-4 text-sm text-gray-400">No hay notas.</p>}
-      </div>
         </>
       )}
     </div>

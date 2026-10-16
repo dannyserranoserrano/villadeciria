@@ -178,10 +178,10 @@ encontrar cada opción.
 - **Estado del sistema** (`/admin/estado`): servicios, conexión de WhatsApp,
   tokens de redes, avisos de Telegram y última ejecución de cada automatización.
 - **Estadísticas** (`/admin/estadisticas`): visitas de la web (Matomo).
-- **Portada** (`/admin/portada`, con pestañas **Cartel y notas** / **Carteles (IA)**):
-  publicar el **cartel de fiestas** (visible hasta su fecha de celebración),
-  gestionar las **notas/sugerencias** que se muestran cuando no hay cartel, y el
-  análisis de **carteles con IA** (ver más abajo).
+- **Portada** (`/admin/portada`, con pestañas **Notas** / **Carteles**): en
+  **Notas** se gestionan las notas/sugerencias que se muestran cuando no hay
+  cartel; en **Carteles** se publica el **cartel de la portada** (visible hasta su
+  fecha) y el análisis de **carteles con IA** (ver más abajo).
 - **Reportes**: revisar imágenes reportadas (eliminar/resolver).
 - **Preguntas del asistente**: qué le pide la gente al chat (más repetidas y
   últimas).
