@@ -17,7 +17,7 @@ import {
   updateLotteryEntry,
 } from "@/lib/siteApi";
 
-function OfferCard({ offer, user }) {
+function OfferCard({ offer, user, isOwner }) {
   const [entries, setEntries] = useState([]);
   const [total, setTotal] = useState(0);
   const [form, setForm] = useState({ name: "", reference: "", quantity: 1, notes: "" });
@@ -27,9 +27,9 @@ function OfferCard({ offer, user }) {
 
   const isOrganizer = Boolean(user && offer.user_id === user.id);
   // La lista de compradores y el estado solo los ve el organizador de esa oferta;
-  // el resto solo ve el total de boletos vendidos.
+  // el resto solo ve el total de boletos vendidos. El propietario puede borrarla.
   const canSeeList = isOrganizer;
-  const canDeleteOffer = isOrganizer;
+  const canDeleteOffer = isOrganizer || isOwner;
 
   const load = () =>
     Promise.all([getLotteryEntries(offer.id), getLotteryTotal(offer.id)])
@@ -280,7 +280,7 @@ function OfferCard({ offer, user }) {
 }
 
 export default function Loteria() {
-  const { user } = useAuth();
+  const { user, isOwner } = useAuth();
   const [offers, setOffers] = useState([]);
   const [methods, setMethods] = useState([]);
   const [form, setForm] = useState({ title: "", number: "", description: "", price: "", deadline: "", payment_method_id: "", payment_details: "", payment_link: "" });
@@ -366,7 +366,7 @@ export default function Loteria() {
 
       <div className="space-y-6">
         {offers.map((o) => (
-          <OfferCard key={o.id} offer={o} user={user} />
+          <OfferCard key={o.id} offer={o} user={user} isOwner={isOwner} />
         ))}
         {offers.length === 0 && <p className="text-gray-400">No hay ofertas de lotería todavía.</p>}
       </div>

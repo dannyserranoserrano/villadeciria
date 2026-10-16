@@ -10,7 +10,8 @@ const fmtDate = (iso) =>
 function PostsTable({ posts, extra }) {
   if (!posts || !posts.length) return <p className="text-sm text-gray-500 dark:text-gray-400">Sin publicaciones recientes.</p>;
   return (
-    <table className="mt-2 w-full text-sm">
+    <div className="mt-2 overflow-x-auto">
+      <table className="w-full text-sm">
       <thead>
         <tr className="text-left text-gray-500 dark:text-gray-400">
           <th className="py-1">Fecha</th>
@@ -35,7 +36,8 @@ function PostsTable({ posts, extra }) {
           </tr>
         ))}
       </tbody>
-    </table>
+      </table>
+    </div>
   );
 }
 

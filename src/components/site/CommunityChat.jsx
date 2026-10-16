@@ -132,10 +132,10 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
           const isEditing = editing?.id === m.id;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`group max-w-[80%] rounded-2xl px-4 py-2 ${mine ? "bg-primary text-white" : "bg-gray-100 dark:bg-gray-700"}`}>
+              <div className={`group rounded-2xl px-4 py-2 ${isEditing ? "w-full max-w-[85%]" : "max-w-[80%]"} ${mine ? "bg-primary text-white" : "bg-gray-100 dark:bg-gray-700"}`}>
                 {!mine && <p className="text-xs font-semibold text-primary">{nameOf(m.user_id)}</p>}
                 {isEditing ? (
-                  <div className="space-y-2">
+                  <div className="w-full space-y-2">
                     <textarea
                       className="input text-sm text-gray-900"
                       rows={2}
@@ -143,7 +143,7 @@ export default function CommunityChat({ heightClass = "h-[60vh]" }) {
                       onChange={(e) => setEditing({ ...editing, text: e.target.value })}
                       autoFocus
                     />
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <button className="btn btn-success text-xs" disabled={!editing.text.trim()} onClick={saveEdit}>
                         Guardar
                       </button>
