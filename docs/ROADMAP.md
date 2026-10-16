@@ -69,8 +69,9 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
       se activan con `E2E_EMAIL`/`E2E_ADMIN_EMAIL`).
 
 ### Producto / mejoras
-- [ ] **Moderación con IA de visión** (contenido sensible + caras de menores →
-      consentimiento por email). Requiere modelo de visión.
+- [x] **Moderación con IA de visión** (Gemini): al subir una imagen se analiza
+      en segundo plano y, si parece sensible, se marca (`moderation_flags`) y se
+      avisa por correo al admin (ver `FUNCIONALIDADES.md` §7).
 - [ ] Mejorar calidad del modelo IA (créditos OpenCode Zen o GPU local).
 - [x] **Chat interno** de la comunidad (Supabase Realtime).
 - [x] **Notificaciones push** (PWA) además de email.

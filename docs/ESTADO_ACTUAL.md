@@ -1,6 +1,6 @@
 # Estado actual y traspaso (handoff)
 
-Resumen del proyecto y de lo hecho hasta hoy (**2026-10-15**), para tener toda
+Resumen del proyecto y de lo hecho hasta hoy (**2026-10-16**), para tener toda
 la información en un sitio y poder retomarlo sin perder contexto.
 
 ## 1. Repositorios
@@ -107,7 +107,18 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - Mejoras opcionales: 2FA (TOTP) del propietario, listas de espera en eventos,
   publicar el cartel de fiestas también en redes.
 
-## 9. Lo hecho en esta sesión (2026-10-15)
+## 9. Lo hecho (2026-10-16)
+
+- **Asistente IA integrado**: su código vive en `assistant/` de este repo (antes
+  era el repo `villaDeCiriaPRO`, retirado). Corre desde el repo con systemd
+  `chat-api` y se despliega con `./deploy/publish-ai.sh`.
+- **Entorno de pruebas renombrado**: `nueva.villadeciria.com` →
+  **`test.villadeciria.com`** (vhosts `test-*`, cert y `/var/www/villadeciria-test`).
+- **Raíz vieja** `/var/www/villadeciria.com` limpia (solo queda Matomo);
+  asistente de test en `chat-api-test` (`:8199`).
+- Documentación y `AGENTS.md` actualizados; repo `villaDeCiriaPRO` archivado.
+
+## 10. Lo hecho en la sesión anterior (2026-10-15)
 
 - Rediseño del **calendario de redes**: lista plegable, publicar programado,
   publicar en **WhatsApp** con **grupo** y **imagen**.
