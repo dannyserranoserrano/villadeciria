@@ -34,6 +34,9 @@ __pycache__/
 *.pyc
 *.pyo
 
+# Sitemap generado en el build (scripts/gen-sitemap.mjs)
+public/sitemap.xml
+
 # Tests
 /playwright-report
 /test-results
