@@ -101,6 +101,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/chat-n8n` | captcha o sesión | Respaldo del asistente (n8n) vía media-service |
 | POST | `/api/chat` | público (captcha si sin sesión) | Asistente IA (Python, principal) |
 | GET | `/api/media/og/evento/:id` | público | HTML con Open Graph del evento (para bots/redes) |
+| POST | `/api/media/reindex-knowledge` | propietario | Reindexa la base de conocimiento del asistente (Qdrant) |
 
 Auth del media-service: **JWT de Supabase** verificado con **JWKS** +
 comprobación de `role=1` (admin) o sesión válida.

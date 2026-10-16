@@ -40,8 +40,11 @@ falla, **`/api/chat-n8n`**.
   mantiene sincronizado.
 - Añade **servicios** estáticos.
 - Fuentes externas: scraping **solo de texto limpio** (descarta PDF/binarios y
-  fragmentos corruptos).
+  fragmentos corruptos). **No recomendadas** (meten ruido): usar `--no-sources`.
 - Genera embeddings y sube a Qdrant (dedup por id).
+
+> También se puede lanzar desde el **panel** (Estado del sistema → «Reindexar
+> asistente»), que ejecuta la ingesta con `--recreate --no-sources`.
 
 ```bash
 # Desde la raíz del repo (así carga assistant/.env solo). Requiere Ollama y Qdrant.

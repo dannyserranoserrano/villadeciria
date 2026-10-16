@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getSystemStatus, telegramTest } from "@/lib/media";
+import { getSystemStatus, telegramTest, reindexAssistant } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
 import BackButton from "@/components/layout/BackButton";
@@ -14,6 +14,8 @@ export default function AdminEstado() {
   const [s, setS] = useState(null);
   const { error, setError, reset } = useFlash();
   const [tgMsg, setTgMsg] = useState("");
+  const [reindexMsg, setReindexMsg] = useState("");
+  const [reindexing, setReindexing] = useState(false);
 
   const load = () => {
     reset();
@@ -30,6 +32,19 @@ export default function AdminEstado() {
       setTgMsg(r.ok ? "Mensaje de prueba enviado a Telegram." : "No se pudo enviar (revisa la configuración).");
     } catch (e) {
       setTgMsg(e.message);
+    }
+  };
+
+  const onReindex = async () => {
+    setReindexMsg("");
+    setReindexing(true);
+    try {
+      const r = await reindexAssistant();
+      setReindexMsg(r.ok ? "Asistente reindexado correctamente." : `Terminó con avisos:\n${String(r.output || "").trim().split("\n").slice(-3).join("\n")}`);
+    } catch (e) {
+      setReindexMsg(e.message);
+    } finally {
+      setReindexing(false);
     }
   };
 
@@ -95,6 +110,18 @@ export default function AdminEstado() {
               )}
             </div>
             {tgMsg && <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{tgMsg}</p>}
+          </div>
+
+          <div className="card mt-4 p-6">
+            <h2 className="mb-3 text-lg">Base de conocimiento (asistente)</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Actualiza lo que sabe el chat (lugares, información, actividades, festividades y <b>eventos</b>).
+              Ejecútalo tras añadir contenido o eventos nuevos.
+            </p>
+            <button type="button" className="btn btn-primary mt-3" disabled={reindexing} onClick={onReindex}>
+              <i className="ri-refresh-line" /> {reindexing ? "Reindexando… (puede tardar un poco)" : "Reindexar asistente"}
+            </button>
+            {reindexMsg && <p className="mt-2 whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-300">{reindexMsg}</p>}
           </div>
 
           <div className="card mt-4 p-6">
