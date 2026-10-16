@@ -1,5 +1,5 @@
 [Unit]
-Description=Villa de Ciria — asistente IA (PRUEBAS, chat RAG)
+Description=Villa de Ciria — asistente IA (TEST, chat RAG)
 After=network.target docker.service
 Wants=docker.service
 

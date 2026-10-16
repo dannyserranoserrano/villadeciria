@@ -22,7 +22,7 @@ y quedadas (**AppKedamos**). Un único proyecto **Vite + React** con backend
 | Qué | Dónde | URL |
 | --- | --- | --- |
 | Web — **producción** | `/var/www/villadeciria-web` (vhost `villadeciria.com.conf`) | https://www.villadeciria.com |
-| Web — **pruebas** | `/var/www/villadeciria-nueva` (vhost `nueva-le-ssl.conf`) | https://nueva.villadeciria.com |
+| Web — **test** | `/var/www/villadeciria-test` (vhost `test-le-ssl.conf`) | https://test.villadeciria.com |
 | Servicio de medios (`villadeciria-media`) | `127.0.0.1:8100` (proxy Apache) | https://villadeciria.com/api/media |
 | Imágenes | proxy `/media-img` → media-service | https://villadeciria.com/media-img/… |
 | Avisos automáticos (`villadeciria-notify.timer`) | cada 2 min | — |

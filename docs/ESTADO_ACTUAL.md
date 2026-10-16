@@ -21,7 +21,7 @@ Flujo: 1 cambio = 1 commit (español), actualizar docs + **Novedades**
 | Qué | Dónde | URL |
 | --- | --- | --- |
 | Web producción | `/var/www/villadeciria-web` | https://www.villadeciria.com |
-| Web pruebas | `/var/www/villadeciria-nueva` | https://nueva.villadeciria.com |
+| Web test | `/var/www/villadeciria-test` | https://test.villadeciria.com |
 | Servicio de medios | systemd `villadeciria-media` (`127.0.0.1:8100`) | https://villadeciria.com/api/media |
 | Imágenes | proxy `/media-img` → media-service | https://villadeciria.com/media-img/… |
 | Avisos automáticos | systemd `villadeciria-notify.timer` (cada 2 min) | — |

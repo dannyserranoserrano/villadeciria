@@ -112,8 +112,9 @@ pg_restore --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" backup.dum
   (email **y push**).
 - `chat-api.service`: `assistant/chat_api.py` (Python, **`127.0.0.1:8099`** vía
   `CHAT_HOST`), con las variables en `assistant/.env` (gitignored). Se instala
-  con `./deploy/publish-ai.sh`. Hay una instancia de pruebas
-  (`chat-api-nueva`, `:8199`, `./deploy/publish-ai.sh nueva`).
+  con `./deploy/publish-ai.sh`. Existe un objetivo opcional de test
+  (`./deploy/publish-ai.sh test`, `chat-api-test`, `:8199`) para probar cambios
+  del asistente sin tocar producción.
 
 ```bash
 systemctl status villadeciria-media

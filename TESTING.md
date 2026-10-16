@@ -40,14 +40,14 @@ npm run verify   # lint + unitarios
 
 | Variable | Uso |
 | --- | --- |
-| `E2E_BASE_URL` | Probar contra una URL ya desplegada (p. ej. `https://nueva.villadeciria.com`). Si no se define, Playwright levanta un `vite preview` local. |
+| `E2E_BASE_URL` | Probar contra una URL ya desplegada (p. ej. `https://test.villadeciria.com`). Si no se define, Playwright levanta un `vite preview` local. |
 | `E2E_EMAIL` / `E2E_PASSWORD` | Activan el test de **login real** (si no se definen, se omite). |
 | `CI` | Desactiva el canal `chrome` y omite el test de endpoints IA locales. |
 
 Ejemplo:
 
 ```bash
-E2E_BASE_URL=https://nueva.villadeciria.com npx playwright test
+E2E_BASE_URL=https://test.villadeciria.com npx playwright test
 E2E_EMAIL=villadeciria@gmail.com E2E_PASSWORD=xxxx npx playwright test e2e/kedamos.spec.js
 ```
 
@@ -85,5 +85,5 @@ unitarios, build, smoke y E2E (Chromium), subiendo el reporte de Playwright.
 
 ```bash
 npm run lint && npm run test && npm run smoke
-npx playwright test            # o E2E_BASE_URL=https://nueva.villadeciria.com npx playwright test
+npx playwright test            # o E2E_BASE_URL=https://test.villadeciria.com npx playwright test
 ```

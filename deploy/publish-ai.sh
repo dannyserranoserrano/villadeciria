@@ -3,7 +3,7 @@
 # Instala/actualiza el servicio del asistente IA (chat-api).
 #
 #   ./deploy/publish-ai.sh          # produccion (chat-api, :8099)
-#   ./deploy/publish-ai.sh nueva    # pruebas  (chat-api-nueva, :8199)
+#   ./deploy/publish-ai.sh test     # test       (chat-api-test, :8199)
 #
 # El asistente corre directamente desde el repo (assistant/), con sus
 # variables en assistant/.env (gitignored). NO ejecutar con sudo.
@@ -15,8 +15,8 @@ TARGET="${1:-prod}"
 
 case "$TARGET" in
   prod)           UNIT="chat-api";        PORT="8099" ;;
-  nueva|staging)  UNIT="chat-api-nueva";  PORT="8199" ;;
-  *) echo "Uso: $0 [prod|nueva]" >&2; exit 1 ;;
+  test|staging)   UNIT="chat-api-test";   PORT="8199" ;;
+  *) echo "Uso: $0 [prod|test]" >&2; exit 1 ;;
 esac
 
 if [ "$(id -u)" -eq 0 ]; then
