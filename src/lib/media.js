@@ -307,3 +307,7 @@ export const createAutomation = (data) =>
   waFetch("/automations-create", { method: "POST", body: JSON.stringify(data) });
 export const deleteAutomation = (key) =>
   waFetch("/automations-delete", { method: "POST", body: JSON.stringify({ key }) });
+export const runAutomation = (key) =>
+  waFetch("/automations-run", { method: "POST", body: JSON.stringify({ key }) });
+export const getAutomationRuns = (key) =>
+  waFetch(`/automations-runs?limit=20${key ? `&key=${key}` : ""}`);

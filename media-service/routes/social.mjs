@@ -17,6 +17,7 @@ import {
 import { buildSocialReport, renderSocialReportHtml } from "../social-report.mjs";
 import { publishToFacebook, publishToInstagram } from "../social-publish.mjs";
 import { waSendPost, waSendPostToGroup } from "../whatsapp.js";
+import { executeAutomation } from "../automation-run.mjs";
 
 const router = express.Router();
 
@@ -301,6 +302,40 @@ router.post("/automations-delete", requireAdmin, rateLimit({ max: 60 }), async (
     if (!key) return res.status(400).json({ error: "Falta key" });
     await sb(`automations?key=eq.${key}`, { method: "DELETE" });
     res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Ejecuta una automatización AHORA (prueba manual desde el panel).
+router.post("/automations-run", requireAdmin, rateLimit({ max: 20 }), async (req, res) => {
+  try {
+    const key = String(req.body?.key || "").replace(/[^a-z0-9_]/g, "");
+    if (!key) return res.status(400).json({ error: "Falta key" });
+    const r = await sb(`automations?key=eq.${key}&select=*`);
+    const [a] = await r.json();
+    if (!a) return res.status(404).json({ error: "No encontrada" });
+    const result = await executeAutomation(a, { manual: true });
+    if (result.status !== "ok") return res.status(502).json({ error: result.error, result });
+    res.json({ ok: true, result });
+  } catch (err) {
+    console.error("automations-run:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Historial de ejecuciones (opcionalmente de una automatización concreta).
+router.get("/automations-runs", requireAdmin, async (req, res) => {
+  try {
+    const key = String(req.query.key || "").replace(/[^a-z0-9_]/g, "");
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+    const filter = key ? `&automation_key=eq.${key}` : "";
+    const r = await sb(
+      "automation_runs?select=id,automation_key,label,channel,target,text,status,error,manual,created_at" +
+        `${filter}&order=created_at.desc&limit=${limit}`,
+    );
+    const rows = await r.json();
+    res.json(Array.isArray(rows) ? rows : []);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

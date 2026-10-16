@@ -1,0 +1,99 @@
+// ============================================================
+// Ejecución de una automatización personalizada + historial.
+// Compartido por el timer (notify-events.mjs) y el panel (routes/social.mjs).
+// ============================================================
+import { sb, mailer, MAIL_USER, PUBLIC_URL } from "./core.mjs";
+import { waSendText } from "./whatsapp.js";
+import { publishToFacebook, publishToInstagram, generateText } from "./social-publish.mjs";
+
+const wrap = (inner) =>
+  `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2937">${inner}` +
+  `<hr style="border:none;border-top:1px solid #e5e7eb">` +
+  `<p style="font-size:12px"><a href="${PUBLIC_URL}">${PUBLIC_URL}</a></p></div>`;
+
+async function randomGalleryImage() {
+  try {
+    const r = await sb("site_gallery?select=image&limit=500");
+    const rows = await r.json();
+    const imgs = (Array.isArray(rows) ? rows : []).filter((x) => x.image);
+    if (!imgs.length) return null;
+    return imgs[Math.floor(Math.random() * imgs.length)].image;
+  } catch {
+    return null;
+  }
+}
+
+// Genera el contenido (si es IA), lo envía por el canal y registra el resultado
+// en `automation_runs`. `manual: true` cuando lo lanza el panel (prueba), para no
+// confundirlo con la ejecución programada.
+export async function executeAutomation(a, { manual = false } = {}) {
+  const result = {
+    key: a.key,
+    label: a.label || "",
+    channel: a.channel || null,
+    target: a.target || null,
+    text: null,
+    image: null,
+    status: "ok",
+    error: null,
+    manual,
+  };
+  try {
+    let text = a.text || "";
+    if (a.content_mode === "ai") {
+      const kind = a.channel === "facebook" || a.channel === "instagram" ? "social" : "message";
+      text = await generateText(a.prompt || a.label, kind);
+    }
+    if (!text) throw new Error("sin texto");
+    result.text = text;
+
+    let image = a.image_url || null;
+    if (!image && (a.channel === "instagram" || a.action === "image")) image = await randomGalleryImage();
+    result.image = image;
+
+    if (a.channel === "whatsapp") {
+      const chatId = a.target || process.env.WHATSAPP_GROUP_ID;
+      if (!chatId) throw new Error("sin grupo destino");
+      await waSendText(chatId, text);
+      result.target = chatId;
+    } else if (a.channel === "facebook") {
+      await publishToFacebook(text, image);
+    } else if (a.channel === "instagram") {
+      await publishToInstagram(text, image);
+    } else if (a.channel === "email") {
+      if (!mailer) throw new Error("correo no configurado");
+      await mailer.sendMail({
+        from: `Villa de Ciria <${MAIL_USER}>`,
+        to: a.target || MAIL_USER,
+        subject: a.label || "Villa de Ciria",
+        html: wrap(text.replace(/\n/g, "<br>")),
+      });
+    } else {
+      throw new Error("canal no válido");
+    }
+  } catch (e) {
+    result.status = "error";
+    result.error = e.message;
+  }
+
+  try {
+    await sb("automation_runs", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        automation_key: result.key,
+        label: result.label,
+        channel: result.channel,
+        target: result.target,
+        text: result.text,
+        image_url: result.image,
+        status: result.status,
+        error: result.error,
+        manual: result.manual,
+      }),
+    });
+  } catch (e) {
+    console.error("automation_runs:", e.message);
+  }
+  return result;
+}

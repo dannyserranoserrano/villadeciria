@@ -4,6 +4,8 @@ import {
   updateAutomation,
   createAutomation,
   deleteAutomation,
+  runAutomation,
+  getAutomationRuns,
   getWhatsappGroups,
   getWhatsappStatus,
 } from "@/lib/media";
@@ -69,8 +71,14 @@ export default function AdminAutomatizaciones() {
   const [showForm, setShowForm] = useState(false);
   const { msg, error, setMsg, setError, reset } = useFlash();
   const [busy, setBusy] = useState("");
+  const [runs, setRuns] = useState({});
 
   const load = () => getAutomations().then(setRows).catch((e) => setError(e.message));
+
+  const loadRuns = (key) =>
+    getAutomationRuns(key)
+      .then((rows) => setRuns((m) => ({ ...m, [key]: Array.isArray(rows) ? rows : [] })))
+      .catch(() => {});
 
   useEffect(() => {
     load();
@@ -202,6 +210,28 @@ export default function AdminAutomatizaciones() {
       load();
     } catch (e) {
       setError(e.message);
+    }
+  };
+
+  const toggleOpen = (key) => {
+    const next = open === key ? "" : key;
+    setOpen(next);
+    if (next) loadRuns(next);
+  };
+
+  const runNow = async (r) => {
+    reset();
+    setBusy(r.key);
+    try {
+      await runAutomation(r.key);
+      setMsg("Ejecutada correctamente.");
+      await loadRuns(r.key);
+      load();
+    } catch (e) {
+      setError(e.message);
+      await loadRuns(r.key);
+    } finally {
+      setBusy("");
     }
   };
 
@@ -428,7 +458,7 @@ export default function AdminAutomatizaciones() {
           return (
             <div key={r.key} className="card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => setOpen(expanded ? "" : r.key)}>
+                <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => toggleOpen(r.key)}>
                   <i className={expanded ? "ri-arrow-down-s-line text-gray-400" : "ri-arrow-right-s-line text-gray-400"} />
                   {ch && <i className={`${ch.icon} text-primary`} />}
                   <span className="truncate font-medium text-gray-800 dark:text-gray-100">{r.label}</span>
@@ -452,6 +482,30 @@ export default function AdminAutomatizaciones() {
                   {when && <p className="mt-1 text-xs text-gray-400">{when}</p>}
                   {r.target && <p className="mt-1 text-xs text-gray-400">Grupo: <span className="font-mono">{r.target}</span></p>}
                   {r.last_run && <p className="mt-1 text-xs text-gray-400">Última ejecución: {new Date(r.last_run).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}</p>}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {r.kind === "custom" && (
+                      <button type="button" className="btn btn-outline" disabled={busy === r.key} onClick={() => runNow(r)}>
+                        <i className="ri-play-line" /> {busy === r.key ? "Enviando…" : "Ejecutar ahora"}
+                      </button>
+                    )}
+                  </div>
+                  {runs[r.key]?.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Últimas ejecuciones</p>
+                      {runs[r.key].map((run) => (
+                        <div key={run.id} className="text-xs text-gray-500 dark:text-gray-400">
+                          {new Date(run.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                          {" · "}
+                          <span className={run.status === "ok" ? "text-green-600" : "text-red-600"}>
+                            {run.status === "ok" ? "OK" : "Error"}
+                          </span>
+                          {run.manual ? " · prueba" : ""}
+                          {run.error ? ` · ${run.error}` : ""}
+                          {run.text ? ` · ${run.text.slice(0, 70)}…` : ""}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

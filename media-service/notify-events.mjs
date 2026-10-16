@@ -24,6 +24,7 @@ import {
   generateText,
   socialPublishConfigured,
 } from "./social-publish.mjs";
+import { executeAutomation } from "./automation-run.mjs";
 import { backupDatabase } from "./backup-db.mjs";
 import { sendTelegram } from "./telegram.mjs";
 import { PUBLIC_URL, SITE_URL } from "./site.mjs";
@@ -887,39 +888,15 @@ async function runCustomAutomations() {
   if (!Array.isArray(rows)) return;
   for (const a of rows) {
     if (!shouldRunNow(a)) continue;
-    try {
-      let text = a.text || "";
-      if (a.content_mode === "ai") {
-        const kind = a.channel === "facebook" || a.channel === "instagram" ? "social" : "message";
-        text = await generateText(a.prompt || a.label, kind);
-      }
-      if (!text) {
-        console.error(`Autom. "${a.label}": sin texto`);
-        continue;
-      }
-      let image = a.image_url || null;
-      if (!image && (a.channel === "instagram" || a.action === "image")) image = await randomGalleryImage();
-
-      if (a.channel === "whatsapp") {
-        const chatId = a.target || process.env.WHATSAPP_GROUP_ID;
-        if (!chatId) throw new Error("sin grupo destino");
-        await waSendText(chatId, text);
-      } else if (a.channel === "facebook") {
-        await publishToFacebook(text, image);
-      } else if (a.channel === "instagram") {
-        await publishToInstagram(text, image);
-      } else if (a.channel === "email") {
-        await sendTo([a.target || MAIL_USER], a.label, wrap(text.replace(/\n/g, "<br>")));
-      } else {
-        throw new Error("canal no válido");
-      }
+    const res = await executeAutomation(a, { manual: false });
+    if (res.status === "ok") {
       await sb(`automations?key=eq.${a.key}`, {
         method: "PATCH",
         body: JSON.stringify({ last_run: new Date().toISOString() }),
       });
       console.log(`Autom. personalizada "${a.label}" ejecutada (${a.channel})`);
-    } catch (e) {
-      console.error(`Autom. "${a.label}":`, e.message);
+    } else {
+      console.error(`Autom. "${a.label}":`, res.error);
     }
   }
 }
