@@ -244,8 +244,8 @@ export default function HomeExtras() {
           <PosterOrTips />
           <NeighborsWall />
 
-          <div className="min-h-0 overflow-hidden sm:col-span-2 lg:col-span-1 lg:col-start-4 lg:row-start-1 lg:row-span-2">
-            <CommunityChat heightClass="h-full max-h-[34rem] min-h-[24rem] lg:max-h-none" />
+          <div className="relative sm:col-span-2 lg:col-span-1 lg:col-start-4 lg:row-start-1 lg:row-span-2">
+            <CommunityChat heightClass="h-full max-h-[34rem] min-h-[24rem] lg:absolute lg:inset-0 lg:max-h-none" />
           </div>
         </div>
       </div>
