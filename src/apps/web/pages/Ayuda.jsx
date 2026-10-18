@@ -10,6 +10,27 @@ const TABS = [
   { id: "novedades", label: "Novedades", icon: "ri-megaphone-line" },
 ];
 
+// Paso del manual plegado por defecto; se despliega al pulsarlo.
+function Step({ s }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-start gap-3 rounded-lg px-1 py-1.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800"
+      >
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-primary dark:border-gray-700 dark:bg-gray-800">
+          <i className={s.i || "ri-check-line"} />
+        </span>
+        <span className={`flex-1 text-sm text-gray-700 dark:text-gray-200 ${open ? "" : "truncate"}`}>{s.t}</span>
+        <i className={`ri-arrow-down-s-line mt-0.5 text-lg text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+    </li>
+  );
+}
+
 function Novedades({ releases }) {
   if (!releases.length) return <p className="text-gray-500 dark:text-gray-400">No hay resultados.</p>;
   return (
@@ -106,14 +127,9 @@ export default function Ayuda() {
                   </span>
                   {it.title}
                 </h2>
-                <ol className="mt-3 space-y-2">
+                <ol className="mt-3 space-y-1">
                   {it.steps.map((s, i) => (
-                    <li key={i} className="flex gap-3 text-sm text-gray-700 dark:text-gray-200">
-                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-primary dark:border-gray-700 dark:bg-gray-800">
-                        <i className={s.i || "ri-check-line"} />
-                      </span>
-                      <span>{s.t}</span>
-                    </li>
+                    <Step key={i} s={s} />
                   ))}
                 </ol>
                 {it.image && (

@@ -20,6 +20,7 @@ import { deleteR2Object, uploadImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import useFlash from "@/lib/useFlash";
 import BackButton from "@/components/layout/BackButton";
+import UploadImagePanel from "@/components/admin/UploadImagePanel";
 
 function slugify(text) {
   return text
@@ -28,6 +29,10 @@ function slugify(text) {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
+}
+
+function imageLabel(g) {
+  return `${g.category || "otros"}${g.group_title ? ` › ${g.group_title}` : ""} — ${(g.image || "").split("/").pop()}`;
 }
 
 function parseYouTubeId(url) {
@@ -138,24 +143,24 @@ export default function AdminGallery() {
     setBusy(true);
     try {
       const key = slugify(catForm.title);
-      const uploads = [];
-      for (const f of catFiles) uploads.push((await uploadImageDirect(f, "categorias")).url);
-      const cover = catForm.cover_image || uploads[0] || "";
+      let uploaded = 0;
+      for (const f of catFiles) {
+        const { url } = await uploadImageDirect(f, "categorias");
+        await addGalleryImage({ category: key, image: url });
+        uploaded++;
+      }
       await addGalleryCategory({
         key,
         title: catForm.title,
         description: catForm.description,
-        cover_image: cover,
+        cover_image: catForm.cover_image,
         is_public: catForm.is_public,
         visible: catForm.visible,
         position: categories.length,
       });
-      // El resto de archivos se añaden como imágenes de la categoría
-      const rest = catForm.cover_image ? uploads : uploads.slice(1);
-      for (const url of rest) await addGalleryImage({ category: key, image: url });
       setCatForm({ title: "", description: "", cover_image: "", is_public: false, visible: true });
       setCatFiles([]);
-      flash(`Categoría creada${uploads.length ? ` con ${uploads.length} imagen(es)` : ""}.`);
+      flash(`Categoría creada${uploaded ? ` con ${uploaded} imagen(es)` : ""}.`);
       await load();
     } catch (err) {
       fail(err);
@@ -292,7 +297,12 @@ export default function AdminGallery() {
           <div className="grid gap-3 sm:grid-cols-2">
             <input className="input" placeholder="Título (p. ej. Fotos antiguas)" value={catForm.title} onChange={(e) => setCatForm({ ...catForm, title: e.target.value })} />
             <input className="input" placeholder="Descripción" value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} />
-            <input className="input" placeholder="Imagen de portada (URL)" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })} />
+            <select className="input" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })}>
+              <option value="">Portada: elegir de las imágenes…</option>
+              {gallery.map((g) => (
+                <option key={g.id} value={g.image}>{imageLabel(g)}</option>
+              ))}
+            </select>
             <input type="file" accept="image/*" multiple className="input" onChange={(e) => setCatFiles(Array.from(e.target.files || []))} />
           </div>
           <label className="mt-3 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
@@ -316,7 +326,12 @@ export default function AdminGallery() {
                 <div className="grid gap-2 sm:grid-cols-3">
                   <input className="input" value={editCat.title} onChange={(e) => setEditCat({ ...editCat, title: e.target.value })} />
                   <input className="input" value={editCat.description || ""} onChange={(e) => setEditCat({ ...editCat, description: e.target.value })} />
-                  <input className="input" value={editCat.cover_image || ""} onChange={(e) => setEditCat({ ...editCat, cover_image: e.target.value })} placeholder="Portada (URL)" />
+                  <select className="input" value={editCat.cover_image || ""} onChange={(e) => setEditCat({ ...editCat, cover_image: e.target.value })}>
+                    <option value="">Portada: elegir de las imágenes…</option>
+                    {gallery.map((g) => (
+                      <option key={g.id} value={g.image}>{imageLabel(g)}</option>
+                    ))}
+                  </select>
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-3">
                     <input type="checkbox" className="h-4 w-4" checked={editCat.visible !== false} onChange={(e) => setEditCat({ ...editCat, visible: e.target.checked })} />
                     Visible en la galería
@@ -409,7 +424,8 @@ export default function AdminGallery() {
 
       {/* IMÁGENES */}
       <Section title="Imágenes" count={gallery.length}>
-        <div className="space-y-3">
+        <UploadImagePanel onUploaded={load} />
+        <div className="mt-4 space-y-3">
           {Object.entries(grouped).map(([cat, subs]) => (
             <details key={cat} className="rounded border border-gray-100 p-3">
               <summary className="cursor-pointer font-medium capitalize">

@@ -4,7 +4,7 @@ import { uploadImageDirect } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 
 // Subida de imágenes a la galería (antes dentro de Galería; ahora en Multimedia).
-export default function UploadImagePanel() {
+export default function UploadImagePanel({ onUploaded }) {
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [form, setForm] = useState({ category: "", group_title: "" });
@@ -43,6 +43,7 @@ export default function UploadImagePanel() {
       setFiles([]);
       setForm((f) => ({ ...f, group_title: "" }));
       ok(`Imagen(es) subida(s): ${done}/${files.length}.`, 4000);
+      onUploaded?.();
     } catch (err) {
       fail(err);
     } finally {
