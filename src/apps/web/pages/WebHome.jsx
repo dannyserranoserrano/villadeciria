@@ -92,7 +92,7 @@ export default function WebHome() {
               <i className="ri-lightbulb-line mr-2" /> Sugerencias
             </button>
             <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-              ¿Tienes ideas para mejorar la web del pueblo? Cuéntanoslo.
+              Envía tus comentarios o sugerencias.
             </p>
           </div>
         </Reveal>
