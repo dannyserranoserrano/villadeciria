@@ -12,7 +12,7 @@ import {
   s3,
   sb,
   storeImage,
-  toWebp,
+  optimizeWebp,
   EXT_BY_TYPE,
   requireAuth,
   requireAdmin,
@@ -193,12 +193,12 @@ router.post("/register-event-image", requireAuth, rateLimit({ max: 60 }), async 
     }
     const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     const buf = Buffer.from(await out.Body.transformToByteArray());
-    const webp = await toWebp(buf);
-    const newKey = `${key.replace(/\.[a-z0-9]+$/i, "")}.webp`;
+    const { buffer: webp, isWebp: srcWebp } = await optimizeWebp(buf);
+    const newKey = srcWebp ? key : `${key.replace(/\.[a-z0-9]+$/i, "")}.webp`;
     await s3.send(
       new PutObjectCommand({ Bucket: R2_BUCKET, Key: newKey, Body: webp, ContentType: "image/webp", CacheControl: "public, max-age=31536000, immutable" }),
     );
-    await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    if (!srcWebp) await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     const url = `${R2_PUBLIC_URL}/${newKey}`;
     const ins = await sb("event_images", {
       method: "POST",
@@ -249,12 +249,12 @@ router.post("/register-upload", requireAdmin, rateLimit({ max: 60 }), async (req
     if (!key || !String(key).startsWith("uploads/")) return res.status(400).json({ error: "Datos no válidos" });
     const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     const buf = Buffer.from(await out.Body.transformToByteArray());
-    const webp = await toWebp(buf);
-    const newKey = `${key.replace(/\.[a-z0-9]+$/i, "")}.webp`;
+    const { buffer: webp, isWebp: srcWebp } = await optimizeWebp(buf);
+    const newKey = srcWebp ? key : `${key.replace(/\.[a-z0-9]+$/i, "")}.webp`;
     await s3.send(
       new PutObjectCommand({ Bucket: R2_BUCKET, Key: newKey, Body: webp, ContentType: "image/webp", CacheControl: "public, max-age=31536000, immutable" }),
     );
-    await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    if (!srcWebp) await s3.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     const url = `${R2_PUBLIC_URL}/${newKey}`;
     moderateImage(webp, url).catch(() => {});
     return res.json({ url });

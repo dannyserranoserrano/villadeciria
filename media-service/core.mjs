@@ -177,11 +177,42 @@ export function toWebp(buffer, { size = 1920, quality = 82 } = {}) {
     .toBuffer();
 }
 
+// Detecta si un buffer es WebP (cabecera RIFF....WEBP).
+export function isWebp(buffer) {
+  return Boolean(
+    buffer &&
+      buffer.length >= 12 &&
+      buffer[0] === 0x52 && // R
+      buffer[1] === 0x49 && // I
+      buffer[2] === 0x46 && // F
+      buffer[3] === 0x46 && // F
+      buffer[8] === 0x57 && // W
+      buffer[9] === 0x45 && // E
+      buffer[10] === 0x42 && // B
+      buffer[11] === 0x50, // P
+  );
+}
+
+// Convierte a WebP optimizando el peso. Si ya es WebP, solo reescala/recomprime
+// cuando el resultado pesa menos que el original; si no, conserva el original.
+export async function optimizeWebp(buffer, opts = {}) {
+  if (isWebp(buffer)) {
+    try {
+      const webp = await toWebp(buffer, opts);
+      return { buffer: webp.length < buffer.length ? webp : buffer, isWebp: true };
+    } catch {
+      return { buffer, isWebp: true };
+    }
+  }
+  return { buffer: await toWebp(buffer, opts), isWebp: false };
+}
+
 // Convierte a WebP y lo guarda en R2 → { url, key }.
 export async function storeImage(file, prefix) {
   let buffer;
   try {
-    buffer = await toWebp(file.buffer);
+    const { buffer: optimized } = await optimizeWebp(file.buffer);
+    buffer = optimized;
     const meta = await sharp(buffer).metadata();
     if (meta.format !== "webp") throw new Error("la conversión no produjo un WebP válido");
   } catch (e) {
