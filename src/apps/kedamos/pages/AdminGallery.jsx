@@ -35,6 +35,65 @@ function imageLabel(g) {
   return `${g.category || "otros"}${g.group_title ? ` › ${g.group_title}` : ""} — ${(g.image || "").split("/").pop()}`;
 }
 
+// Selector de portada con miniaturas: muestra la imagen elegida y un desplegable
+// con todas las imágenes de la galería para elegir viéndolas.
+function CoverPicker({ value, onChange, images }) {
+  const [open, setOpen] = useState(false);
+  const selected = (images || []).find((g) => g.image === value);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="input flex cursor-pointer items-center gap-2 text-left"
+      >
+        {selected ? (
+          <img src={selected.image} alt="" className="h-7 w-12 shrink-0 rounded object-cover" />
+        ) : (
+          <i className="ri-image-line shrink-0 text-lg text-gray-400" />
+        )}
+        <span className="flex-1 truncate">{selected ? imageLabel(selected) : "Sin portada"}</span>
+        <i className={`ri-arrow-down-s-line shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-800">
+            <button
+              type="button"
+              onClick={() => {
+                onChange("");
+                setOpen(false);
+              }}
+              className="mb-2 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+            >
+              <i className="ri-image-line" /> Sin portada
+            </button>
+            <div className="grid grid-cols-4 gap-2">
+              {(images || []).map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  title={imageLabel(g)}
+                  onClick={() => {
+                    onChange(g.image);
+                    setOpen(false);
+                  }}
+                  className={`overflow-hidden rounded-lg border-2 ${
+                    g.image === value ? "border-primary" : "border-transparent hover:border-gray-300"
+                  }`}
+                >
+                  <img src={g.image} alt="" loading="lazy" className="h-14 w-full rounded object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function parseYouTubeId(url) {
   if (!url) return null;
   const patterns = [
@@ -297,12 +356,7 @@ export default function AdminGallery() {
           <div className="grid gap-3 sm:grid-cols-2">
             <input className="input" placeholder="Título (p. ej. Fotos antiguas)" value={catForm.title} onChange={(e) => setCatForm({ ...catForm, title: e.target.value })} />
             <input className="input" placeholder="Descripción" value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} />
-            <select className="input" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })}>
-              <option value="">Portada: elegir de las imágenes…</option>
-              {gallery.map((g) => (
-                <option key={g.id} value={g.image}>{imageLabel(g)}</option>
-              ))}
-            </select>
+            <CoverPicker value={catForm.cover_image} onChange={(url) => setCatForm({ ...catForm, cover_image: url })} images={gallery} />
             <input type="file" accept="image/*" multiple className="input" onChange={(e) => setCatFiles(Array.from(e.target.files || []))} />
           </div>
           <label className="mt-3 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
@@ -326,12 +380,7 @@ export default function AdminGallery() {
                 <div className="grid gap-2 sm:grid-cols-3">
                   <input className="input" value={editCat.title} onChange={(e) => setEditCat({ ...editCat, title: e.target.value })} />
                   <input className="input" value={editCat.description || ""} onChange={(e) => setEditCat({ ...editCat, description: e.target.value })} />
-                  <select className="input" value={editCat.cover_image || ""} onChange={(e) => setEditCat({ ...editCat, cover_image: e.target.value })}>
-                    <option value="">Portada: elegir de las imágenes…</option>
-                    {gallery.map((g) => (
-                      <option key={g.id} value={g.image}>{imageLabel(g)}</option>
-                    ))}
-                  </select>
+                  <CoverPicker value={editCat.cover_image || ""} onChange={(url) => setEditCat({ ...editCat, cover_image: url })} images={gallery} />
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-3">
                     <input type="checkbox" className="h-4 w-4" checked={editCat.visible !== false} onChange={(e) => setEditCat({ ...editCat, visible: e.target.checked })} />
                     Visible en la galería
