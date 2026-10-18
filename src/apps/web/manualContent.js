@@ -163,6 +163,7 @@ export const MANUAL = [
     icon: "ri-calendar-check-line",
     title: "AppKedamos (Eventos)",
     images: [
+      ayudaImg("1792346905942-e7cbd91fbd15.webp"),
       ayudaImg("1792336227296-5385197d99c5.webp"),
       ayudaImg("1792336240245-de65b5b072ec.webp"),
     ],
