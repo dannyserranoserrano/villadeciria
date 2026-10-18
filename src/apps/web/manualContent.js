@@ -32,6 +32,19 @@ export const MANUAL = [
     ],
   },
   {
+    id: "crear-evento",
+    icon: "ri-add-circle-line",
+    title: "Crear un evento en AppKedamos",
+    image: ayudaImg("1792336240245-de65b5b072ec.webp"),
+    steps: [
+      { t: "Con sesión, en AppKedamos pulsa «Crear evento» para abrir el formulario.", i: "ri-add-circle-line" },
+      { t: "Escribe el nombre y la descripción del evento.", i: "ri-edit-line" },
+      { t: "Marca «Permitir inscripción» si la gente puede apuntarse; desmárcala si es solo informativo.", i: "ri-checkbox-circle-line" },
+      { t: "Elige el tipo de actividad, el precio y la fecha y hora; el fin de inscripciones es opcional.", i: "ri-calendar-line" },
+      { t: "Indica el aforo (vacío = sin límite), elige un icono y pulsa «Crear evento».", i: "ri-group-line" },
+    ],
+  },
+  {
     id: "acompanantes",
     icon: "ri-group-line",
     title: "Apuntar a más gente",
@@ -53,6 +66,19 @@ export const MANUAL = [
       { t: "Pulsa «Solicitar»: se abre una ventana para poner tu nombre, referencia y nº de participaciones.", i: "ri-ticket-2-line" },
       { t: "Quien organiza el número recibirá tu solicitud y confirmará el pago.", i: "ri-notification-3-line" },
       { t: "La web no vende lotería ni recoge dinero: es un punto de contacto entre particulares.", i: "ri-shield-check-line" },
+    ],
+  },
+  {
+    id: "crear-oferta-loteria",
+    icon: "ri-add-box-line",
+    title: "Lotería: ofrecer números",
+    image: ayudaImg("1792336231074-97764fdcfc13.webp"),
+    steps: [
+      { t: "En «Lotería», pulsa «Ofrecer números» para abrir el formulario de una oferta nueva.", i: "ri-add-box-line" },
+      { t: "Pon un nombre (p. ej. «Lotería de Navidad») y el número del décimo.", i: "ri-hashtag" },
+      { t: "Indica cuántas participaciones ofreces y la fecha límite de solicitud.", i: "ri-ticket-2-line" },
+      { t: "Elige la forma de pago (Bizum, transferencia…) y añade tus datos de pago (solo los ve quien se apunta).", i: "ri-bank-card-line" },
+      { t: "Pulsa «Publicar oferta»: los vecinos ya podrán apuntarse a tus participaciones.", i: "ri-check-line" },
     ],
   },
   {
@@ -150,10 +176,22 @@ export const MANUAL = [
     ],
   },
   {
+    id: "juegos",
+    icon: "ri-gamepad-line",
+    title: "Juegos y curiosidades",
+    image: ayudaImg("1792336238110-c0c122f651ce.webp"),
+    steps: [
+      { t: "En la portada, «Juegos y curiosidades» reúne el entretenimiento diario del pueblo.", i: "ri-gamepad-line" },
+      { t: "«Imagen del día» muestra cada día una foto distinta de Ciria.", i: "ri-image-line" },
+      { t: "«Refrán del día» trae un dicho popular y «¿Sabías que…?» una curiosidad del pueblo.", i: "ri-book-2-line" },
+      { t: "Con «Jugar al quiz» pones a prueba lo que sabes y con «Ver encuestas» votas.", i: "ri-questionnaire-line" },
+    ],
+  },
+  {
     id: "cuenta",
     icon: "ri-user-3-line",
     title: "Mi perfil y mi cuenta",
-    image: "/help/perfil.jpg",
+    image: ayudaImg("1792337424698-915389c19835.webp"),
     steps: [
       { t: "En «Mi perfil» editas tus datos y cambias la contraseña.", i: "ri-user-settings-line" },
       { t: "Elige qué avisos quieres recibir (email y notificaciones push), en secciones plegables.", i: "ri-notification-3-line" },
@@ -164,7 +202,7 @@ export const MANUAL = [
     id: "login",
     icon: "ri-lock-password-line",
     title: "Entrar y recuperar la contraseña",
-    image: "/help/login.jpg",
+    image: ayudaImg("1792337423307-b97e59d5a3e2.webp"),
     steps: [
       { t: "En «Entrar» puedes usar email/contraseña, Google/GitHub o un enlace mágico por correo.", i: "ri-login-circle-line" },
       { t: "¿Olvidaste la contraseña? Pulsa el enlace y te enviamos un correo para crear una nueva.", i: "ri-mail-lock-line" },
@@ -179,6 +217,17 @@ export const MANUAL = [
     steps: [
       { t: "Cuéntanos qué mejorar: propuestas, errores o dudas (sin registro).", i: "ri-mail-send-line" },
       { t: "Nos llega directamente por correo y lo leemos con gusto.", i: "ri-inbox-line" },
+    ],
+  },
+  {
+    id: "asistente-ia",
+    icon: "ri-robot-2-line",
+    title: "Asistente IA",
+    image: ayudaImg("1792336228682-a72029878635.webp"),
+    steps: [
+      { t: "Abre el asistente con el botón flotante (abajo a la derecha) o desde la portada.", i: "ri-chat-3-line" },
+      { t: "Pregúntale lo que quieras del pueblo: historia, rutas, gastronomía, monumentos o fiestas.", i: "ri-question-answer-line" },
+      { t: "Responde al momento y puedes seguir la conversación; no hace falta cuenta.", i: "ri-magic-line" },
     ],
   },
   {
