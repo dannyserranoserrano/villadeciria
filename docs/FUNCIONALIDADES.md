@@ -403,11 +403,14 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 
 - Página **`/ayuda`** con **tres pestañas** y **buscador**:
   - **Manual de uso**: apartados **plegables** (se abren al pulsarlos) con los
-    pasos y una **captura real** de cada uno. Incluye, entre otros, primeros
-    pasos, eventos (verlos y **crear** uno nuevo), acompañantes, lotería (pedir
-    y **ofrecer** números), mis loterías, galería, mapa, información, **servicios
-    cercanos**, **qué hacer en Ciria**, calendario, comunidad, vecinos, **juegos
-    y curiosidades**, mi perfil, entrar, sugerencias y **asistente IA**.
+    pasos, ordenados según el uso de la web y con una **captura real** cuando
+    existe (los apartados sin captura se muestran sin imagen). Orden: primeros
+    pasos, asistente IA, **panel informativo**, calendario, juegos y
+    curiosidades, **lugares destacados**, galería, mapa, información, servicios
+    cercanos, qué hacer en Ciria, entrar, mi perfil, **cerrar cuenta**, eventos
+    (verlos, apuntarse con acompañantes y **crear** uno), loterías (pedir y
+    **ofrecer** números), grupos de WhatsApp y chat, vecinos por el mundo,
+    sugerencias, **mis reservas**, mis loterías y ayuda.
   - **Guía**: descripción de cada sección, con enlaces directos.
   - **Novedades**: registro de cambios con fecha (lo más reciente primero).
 - Las **capturas** del manual viven en la categoría **«Ayuda»** de la galería
