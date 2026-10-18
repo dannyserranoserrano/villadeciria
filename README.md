@@ -25,7 +25,7 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
   WhatsApp** del pueblo (gateway autoalojado **OpenWA**).
 - **Comunidad**: grupos de WhatsApp, **chat interno** en tiempo real (Realtime),
   **encuestas** y **"Vecinos por el mundo"**.
-- **Buzón de sugerencias** (`/sugerencias`): los vecinos proponen mejoras o
+- **Buzón de sugerencias** (ventana emergente): los vecinos proponen mejoras o
   avisan de errores sin registrarse; llega por correo al pueblo.
 - **Lotería** (ofertas y apuntes), **métodos de pago** y **roles**
   (usuario/admin/propietario).
@@ -73,7 +73,7 @@ docs/               documentación
 | `/` | Portada |
 | `/galeria`, `/mapa`, `/informacion`, `/servicios`, `/actividades`, `/comunidad` | Secciones |
 | `/calendario` | Calendario de eventos y fiestas |
-| `/ayuda` | Ayuda: guía de secciones y novedades |
+| `/ayuda` | Ayuda: manual paso a paso con capturas, guía de secciones y novedades |
 | `/chat`, `/vecinos` | Comunidad (chat, vecinos por el mundo) |
 | `/eventos`, `/eventos/:id` | AppKedamos (requiere sesión) |
 | `/mis-reservas`, `/perfil`, `/eventos/nuevo`, `/loteria` | Usuario |

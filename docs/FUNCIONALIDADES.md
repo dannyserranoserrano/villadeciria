@@ -21,8 +21,8 @@ Todas las características de la web y de AppKedamos, por módulo.
     Eventos realizados). El **título se ve siempre**; al pasar el ratón
     aparecen la descripción y «Ver más» (en móvil se ve todo siempre).
   - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
-  - **Información** (historia, arquitectura, gastronomía), **Servicios** y
-    **Actividades y Eventos** (se muestran al elegir un filtro: Todos,
+  - **Información** (historia, arquitectura, gastronomía), **Servicios Cercanos**
+    y **Qué hacer en Ciria** (se muestran al elegir un filtro: Todos,
     Senderismo, Festividades…; al volver a pulsar el filtro se ocultan).
   - **"Juegos y curiosidades"**: **imagen del día** (con rótulo sobre la foto),
     **refrán del día**
@@ -46,11 +46,12 @@ Todas las características de la web y de AppKedamos, por módulo.
   **«Volver»** que regresa a la pantalla anterior (o a la sección si entras
   directo); los diálogos y visores (novedades, galería, vídeo, imagen) se cierran
   con la **X**.
-- **Buzón de sugerencias (`/sugerencias`)**: cualquiera puede escribirnos (sin
-  registro) para proponer mejoras, avisar de errores o hacer consultas; el
-  mensaje llega por correo a `villadeciria@gmail.com` (con campo opcional de
-  nombre y correo de contacto, y protección anti-bots). Enlazado desde el pie y
-  desde Ayuda.
+- **Buzón de sugerencias** (ventana emergente; ya no es una página propia):
+  cualquiera puede escribirnos (sin registro) para proponer mejoras, avisar de
+  errores o hacer consultas; el mensaje llega por correo a
+  `villadeciria@gmail.com` (con campo opcional de nombre y correo de contacto, y
+  protección anti-bots). Se abre desde el menú **Comunidad**, el **pie**, el
+  botón de la **portada** y desde **Ayuda**.
 - **Compartir**: botones para compartir **fotos** (visor de la galería) y
   **eventos** en **WhatsApp, Facebook e Instagram** (y copiar el enlace), sin depender de
   APIs.
@@ -114,7 +115,8 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Categorías** y **subcategorías** gestionables desde el admin
   (crear/editar/borrar; miniatura por URL o archivo). El **propietario** puede
   marcar cada categoría como **pública** (se ve sin iniciar sesión) o
-  **requiere login** (por defecto).
+  **requiere login** (por defecto), y **ocultarla** de la web pública (casilla
+  **visible**; una categoría oculta tampoco se avisa en el grupo de WhatsApp).
 - Al abrir una categoría con subcategorías → **tarjetas de subcategoría** (con
   miniatura) → dentro, solo las imágenes de esa subcategoría.
 - **Visor** con flechas (prev/next), teclado, contador y botón **Reportar**;
@@ -138,7 +140,9 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
   listado con **correo electrónico**, edición de los datos (nombre, apellidos,
   ciudad), cambio de rol, **activar/desactivar los avisos**, **guardar todo** y
   **enviar al usuario un enlace para restablecer la contraseña**.
-- **Galería**: categorías, subcategorías, imágenes, vídeos.
+- **Galería**: categorías, subcategorías, imágenes y vídeos. En **Imágenes** se
+  suben fotos eligiendo **categoría** y **subcategoría**, y cada categoría tiene
+  un **selector de portada** con **miniaturas**.
 - **Gestión de Archivos** (`/admin/multimedia`): **subir imágenes** a
   la galería y la **bandeja de fotos/vídeos** del grupo de WhatsApp (revisar y
   publicar en la galería, rechazar o subir vídeos a YouTube).
@@ -181,7 +185,9 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
   Las **personalizadas** se pueden **probar al momento** con **«Ejecutar ahora»**
   y muestran su **historial de ejecuciones** (fecha, resultado OK/error y el texto
   enviado). Si el contenido es **IA**, evita **repetir** el mensaje de días
-  anteriores.
+  anteriores. Incluye una automatización de **avisos por correo** en la que se
+  eligen los **tipos** que se envían (eventos, actividades, galerías y
+  recordatorios).
 - **Carteles (IA)** (dentro de **Portada**): sube la foto de un **cartel de fiestas** y la
   **IA de visión** extrae el **título principal** del cartel y los actos (nombre,
   fecha, hora, lugar y **precio** si lo indica) **y propone el texto del aviso**;
@@ -396,9 +402,19 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 ## 16. Ayuda y novedades
 
 - Página **`/ayuda`** con **tres pestañas** y **buscador**:
-  - **Manual de uso**: pasos por apartado con **capturas reales** de la web
-    (`public/help/*.jpg`, generadas con `scripts/capturas-ayuda.mjs`).
+  - **Manual de uso**: apartados **plegables** (se abren al pulsarlos) con los
+    pasos y una **captura real** de cada uno. Incluye, entre otros, primeros
+    pasos, eventos (verlos y **crear** uno nuevo), acompañantes, lotería (pedir
+    y **ofrecer** números), mis loterías, galería, mapa, información, **servicios
+    cercanos**, **qué hacer en Ciria**, calendario, comunidad, vecinos, **juegos
+    y curiosidades**, mi perfil, entrar, sugerencias y **asistente IA**.
   - **Guía**: descripción de cada sección, con enlaces directos.
   - **Novedades**: registro de cambios con fecha (lo más reciente primero).
+- Las **capturas** del manual viven en la categoría **«Ayuda»** de la galería
+  (R2; **no visible** en la galería pública) y se referencian en
+  `src/apps/web/manualContent.js` (`ayudaImg(<fichero>)`). Se suben desde
+  **Panel → Gestión de Archivos**, eligiendo la categoría «Ayuda».
+- `scripts/capturas-ayuda.mjs` genera capturas de la web (con y sin sesión) como
+  ayuda para subirlas después a la categoría «Ayuda».
 - Las capturas también se pueden usar como **imagen** en las automatizaciones de
-  WhatsApp (p. ej. `https://www.villadeciria.com/help/loteria.jpg`).
+  WhatsApp (p. ej. `https://villadeciria.com/media-img/uploads/ayuda/…`).

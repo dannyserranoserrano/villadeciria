@@ -38,6 +38,8 @@ __pycache__/
 public/sitemap.xml
 # Ayuda/Novedades para la ingesta (scripts/gen-help-json.mjs)
 assistant/data/help.json
+# Capturas de la Ayuda generadas con scripts/capturas-ayuda.mjs (se suben a R2)
+public/help/
 
 # Tests
 /playwright-report

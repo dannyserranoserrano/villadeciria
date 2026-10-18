@@ -37,8 +37,9 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
 ## 3. Funcionalidades (resumen)
 
 - **Web**: portada (tiempo, stats, cuenta atrás, calendario, cartel/notas,
-  vecinos, chat), galería, mapa, información, servicios, actividades, calendario,
-  comunidad, encuestas, vecinos, lotería, ayuda, sugerencias, legal.
+  vecinos, chat), galería, mapa, información, servicios cercanos, qué hacer en
+  Ciria, calendario, comunidad, encuestas, vecinos, lotería, ayuda, sugerencias,
+  legal.
 - **AppKedamos**: crear eventos/quedadas, apuntarse, reservas, lotería, chat,
   perfil; eventos informativos vs con inscripción; `.ics`; push.
 - **media-service**: subida a R2 (WebP), correo, WhatsApp (OpenWA), redes
@@ -148,7 +149,9 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   cajas **cuadradas**; «Imagen del día» abre el visor (compartir/reportar);
   corregido el salto de scroll al cargar.
 - **Menú de usuario**: «Panel de control» primero.
-- **Ayuda**: explicación al pasar el ratón; **Novedades** curadas.
+- **Ayuda**: manual paso a paso en apartados plegables con capturas reales de la
+  web (categoría «Ayuda» en R2); explicación al pasar el ratón y **Novedades**
+  curadas.
 - **Automatizaciones**: texto por visión, respeta config, registra `last_run`.
 - **Vigilancia** (Telegram + healthchecks) y **SEO** (OG, sitemap, JSON-LD).
 - **Copias de seguridad**: restauración probada en un Postgres desechable.

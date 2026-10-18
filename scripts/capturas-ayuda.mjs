@@ -1,6 +1,8 @@
-// Captura imágenes reales de la web para la Ayuda (y los avisos del grupo).
+// Captura imágenes reales de la web para la Ayuda.
 //   CAPTURE_BASE_URL=https://www.villadeciria.com node scripts/capturas-ayuda.mjs
-// Se guardan en public/help/<seccion>.jpg
+// Se guardan en public/help/<seccion>.jpg (ignorado por git); súbelas después a
+// la categoría «Ayuda» de la galería, que es de donde las sirve el manual
+// (src/apps/web/manualContent.js).
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";

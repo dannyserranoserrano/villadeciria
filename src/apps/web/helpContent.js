@@ -32,9 +32,9 @@ export const HELP_SECTIONS = [
   },
   {
     icon: "ri-service-line",
-    title: "Servicios",
+    title: "Servicios Cercanos",
     to: "/#servicios",
-    text: "Centro de salud, farmacias y comercios de los pueblos cercanos (Ólvega, Borobia, Ágreda…).",
+    text: "Centro de salud, farmacias y comercios de los pueblos cercanos (Ólvega, Noviercas, Ágreda…).",
     howto: "Consulta teléfonos y direcciones; en el móvil puedes pulsar para llamar.",
   },
   {
@@ -117,6 +117,21 @@ export const HELP_SECTIONS = [
 ];
 
 export const CHANGELOG = [
+  {
+    date: "2026-10-18",
+    items: [
+      "Ayuda: el manual se reorganiza en apartados plegables (se abren al pulsarlos) con una captura real en cada uno.",
+      "Ayuda: nuevos apartados para crear un evento en AppKedamos, ofrecer números de lotería, los juegos y curiosidades y el asistente IA.",
+      "Ayuda: rótulos más claros («Servicios Cercanos» y «Qué hacer en Ciria»).",
+      "Sugerencias: ahora se abre como ventana desde el menú Comunidad, el pie y la portada (ya no es una página aparte).",
+      "Servicios: actualizadas las farmacias (Noviercas y Ólvega).",
+      "Imagen del día: ya no muestra imágenes de servicios ni capturas de la ayuda.",
+      "Galería: las categorías se pueden ocultar de la web pública.",
+      "Automatizaciones: los avisos por correo se pueden configurar por tipo (eventos, actividades, galerías y recordatorios).",
+      "Galería (panel): al subir imágenes se elige categoría y subcategoría, y la portada se escoge viendo miniaturas.",
+      "WhatsApp: los avisos usan un grupo por defecto y se muestra el nombre real del grupo.",
+    ],
+  },
   {
     date: "2026-10-16",
     items: [
