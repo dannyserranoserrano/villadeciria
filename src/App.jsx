@@ -13,7 +13,6 @@ const Legal = lazy(() => import("@/apps/web/pages/Legal"));
 const Vecinos = lazy(() => import("@/apps/web/pages/Vecinos"));
 const Calendario = lazy(() => import("@/apps/web/pages/Calendario"));
 const Ayuda = lazy(() => import("@/apps/web/pages/Ayuda"));
-const Sugerencias = lazy(() => import("@/apps/web/pages/Sugerencias"));
 
 // Kedamos
 const Login = lazy(() => import("@/apps/kedamos/pages/Login"));
@@ -65,7 +64,6 @@ const PAGE_TITLES = {
   "/perfil": "Mi perfil",
   "/mis-reservas": "Mis reservas",
   "/ayuda": "Ayuda",
-  "/sugerencias": "Sugerencias",
   "/login": "Entrar",
   "/registro": "Crear cuenta",
 };
@@ -155,7 +153,6 @@ export default function App() {
             <Route path="vecinos" element={<Vecinos />} />
             <Route path="calendario" element={<Calendario />} />
             <Route path="ayuda" element={<Ayuda />} />
-            <Route path="sugerencias" element={<Sugerencias />} />
             <Route path="legal/:slug" element={<Legal />} />
 
             {/* Kedamos público (solo lectura): ver eventos sin sesión */}

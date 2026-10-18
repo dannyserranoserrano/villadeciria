@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/authContext";
+import { useSuggestion } from "@/lib/suggestionContext";
 import AppKedamos from "@/components/AppKedamos";
 import ThemeToggle from "@/components/ThemeToggle";
 import { SOCIAL } from "@/lib/social";
@@ -30,6 +31,7 @@ const linkCls = "px-3 py-2 text-sm font-medium text-white/90 transition-colors h
 
 export default function Header() {
   const { user, profile, isAdmin, signOut } = useAuth();
+  const { openSuggestion } = useSuggestion();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -85,6 +87,7 @@ export default function Header() {
               <Link to="/chat" className={dropdownItem}><i className="ri-chat-3-line mr-1" /> Chat</Link>
               <Link to="/vecinos" className={dropdownItem}><i className="ri-earth-line mr-1" /> Vecinos por el mundo</Link>
               <Link to="/loteria" className={dropdownItem}><i className="ri-gift-line mr-1" /> Lotería</Link>
+              <button type="button" onClick={openSuggestion} className={`${dropdownItem} w-full text-left`}><i className="ri-lightbulb-line mr-1" /> Sugerencias</button>
               <div className="my-1 border-t border-white/10" />
               <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-white/40">Redes sociales</p>
               {SOCIAL.map((s) => (

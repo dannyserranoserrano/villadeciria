@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { SOCIAL } from "@/lib/social";
+import { useSuggestion } from "@/lib/suggestionContext";
 
 const QUICK = [
   { to: "/#destacados", label: "Destacados" },
@@ -7,7 +8,6 @@ const QUICK = [
   { to: "/#mapa", label: "Mapa" },
   { to: "/calendario", label: "Calendario" },
   { to: "/ayuda", label: "Ayuda" },
-  { to: "/sugerencias", label: "Sugerencias" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Actividades" },
@@ -15,6 +15,7 @@ const QUICK = [
 ];
 
 export default function Footer() {
+  const { openSuggestion } = useSuggestion();
   return (
     <footer className="bg-gray-900 py-6 text-white md:py-10">
       <div className="container mx-auto px-4 py-2 md:py-6">
@@ -52,6 +53,13 @@ export default function Footer() {
                   {q.label}
                 </Link>
               ))}
+              <button
+                type="button"
+                onClick={openSuggestion}
+                className="flex items-center gap-1 text-left text-gray-300 transition-colors hover:text-primary"
+              >
+                <i className="ri-lightbulb-line" /> Sugerencias
+              </button>
             </div>
           </div>
 
@@ -93,6 +101,13 @@ export default function Footer() {
             <Link to="/legal/loteria" className="text-xs text-gray-400 transition-colors hover:text-primary md:text-sm">
               Lotería y pagos
             </Link>
+            <button
+              type="button"
+              onClick={openSuggestion}
+              className="flex items-center gap-1 text-xs text-gray-400 transition-colors hover:text-primary md:text-sm"
+            >
+              <i className="ri-lightbulb-line" /> Sugerencias
+            </button>
           </div>
         </div>
       </div>

@@ -10,7 +10,6 @@ export const BASE_URLS = [
   { loc: "/vecinos", changefreq: "weekly", priority: "0.6" },
   { loc: "/loteria", changefreq: "weekly", priority: "0.6" },
   { loc: "/ayuda", changefreq: "monthly", priority: "0.5" },
-  { loc: "/sugerencias", changefreq: "monthly", priority: "0.5" },
   { loc: "/legal/privacidad", changefreq: "yearly", priority: "0.3" },
   { loc: "/legal/terminos", changefreq: "yearly", priority: "0.3" },
   { loc: "/legal/aviso", changefreq: "yearly", priority: "0.3" },

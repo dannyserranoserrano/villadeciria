@@ -3,7 +3,8 @@ import { sendSuggestion } from "@/lib/media";
 import Turnstile, { turnstileEnabled } from "@/components/site/Turnstile";
 
 // Buzón de sugerencias: cualquiera puede escribirnos; llega al correo del pueblo.
-export default function SuggestionBox() {
+// Si `bare` es true, se omite la tarjeta y el título (se usa dentro de un modal).
+export default function SuggestionBox({ bare = false }) {
   const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
   const [captchaToken, setCaptchaToken] = useState(null);
   const [captchaNonce, setCaptchaNonce] = useState(0);
@@ -32,12 +33,14 @@ export default function SuggestionBox() {
     }
   };
 
-  return (
-    <div className="card p-6">
-      <h2 className="flex items-center gap-2 text-xl">
-        <i className="ri-lightbulb-line text-primary" /> Buzón de sugerencias
-      </h2>
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+  const inner = (
+    <>
+      {!bare && (
+        <h2 className="flex items-center gap-2 text-xl">
+          <i className="ri-lightbulb-line text-primary" /> Buzón de sugerencias
+        </h2>
+      )}
+      <p className={`${bare ? "" : "mt-1"} text-sm text-gray-600 dark:text-gray-400`}>
         ¿Se te ocurre algo para mejorar la web, has visto un error o quieres contarnos algo? Escríbenos
         y lo leeremos. También puedes escribirnos a{" "}
         <a href="mailto:villadeciria@gmail.com" className="font-medium text-primary underline">
@@ -101,6 +104,8 @@ export default function SuggestionBox() {
           </button>
         </form>
       )}
-    </div>
+    </>
   );
+
+  return bare ? inner : <div className="card p-6">{inner}</div>;
 }

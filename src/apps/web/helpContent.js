@@ -110,9 +110,9 @@ export const HELP_SECTIONS = [
   {
     icon: "ri-lightbulb-line",
     title: "Buzón de sugerencias",
-    to: "/sugerencias",
+    to: null,
     text: "Cuéntanos qué mejorarías, qué falla o qué se te ocurre. Nos llega directamente por correo y lo leemos con gusto.",
-    howto: "Escribe tu mensaje (y tu correo si quieres respuesta) y envíalo; llega directo al correo del pueblo.",
+    howto: "Ábrelo desde el menú Comunidad, el pie de página o el botón de la portada; escribe tu mensaje (y tu correo si quieres respuesta) y envíalo.",
   },
 ];
 

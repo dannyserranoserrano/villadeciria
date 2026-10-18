@@ -8,7 +8,6 @@ const PAGES = [
   "/comunidad",
   "/eventos",
   "/ayuda",
-  "/sugerencias",
   "/vecinos",
   "/login",
   "/registro",

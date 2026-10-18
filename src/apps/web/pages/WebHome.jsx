@@ -22,6 +22,7 @@ import InformacionVilla from "../components/InformacionVilla";
 import Servicios from "../components/Servicios";
 import ActividadesGrid from "../components/ActividadesGrid";
 import ImageLightbox from "@/components/site/ImageLightbox";
+import { useSuggestion } from "@/lib/suggestionContext";
 
 export default function WebHome() {
   const [places, setPlaces] = useState([]);
@@ -33,6 +34,7 @@ export default function WebHome() {
   const [festivities, setFestivities] = useState([]);
   const [eventsCount, setEventsCount] = useState(0);
   const [lightbox, setLightbox] = useState(null);
+  const { openSuggestion } = useSuggestion();
 
   useEffect(() => {
     getPlaces().then(setPlaces).catch(() => {});
@@ -80,6 +82,20 @@ export default function WebHome() {
       <main className="bg-gradient-to-b from-white to-gray-500 dark:from-gray-900 dark:to-gray-950">
         <Reveal><AppKedamosPromo eventsCount={eventsCount} /></Reveal>
         <Reveal><HomeExtras /></Reveal>
+        <Reveal>
+          <div className="py-10 text-center">
+            <button
+              type="button"
+              onClick={openSuggestion}
+              className="btn btn-primary px-8 py-4 text-lg"
+            >
+              <i className="ri-lightbulb-line mr-2" /> Sugerencias
+            </button>
+            <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
+              ¿Tienes ideas para mejorar la web del pueblo? Cuéntanoslo.
+            </p>
+          </div>
+        </Reveal>
         <Reveal><HomeFun places={places} gallery={gallery} facts={facts} /></Reveal>
         <Reveal><DestacadosCarousel places={places} onImage={setLightbox} /></Reveal>
         <Reveal><GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} /></Reveal>
