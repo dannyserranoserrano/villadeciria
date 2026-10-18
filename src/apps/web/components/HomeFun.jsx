@@ -212,7 +212,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   const fact = facts.length ? facts[factIdx % facts.length] : null;
   // Foto de la semana: derivada del prop (gallery llega por efecto en WebHome),
   // con índice estable según el día para que no cambie en cada render.
-  const fotoItems = gallery.filter((g) => g.image && g.category !== "servicios");
+  const fotoItems = gallery.filter((g) => g.image && g.category !== "servicios" && g.category !== "ayuda");
   const fotoIdx = fotoItems.length ? refran % fotoItems.length : 0;
   const foto = fotoItems.length ? fotoItems[fotoIdx].image : null;
 
