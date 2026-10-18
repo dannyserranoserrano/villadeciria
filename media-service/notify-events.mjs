@@ -179,6 +179,14 @@ async function groupNotifyType(type) {
   return c[type] !== false;
 }
 
+// ¿Enviar por correo este tipo de aviso (events/activities/gallery/reminders)?
+async function emailNotifyType(type) {
+  const a = (await automations()).email_notify;
+  if (!a || !a.enabled) return false;
+  const c = a.config || {};
+  return c[type] !== false;
+}
+
 const mailer = nodemailer.createTransport({
   service: "gmail",
   auth: { user: MAIL_USER, pass: MAIL_PSSWD },
@@ -247,7 +255,7 @@ async function notifyNewEvents(subs, pushSubs = []) {
       `&select=id,name,description,price,date_activity,activities(name)&order=created_at.asc&limit=20`,
   );
   const events = await r.json();
-  const emails = emailsWhere(subs, "event_notices");
+  const emails = (await emailNotifyType("events")) ? emailsWhere(subs, "event_notices") : [];
   const pushRecipients = pushSubs.filter((p) => {
     const s = subs.find((x) => x.user_id === p.user_id);
     return !s || s.event_notices !== false;
@@ -285,7 +293,7 @@ async function notifyNewEvents(subs, pushSubs = []) {
 async function notifyNewActivities(subs) {
   const r = await sb(`site_activities?notified=eq.false&select=id,name,description&limit=20`);
   const acts = await r.json();
-  const emails = emailsWhere(subs, "new_activities");
+  const emails = (await emailNotifyType("activities")) ? emailsWhere(subs, "new_activities") : [];
   for (const a of Array.isArray(acts) ? acts : []) {
     const sent = await sendTo(
       emails,
@@ -305,7 +313,7 @@ async function notifyNewActivities(subs) {
 async function notifyNewGallery(subs) {
   const r = await sb(`site_gallery_categories?notified=eq.false&visible=eq.true&select=key,title,description&limit=20`);
   const cats = await r.json();
-  const emails = emailsWhere(subs, "new_gallery");
+  const emails = (await emailNotifyType("gallery")) ? emailsWhere(subs, "new_gallery") : [];
   for (const c of Array.isArray(cats) ? cats : []) {
     const sent = await sendTo(
       emails,
@@ -330,7 +338,7 @@ async function sendReminders(subs, pushSubs = []) {
       `&select=id,name,date_activity&limit=20`,
   );
   const events = await r.json();
-  const emails = emailsWhere(subs, "reminders");
+  const emails = (await emailNotifyType("reminders")) ? emailsWhere(subs, "reminders") : [];
   for (const ev of Array.isArray(events) ? events : []) {
     const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
     const sent = await sendTo(

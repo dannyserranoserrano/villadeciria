@@ -30,12 +30,19 @@ const NETWORKS = [
   { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
   { id: "instagram", label: "Instagram", icon: "ri-instagram-line" },
 ];
+const TYPE_LABELS = {
+  events: "Nuevos eventos",
+  activities: "Nuevas actividades",
+  gallery: "Nuevas galerías",
+  reminders: "Recordatorios",
+};
 // Qué campos aplican a cada automatización del sistema.
 const BUILTIN = {
   daily_weather: { whatsapp: true, hour: true, minutes: true },
   event_reminder: { whatsapp: true, minutesBefore: true },
   gallery_notify: { whatsapp: true },
-  whatsapp_notify_group: { whatsapp: true, types: true },
+  whatsapp_notify_group: { whatsapp: true, types: ["events", "activities", "gallery"] },
+  email_notify: { types: ["events", "activities", "gallery", "reminders"] },
   social_report: { day: true, hour: true, minutes: true },
   auto_publish: { hour: true, minutes: true, networks: true, image: true },
   lottery_digest: { hour: true, minutes: true },
@@ -58,8 +65,13 @@ const emptyForm = {
   enabled: true,
   networks: ["facebook", "instagram"],
   imageMode: "random",
-  types: { events: true, activities: true, gallery: true },
+  types: { events: true, activities: true, gallery: true, reminders: true },
 };
+
+function typesFor(key, cfg = {}) {
+  const keys = BUILTIN[key]?.types || ["events", "activities", "gallery", "reminders"];
+  return Object.fromEntries(keys.map((k) => [k, cfg[k] !== false]));
+}
 
 export default function AdminAutomatizaciones() {
   const [rows, setRows] = useState([]);
@@ -142,7 +154,7 @@ export default function AdminAutomatizaciones() {
       enabled: a.enabled !== false,
       networks: Array.isArray(cfg.networks) && cfg.networks.length ? cfg.networks : ["facebook", "instagram"],
       imageMode: cfg.image === "url" ? "url" : "random",
-      types: { events: cfg.events !== false, activities: cfg.activities !== false, gallery: cfg.gallery !== false },
+      types: typesFor(a.key, cfg),
     });
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -175,7 +187,7 @@ export default function AdminAutomatizaciones() {
             image_url: form.imageMode === "url" ? form.image_url : null,
           };
         }
-        if (m.types) payload.config = { events: form.types.events, activities: form.types.activities, gallery: form.types.gallery };
+        if (m.types) payload.config = Object.fromEntries(m.types.map((k) => [k, form.types[k]]));
         await updateAutomation(payload);
         setMsg("Automatización actualizada.");
       } else if (editingKey) {
@@ -343,11 +355,11 @@ export default function AdminAutomatizaciones() {
 
           {m?.types && (
             <div>
-              <label className="label">Avisos a publicar en el grupo</label>
+              <label className="label">{m?.whatsapp ? "Avisos a publicar en el grupo" : "Avisos a enviar por correo"}</label>
               <div className="flex flex-wrap gap-4 text-sm">
-                {[["events", "Nuevos eventos"], ["activities", "Nuevas actividades"], ["gallery", "Nuevas galerías"]].map(([k, label]) => (
+                {m.types.map((k) => (
                   <label key={k} className="inline-flex items-center gap-2 text-gray-700 dark:text-gray-200">
-                    <input type="checkbox" checked={form.types[k]} onChange={(e) => setForm((f) => ({ ...f, types: { ...f.types, [k]: e.target.checked } }))} /> {label}
+                    <input type="checkbox" checked={form.types[k]} onChange={(e) => setForm((f) => ({ ...f, types: { ...f.types, [k]: e.target.checked } }))} /> {TYPE_LABELS[k] || k}
                   </label>
                 ))}
               </div>
