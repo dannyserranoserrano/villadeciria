@@ -144,15 +144,15 @@ export default function AdminCommunity() {
 
           <div className="card divide-y divide-gray-100">
             {links.map((l) => (
-              <div key={l.id} className="flex items-center justify-between gap-3 p-4">
-                <div className="flex items-center gap-3">
-                  <i className={`${l.icon || "ri-whatsapp-line"} text-2xl text-emerald-600`} />
-                  <div>
-                    <p className="font-medium text-gray-800 dark:text-gray-100">{l.name}</p>
-                    <p className="text-xs text-gray-400">{l.url || "sin enlace"}</p>
+              <div key={l.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
+                  <i className={`${l.icon || "ri-whatsapp-line"} shrink-0 text-2xl text-emerald-600`} />
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-gray-800 dark:text-gray-100">{l.name}</p>
+                    <p className="truncate text-xs text-gray-400">{l.url || "sin enlace"}</p>
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-2">
                   <button className="btn btn-outline" onClick={() => handleEdit(l)}>Editar</button>
                   <button className="btn btn-danger" onClick={() => handleDelete(l.id)}>Borrar</button>
                 </div>
