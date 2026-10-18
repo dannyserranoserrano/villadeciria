@@ -3,33 +3,13 @@ import { Link } from "react-router-dom";
 import { CHANGELOG, HELP_SECTIONS } from "../helpContent";
 import { MANUAL } from "../manualContent";
 import BackButton from "@/components/layout/BackButton";
+import Collapsible from "@/components/site/Collapsible";
 
 const TABS = [
   { id: "manual", label: "Manual de uso", icon: "ri-book-open-line" },
   { id: "guia", label: "Guía", icon: "ri-list-check-2" },
   { id: "novedades", label: "Novedades", icon: "ri-megaphone-line" },
 ];
-
-// Paso del manual plegado por defecto; se despliega al pulsarlo.
-function Step({ s }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex w-full items-start gap-3 rounded-lg px-1 py-1.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800"
-      >
-        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-primary dark:border-gray-700 dark:bg-gray-800">
-          <i className={s.i || "ri-check-line"} />
-        </span>
-        <span className={`flex-1 text-sm text-gray-700 dark:text-gray-200 ${open ? "" : "truncate"}`}>{s.t}</span>
-        <i className={`ri-arrow-down-s-line mt-0.5 text-lg text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-    </li>
-  );
-}
 
 function Novedades({ releases }) {
   if (!releases.length) return <p className="text-gray-500 dark:text-gray-400">No hay resultados.</p>;
@@ -120,16 +100,15 @@ export default function Ayuda() {
         ) : (
           <div className="mt-6 space-y-4">
             {manual.map((it) => (
-              <section key={it.id} className="card p-5">
-                <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-gray-100">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <i className={it.icon} />
-                  </span>
-                  {it.title}
-                </h2>
-                <ol className="mt-3 space-y-1">
+              <Collapsible key={it.id} title={it.title} icon={it.icon}>
+                <ol className="space-y-2">
                   {it.steps.map((s, i) => (
-                    <Step key={i} s={s} />
+                    <li key={i} className="flex gap-3 text-sm text-gray-700 dark:text-gray-200">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-primary dark:border-gray-700 dark:bg-gray-800">
+                        <i className={s.i || "ri-check-line"} />
+                      </span>
+                      <span>{s.t}</span>
+                    </li>
                   ))}
                 </ol>
                 {it.image && (
@@ -140,7 +119,7 @@ export default function Ayuda() {
                     className="mt-4 w-full rounded-xl border border-gray-200 bg-gray-50 dark:border-gray-700"
                   />
                 )}
-              </section>
+              </Collapsible>
             ))}
           </div>
         ))}
