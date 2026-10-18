@@ -83,7 +83,7 @@ export default function WebHome() {
         <Reveal><AppKedamosPromo eventsCount={eventsCount} /></Reveal>
         <Reveal><HomeExtras /></Reveal>
         <Reveal>
-          <div className="py-10 text-center">
+          <div className="py-4 text-center">
             <button
               type="button"
               onClick={openSuggestion}

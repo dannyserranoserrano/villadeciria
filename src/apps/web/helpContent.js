@@ -39,10 +39,10 @@ export const HELP_SECTIONS = [
   },
   {
     icon: "ri-calendar-event-line",
-    title: "Actividades y Eventos",
+    title: "Qué hacer en Ciria",
     to: "/#actividades",
-    text: "Elige una categoría (Todos, Senderismo, Festividades, Cultura…) para ver las actividades y fiestas disponibles.",
-    howto: "Elige una categoría para filtrar y pulsa una tarjeta para ver el evento o inscribirte.",
+    text: "Experiencias, rutas y fiestas para disfrutar en el pueblo: elige una categoría (Senderismo, Cultura, Festividades…) para verlas.",
+    howto: "Elige una categoría para filtrar y pulsa una tarjeta para ver el detalle.",
   },
   {
     icon: "ri-calendar-2-line",

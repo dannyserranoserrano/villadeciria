@@ -12,7 +12,7 @@ const MOBILE_NAV = [
   { to: "/#mapa", label: "Mapa" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
-  { to: "/#actividades", label: "Actividades" },
+  { to: "/#actividades", label: "Qué hacer" },
   { to: "/comunidad", label: "Comunidad" },
   { to: "/loteria", label: "Lotería" },
   { to: "/chat", label: "Chat" },
@@ -24,7 +24,7 @@ const PUEBLO = [
   { to: "/calendario", label: "Calendario" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
-  { to: "/#actividades", label: "Actividades" },
+  { to: "/#actividades", label: "Qué hacer" },
 ];
 
 const linkCls = "px-3 py-2 text-sm font-medium text-white/90 transition-colors hover:text-primary-light";

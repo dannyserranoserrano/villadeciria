@@ -10,7 +10,7 @@ const QUICK = [
   { to: "/ayuda", label: "Ayuda" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
-  { to: "/#actividades", label: "Actividades" },
+  { to: "/#actividades", label: "Qué hacer" },
   { to: "/comunidad", label: "Comunidad" },
 ];
 
