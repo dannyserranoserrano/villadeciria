@@ -403,8 +403,9 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 
 - Página **`/ayuda`** con **tres pestañas** y **buscador**:
   - **Manual de uso**: apartados **plegables** (se abren al pulsarlos) con los
-    pasos, ordenados según el uso de la web y con una **captura real** cuando
-    existe (los apartados sin captura se muestran sin imagen). Orden: primeros
+    pasos, ordenados según el uso de la web y con una o varias **capturas
+    reales** cuando existen (los apartados sin captura se muestran sin imagen).
+    Orden: primeros
     pasos, asistente IA, **panel informativo**, calendario, juegos y
     curiosidades, **lugares destacados**, galería, mapa, información, servicios
     cercanos, qué hacer en Ciria, entrar, mi perfil, **cerrar cuenta**, eventos

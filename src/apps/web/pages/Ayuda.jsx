@@ -111,13 +111,18 @@ export default function Ayuda() {
                     </li>
                   ))}
                 </ol>
-                {it.image && (
-                  <img
-                    src={it.image}
-                    alt={`Captura: ${it.title}`}
-                    loading="lazy"
-                    className="mt-4 w-full rounded-xl border border-gray-200 bg-gray-50 dark:border-gray-700"
-                  />
+                {it.images?.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    {it.images.map((src, n) => (
+                      <img
+                        key={src}
+                        src={src}
+                        alt={`Captura${it.images.length > 1 ? ` ${n + 1}` : ""}: ${it.title}`}
+                        loading="lazy"
+                        className="w-full rounded-xl border border-gray-200 bg-gray-50 dark:border-gray-700"
+                      />
+                    ))}
+                  </div>
                 )}
               </Collapsible>
             ))}

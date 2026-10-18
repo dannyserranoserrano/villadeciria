@@ -122,6 +122,7 @@ export const CHANGELOG = [
     items: [
       "Ayuda: el manual se reorganiza en apartados plegables (se abren al pulsarlos) y ordenados según el uso de la web, con una captura real en cada uno.",
       "Ayuda: nuevos apartados de panel informativo, lugares destacados, cerrar cuenta y mis reservas, y se unen los de eventos y lotería; se actualiza el asistente IA.",
+      "Ayuda: los apartados pueden mostrar varias capturas (p. ej. eventos y lotería).",
       "Ayuda: rótulos más claros («Servicios Cercanos» y «Qué hacer en Ciria»).",
       "Sugerencias: ahora se abre como ventana desde el menú Comunidad, el pie y la portada (ya no es una página aparte).",
       "Servicios: actualizadas las farmacias (Noviercas y Ólvega).",
