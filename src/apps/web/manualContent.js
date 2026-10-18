@@ -1,14 +1,17 @@
 // Manual de uso paso a paso de la web y AppKedamos.
 // - `icon`  → icono de la sección (Remixicon)
-// - `image` → captura real (public/help/<seccion>.jpg, generadas con
-//   scripts/capturas-ayuda.mjs)
+// - `image` → captura de la sección. `ayudaImg(f)` sirve capturas subidas a la
+//   categoría «Ayuda» de la galería (R2); el resto son estáticas de
+//   public/help/<seccion>.jpg (generadas con scripts/capturas-ayuda.mjs).
 // - cada paso: { t: "texto", i: "icono" }
+const ayudaImg = (f) => `https://villadeciria.com/media-img/uploads/ayuda/${f}`;
+
 export const MANUAL = [
   {
     id: "primeros-pasos",
     icon: "ri-home-5-line",
     title: "Primeros pasos",
-    image: "/help/portada.jpg",
+    image: ayudaImg("1792336235331-f1ac7c659cd2.webp"),
     steps: [
       { t: "Entra en la web: la portada reúne el tiempo, los eventos, la galería, el mapa y más.", i: "ri-home-5-line" },
       { t: "Para participar (eventos, lotería, chat…) necesitas cuenta: pulsa «Entrar» o «Registrarse».", i: "ri-login-box-line" },
@@ -20,7 +23,7 @@ export const MANUAL = [
     id: "eventos",
     icon: "ri-calendar-check-line",
     title: "Ver los eventos (AppKedamos)",
-    image: "/help/eventos.jpg",
+    image: ayudaImg("1792336236661-ec44cc879fb6.webp"),
     steps: [
       { t: "Abre «Eventos» en el menú: se ven los próximos y los pasados (sin necesidad de cuenta).", i: "ri-calendar-event-line" },
       { t: "Pulsa un evento para ver su ficha: fecha, lugar, precio y quién lo organiza.", i: "ri-file-list-3-line" },
@@ -32,7 +35,7 @@ export const MANUAL = [
     id: "acompanantes",
     icon: "ri-group-line",
     title: "Apuntar a más gente",
-    image: "/help/mis-reservas.jpg",
+    image: ayudaImg("1792336227296-5385197d99c5.webp"),
     steps: [
       { t: "Tras inscribirte, en la ficha del evento marca «Voy con más gente».", i: "ri-checkbox-circle-line" },
       { t: "Escribe un nombre por línea y pulsa «Guardar acompañantes».", i: "ri-edit-line" },
@@ -44,7 +47,7 @@ export const MANUAL = [
     id: "loteria",
     icon: "ri-gift-line",
     title: "Lotería: pedir participaciones",
-    image: "/help/loteria.jpg",
+    image: ayudaImg("1792336241492-20d9a9bccf10.webp"),
     steps: [
       { t: "En la portada, cuando hay números publicados, aparecen con un botón «Solicitar».", i: "ri-hashtag" },
       { t: "Pulsa «Solicitar»: se abre una ventana para poner tu nombre, referencia y nº de participaciones.", i: "ri-ticket-2-line" },
@@ -56,7 +59,7 @@ export const MANUAL = [
     id: "mis-loterias",
     icon: "ri-ticket-2-line",
     title: "Mis loterías (estado e historial)",
-    image: "/help/mis-loterias.jpg",
+    image: ayudaImg("1792336239286-00841666a4c7.webp"),
     steps: [
       { t: "En el menú de usuario, «Mis loterías» muestra lo que has solicitado.", i: "ri-list-check-2" },
       { t: "Ves cuántas participaciones, el importe y si están «Pagado» o «Pendiente».", i: "ri-price-tag-3-line" },
@@ -78,7 +81,7 @@ export const MANUAL = [
     id: "mapa",
     icon: "ri-map-2-line",
     title: "Mapa y puntos de interés",
-    image: "/help/mapa.jpg",
+    image: ayudaImg("1792336232264-2240ba4fc9a9.webp"),
     steps: [
       { t: "El «Mapa» lista los puntos de interés (castillo, iglesia, fuentes, parajes…).", i: "ri-map-pin-line" },
       { t: "Pulsa un punto para centrarlo y ver su información.", i: "ri-information-line" },
@@ -99,7 +102,7 @@ export const MANUAL = [
     id: "servicios",
     icon: "ri-service-line",
     title: "Servicios y comercios",
-    image: "/help/servicios.jpg",
+    image: ayudaImg("1792336233884-63909af33bad.webp"),
     steps: [
       { t: "Centro de salud, farmacias y comercios de los pueblos cercanos.", i: "ri-hospital-line" },
       { t: "En el móvil puedes pulsar el teléfono para llamar directamente.", i: "ri-phone-line" },
@@ -109,7 +112,7 @@ export const MANUAL = [
     id: "actividades",
     icon: "ri-walk-line",
     title: "Actividades y rutas",
-    image: "/help/actividades.jpg",
+    image: ayudaImg("1792336242587-a5052c33df25.webp"),
     steps: [
       { t: "Elige un filtro (Todos, Senderismo, Gastronomía, Cultura…) para ver las actividades.", i: "ri-filter-3-line" },
       { t: "Vuelve a pulsar el filtro para ocultarlas.", i: "ri-arrow-up-down-line" },
@@ -172,7 +175,7 @@ export const MANUAL = [
     id: "sugerencias",
     icon: "ri-lightbulb-line",
     title: "Buzón de sugerencias",
-    image: "/help/sugerencias.jpg",
+    image: ayudaImg("1792336229911-0516c2c78070.webp"),
     steps: [
       { t: "Cuéntanos qué mejorar: propuestas, errores o dudas (sin registro).", i: "ri-mail-send-line" },
       { t: "Nos llega directamente por correo y lo leemos con gusto.", i: "ri-inbox-line" },
@@ -182,7 +185,7 @@ export const MANUAL = [
     id: "ayuda",
     icon: "ri-question-line",
     title: "Ayuda y novedades",
-    image: "/help/ayuda.jpg",
+    image: ayudaImg("1792336355766-1b69988abf8a.webp"),
     steps: [
       { t: "Esta misma página reúne el manual paso a paso y la guía de cada sección.", i: "ri-book-open-line" },
       { t: "El botón «Ver novedades» abre el registro de cambios con su fecha.", i: "ri-megaphone-line" },
