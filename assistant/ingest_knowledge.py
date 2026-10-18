@@ -307,7 +307,7 @@ def ingest_datos_json():
 # ----------------------------------------------------------------------
 SERVICIOS = [
     ("Centro de Salud", "Centro de Salud de Ólvega, a 27 km de Ciria. Dirección: Plaza de la Constitución 1, Ólvega. Teléfono: +34 976 645 589. Horario: L-V 08:00-15:00."),
-    ("Farmacias", "Farmacias cercanas: Ólvega (C/ Cervantes 5, +34 976 645 512), Ágreda (C/ Puerta del Zuro 2, +34 976 465 177) y Borobia (C/ Domiciano Ordóñez, +34 976 465 080)."),
+    ("Farmacias", "Farmacias cercanas: Noviercas (Farmacia de Noviercas, Ana María Sastre Raposo, C/ San Antonio 6, +34 975 385 058), Ólvega (C/ Cervantes 5, +34 976 645 512) y Borobia (C/ Domiciano Ordóñez, +34 976 465 080)."),
     ("Otros servicios", "Comercios en Ólvega, Ágreda y Borobia: Supermercado DIA en Ólvega (Avda. Soria 19) y Ágreda (Pg. Valdemies); Banco Santander en Ólvega (C/ Mayor). Observatorio Astronómico de Borobia (ccborobia.com)."),
     ("Ubicación", "Ciria es un municipio de la provincia de Soria (Castilla y León, España), código postal 42138."),
 ]

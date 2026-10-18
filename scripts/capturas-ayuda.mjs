@@ -51,18 +51,43 @@ async function shot(page, name, path) {
   console.log("captura:", name);
 }
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({ channel: "chrome", headless: false });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 820 }, locale: "es-ES" });
 const page = await ctx.newPage();
 
 for (const [n, p] of ANON) await shot(page, n, p);
 
-// Inicia sesión para las páginas de usuario.
+// Espera a que el CAPTCHA (Turnstile) tenga token.
+async function waitTurnstile() {
+  for (let i = 0; i < 40; i++) {
+    try {
+      const v = await page.evaluate(() => document.querySelector('input[name="cf-turnstile-response"]')?.value || "");
+      if (v) return true;
+    } catch {
+      /* navegación en curso */
+    }
+    await page.waitForTimeout(500);
+  }
+  return false;
+}
+
+// Inicia sesión para las páginas de usuario (con reintentos por el captcha).
 await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(1500);
 await page.locator("#email").fill(EMAIL);
 await page.locator("#password").fill(PASSWORD);
-await page.getByRole("button", { name: "Entrar", exact: true }).click();
-await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20000 }).catch(() => {});
+let logged = false;
+for (let attempt = 0; attempt < 4 && !logged; attempt++) {
+  await waitTurnstile();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  try {
+    await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 12000 });
+    logged = true;
+  } catch {
+    await page.waitForTimeout(3000);
+  }
+}
+if (!logged) console.warn("!! No se pudo iniciar sesión; revisa las capturas de usuario.");
 await page.waitForTimeout(1500);
 
 for (const [n, p] of AUTH) await shot(page, n, p);
