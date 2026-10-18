@@ -107,7 +107,7 @@ export const MANUAL = [
     id: "mapa",
     icon: "ri-map-2-line",
     title: "Mapa y puntos de interés",
-    image: ayudaImg("1792336232264-2240ba4fc9a9.webp"),
+    image: ayudaImg("1792337883007-237c98448f86.webp"),
     steps: [
       { t: "El «Mapa» lista los puntos de interés (castillo, iglesia, fuentes, parajes…).", i: "ri-map-pin-line" },
       { t: "Pulsa un punto para centrarlo y ver su información.", i: "ri-information-line" },
@@ -127,8 +127,8 @@ export const MANUAL = [
   {
     id: "servicios",
     icon: "ri-service-line",
-    title: "Servicios y comercios",
-    image: ayudaImg("1792336233884-63909af33bad.webp"),
+    title: "Servicios Cercanos",
+    image: ayudaImg("1792337881687-d4bf9793c5fd.webp"),
     steps: [
       { t: "Centro de salud, farmacias y comercios de los pueblos cercanos.", i: "ri-hospital-line" },
       { t: "En el móvil puedes pulsar el teléfono para llamar directamente.", i: "ri-phone-line" },
@@ -137,7 +137,7 @@ export const MANUAL = [
   {
     id: "actividades",
     icon: "ri-walk-line",
-    title: "Actividades y rutas",
+    title: "Qué hacer en Ciria",
     image: ayudaImg("1792336242587-a5052c33df25.webp"),
     steps: [
       { t: "Elige un filtro (Todos, Senderismo, Gastronomía, Cultura…) para ver las actividades.", i: "ri-filter-3-line" },
