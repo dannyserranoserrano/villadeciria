@@ -1,8 +1,7 @@
 // Manual de uso paso a paso de la web y AppKedamos.
 // - `icon`  → icono de la sección (Remixicon)
-// - `image` → captura de la sección. `ayudaImg(f)` sirve capturas subidas a la
-//   categoría «Ayuda» de la galería (R2); el resto son estáticas de
-//   public/help/<seccion>.jpg (generadas con scripts/capturas-ayuda.mjs).
+// - `image` → captura de la sección, servida por `ayudaImg(f)` desde la
+//   categoría «Ayuda» de la galería (R2).
 // - cada paso: { t: "texto", i: "icono" }
 const ayudaImg = (f) => `https://villadeciria.com/media-img/uploads/ayuda/${f}`;
 
@@ -96,7 +95,7 @@ export const MANUAL = [
     id: "galeria",
     icon: "ri-image-line",
     title: "Galería de fotos y vídeos",
-    image: "/help/galeria.jpg",
+    image: ayudaImg("galeria.jpg"),
     steps: [
       { t: "En «Galería» las fotos van por categorías y subcategorías, y hay vídeos de YouTube.", i: "ri-image-2-line" },
       { t: "Pulsa una foto para verla a pantalla completa, con flechas, zoom y botón de compartir.", i: "ri-zoom-in-line" },
@@ -118,7 +117,7 @@ export const MANUAL = [
     id: "informacion",
     icon: "ri-book-open-line",
     title: "Información del pueblo",
-    image: "/help/informacion.jpg",
+    image: ayudaImg("informacion.jpg"),
     steps: [
       { t: "Historia, arquitectura tradicional y gastronomía, en tarjetas.", i: "ri-book-2-line" },
       { t: "Pulsa «Leer más» para ver el detalle completo.", i: "ri-article-line" },
@@ -148,7 +147,7 @@ export const MANUAL = [
     id: "calendario",
     icon: "ri-calendar-2-line",
     title: "Calendario de eventos y fiestas",
-    image: "/help/calendario.jpg",
+    image: ayudaImg("calendario.jpg"),
     steps: [
       { t: "El «Calendario» marca los días con eventos del mes.", i: "ri-calendar-line" },
       { t: "Pulsa un día para ver el detalle; hay buscador de eventos por nombre.", i: "ri-search-line" },
@@ -159,7 +158,7 @@ export const MANUAL = [
     id: "comunidad",
     icon: "ri-whatsapp-line",
     title: "Comunidad y redes",
-    image: "/help/comunidad.jpg",
+    image: ayudaImg("comunidad.jpg"),
     steps: [
       { t: "En «Comunidad» están los grupos y canales (WhatsApp) con botón «Unirse».", i: "ri-group-line" },
       { t: "También tienes los enlaces a las redes sociales (Facebook, Instagram, YouTube).", i: "ri-share-line" },
@@ -169,7 +168,7 @@ export const MANUAL = [
     id: "vecinos",
     icon: "ri-earth-line",
     title: "Vecinos por el mundo",
-    image: "/help/vecinos.jpg",
+    image: ayudaImg("vecinos.jpg"),
     steps: [
       { t: "Un muro de saludos de cirianos y amigos por el mundo, agrupados por país.", i: "ri-earth-line" },
       { t: "Inicia sesión, escribe tu país, ciudad y saludo, y «Clávalo en el muro».", i: "ri-pushpin-2-line" },
