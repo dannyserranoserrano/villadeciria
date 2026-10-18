@@ -212,7 +212,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   const fact = facts.length ? facts[factIdx % facts.length] : null;
   // Foto de la semana: derivada del prop (gallery llega por efecto en WebHome),
   // con índice estable según el día para que no cambie en cada render.
-  const fotoItems = gallery.filter((g) => g.image);
+  const fotoItems = gallery.filter((g) => g.image && g.category !== "servicios");
   const fotoIdx = fotoItems.length ? refran % fotoItems.length : 0;
   const foto = fotoItems.length ? fotoItems[fotoIdx].image : null;
 
@@ -236,9 +236,6 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
                 <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur">
                   <i className="ri-camera-lens-line mr-1" /> Imagen del Día
                 </span>
-              </div>
-              <div className="p-3">
-                <p className="text-sm text-gray-500 dark:text-gray-500">Un rincón de Ciria.</p>
               </div>
             </div>
           )}
