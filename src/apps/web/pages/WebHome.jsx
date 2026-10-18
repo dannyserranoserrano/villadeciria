@@ -39,7 +39,7 @@ export default function WebHome() {
   useEffect(() => {
     getPlaces().then(setPlaces).catch(() => {});
     getGallery().then(setGallery).catch(() => {});
-    getGalleryCategories().then(setCategories).catch(() => {});
+    getGalleryCategories(true).then(setCategories).catch(() => {});
     getVideos().then(setVideos).catch(() => {});
     getInfo().then(setInfo).catch(() => {});
     getActivities().then(setActivities).catch(() => {});

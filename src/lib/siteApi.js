@@ -63,11 +63,10 @@ export async function deleteGalleryImage(id) {
 }
 
 // Categorías de la galería
-export async function getGalleryCategories() {
-  const { data, error } = await client()
-    .from("site_gallery_categories")
-    .select("*")
-    .order("position");
+export async function getGalleryCategories(onlyVisible = false) {
+  let q = client().from("site_gallery_categories").select("*").order("position");
+  if (onlyVisible) q = q.eq("visible", true);
+  const { data, error } = await q;
   if (error) throw error;
   return data ?? [];
 }

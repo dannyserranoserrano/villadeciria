@@ -303,7 +303,7 @@ async function notifyNewActivities(subs) {
 }
 
 async function notifyNewGallery(subs) {
-  const r = await sb(`site_gallery_categories?notified=eq.false&select=key,title,description&limit=20`);
+  const r = await sb(`site_gallery_categories?notified=eq.false&visible=eq.true&select=key,title,description&limit=20`);
   const cats = await r.json();
   const emails = emailsWhere(subs, "new_gallery");
   for (const c of Array.isArray(cats) ? cats : []) {

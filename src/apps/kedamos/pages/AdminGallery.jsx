@@ -67,7 +67,7 @@ export default function AdminGallery() {
   const { msg: message, error, setError, ok, fail } = useFlash();
   const [busy, setBusy] = useState(false);
 
-  const [catForm, setCatForm] = useState({ title: "", description: "", cover_image: "", is_public: false });
+  const [catForm, setCatForm] = useState({ title: "", description: "", cover_image: "", is_public: false, visible: true });
   const [catFiles, setCatFiles] = useState([]);
   const [editCat, setEditCat] = useState(null); // { key, title, description, cover_image, is_public }
 
@@ -147,12 +147,13 @@ export default function AdminGallery() {
         description: catForm.description,
         cover_image: cover,
         is_public: catForm.is_public,
+        visible: catForm.visible,
         position: categories.length,
       });
       // El resto de archivos se añaden como imágenes de la categoría
       const rest = catForm.cover_image ? uploads : uploads.slice(1);
       for (const url of rest) await addGalleryImage({ category: key, image: url });
-      setCatForm({ title: "", description: "", cover_image: "", is_public: false });
+      setCatForm({ title: "", description: "", cover_image: "", is_public: false, visible: true });
       setCatFiles([]);
       flash(`Categoría creada${uploads.length ? ` con ${uploads.length} imagen(es)` : ""}.`);
       await load();
@@ -170,6 +171,7 @@ export default function AdminGallery() {
         description: editCat.description,
         cover_image: editCat.cover_image,
         is_public: editCat.is_public,
+        visible: editCat.visible,
       });
       setEditCat(null);
       flash("Categoría actualizada.");
@@ -293,6 +295,10 @@ export default function AdminGallery() {
             <input className="input" placeholder="Imagen de portada (URL)" value={catForm.cover_image} onChange={(e) => setCatForm({ ...catForm, cover_image: e.target.value })} />
             <input type="file" accept="image/*" multiple className="input" onChange={(e) => setCatFiles(Array.from(e.target.files || []))} />
           </div>
+          <label className="mt-3 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <input type="checkbox" className="h-4 w-4" checked={catForm.visible} onChange={(e) => setCatForm({ ...catForm, visible: e.target.checked })} />
+            Visible en la galería
+          </label>
           {isOwner && (
             <label className="mt-3 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input type="checkbox" className="h-4 w-4" checked={catForm.is_public} onChange={(e) => setCatForm({ ...catForm, is_public: e.target.checked })} />
@@ -311,6 +317,10 @@ export default function AdminGallery() {
                   <input className="input" value={editCat.title} onChange={(e) => setEditCat({ ...editCat, title: e.target.value })} />
                   <input className="input" value={editCat.description || ""} onChange={(e) => setEditCat({ ...editCat, description: e.target.value })} />
                   <input className="input" value={editCat.cover_image || ""} onChange={(e) => setEditCat({ ...editCat, cover_image: e.target.value })} placeholder="Portada (URL)" />
+                  <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-3">
+                    <input type="checkbox" className="h-4 w-4" checked={editCat.visible !== false} onChange={(e) => setEditCat({ ...editCat, visible: e.target.checked })} />
+                    Visible en la galería
+                  </label>
                   {isOwner && (
                     <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-3">
                       <input type="checkbox" className="h-4 w-4" checked={!!editCat.is_public} onChange={(e) => setEditCat({ ...editCat, is_public: e.target.checked })} />
@@ -329,6 +339,9 @@ export default function AdminGallery() {
                     <div>
                       <p className="font-medium text-gray-800 dark:text-gray-100">
                         {c.title}
+                        {!c.visible && (
+                          <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">Oculta</span>
+                        )}
                         {c.is_public ? (
                           <span className="ml-2 rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Pública</span>
                         ) : (
@@ -339,7 +352,7 @@ export default function AdminGallery() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button className="btn btn-outline" onClick={() => setEditCat({ key: c.key, title: c.title, description: c.description, cover_image: c.cover_image, is_public: !!c.is_public })}>Editar</button>
+                    <button className="btn btn-outline" onClick={() => setEditCat({ key: c.key, title: c.title, description: c.description, cover_image: c.cover_image, is_public: !!c.is_public, visible: c.visible !== false })}>Editar</button>
                     <button className="btn btn-danger" onClick={() => handleDeleteCategory(c.key)}>Borrar</button>
                   </div>
                 </div>

@@ -15,7 +15,7 @@ más abajo).
 | `site_legal` | key, title, description | Textos legales |
 | `site_videos` | id, youtube_id, title, position | Vídeos (YouTube) |
 | `site_gallery` | id, category, group_title, image, position | Imágenes (group_title = subcategoría) |
-| `site_gallery_categories` | key, title, description, cover_image, position, `is_public`, `notified` | Categorías de galería |
+| `site_gallery_categories` | key, title, description, cover_image, position, `is_public`, `visible`, `notified` | Categorías de galería |
 | `site_gallery_subcategories` | id, category, title, cover_image, position | Subcategorías |
 | `community_links` | id, name, description, url, icon, position, `chat_id`, `receive_media` | Grupos (WhatsApp) |
 | `newsletter_subscriptions` | user_id, email, enabled, event_notices, new_activities, new_gallery, reminders | Preferencias de avisos |
