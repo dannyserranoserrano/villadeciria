@@ -23,8 +23,7 @@ export default function Servicios() {
             <h3 className="mb-4 text-center text-xl font-bold">Farmacias</h3>
             <p className="mb-4 text-center text-gray-700 dark:text-gray-300">Farmacias en Noviercas y Ólvega.</p>
             <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
-              <li className="font-medium text-gray-900 dark:text-gray-100">Farmacia Sastre Noviercas</li>
-              <li><i className="ri-map-pin-line mr-2 text-primary" />Ana María Sastre Raposo · C/ San Antonio, 6, Noviercas</li>
+              <li><i className="ri-map-pin-line mr-2 text-primary" />C/ San Antonio, 6 - Noviercas (26 km)</li>
               <li><i className="ri-phone-line mr-2 text-primary" /><a href="tel:+34975385058" className="hover:text-primary">+34 975 385 058</a></li>
               <li className="mt-2"><i className="ri-map-pin-line mr-2 text-primary" />C/ Cervantes, 5 - Ólvega (27 km)</li>
               <li><i className="ri-phone-line mr-2 text-primary" /><a href="tel:+34976645512" className="hover:text-primary">+34 976 645 512</a></li>
