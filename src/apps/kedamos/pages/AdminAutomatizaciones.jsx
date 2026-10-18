@@ -103,8 +103,10 @@ export default function AdminAutomatizaciones() {
         ]);
         const seen = new Set();
         const opts = [];
+        const nameOf = (id) =>
+          (g || []).find((x) => x.id === id)?.name || (links || []).find((x) => x.chat_id === id)?.name || null;
         if (st?.groupId) {
-          opts.push({ id: st.groupId, name: "Grupo por defecto" });
+          opts.push({ id: st.groupId, name: nameOf(st.groupId) || "Grupo por defecto" });
           seen.add(st.groupId);
         }
         for (const l of links || []) {
