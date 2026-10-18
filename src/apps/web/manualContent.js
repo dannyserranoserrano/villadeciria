@@ -69,6 +69,7 @@ export const MANUAL = [
     id: "destacados",
     icon: "ri-slideshow-line",
     title: "Lugares destacados",
+    images: [ayudaImg("1792347374397-5a2a8201e67f.webp")],
     steps: [
       { t: "«Lugares Destacados» es un carrusel con una selección de rincones del pueblo.", i: "ri-image-2-line" },
       { t: "Cambia de imagen con las flechas ‹ › o los puntos de abajo (también gira solo).", i: "ri-arrow-left-right-line" },
@@ -152,6 +153,7 @@ export const MANUAL = [
     id: "cerrar-cuenta",
     icon: "ri-user-unfollow-line",
     title: "Cerrar cuenta",
+    images: [ayudaImg("1792347375498-883241fdd6c5.webp")],
     steps: [
       { t: "Si quieres darte de baja, entra en «Mi perfil» y abre «Eliminar mi cuenta».", i: "ri-user-settings-line" },
       { t: "Confirma el aviso: tu cuenta se elimina y tu contenido queda como «Usuario eliminado».", i: "ri-delete-bin-line" },
@@ -226,6 +228,7 @@ export const MANUAL = [
     id: "mis-reservas",
     icon: "ri-bookmark-line",
     title: "Mis reservas",
+    images: [ayudaImg("1792347376507-49242226c3b6.webp")],
     steps: [
       { t: "En «Mis reservas» (menú de usuario) ves tus inscripciones a eventos.", i: "ri-bookmark-line" },
       { t: "Aparecen también los acompañantes que hayas añadido.", i: "ri-group-line" },
