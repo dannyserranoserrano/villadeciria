@@ -124,6 +124,7 @@ export const CHANGELOG = [
       "Usuarios (panel): la lista muestra solo correo y rol; al pulsar un usuario se despliega su configuración.",
       "Iconos: catálogo mucho más amplio (naturaleza, deporte, comida, cultura, juegos, dinero, trofeos, música y fiestas del pueblo…) y arreglados dos que no se veían; se usan también en tipos de actividad, notas y grupos.",
       "Automatizaciones: se puede elegir un icono para identificar cada una en el panel.",
+      "Gestión de Archivos: puedes elegir de qué grupos se reciben fotos y vídeos (varios a la vez) y cada uno indica el grupo del que llegó.",
     ],
   },
   {

@@ -225,7 +225,7 @@ router.get("/wa-media", requireAdmin, async (req, res) => {
       : "pending";
     const r = await sb(
       `whatsapp_media?status=eq.${status}` +
-        `&select=id,author,author_name,media_type,mimetype,media_url,caption,status,youtube_id,created_at` +
+        `&select=id,chat_id,author,author_name,media_type,mimetype,media_url,caption,status,youtube_id,created_at` +
         `&order=created_at.desc&limit=200`,
     );
     const rows = await r.json();

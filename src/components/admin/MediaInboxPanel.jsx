@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getWhatsappMedia, approveWhatsappMedia, rejectWhatsappMedia, uploadWhatsappMediaToYouTube, deleteWhatsappMedia } from "@/lib/media";
-import { getGalleryCategories, getSubcategories } from "@/lib/siteApi";
+import { getCommunityLinks, getGalleryCategories, getSubcategories, updateCommunityLink } from "@/lib/siteApi";
 import SocialComposer from "@/components/site/SocialComposer";
 
 const TABS = [
@@ -20,8 +20,33 @@ export default function MediaInboxPanel() {
   const [ytBusy, setYtBusy] = useState(null);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
+  const [links, setLinks] = useState([]);
+  const [linkBusy, setLinkBusy] = useState(null);
+  const [linkMsg, setLinkMsg] = useState("");
+
+  const mediaLinks = links.filter((l) => l.chat_id);
+  const groupName = (chatId) => links.find((l) => l.chat_id === chatId)?.name || "Grupo";
 
   const load = () => getWhatsappMedia(tab).then(setItems).catch((e) => setError(e.message));
+
+  const toggleMedia = async (l, enabled) => {
+    setLinkBusy(l.id);
+    setError("");
+    setLinkMsg("");
+    try {
+      await updateCommunityLink(l.id, { receive_media: enabled });
+      setLinks((xs) => xs.map((x) => (x.id === l.id ? { ...x, receive_media: enabled } : x)));
+      setLinkMsg(enabled ? `«${l.name}» enviará fotos y vídeos.` : `«${l.name}» ya no enviará fotos y vídeos.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLinkBusy(null);
+    }
+  };
+
+  useEffect(() => {
+    getCommunityLinks().then(setLinks).catch(() => {});
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -103,6 +128,36 @@ export default function MediaInboxPanel() {
 
   return (
     <div className="space-y-4">
+      <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+        <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-200">
+          <i className="ri-whatsapp-line mr-1 text-emerald-600" /> Grupos de los que recibir fotos y vídeos
+        </p>
+        {mediaLinks.length === 0 ? (
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            No hay grupos con «Id de WhatsApp». Añádelo en <b>Notificaciones → Configuración de Grupos</b>.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            {mediaLinks.map((l) => (
+              <label key={l.id} className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+                <input
+                  type="checkbox"
+                  checked={Boolean(l.receive_media)}
+                  disabled={linkBusy === l.id}
+                  onChange={(e) => toggleMedia(l, e.target.checked)}
+                />
+                <i className={`${l.icon || "ri-whatsapp-line"} text-emerald-600`} />
+                <span className="truncate">{l.name}</span>
+              </label>
+            ))}
+          </div>
+        )}
+        {mediaLinks.length > 0 && (
+          <p className="mt-2 text-xs text-gray-400">Puedes marcar varios grupos a la vez.</p>
+        )}
+        {linkMsg && <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">{linkMsg}</p>}
+      </div>
+
       <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`btn ${tab === t.id ? "btn-primary" : "btn-outline"}`}>
@@ -144,6 +199,14 @@ export default function MediaInboxPanel() {
                   <span className="truncate">{m.author_name || m.author || "Desconocido"}</span>
                   <span>·</span>
                   <span>{new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}</span>
+                  {m.chat_id && (
+                    <>
+                      <span>·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <i className="ri-whatsapp-line" /> {groupName(m.chat_id)}
+                      </span>
+                    </>
+                  )}
                   {!isImage && <span className="rounded bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800">{m.media_type}</span>}
                   {m.media_url && (
                     <a
