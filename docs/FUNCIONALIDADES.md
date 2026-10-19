@@ -101,8 +101,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   **avisa (correo y push)** cuando se libera una plaza. Tras inscribirte puedes
   **añadir acompañantes** (nombres): cuentan para el **aforo** y solo tú los
   editas (los demás ven el total de personas).
-- **Iconos** representativos por evento (catálogo amplio compartido con los tipos
-  de actividad, las notas/sugerencias y los grupos).
+- **Iconos** representativos por evento (catálogo amplio —naturaleza, deporte,
+  comida, cultura, juegos, dinero, trofeos, música y fiestas— compartido con los
+  tipos de actividad, las notas/sugerencias y los grupos).
 - **Mis reservas** (`/mis-reservas`): ver y cancelar.
 - **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**
   y **notificaciones push**, organizados en **secciones plegables** (acordeón).
