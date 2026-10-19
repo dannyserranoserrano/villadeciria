@@ -135,6 +135,9 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - **WhatsApp**: desde «Últimos mensajes» se puede **reenviar** a uno o varios
   grupos (texto y, si se capturó, foto/vídeo), **borrar** un mensaje y **limpiar
   la lista** completa. Los reenvíos se guardan como mensajes salientes.
+- **Adjuntos**: tanto el envío de **WhatsApp** (texto + imágenes, vídeos, audio
+  o documentos) como los **emails** a suscriptores admiten archivos adjuntos
+  (email: máx. 5 archivos y 15 MB en total).
 - **Migraciones**: `0044_activity_automation_icons.sql` y
   `0045_community_links_visible.sql` aplicadas.
 - Documentación, `AGENTS.md` y **Novedades** actualizados.

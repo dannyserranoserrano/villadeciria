@@ -128,6 +128,7 @@ export const CHANGELOG = [
       "Comunidad (panel): cada grupo se puede mostrar u ocultar en la página pública; la URL de invitación es opcional si el grupo no tiene enlace.",
       "Fotos y vídeos del grupo: aparecen todos los grupos de Configuración de Grupos; si falta el id de WhatsApp se avisa y se puede elegir de la lista de grupos de la cuenta.",
       "Notificaciones → WhatsApp: cada mensaje de la lista se puede reenviar a uno o varios grupos o borrar, y hay un botón «Limpiar lista» para vaciarla entera.",
+      "Notificaciones: se pueden adjuntar imágenes, vídeos o documentos tanto al enviar un WhatsApp como al mandar un email a los suscriptores.",
     ],
   },
   {

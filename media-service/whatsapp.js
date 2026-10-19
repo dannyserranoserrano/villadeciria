@@ -115,6 +115,24 @@ export async function waSendVideo(chatId, url, caption = "") {
   });
 }
 
+export async function waSendDocument(chatId, url, filename = "archivo", mimetype = "") {
+  if (!chatId) throw new Error("Falta el chatId");
+  if (!url) throw new Error("Falta la url del archivo");
+  return waRequest("/messages/send-document", {
+    method: "POST",
+    body: JSON.stringify({ chatId, url, filename, mimetype }),
+  });
+}
+
+export async function waSendAudio(chatId, url, mimetype = "") {
+  if (!chatId) throw new Error("Falta el chatId");
+  if (!url) throw new Error("Falta la url del audio");
+  return waRequest("/messages/send-audio", {
+    method: "POST",
+    body: JSON.stringify({ chatId, url, mimetype }),
+  });
+}
+
 // Envía una publicación a un chat: si lleva imagen, la adjunta; si falla el
 // envío de la imagen, manda el texto con la URL para que se pueda ver igual.
 export async function waSendPost(chatId, text, imageUrl) {

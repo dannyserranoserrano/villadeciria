@@ -45,7 +45,7 @@ app.use(ingestRouter);
 // de cortar la conexión, que el navegador mostraría como ERR_CONNECTION_RESET.
 app.use((err, _req, res, _next) => {
   if (err?.code === "LIMIT_FILE_SIZE") {
-    return res.status(413).json({ error: "La imagen es demasiado grande (máx. 25 MB)." });
+    return res.status(413).json({ error: "El archivo es demasiado grande (máx. 25 MB)." });
   }
   if (err) return res.status(400).json({ error: err.message || "Petición no válida" });
   res.status(500).json({ error: "Error interno" });

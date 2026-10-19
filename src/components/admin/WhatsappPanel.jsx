@@ -5,6 +5,7 @@ import {
   getWhatsappMessages,
   setupWhatsappWebhook,
   sendWhatsappMessage,
+  sendWhatsappFiles,
   composeWhatsappMessage,
   forwardWhatsappMessage,
   deleteWhatsappMessage,
@@ -38,6 +39,14 @@ export default function WhatsappPanel() {
   const [forwardBusy, setForwardBusy] = useState(false);
   const [listMsg, setListMsg] = useState("");
   const [listError, setListError] = useState("");
+  const [files, setFiles] = useState([]);
+
+  const fmtSize = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const onPickFiles = (e) => {
+    setFiles(Array.from(e.target.files || []));
+    e.target.value = "";
+  };
+  const removeFile = (i) => setFiles((xs) => xs.filter((_, j) => j !== i));
 
   const loadStatus = () =>
     getWhatsappStatus()
@@ -95,12 +104,25 @@ export default function WhatsappPanel() {
     e.preventDefault();
     setError("");
     setMsg("");
+    if (!text.trim() && !files.length) {
+      setError("Escribe un mensaje o adjunta un archivo.");
+      return;
+    }
     setBusy(true);
+    const g = groups.find((x) => x.id === selectedChat);
     try {
-      await sendWhatsappMessage(text, selectedChat || undefined);
+      if (files.length) {
+        const r = await sendWhatsappFiles(text, selectedChat || undefined, files);
+        setMsg(`Enviado${g ? ` a «${g.name || g.id}»` : ""}: ${r.sent} archivo(s).`);
+        if (r.errors?.length) {
+          setError(r.errors.map((x) => `${x.name}: ${x.error}`).join(" · "));
+        }
+      } else {
+        await sendWhatsappMessage(text, selectedChat || undefined);
+        setMsg(`Mensaje enviado${g ? ` a «${g.name || g.id}»` : ""}.`);
+      }
       setText("");
-      const g = groups.find((x) => x.id === selectedChat);
-      setMsg(`Mensaje enviado${g ? ` a «${g.name || g.id}»` : ""}.`);
+      setFiles([]);
       loadMessages();
     } catch (err) {
       setError(err.message);
@@ -263,14 +285,44 @@ export default function WhatsappPanel() {
             placeholder="Escribe el mensaje (o redáctalo con IA arriba)…"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            required
           />
+        </div>
+
+        <div>
+          <label className="label" htmlFor="wa-files">Adjuntos (opcional)</label>
+          <input id="wa-files" type="file" multiple className="input" onChange={onPickFiles} />
+          <p className="mt-1 text-xs text-gray-400">Máximo 5 archivos de 25 MB cada uno (imágenes, vídeos, audio o documentos).</p>
+          {files.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {files.map((f, i) => (
+                <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 text-sm text-gray-700 dark:text-gray-300">
+                  <span className="flex min-w-0 items-center gap-1">
+                    <i className="ri-attachment-line shrink-0" />
+                    <span className="truncate">{f.name}</span>
+                    <span className="shrink-0 text-xs text-gray-400">({fmtSize(f.size)})</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="shrink-0 text-red-600 hover:text-red-700 dark:text-red-400"
+                    onClick={() => removeFile(i)}
+                    title="Quitar adjunto"
+                  >
+                    <i className="ri-close-line" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {msg && <p className="text-sm text-emerald-600 dark:text-emerald-400">{msg}</p>}
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-        <button type="submit" className="btn btn-primary" disabled={busy || !selectedChat}>
-          {busy ? "Enviando…" : "Enviar mensaje"}
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={busy || !selectedChat || (!text.trim() && !files.length)}
+        >
+          {busy ? "Enviando…" : files.length ? "Enviar archivos" : "Enviar mensaje"}
         </button>
       </form>
 

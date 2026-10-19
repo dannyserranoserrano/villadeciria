@@ -10,6 +10,14 @@ export default function EmailsPanel() {
   const { msg: result, error, setMsg: setResult, setError } = useFlash();
   const [testResult, setTestResult] = useState("");
   const [busy, setBusy] = useState(false);
+  const [files, setFiles] = useState([]);
+
+  const fmtSize = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const onPickFiles = (e) => {
+    setFiles(Array.from(e.target.files || []));
+    e.target.value = "";
+  };
+  const removeFile = (i) => setFiles((xs) => xs.filter((_, j) => j !== i));
 
   useEffect(() => {
     getNotifyStats().then(setStats).catch(() => {});
@@ -23,9 +31,10 @@ export default function EmailsPanel() {
     if (!window.confirm("¿Enviar este aviso a todos los suscriptores?")) return;
     setBusy(true);
     try {
-      const r = await sendNotice(form.subject, form.message);
-      setResult(`Enviado a ${r.sent} de ${r.total} suscriptores.`);
+      const r = await sendNotice(form.subject, form.message, files);
+      setResult(`Enviado a ${r.sent} de ${r.total} suscriptores${files.length ? ` (${files.length} adjunto(s))` : ""}.`);
       setForm({ subject: "", message: "" });
+      setFiles([]);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -68,6 +77,38 @@ export default function EmailsPanel() {
         <div>
           <label className="label" htmlFor="message">Mensaje</label>
           <textarea id="message" rows={8} className="input" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
+        </div>
+        <div>
+          <label className="label" htmlFor="email-files">Adjuntos (opcional)</label>
+          <input
+            id="email-files"
+            type="file"
+            multiple
+            className="input"
+            onChange={onPickFiles}
+          />
+          <p className="mt-1 text-xs text-gray-400">Máximo 5 archivos y 15 MB en total (imágenes, vídeos o documentos).</p>
+          {files.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {files.map((f, i) => (
+                <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 text-sm text-gray-700 dark:text-gray-300">
+                  <span className="flex min-w-0 items-center gap-1">
+                    <i className="ri-attachment-line shrink-0" />
+                    <span className="truncate">{f.name}</span>
+                    <span className="shrink-0 text-xs text-gray-400">({fmtSize(f.size)})</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="shrink-0 text-red-600 hover:text-red-700 dark:text-red-400"
+                    onClick={() => removeFile(i)}
+                    title="Quitar adjunto"
+                  >
+                    <i className="ri-close-line" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         {result && <p className="text-sm text-emerald-600 dark:text-emerald-400">{result}</p>}
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}

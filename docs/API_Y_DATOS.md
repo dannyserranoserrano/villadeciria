@@ -30,7 +30,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - `uploadImageDirect(file, folder)` → firma + **subida directa a R2** + registro (galería; recomendado).
 - `uploadEventImageDirect(file, eventId)` → firma + **subida directa a R2** + registro (recomendado).
 - `deleteEventImageObject(url)` / `deleteR2Object(url)` → borran el objeto de R2.
-- `sendNotice(subject, message)` → `POST /api/media/notify` (admin).
+- `sendNotice(subject, message, files)` → `POST /api/media/notify` (admin;
+  multipart si hay adjuntos).
 - `sendSuggestion({ name, email, message })` → `POST /api/media/suggest` (buzón, público).
 - `deleteAccount()` → `POST /api/media/delete-account`.
 - `notifyPasswordChanged()` → `POST /api/media/password-changed` (aviso por correo).
@@ -38,7 +39,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
   `getWhatsappMessages(limit)`, `sendWhatsappMessage(text, chatId)`,
   `composeWhatsappMessage(points)`, `setupWhatsappWebhook()`,
   `forwardWhatsappMessage(id, chatIds)`, `deleteWhatsappMessage(id)`,
-  `clearWhatsappMessages()` → endpoints `/api/media/wa-*` (admin).
+  `clearWhatsappMessages()`, `sendWhatsappFiles(text, chatId, files)` →
+  endpoints `/api/media/wa-*` (admin).
 - **Fotos del grupo / redes**: `getWhatsappMedia(status)`,
   `approveWhatsappMedia(id, category, group_title)`, `rejectWhatsappMedia(id)`,
   `generateSocialCaption(title, description)`. Compartir en redes: componente
@@ -96,6 +98,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/automations-run` | admin (JWT) | Ejecuta una automatización ahora (prueba) y la registra |
 | GET | `/api/media/automations-runs` | admin (JWT) | Historial de ejecuciones (opcional `?key=`) |
 | POST | `/api/media/wa-send` | admin (JWT) | Envía un texto a un grupo (o al configurado) |
+| POST | `/api/media/wa-send-file` | admin (JWT) | Envía adjuntos (imagen, vídeo, audio o documento) a un grupo |
 | POST | `/api/media/wa-forward` | admin (JWT) | Reenvía un mensaje guardado a uno o varios grupos (texto/foto/vídeo) |
 | POST | `/api/media/wa-message-delete` | admin (JWT) | Borra un mensaje de la lista |
 | POST | `/api/media/wa-messages-clear` | admin (JWT) | Vacía toda la lista de mensajes guardados |

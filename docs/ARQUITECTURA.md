@@ -65,7 +65,7 @@
   - `whatsapp.mjs`: webhook (`POST /wa-webhook`, firma HMAC `X-OpenWA-Signature`),
     bandeja de fotos/vídeos (`GET /wa-media`, `/wa-media-approve|reject|delete|
     youtube`) y mensajes (`GET /wa-status|groups|messages`, `POST /wa-send|
-    forward|message-delete|messages-clear|compose|setup`).
+    send-file|forward|message-delete|messages-clear|compose|setup`).
   - `social.mjs`: `POST /social-caption`, calendario de redes (`/social-posts*`),
     informe (`/social-report*`) y automatizaciones (`/automations*`).
 - Auth por **JWT de Supabase** (JWKS) + comprobación de rol.

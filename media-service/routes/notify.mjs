@@ -8,6 +8,7 @@ import {
   verifyTurnstile,
   requireAdmin,
   rateLimit,
+  uploadAttachments,
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
   SUPABASE_SECRET_KEY,
@@ -27,31 +28,50 @@ async function getSubscriberEmails() {
 }
 
 // Envía un aviso manual a todos los suscriptores.
-router.post("/notify", requireAdmin, rateLimit({ max: 5 }), async (req, res) => {
-  try {
-    const { subject, message } = req.body || {};
-    if (!subject || !message) return res.status(400).json({ error: "Faltan 'subject' o 'message'" });
-    if (!mailer) return res.status(500).json({ error: "Correo no configurado (MAIL_USER/MAIL_PSSWD)" });
-    const emails = await getSubscriberEmails();
-    let sent = 0;
-    for (const to of emails) {
-      try {
-        await mailer.sendMail({
-          from: `Villa de Ciria <${MAIL_USER}>`,
-          to,
-          subject,
-          html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">${String(message).replace(/\n/g, "<br>")}${emailSite()}</div>`,
-        });
-        sent++;
-      } catch (e) {
-        console.error("Error enviando a", to, e.message);
+router.post(
+  "/notify",
+  requireAdmin,
+  rateLimit({ max: 5 }),
+  uploadAttachments.array("files", 5),
+  async (req, res) => {
+    try {
+      const { subject, message } = req.body || {};
+      if (!subject || !message) return res.status(400).json({ error: "Faltan 'subject' o 'message'" });
+      if (!mailer) return res.status(500).json({ error: "Correo no configurado (MAIL_USER/MAIL_PSSWD)" });
+
+      const files = Array.isArray(req.files) ? req.files : [];
+      const totalBytes = files.reduce((n, f) => n + f.size, 0);
+      if (totalBytes > 15 * 1024 * 1024) {
+        return res.status(413).json({ error: "Los adjuntos superan 15 MB en total." });
       }
+      const attachments = files.map((f) => ({
+        filename: f.originalname,
+        content: f.buffer,
+        contentType: f.mimetype,
+      }));
+
+      const emails = await getSubscriberEmails();
+      let sent = 0;
+      for (const to of emails) {
+        try {
+          await mailer.sendMail({
+            from: `Villa de Ciria <${MAIL_USER}>`,
+            to,
+            subject,
+            html: `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">${String(message).replace(/\n/g, "<br>")}${emailSite()}</div>`,
+            ...(attachments.length ? { attachments } : {}),
+          });
+          sent++;
+        } catch (e) {
+          console.error("Error enviando a", to, e.message);
+        }
+      }
+      return res.json({ ok: true, total: emails.length, sent, attachments: attachments.length });
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
     }
-    return res.json({ ok: true, total: emails.length, sent });
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
-  }
-});
+  },
+);
 
 // Correo de prueba solo a quien lo pide.
 router.post("/notify-test", requireAdmin, rateLimit({ max: 3 }), async (req, res) => {

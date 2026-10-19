@@ -73,16 +73,20 @@ export async function uploadEventImageDirect(file, eventId) {
   return regRes.json();
 }
 
-export async function sendNotice(subject, message) {
+export async function sendNotice(subject, message, files = []) {
   const t = await token();
-  const res = await fetch(`${BASE}/notify`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(t ? { Authorization: `Bearer ${t}` } : {}),
-    },
-    body: JSON.stringify({ subject, message }),
-  });
+  const headers = t ? { Authorization: `Bearer ${t}` } : {};
+  let body;
+  if (files.length) {
+    body = new FormData();
+    body.append("subject", subject);
+    body.append("message", message);
+    for (const file of files) body.append("files", file);
+  } else {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify({ subject, message });
+  }
+  const res = await fetch(`${BASE}/notify`, { method: "POST", headers, body });
   if (!res.ok) {
     const msg = await res.json().catch(() => ({}));
     throw new Error(msg.error || "Error al enviar el aviso");
@@ -267,6 +271,24 @@ export const getWhatsappMessages = (limit = 50) => waFetch(`/wa-messages?limit=$
 export const setupWhatsappWebhook = () => waFetch("/wa-setup", { method: "POST" });
 export const sendWhatsappMessage = (text, chatId) =>
   waFetch("/wa-send", { method: "POST", body: JSON.stringify({ text, chatId }) });
+
+export async function sendWhatsappFiles(text, chatId, files) {
+  const t = await token();
+  const body = new FormData();
+  body.append("text", text || "");
+  if (chatId) body.append("chatId", chatId);
+  for (const file of files) body.append("files", file);
+  const res = await fetch(`${BASE}/wa-send-file`, {
+    method: "POST",
+    headers: t ? { Authorization: `Bearer ${t}` } : {},
+    body,
+  });
+  if (!res.ok) {
+    const msg = await res.json().catch(() => ({}));
+    throw new Error(msg.error || "Error al enviar los archivos");
+  }
+  return res.json();
+}
 export const composeWhatsappMessage = (points) =>
   waFetch("/wa-compose", { method: "POST", body: JSON.stringify({ points }) });
 export const forwardWhatsappMessage = (id, chatIds) =>

@@ -9,6 +9,7 @@ import {
   sb,
   requireAdmin,
   rateLimit,
+  uploadAttachments,
   EXT_BY_TYPE,
   R2_BUCKET,
   R2_PUBLIC_URL,
@@ -24,6 +25,8 @@ import {
   waSendText,
   waSendImage,
   waSendVideo,
+  waSendDocument,
+  waSendAudio,
   waListGroups,
   waRequest,
   waWebhookSecret,
@@ -113,6 +116,42 @@ async function storeWaMedia(buffer, mimetype, kind) {
     }),
   );
   return { url: `${R2_PUBLIC_URL}/${key}`, key };
+}
+
+async function storeOutboundFile(buffer, mimetype, filename) {
+  let ext = EXT_BY_TYPE[mimetype];
+  if (!ext && String(filename || "").includes(".")) {
+    ext = `.${String(filename).split(".").pop()}`;
+  }
+  ext = String(ext || ".bin").replace(/[^a-z0-9.]/gi, "").slice(0, 12) || ".bin";
+  const key = `whatsapp/out/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: R2_BUCKET,
+      Key: key,
+      Body: buffer,
+      ContentType: mimetype || "application/octet-stream",
+      CacheControl: "public, max-age=604800",
+    }),
+  );
+  return `${R2_PUBLIC_URL}/${key}`;
+}
+
+async function saveOutboundMessage(chatId, body, mediaType, out) {
+  await sb("whatsapp_messages", {
+    method: "POST",
+    headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: JSON.stringify({
+      wa_message_id: out?.messageId || null,
+      session_id: waSessionId(),
+      chat_id: chatId,
+      is_group: true,
+      author: "Yo",
+      body: body || null,
+      media_type: mediaType || null,
+      direction: "out",
+    }),
+  }).catch(() => {});
 }
 
 // Captura una foto/vídeo entrante del grupo y lo deja en la bandeja (pendiente).
@@ -477,6 +516,53 @@ router.post("/wa-send", requireAdmin, rateLimit({ max: 10 }), async (req, res) =
     }).catch(() => {});
     res.json({ ok: true, ...(out || {}) });
   } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
+// Envía uno o varios archivos (imagen, vídeo, audio o documento) a un grupo.
+router.post("/wa-send-file", requireAdmin, rateLimit({ max: 10 }), uploadAttachments.array("files", 5), async (req, res) => {
+  try {
+    const chatId = req.body?.chatId ? String(req.body.chatId) : waGroupId() || null;
+    if (!chatId) return res.status(400).json({ error: "Falta el grupo de destino" });
+    const text = String(req.body?.text || "").trim().slice(0, 4000);
+    const files = Array.isArray(req.files) ? req.files : [];
+    if (!files.length) return res.status(400).json({ error: "Adjunta al menos un archivo" });
+
+    if (text) {
+      const out = await waSendText(chatId, text);
+      await saveOutboundMessage(chatId, text, null, out);
+    }
+
+    const sent = [];
+    const errors = [];
+    for (const f of files) {
+      try {
+        const url = await storeOutboundFile(f.buffer, f.mimetype, f.originalname);
+        let out = null;
+        let mediaType = "document";
+        if (/^image\//.test(f.mimetype)) {
+          out = await waSendImage(chatId, url);
+          mediaType = "image";
+        } else if (/^video\//.test(f.mimetype)) {
+          out = await waSendVideo(chatId, url);
+          mediaType = "video";
+        } else if (/^audio\//.test(f.mimetype)) {
+          out = await waSendAudio(chatId, url, f.mimetype);
+          mediaType = "audio";
+        } else {
+          out = await waSendDocument(chatId, url, f.originalname, f.mimetype);
+        }
+        sent.push({ name: f.originalname, type: mediaType });
+        await saveOutboundMessage(chatId, f.originalname, mediaType, out);
+      } catch (e) {
+        errors.push({ name: f.originalname, error: e.message });
+      }
+    }
+    if (!sent.length) return res.status(502).json({ error: errors[0]?.error || "No se pudo enviar el archivo" });
+    res.json({ ok: true, sent: sent.length, files: sent, errors });
+  } catch (err) {
+    console.error("wa-send-file:", err);
     res.status(502).json({ error: err.message });
   }
 });

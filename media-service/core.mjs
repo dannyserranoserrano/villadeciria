@@ -157,6 +157,11 @@ export const upload = multer({
   },
 });
 
+export const uploadAttachments = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024, files: 5 },
+});
+
 export const EXT_BY_TYPE = {
   "image/jpeg": ".jpg",
   "image/jpg": ".jpg",

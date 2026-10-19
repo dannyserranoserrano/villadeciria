@@ -158,10 +158,12 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   opciones, una por línea, y fecha de fin opcional) y ver/borrar las existentes.
 - **Notificaciones** (`/admin/comunidad`, con **pestañas**):
   - **Emails**: enviar correo informativo a los suscriptores (con contador de
-    suscriptores y push).
+    suscriptores y push) y **adjuntar imágenes, vídeos o documentos** (máx. 5
+    archivos y 15 MB en total).
   - **WhatsApp**: estado, **selector de grupo**, **redacción con IA** (puntos),
-    enviar y últimos mensajes (plegados) con **Reenviar** a uno o varios grupos,
-    **Borrar** cada mensaje y **Limpiar lista** para vaciarlos todos.
+    enviar **texto y adjuntos** (imágenes, vídeos, audio o documentos) y últimos
+    mensajes (plegados) con **Reenviar** a uno o varios grupos, **Borrar** cada
+    mensaje y **Limpiar lista** para vaciarlos todos.
   - **Configuración de Grupos**: gestión de enlaces; se puede indicar el **id de
     WhatsApp** del grupo (se puede elegir de la lista de grupos de la cuenta y
     queda disponible para enviar), elegir un **icono** del

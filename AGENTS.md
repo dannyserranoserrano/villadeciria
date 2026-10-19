@@ -20,9 +20,10 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
 - **Datos/Auth**: Supabase (`@supabase/supabase-js`) — RLS en todas las tablas.
 - **Servicios** (en `media-service/`, Node/Express, systemd `villadeciria-media`):
   subida a **R2** con conversión a **WebP** (`sharp`, reescalado a máx. 1920 px y
-  verificado), envío de correo (`nodemailer`, Gmail) y endpoint de avisos.
-  Expuesto en `/api/media` (Apache). Incluye **WhatsApp**: cliente del gateway
-  **OpenWA** autoalojado (`whatsapp.js`; envía texto/imagen/vídeo al grupo, recibe
+  verificado), envío de correo (`nodemailer`, Gmail, con adjuntos) y endpoint de
+  avisos. Expuesto en `/api/media` (Apache). Incluye **WhatsApp**: cliente del
+  gateway **OpenWA** autoalojado (`whatsapp.js`; envía texto, imágenes, vídeos,
+  audio o documentos al grupo, recibe
   por webhook HMAC en `/wa-webhook` y lo guarda en `whatsapp_messages`). El panel
   permite **reenviar** mensajes a varios grupos, **borrarlos** y **limpiar la
   lista**. Infra en `deploy/openwa/`.
