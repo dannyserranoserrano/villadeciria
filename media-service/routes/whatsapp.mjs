@@ -22,6 +22,8 @@ import {
   waStatus,
   waSendGroupText,
   waSendText,
+  waSendImage,
+  waSendVideo,
   waListGroups,
   waRequest,
   waWebhookSecret,
@@ -231,6 +233,104 @@ router.get("/wa-media", requireAdmin, async (req, res) => {
     const rows = await r.json();
     res.json(Array.isArray(rows) ? rows : []);
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Reenvía a uno o varios grupos un mensaje ya guardado (texto y, si se capturó,
+// la foto o el vídeo).
+router.post("/wa-forward", requireAdmin, rateLimit({ max: 20 }), async (req, res) => {
+  try {
+    const id = Number(req.body?.id);
+    const chatIds = [
+      ...new Set(
+        (Array.isArray(req.body?.chatIds) ? req.body.chatIds : [])
+          .map((c) => String(c || "").trim())
+          .filter(Boolean),
+      ),
+    ];
+    if (!id) return res.status(400).json({ error: "Falta el id del mensaje" });
+    if (!chatIds.length) return res.status(400).json({ error: "Selecciona al menos un grupo" });
+
+    const r = await sb(`whatsapp_messages?id=eq.${id}&select=*`);
+    const [m] = await r.json();
+    if (!m) return res.status(404).json({ error: "Mensaje no encontrado" });
+
+    const text = String(m.body || "").trim();
+    let media = null;
+    if (m.wa_message_id) {
+      const mr = await sb(
+        `whatsapp_media?wa_message_id=eq.${encodeURIComponent(m.wa_message_id)}` +
+          `&select=media_url,media_type,caption&limit=1`,
+      );
+      const rows = await mr.json();
+      media = Array.isArray(rows) ? rows[0] : null;
+    }
+    if (!text && !media?.media_url) {
+      return res.status(400).json({ error: "El mensaje no tiene texto ni archivo guardado que reenviar" });
+    }
+
+    const caption = (text || media?.caption || "").slice(0, 1024);
+    const sent = [];
+    const errors = [];
+    for (const chatId of chatIds) {
+      try {
+        let out = null;
+        if (media?.media_url && media.media_type === "image") {
+          out = await waSendImage(chatId, media.media_url, caption);
+        } else if (media?.media_url && media.media_type === "video") {
+          out = await waSendVideo(chatId, media.media_url, caption);
+        } else if (text) {
+          out = await waSendText(chatId, text.slice(0, 4000));
+        } else {
+          throw new Error("El archivo de este mensaje no está guardado; no se puede reenviar");
+        }
+        sent.push(chatId);
+        await sb("whatsapp_messages", {
+          method: "POST",
+          body: JSON.stringify({
+            wa_message_id: out?.messageId || null,
+            session_id: waSessionId(),
+            chat_id: chatId,
+            is_group: true,
+            author: "Yo",
+            body: text || media?.caption || null,
+            media_type: media?.media_type || null,
+            direction: "out",
+          }),
+        }).catch(() => {});
+      } catch (e) {
+        errors.push({ chatId, error: e.message });
+      }
+    }
+    if (!sent.length) return res.status(502).json({ error: errors[0]?.error || "No se pudo reenviar" });
+    res.json({ ok: true, sent: sent.length, errors });
+  } catch (err) {
+    console.error("wa-forward:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Borra un mensaje de la lista.
+router.post("/wa-message-delete", requireAdmin, rateLimit({ max: 60 }), async (req, res) => {
+  try {
+    const id = Number(req.body?.id);
+    if (!id) return res.status(400).json({ error: "Falta id" });
+    await sb(`whatsapp_messages?id=eq.${id}`, { method: "DELETE" });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("wa-message-delete:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Vacía la lista de mensajes guardados.
+router.post("/wa-messages-clear", requireAdmin, rateLimit({ max: 5 }), async (req, res) => {
+  try {
+    await sb("whatsapp_messages?id=gte.0", { method: "DELETE" });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("wa-messages-clear:", err);
     res.status(500).json({ error: err.message });
   }
 });

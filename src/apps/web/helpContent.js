@@ -127,6 +127,7 @@ export const CHANGELOG = [
       "Gestión de Archivos: puedes elegir de qué grupos se reciben fotos y vídeos (varios a la vez) y cada uno indica el grupo del que llegó.",
       "Comunidad (panel): cada grupo se puede mostrar u ocultar en la página pública; la URL de invitación es opcional si el grupo no tiene enlace.",
       "Fotos y vídeos del grupo: aparecen todos los grupos de Configuración de Grupos; si falta el id de WhatsApp se avisa y se puede elegir de la lista de grupos de la cuenta.",
+      "Notificaciones → WhatsApp: cada mensaje de la lista se puede reenviar a uno o varios grupos o borrar, y hay un botón «Limpiar lista» para vaciarla entera.",
     ],
   },
   {

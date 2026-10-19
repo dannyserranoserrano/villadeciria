@@ -106,6 +106,15 @@ export async function waSendImage(chatId, url, caption = "") {
   });
 }
 
+export async function waSendVideo(chatId, url, caption = "") {
+  if (!chatId) throw new Error("Falta el chatId");
+  if (!url) throw new Error("Falta la url del vídeo");
+  return waRequest("/messages/send-video", {
+    method: "POST",
+    body: JSON.stringify({ chatId, url, caption: withSite(caption) }),
+  });
+}
+
 // Envía una publicación a un chat: si lleva imagen, la adjunta; si falla el
 // envío de la imagen, manda el texto con la URL para que se pueda ver igual.
 export async function waSendPost(chatId, text, imageUrl) {

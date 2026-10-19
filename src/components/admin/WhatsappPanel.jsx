@@ -6,6 +6,9 @@ import {
   setupWhatsappWebhook,
   sendWhatsappMessage,
   composeWhatsappMessage,
+  forwardWhatsappMessage,
+  deleteWhatsappMessage,
+  clearWhatsappMessages,
 } from "@/lib/media";
 import { getCommunityLinks } from "@/lib/siteApi";
 
@@ -30,6 +33,11 @@ export default function WhatsappPanel() {
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forwardId, setForwardId] = useState(null);
+  const [forwardChats, setForwardChats] = useState([]);
+  const [forwardBusy, setForwardBusy] = useState(false);
+  const [listMsg, setListMsg] = useState("");
+  const [listError, setListError] = useState("");
 
   const loadStatus = () =>
     getWhatsappStatus()
@@ -101,6 +109,65 @@ export default function WhatsappPanel() {
     }
   };
 
+  const openForward = (m) => {
+    setListMsg("");
+    setListError("");
+    setForwardChats([]);
+    setForwardId((cur) => (cur === m.id ? null : m.id));
+  };
+
+  const toggleForwardChat = (id) => {
+    setForwardChats((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
+  };
+
+  const onForward = async (m) => {
+    setListMsg("");
+    setListError("");
+    setForwardBusy(true);
+    try {
+      const r = await forwardWhatsappMessage(m.id, forwardChats);
+      const fallos = r.errors?.length || 0;
+      setListMsg(`Reenviado a ${r.sent} grupo${r.sent === 1 ? "" : "s"}${fallos ? `; ${fallos} fallo(s)` : ""}.`);
+      if (fallos) setListError(r.errors.map((e) => e.error).join(" · "));
+      setForwardId(null);
+      setForwardChats([]);
+      loadMessages();
+    } catch (e) {
+      setListError(e.message);
+    } finally {
+      setForwardBusy(false);
+    }
+  };
+
+  const onDeleteMessage = async (m) => {
+    if (!window.confirm("¿Borrar este mensaje de la lista?")) return;
+    setListMsg("");
+    setListError("");
+    try {
+      await deleteWhatsappMessage(m.id);
+      setMessages((xs) => xs.filter((x) => x.id !== m.id));
+      if (forwardId === m.id) setForwardId(null);
+      setListMsg("Mensaje borrado.");
+    } catch (e) {
+      setListError(e.message);
+    }
+  };
+
+  const onClearMessages = async () => {
+    if (!messages.length) return;
+    if (!window.confirm("¿Borrar todos los mensajes de la lista? Esta acción no se puede deshacer.")) return;
+    setListMsg("");
+    setListError("");
+    try {
+      await clearWhatsappMessages();
+      setMessages([]);
+      setForwardId(null);
+      setListMsg("Lista vaciada.");
+    } catch (e) {
+      setListError(e.message);
+    }
+  };
+
   const badge = status?.status ? STATUS_LABEL[status.status] : null;
 
   // Grupos enlazados (Comunidad) + grupos de la cuenta.
@@ -117,6 +184,10 @@ export default function WhatsappPanel() {
       options.push({ id: g.id, name: g.name || "(sin nombre)" });
       seen.add(g.id);
     }
+  }
+  const forwardOptions = [...options];
+  if (status?.groupId && !seen.has(status.groupId)) {
+    forwardOptions.unshift({ id: status.groupId, name: `Grupo por defecto (${status.groupId})` });
   }
 
   return (
@@ -138,6 +209,15 @@ export default function WhatsappPanel() {
           </button>
           <button type="button" className="btn btn-outline" onClick={onSetup}>
             <i className="ri-link" /> Activar recepción
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={onClearMessages}
+            disabled={!messages.length}
+            title="Borrar todos los mensajes de la lista"
+          >
+            <i className="ri-delete-bin-6-line" /> Limpiar lista
           </button>
         </div>
       </div>
@@ -200,25 +280,89 @@ export default function WhatsappPanel() {
           Últimos mensajes ({messages.length})
         </summary>
         <div className="divide-y divide-gray-100 dark:divide-gray-800">
+          {(listMsg || listError) && (
+            <div className="px-4 py-2 text-sm">
+              {listMsg && <p className="text-emerald-600 dark:text-emerald-400">{listMsg}</p>}
+              {listError && <p className="text-red-600 dark:text-red-400">{listError}</p>}
+            </div>
+          )}
           {messages.length === 0 && (
             <p className="p-4 text-sm text-gray-500 dark:text-gray-400">No hay mensajes guardados.</p>
           )}
           {messages.slice(0, 20).map((m) => (
-            <div key={m.id} className="flex gap-3 p-3">
-              <i className={`ri-${m.direction === "out" ? "arrow-right-up-line text-primary" : "whatsapp-line text-emerald-600"} mt-0.5 text-lg`} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-medium text-gray-800 dark:text-gray-200">
-                    {m.author || (m.direction === "out" ? "Yo" : "Desconocido")}
-                  </span>
-                  <span className="shrink-0 text-xs text-gray-400">
-                    {new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
-                  </span>
+            <div key={m.id} className="p-3">
+              <div className="flex gap-3">
+                <i className={`ri-${m.direction === "out" ? "arrow-right-up-line text-primary" : "whatsapp-line text-emerald-600"} mt-0.5 text-lg`} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-medium text-gray-800 dark:text-gray-200">
+                      {m.author || (m.direction === "out" ? "Yo" : "Desconocido")}
+                    </span>
+                    <span className="shrink-0 text-xs text-gray-400">
+                      {new Date(m.created_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">
+                    {m.body || (m.media_type ? `[${m.media_type}]` : "(sin texto)")}
+                  </p>
                 </div>
-                <p className="whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">
-                  {m.body || (m.media_type ? `[${m.media_type}]` : "(sin texto)")}
-                </p>
               </div>
+
+              <div className="mt-2 flex flex-wrap items-center justify-end gap-2 pl-7">
+                <button
+                  type="button"
+                  className="btn btn-outline px-2 py-1 text-xs"
+                  onClick={() => openForward(m)}
+                >
+                  <i className="ri-share-forward-line" /> {forwardId === m.id ? "Cerrar" : "Reenviar"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline px-2 py-1 text-xs text-red-600 dark:text-red-400"
+                  onClick={() => onDeleteMessage(m)}
+                >
+                  <i className="ri-delete-bin-line" /> Borrar
+                </button>
+              </div>
+
+              {forwardId === m.id && (
+                <div className="mt-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                  <p className="text-xs font-medium text-gray-600 dark:text-gray-300">Reenviar a:</p>
+                  {forwardOptions.length === 0 ? (
+                    <p className="mt-1 text-xs text-gray-400">No hay grupos disponibles.</p>
+                  ) : (
+                    <div className="mt-1 grid gap-1 sm:grid-cols-2">
+                      {forwardOptions.map((o) => (
+                        <label key={o.id} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+                          <input
+                            type="checkbox"
+                            checked={forwardChats.includes(o.id)}
+                            onChange={() => toggleForwardChat(o.id)}
+                          />
+                          <span className="truncate">
+                            {o.name}
+                            {o.linked ? " (enlazado)" : ""}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary px-3 py-1 text-xs"
+                      onClick={() => onForward(m)}
+                      disabled={!forwardChats.length || forwardBusy}
+                    >
+                      <i className="ri-send-plane-2-line" />{" "}
+                      {forwardBusy ? "Enviando…" : `Reenviar${forwardChats.length ? ` (${forwardChats.length})` : ""}`}
+                    </button>
+                    <button type="button" className="btn btn-outline px-3 py-1 text-xs" onClick={() => setForwardId(null)}>
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>

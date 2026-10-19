@@ -269,6 +269,11 @@ export const sendWhatsappMessage = (text, chatId) =>
   waFetch("/wa-send", { method: "POST", body: JSON.stringify({ text, chatId }) });
 export const composeWhatsappMessage = (points) =>
   waFetch("/wa-compose", { method: "POST", body: JSON.stringify({ points }) });
+export const forwardWhatsappMessage = (id, chatIds) =>
+  waFetch("/wa-forward", { method: "POST", body: JSON.stringify({ id, chatIds }) });
+export const deleteWhatsappMessage = (id) =>
+  waFetch("/wa-message-delete", { method: "POST", body: JSON.stringify({ id }) });
+export const clearWhatsappMessages = () => waFetch("/wa-messages-clear", { method: "POST" });
 
 // Bandeja de fotos/vídeos enviados al grupo.
 export const getWhatsappMedia = (status = "pending") => waFetch(`/wa-media?status=${status}`);
