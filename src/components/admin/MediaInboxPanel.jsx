@@ -24,7 +24,7 @@ export default function MediaInboxPanel() {
   const [linkBusy, setLinkBusy] = useState(null);
   const [linkMsg, setLinkMsg] = useState("");
 
-  const mediaLinks = links.filter((l) => l.chat_id);
+  const mediaLinks = links;
   const groupName = (chatId) => links.find((l) => l.chat_id === chatId)?.name || "Grupo";
 
   const load = () => getWhatsappMedia(tab).then(setItems).catch((e) => setError(e.message));
@@ -134,26 +134,39 @@ export default function MediaInboxPanel() {
         </p>
         {mediaLinks.length === 0 ? (
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            No hay grupos con «Id de WhatsApp». Añádelo en <b>Notificaciones → Configuración de Grupos</b>.
+            No hay grupos. Añádelos en <b>Notificaciones → Configuración de Grupos</b>.
           </p>
         ) : (
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {mediaLinks.map((l) => (
-              <label key={l.id} className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+              <label
+                key={l.id}
+                className={`inline-flex items-center gap-2 text-sm ${
+                  l.chat_id ? "cursor-pointer text-gray-700 dark:text-gray-200" : "text-gray-500 dark:text-gray-400"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={Boolean(l.receive_media)}
                   disabled={linkBusy === l.id}
                   onChange={(e) => toggleMedia(l, e.target.checked)}
                 />
-                <i className={`${l.icon || "ri-whatsapp-line"} text-emerald-600`} />
+                <i className={`${l.icon || "ri-whatsapp-line"} ${l.chat_id ? "text-emerald-600" : "text-gray-400"}`} />
                 <span className="truncate">{l.name}</span>
+                {!l.chat_id && (
+                  <span className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                    falta id de WhatsApp
+                  </span>
+                )}
               </label>
             ))}
           </div>
         )}
         {mediaLinks.length > 0 && (
-          <p className="mt-2 text-xs text-gray-400">Puedes marcar varios grupos a la vez.</p>
+          <p className="mt-2 text-xs text-gray-400">
+            Puedes marcar varios grupos a la vez. Para los que indican «falta id de WhatsApp», añade el id en{" "}
+            <b>Notificaciones → Configuración de Grupos</b>.
+          </p>
         )}
         {linkMsg && <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">{linkMsg}</p>}
       </div>

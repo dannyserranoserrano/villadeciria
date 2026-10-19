@@ -160,7 +160,8 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   - **WhatsApp**: estado, **selector de grupo**, **redacción con IA** (puntos),
     enviar y últimos mensajes (plegados).
   - **Configuración de Grupos**: gestión de enlaces; se puede indicar el **id de
-    WhatsApp** del grupo (queda disponible para enviar), elegir un **icono** del
+    WhatsApp** del grupo (se puede elegir de la lista de grupos de la cuenta y
+    queda disponible para enviar), elegir un **icono** del
     catálogo, marcar si el grupo **aparece en la página pública de Comunidad** y
     marcar **recibir fotos y vídeos** de ese grupo (se gestionan en **Gestión de
     Archivos**). La **URL de invitación es opcional** (hay grupos sin enlace para

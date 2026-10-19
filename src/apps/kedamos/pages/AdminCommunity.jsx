@@ -7,6 +7,7 @@ import {
 } from "@/lib/siteApi";
 import WhatsappPanel from "@/components/admin/WhatsappPanel";
 import EmailsPanel from "@/components/admin/EmailsPanel";
+import { getWhatsappGroups } from "@/lib/media";
 import IconPicker from "@/components/admin/IconPicker";
 import { SITE_ICONS } from "@/apps/web/config";
 import useFlash from "@/lib/useFlash";
@@ -18,10 +19,14 @@ export default function AdminCommunity() {
   const { msg: message, error, setError, ok } = useFlash();
   const [form, setForm] = useState({ name: "", description: "", url: "", icon: "ri-whatsapp-line", chat_id: "", receive_media: false, visible: true });
   const [editId, setEditId] = useState(null);
+  const [waGroups, setWaGroups] = useState([]);
 
   const load = () => getCommunityLinks().then(setLinks).catch((e) => setError(e.message));
   useEffect(() => {
     load();
+    getWhatsappGroups()
+      .then((gs) => setWaGroups(Array.isArray(gs) ? gs.filter((g) => g.id) : []))
+      .catch(() => {});
   }, []);
 
   const onSubmit = async (e) => {
@@ -111,7 +116,20 @@ export default function AdminCommunity() {
             <input className="input" placeholder="Nombre del grupo" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             <input className="input" placeholder="Descripción" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             <input className="input sm:col-span-2" placeholder="URL de invitación (opcional; https://chat.whatsapp.com/...)" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
-            <input className="input sm:col-span-2" placeholder="Id del grupo de WhatsApp (opcional; p. ej. 1203...@g.us)" value={form.chat_id} onChange={(e) => setForm({ ...form, chat_id: e.target.value })} />
+            <input
+              className="input sm:col-span-2"
+              list="wa-groups"
+              placeholder="Id del grupo de WhatsApp (p. ej. 1203...@g.us); elige de la lista si aparece"
+              value={form.chat_id}
+              onChange={(e) => setForm({ ...form, chat_id: e.target.value })}
+            />
+            <datalist id="wa-groups">
+              {waGroups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name || "(sin nombre)"}
+                </option>
+              ))}
+            </datalist>
             <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:gap-6">
               <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                 <input type="checkbox" checked={form.visible} onChange={(e) => setForm({ ...form, visible: e.target.checked })} />
@@ -152,6 +170,11 @@ export default function AdminCommunity() {
                       {l.visible === false && (
                         <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
                           Oculta
+                        </span>
+                      )}
+                      {l.receive_media && !l.chat_id && (
+                        <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                          Falta id de WhatsApp
                         </span>
                       )}
                     </div>
