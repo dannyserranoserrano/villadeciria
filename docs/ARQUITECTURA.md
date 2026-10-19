@@ -64,15 +64,16 @@
   - `ocr.mjs`: `POST /ocr-poster` (OCR de carteles con IA de visión).
   - `whatsapp.mjs`: webhook (`POST /wa-webhook`, firma HMAC `X-OpenWA-Signature`),
     bandeja de fotos/vídeos (`GET /wa-media`, `/wa-media-approve|reject|delete|
-    youtube`) y envío (`GET /wa-status|groups|messages`, `POST /wa-send|compose|
-    setup`).
+    youtube`) y mensajes (`GET /wa-status|groups|messages`, `POST /wa-send|
+    forward|message-delete|messages-clear|compose|setup`).
   - `social.mjs`: `POST /social-caption`, calendario de redes (`/social-posts*`),
     informe (`/social-report*`) y automatizaciones (`/automations*`).
 - Auth por **JWT de Supabase** (JWKS) + comprobación de rol.
 - `notify-events.mjs`: avisos automáticos (eventos, actividades, galerías,
   recordatorios) según preferencias, y publicación en el **grupo de WhatsApp**
   si `WHATSAPP_NOTIFY_GROUP=true`. Lo ejecuta un **systemd timer** cada 2 min.
-- `whatsapp.js`: cliente del gateway **OpenWA** (envío al grupo).
+- `whatsapp.js`: cliente del gateway **OpenWA** (envío de texto, imagen y vídeo
+  al grupo; estados y listado de grupos).
 - `archive/import-old-photos.mjs`: importación masiva (fotos antiguas) a R2 +
   galería (script puntual ya ejecutado; se conserva archivado).
 

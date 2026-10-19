@@ -18,8 +18,8 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
   enlace mágico y recuperación de contraseña.
 - **Galería** con categorías y **subcategorías** gestionables, imágenes en R2 y
   vídeos de YouTube; sección **"Eventos realizados"**.
-- **Panel de control (admin)**: actividades, usuarios, galería, avisos,
-  comunidad, reportes, métodos de pago y **encuestas**.
+- **Panel de control (admin)**: tipos de actividad, usuarios, galería, avisos,
+  comunidad, WhatsApp, reportes, métodos de pago y **encuestas**.
 - **Avisos automáticos** por email y **notificaciones push (PWA)**, con
   **preferencias por usuario**, y publicación opcional en el **grupo de
   WhatsApp** del pueblo (gateway autoalojado **OpenWA**).

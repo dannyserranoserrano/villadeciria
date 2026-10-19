@@ -22,8 +22,10 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   subida a **R2** con conversión a **WebP** (`sharp`, reescalado a máx. 1920 px y
   verificado), envío de correo (`nodemailer`, Gmail) y endpoint de avisos.
   Expuesto en `/api/media` (Apache). Incluye **WhatsApp**: cliente del gateway
-  **OpenWA** autoalojado (`whatsapp.js`; envía al grupo, recibe por webhook HMAC
-  en `/wa-webhook` y lo guarda en `whatsapp_messages`). Infra en `deploy/openwa/`.
+  **OpenWA** autoalojado (`whatsapp.js`; envía texto/imagen/vídeo al grupo, recibe
+  por webhook HMAC en `/wa-webhook` y lo guarda en `whatsapp_messages`). El panel
+  permite **reenviar** mensajes a varios grupos, **borrarlos** y **limpiar la
+  lista**. Infra en `deploy/openwa/`.
 - **Avisos automáticos**: `media-service/notify-events.mjs` + systemd timer
   `villadeciria-notify.timer` (cada 2 min). Incluye el **resumen diario de
   solicitudes de lotería** al oferente (email + push), una vez al día

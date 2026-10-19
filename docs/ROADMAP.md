@@ -40,7 +40,8 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
   gateway autoalojado **OpenWA** (`deploy/openwa/`, panel `/admin/whatsapp`).
 - [x] **Asistente IA** unificado en `assistant/` (mismo repo; ya no es un repo aparte).
 - [x] **Panel de control** por secciones + buscador; el administrador solo ve
-      Portada, Actividades y Gestión de encuestas; Carteles dentro de Portada.
+      Portada, **Tipos de Actividades** y Gestión de encuestas; Carteles dentro
+      de Portada.
 - [x] **Lotería**: número que se juega, números con **«Solicitar»** en la portada,
       **«Mis loterías»** (actuales + historial) y privacidad por organizador.
 - [x] **Eventos**: **acompañantes** por inscripción (cuentan para el aforo).
@@ -49,6 +50,16 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **SEO**: tarjeta **Open Graph por evento** (para redes).
 - [x] **2FA (TOTP)** opcional del propietario.
 - [x] **Automatizaciones**: «Ejecutar ahora», historial y anti-repetición.
+- [x] **Ayuda**: manual reordenado por uso, apartados nuevos y varias capturas
+      por apartado (22/22).
+- [x] **Iconos**: catálogo ampliado (~109) y selector plegable; iconos en tipos
+      de actividad, notas, grupos y automatizaciones.
+- [x] **Comunidad**: mostrar/ocultar cada grupo en la web y URL de invitación
+      opcional.
+- [x] **WhatsApp**: reenviar mensajes a varios grupos, borrar uno a uno y limpiar
+      toda la lista.
+- [x] **Gestión de Archivos**: elegir varios grupos para recibir fotos/vídeos y
+      aviso cuando falta el id de WhatsApp.
 
 ## Pendiente
 

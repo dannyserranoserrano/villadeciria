@@ -27,7 +27,7 @@ y quedadas (**AppKedamos**). Un único proyecto **Vite + React** con backend
 | Imágenes | proxy `/media-img` → media-service | https://villadeciria.com/media-img/… |
 | Avisos automáticos (`villadeciria-notify.timer`) | cada 2 min | — |
 | App de eventos | integrada en la web | https://villadeciria.com/eventos |
-| Asistente IA (chat) | otro repo: `villaDeCiriaPRO` | https://villadeciria.com/api/chat |
+| Asistente IA (chat) | `assistant/` (systemd `chat-api`, `127.0.0.1:8099`) | https://villadeciria.com/api/chat |
 
 ### Desplegar
 

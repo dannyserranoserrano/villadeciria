@@ -150,8 +150,10 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
 - **Gestión de Archivos** (`/admin/multimedia`): **subir imágenes** a
   la galería y la **bandeja de fotos/vídeos** del grupo de WhatsApp, con un
   **selector de los grupos** de los que recibir archivos (**varios a la vez**);
-  cada elemento indica el **grupo** del que llegó (revisar y publicar en la
-  galería, rechazar o subir vídeos a YouTube).
+  salen **todos** los grupos de Configuración de Grupos y los que no tienen id de
+  WhatsApp se marcan como **«falta id de WhatsApp»**; cada elemento indica el
+  **grupo** del que llegó (revisar y publicar en la galería, rechazar o subir
+  vídeos a YouTube).
 - **Gestión de encuestas** (`/admin/encuestas`): crear encuestas (pregunta +
   opciones, una por línea, y fecha de fin opcional) y ver/borrar las existentes.
 - **Notificaciones** (`/admin/comunidad`, con **pestañas**):

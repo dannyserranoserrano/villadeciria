@@ -1,6 +1,6 @@
 # Estado actual y traspaso (handoff)
 
-Resumen del proyecto y de lo hecho hasta hoy (**2026-10-16**), para tener toda
+Resumen del proyecto y de lo hecho hasta hoy (**2026-10-19**), para tener toda
 la información en un sitio y poder retomarlo sin perder contexto.
 
 ## 1. Repositorios
@@ -110,7 +110,36 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - Mejoras opcionales: feed de Instagram en la web (Fase 4 de
   [`REDES_SOCIALES.md`](REDES_SOCIALES.md)).
 
-## 9. Lo hecho (2026-10-16)
+## 9. Lo hecho (2026-10-18/19)
+
+- **Ayuda**: manual reordenado según el uso real de la web, con apartados nuevos
+  (panel informativo, lugares destacados, cerrar cuenta y mis reservas), fusión
+  de eventos/lotería y **varias capturas por apartado** (22/22 con imagen).
+  Todas las capturas se sirven desde la categoría oculta **«Ayuda»** de R2.
+- **Panel**:
+  - «Actividades» → **«Tipos de Actividades»**, con **icono** por tipo
+    (`activities.icon`, visible también en los eventos).
+  - **Usuarios**: lista plegable que muestra solo correo + rol y despliega la
+    configuración al pulsar.
+  - **Iconos**: catálogo compartido ampliado a ~109 (`SITE_ICONS`,
+    `AUTOMATION_ICONS`), corregidos dos que no se dibujaban y **selector
+    plegable** por defecto en eventos, tipos de actividad, notas, grupos y
+    automatizaciones. Las automatizaciones pueden llevar icono propio.
+- **Comunidad**: cada grupo se puede **mostrar u ocultar** en la página pública
+  (`community_links.visible`); la **URL de invitación es opcional** y los grupos
+  sin enlace se muestran sin botón de unirse.
+- **Gestión de Archivos**: selector de **varios grupos** para recibir fotos y
+  vídeos (`receive_media`); se muestran **todos** los grupos de Configuración de
+  Grupos y se avisa cuando falta el **id de WhatsApp**. El id se puede elegir de
+  la lista de grupos de la cuenta.
+- **WhatsApp**: desde «Últimos mensajes» se puede **reenviar** a uno o varios
+  grupos (texto y, si se capturó, foto/vídeo), **borrar** un mensaje y **limpiar
+  la lista** completa. Los reenvíos se guardan como mensajes salientes.
+- **Migraciones**: `0044_activity_automation_icons.sql` y
+  `0045_community_links_visible.sql` aplicadas.
+- Documentación, `AGENTS.md` y **Novedades** actualizados.
+
+## 10. Lo hecho (2026-10-16)
 
 - **Asistente IA integrado**: su código vive en `assistant/` de este repo (antes
   era el repo `villaDeCiriaPRO`, retirado). Corre desde el repo con systemd
@@ -139,7 +168,7 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - **Encuestas**: gestión (crear/borrar) desde el panel; se votan en la portada
   (modal); se eliminó la página `/encuestas`. «Inicio» fuera del menú.
 
-## 10. Lo hecho en la sesión anterior (2026-10-15)
+## 11. Lo hecho en la sesión anterior (2026-10-15)
 
 - Rediseño del **calendario de redes**: lista plegable, publicar programado,
   publicar en **WhatsApp** con **grupo** y **imagen**.
