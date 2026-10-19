@@ -161,8 +161,10 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
     enviar y últimos mensajes (plegados).
   - **Configuración de Grupos**: gestión de enlaces; se puede indicar el **id de
     WhatsApp** del grupo (queda disponible para enviar), elegir un **icono** del
-    catálogo y marcar **recibir fotos y vídeos** de ese grupo (se gestionan en
-    **Gestión de Archivos**).
+    catálogo, marcar si el grupo **aparece en la página pública de Comunidad** y
+    marcar **recibir fotos y vídeos** de ese grupo (se gestionan en **Gestión de
+    Archivos**). La **URL de invitación es opcional** (hay grupos sin enlace para
+    compartir); si falta, la tarjeta se muestra sin botón de unirse.
 - **Publicaciones en Redes** (`/admin/redes`, ex «Calendario de redes»): planificar
   publicaciones (red, texto, **imagen elegida de la galería** por categoría,
   fecha), redactarlas con IA y publicarlas (**«Publicar ahora»** para enviar al

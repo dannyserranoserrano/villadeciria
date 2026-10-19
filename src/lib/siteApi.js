@@ -177,8 +177,10 @@ export async function getEventsWithImages() {
 }
 
 // Comunidad (grupos de WhatsApp / enlaces)
-export async function getCommunityLinks() {
-  const { data, error } = await client().from("community_links").select("*").order("position");
+export async function getCommunityLinks(onlyVisible = false) {
+  let q = client().from("community_links").select("*").order("position");
+  if (onlyVisible) q = q.eq("visible", true);
+  const { data, error } = await q;
   if (error) throw error;
   return data ?? [];
 }

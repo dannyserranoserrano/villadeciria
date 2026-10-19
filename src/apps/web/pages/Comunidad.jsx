@@ -6,7 +6,7 @@ export default function Comunidad() {
   const [links, setLinks] = useState([]);
 
   useEffect(() => {
-    getCommunityLinks().then(setLinks).catch(() => {});
+    getCommunityLinks(true).then(setLinks).catch(() => {});
   }, []);
 
   return (
@@ -31,7 +31,7 @@ export default function Comunidad() {
                   <i className="ri-whatsapp-line" /> Unirse
                 </a>
               ) : (
-                <span className="text-sm text-gray-500">Enlace próximamente</span>
+                <span className="text-sm text-gray-500">Sin enlace de invitación</span>
               )}
             </div>
           </div>
