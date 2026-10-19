@@ -251,6 +251,7 @@ export default function EventDetail() {
 
       <div className="card mt-4 p-6">
         <p className="text-xs font-medium uppercase tracking-wide text-primary">
+          {event.activities?.icon && <i className={`${event.activities.icon} mr-1`} />}
           {event.activities?.name} ({event.activities?.pay})
         </p>
         <h1 className="mt-1 flex items-center gap-3 text-3xl">

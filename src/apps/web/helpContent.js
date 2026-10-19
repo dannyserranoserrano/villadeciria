@@ -118,6 +118,15 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-10-19",
+    items: [
+      "Actividades (panel): la sección se llama ahora «Tipos de Actividades» y cada tipo puede llevar un icono.",
+      "Usuarios (panel): la lista muestra solo correo y rol; al pulsar un usuario se despliega su configuración.",
+      "Iconos: catálogo mucho más amplio (naturaleza, deporte, comida, cultura, juegos…) y arreglados dos que no se veían; se usan también en tipos de actividad, notas y grupos.",
+      "Automatizaciones: se puede elegir un icono para identificar cada una en el panel.",
+    ],
+  },
+  {
     date: "2026-10-18",
     items: [
       "Ayuda: el manual se reorganiza en apartados plegables (se abren al pulsarlos) y ordenados según el uso de la web, con una captura real en cada uno.",

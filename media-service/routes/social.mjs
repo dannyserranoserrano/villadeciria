@@ -220,7 +220,7 @@ router.get("/automations", requireAdmin, async (_req, res) => {
   try {
     const r = await sb(
       "automations?select=key,label,description,enabled,hour,day,minutes,kind,channel,target," +
-        "content_mode,prompt,text,image_url,schedule,run_at,last_run,config&order=kind.desc,label",
+        "content_mode,prompt,text,image_url,schedule,run_at,last_run,config,icon&order=kind.desc,label",
     );
     const rows = await r.json();
     res.json(Array.isArray(rows) ? rows : []);
@@ -249,6 +249,7 @@ router.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (
       prompt: b.prompt ? String(b.prompt).slice(0, 1500) : null,
       text: b.text ? String(b.text).slice(0, 4000) : null,
       image_url: b.image_url ? String(b.image_url).slice(0, 500) : null,
+      icon: /^ri-[a-z0-9-]+$/.test(String(b.icon || "")) ? b.icon : null,
       schedule,
       hour: b.hour === "" || b.hour == null ? null : Math.max(0, Math.min(23, Number(b.hour))),
       day: b.day === "" || b.day == null ? null : Math.max(0, Math.min(6, Number(b.day))),
@@ -285,6 +286,7 @@ router.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (
     if ("prompt" in b) fields.prompt = b.prompt ? String(b.prompt).slice(0, 1500) : null;
     if ("text" in b) fields.text = b.text ? String(b.text).slice(0, 4000) : null;
     if ("image_url" in b) fields.image_url = b.image_url ? String(b.image_url).slice(0, 500) : null;
+    if ("icon" in b) fields.icon = /^ri-[a-z0-9-]+$/.test(String(b.icon || "")) ? b.icon : null;
     if ("schedule" in b && ["once", "daily", "weekly"].includes(b.schedule)) fields.schedule = b.schedule;
     if ("run_at" in b) fields.run_at = b.run_at ? new Date(b.run_at).toISOString() : null;
     if ("config" in b) fields.config = b.config || null;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { listActivities } from "@/lib/api";
 import { getPaymentMethods } from "@/lib/siteApi";
 import { EVENT_ICONS } from "@/apps/web/config";
+import IconPicker from "@/components/admin/IconPicker";
 
 const empty = {
   activity_id: "",
@@ -205,23 +206,12 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
       )}
       <div>
         <label className="label">Icono del evento</label>
-        <div className="flex flex-wrap gap-2">
-          {EVENT_ICONS.map((ic) => (
-            <button
-              type="button"
-              key={ic}
-              onClick={() => setForm((f) => ({ ...f, icon: ic }))}
-              aria-label={ic}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg border text-xl transition-colors ${
-                form.icon === ic
-                  ? "border-primary bg-primary/10 text-primary-dark"
-                  : "border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
-              }`}
-            >
-              <i className={ic} />
-            </button>
-          ))}
-        </div>
+        <IconPicker
+          icons={EVENT_ICONS}
+          value={form.icon}
+          onChange={(icon) => setForm((f) => ({ ...f, icon }))}
+          label="Icono del evento"
+        />
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button type="submit" className="btn btn-primary" disabled={saving}>

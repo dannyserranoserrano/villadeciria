@@ -17,6 +17,7 @@ export default function Users() {
   const [q, setQ] = useState("");
   const { msg, error, setMsg, setError } = useFlash();
   const [busy, setBusy] = useState("");
+  const [openId, setOpenId] = useState(null);
 
   const load = () =>
     adminListUsers()
@@ -43,6 +44,7 @@ export default function Users() {
     try {
       await adminUpdateUser({ id: u.id, ...drafts[u.id] });
       setMsg("Guardado.");
+      await load();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -113,7 +115,7 @@ export default function Users() {
         </button>
       </div>
       <p className="mt-2 mb-4 text-gray-600 dark:text-gray-400">
-        Edita sus datos, cambia el rol, activa sus avisos o envíales un enlace para restablecer la
+        Pulsa un usuario para editar sus datos, cambiar el rol, activar sus avisos o restablecer su
         contraseña.
       </p>
 
@@ -133,47 +135,72 @@ export default function Users() {
         {filtered.map((u) => {
           const d = drafts[u.id] || { name: u.name, surname: u.surname, city: u.city, role: u.role };
           const isOwner = Number(u.role) === 2;
+          const expanded = openId === u.id;
           return (
-            <div key={u.id} className="card p-4">
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{u.email || "—"}</p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <label className="label">Nombre</label>
-                  <input className="input" value={d.name} onChange={(e) => set(u.id, { name: e.target.value })} />
+            <div key={u.id} className="card overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setOpenId(expanded ? null : u.id)}
+                aria-expanded={expanded}
+                className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <i className={`${expanded ? "ri-arrow-down-s-line" : "ri-arrow-right-s-line"} shrink-0 text-gray-400`} />
+                  <i className="ri-mail-line shrink-0 text-gray-400" />
+                  <span className="truncate font-medium text-gray-800 dark:text-gray-100">{u.email || "—"}</span>
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
+                    isOwner
+                      ? "bg-primary/10 text-primary"
+                      : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                  }`}
+                >
+                  {roleLabel(u.role)}
+                </span>
+              </button>
+              {expanded && (
+                <div className="border-t border-gray-100 p-4 dark:border-gray-800">
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                      <label className="label">Nombre</label>
+                      <input className="input" value={d.name} onChange={(e) => set(u.id, { name: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="label">Apellidos</label>
+                      <input className="input" value={d.surname} onChange={(e) => set(u.id, { surname: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="label">Ciudad</label>
+                      <input className="input" value={d.city} onChange={(e) => set(u.id, { city: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="label">Rol</label>
+                      {isOwner ? (
+                        <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Propietario</span>
+                      ) : (
+                        <select className="input" value={d.role} onChange={(e) => set(u.id, { role: Number(e.target.value) })}>
+                          {ROLES.filter((r) => r.value !== 2).map((r) => (
+                            <option key={r.value} value={r.value}>{r.label}</option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button type="button" className="btn btn-outline" onClick={() => saveOne(u)} disabled={busy === u.id}>
+                      <i className="ri-save-line" /> Guardar
+                    </button>
+                    <button type="button" className="btn btn-outline" onClick={() => reset(u)}>
+                      <i className="ri-lock-password-line" /> Reset contraseña
+                    </button>
+                    <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                      <input type="checkbox" checked={u.notifications !== false} onChange={(e) => toggleNotif(u, e.target.checked)} />
+                      Avisos {u.notifications !== false ? "activados" : "desactivados"}
+                    </label>
+                  </div>
                 </div>
-                <div>
-                  <label className="label">Apellidos</label>
-                  <input className="input" value={d.surname} onChange={(e) => set(u.id, { surname: e.target.value })} />
-                </div>
-                <div>
-                  <label className="label">Ciudad</label>
-                  <input className="input" value={d.city} onChange={(e) => set(u.id, { city: e.target.value })} />
-                </div>
-                <div>
-                  <label className="label">Rol</label>
-                  {isOwner ? (
-                    <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Propietario</span>
-                  ) : (
-                    <select className="input" value={d.role} onChange={(e) => set(u.id, { role: Number(e.target.value) })}>
-                      {ROLES.filter((r) => r.value !== 2).map((r) => (
-                        <option key={r.value} value={r.value}>{r.label}</option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <button type="button" className="btn btn-outline" onClick={() => saveOne(u)} disabled={busy === u.id}>
-                  <i className="ri-save-line" /> Guardar
-                </button>
-                <button type="button" className="btn btn-outline" onClick={() => reset(u)}>
-                  <i className="ri-lock-password-line" /> Reset contraseña
-                </button>
-                <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                  <input type="checkbox" checked={u.notifications !== false} onChange={(e) => toggleNotif(u, e.target.checked)} />
-                  Avisos {u.notifications !== false ? "activados" : "desactivados"}
-                </label>
-              </div>
+              )}
             </div>
           );
         })}

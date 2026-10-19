@@ -41,6 +41,7 @@ export default function Events() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium uppercase tracking-wide text-primary">
+                {ev.activities?.icon && <i className={`${ev.activities.icon} mr-1`} />}
                 {ev.activities?.name ?? "Actividad"}
               </p>
               <h3 className="mt-0.5 flex items-center gap-2 truncate text-lg">

@@ -16,18 +16,21 @@ export async function listActivities() {
   return data ?? [];
 }
 
-export async function createActivity({ name, pay }) {
+export async function createActivity({ name, pay, icon }) {
   const { data, error } = await client()
     .from("activities")
-    .insert({ name, pay })
+    .insert({ name, pay, icon: icon || null })
     .select()
     .single();
   if (error) throw error;
   return data;
 }
 
-export async function updateActivity(id, { name, pay }) {
-  const { error } = await client().from("activities").update({ name, pay }).eq("id", id);
+export async function updateActivity(id, { name, pay, icon }) {
+  const { error } = await client()
+    .from("activities")
+    .update({ name, pay, icon: icon || null })
+    .eq("id", id);
   if (error) throw error;
 }
 
@@ -37,7 +40,7 @@ export async function deleteActivity(id) {
 }
 
 // ---------- Eventos ----------
-const EVENT_SELECT = "*, activities(id, name, pay), profiles(name, surname), payment_methods(id, name, type)";
+const EVENT_SELECT = "*, activities(id, name, pay, icon), profiles(name, surname), payment_methods(id, name, type)";
 
 export async function listEvents({ onlyUpcoming = false } = {}) {
   let query = client().from("events").select(EVENT_SELECT).order("date_activity", { ascending: true });

@@ -4,9 +4,9 @@ import { getPoster, uploadPoster, deletePoster } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
 import CartelesPanel from "@/components/admin/CartelesPanel";
+import IconPicker from "@/components/admin/IconPicker";
+import { SITE_ICONS } from "@/apps/web/config";
 import BackButton from "@/components/layout/BackButton";
-
-const ICONS = ["ri-lightbulb-line", "ri-calendar-event-line", "ri-image-add-line", "ri-gift-line", "ri-robot-line", "ri-earth-line", "ri-calendar-2-line", "ri-megaphone-line"];
 
 export default function AdminPortada() {
   const [tips, setTips] = useState([]);
@@ -157,14 +157,12 @@ export default function AdminPortada() {
           <h2 className="mb-3 text-xl">Notas / sugerencias (cuando no hay cartel)</h2>
           <form onSubmit={onSubmitTip} className="card mb-4 space-y-3 p-4">
             <input className="input" placeholder="p. ej. Crea un evento y avisa a los vecinos" value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
-            <div className="flex flex-wrap gap-2">
-              {ICONS.map((ic) => (
-                <button type="button" key={ic} onClick={() => setForm({ ...form, icon: ic })}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-lg ${form.icon === ic ? "border-primary bg-primary/10 text-primary-dark" : "border-gray-200 text-gray-600 dark:text-gray-400"}`}>
-                  <i className={ic} />
-                </button>
-              ))}
-            </div>
+            <IconPicker
+              icons={SITE_ICONS}
+              value={form.icon}
+              onChange={(icon) => setForm({ ...form, icon })}
+              label="Icono de la nota"
+            />
             <div className="flex gap-2">
               <button type="submit" className="btn btn-primary">{editId ? "Guardar" : "Añadir"}</button>
               {editId && <button type="button" className="btn btn-outline" onClick={() => { setEditId(null); setForm({ text: "", icon: "ri-lightbulb-line" }); }}>Cancelar</button>}

@@ -10,8 +10,10 @@ import {
   getWhatsappStatus,
 } from "@/lib/media";
 import { getCommunityLinks } from "@/lib/siteApi";
+import { AUTOMATION_ICONS } from "@/apps/web/config";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
+import IconPicker from "@/components/admin/IconPicker";
 import BackButton from "@/components/layout/BackButton";
 
 const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -57,6 +59,7 @@ const emptyForm = {
   prompt: "",
   text: "",
   image_url: "",
+  icon: "ri-robot-2-line",
   schedule: "daily",
   hour: "10",
   minutes: "0",
@@ -148,6 +151,7 @@ export default function AdminAutomatizaciones() {
       prompt: a.prompt || "",
       text: a.text || "",
       image_url: a.image_url || "",
+      icon: a.icon || "ri-robot-2-line",
       schedule: a.schedule || (a.day != null ? "weekly" : "daily"),
       hour: a.hour ?? "10",
       minutes: a.minutes ?? "0",
@@ -177,7 +181,7 @@ export default function AdminAutomatizaciones() {
     try {
       if (editingBuiltin) {
         const m = BUILTIN[editingBuiltin] || {};
-        const payload = { key: editingKey, label: form.label, enabled: form.enabled };
+        const payload = { key: editingKey, label: form.label, enabled: form.enabled, icon: form.icon || null };
         if (m.whatsapp) payload.target = form.target || null;
         if (m.hour) payload.hour = form.hour === "" ? null : Number(form.hour);
         if (m.minutes || m.minutesBefore) payload.minutes = form.minutes === "" ? null : Number(form.minutes);
@@ -287,6 +291,16 @@ export default function AdminAutomatizaciones() {
           <div>
             <label className="label" htmlFor="a-label">Nombre</label>
             <input id="a-label" className="input" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
+          </div>
+
+          <div>
+            <label className="label">Icono</label>
+            <IconPicker
+              icons={AUTOMATION_ICONS}
+              value={form.icon}
+              onChange={(icon) => setForm({ ...form, icon })}
+              label="Icono de la automatización"
+            />
           </div>
 
           {!editingBuiltin && (
@@ -474,7 +488,7 @@ export default function AdminAutomatizaciones() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => toggleOpen(r.key)}>
                   <i className={expanded ? "ri-arrow-down-s-line text-gray-400" : "ri-arrow-right-s-line text-gray-400"} />
-                  {ch && <i className={`${ch.icon} text-primary`} />}
+                  <i className={`${r.icon || ch?.icon || "ri-robot-2-line"} text-primary`} />
                   <span className="truncate font-medium text-gray-800 dark:text-gray-100">{r.label}</span>
                 </button>
                 <div className="flex items-center gap-2">

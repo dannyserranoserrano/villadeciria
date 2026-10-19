@@ -27,7 +27,7 @@ const GROUPS = [
     title: "Gestión de Usuarios y Eventos",
     icon: "ri-settings-3-line",
     items: [
-      { to: "/admin/actividades", icon: "ri-calendar-event-line", title: "Actividades", text: "Catálogo de actividades" },
+      { to: "/admin/actividades", icon: "ri-calendar-event-line", title: "Tipos de Actividades", text: "Catálogo de tipos de actividades" },
       { to: "/admin/usuarios", icon: "ri-group-line", title: "Usuarios", text: "Gestionar usuarios y roles", ownerOnly: true },
       { to: "/admin/pagos", icon: "ri-bank-card-line", title: "Métodos de pago", text: "Bizum, transferencia, en mano", ownerOnly: true },
     ],

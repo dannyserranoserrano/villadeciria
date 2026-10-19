@@ -50,30 +50,109 @@ export const VIDEO_CARD = {
   image: "https://villadeciria.com/media-img/site/images/Aereas/DJI_0864.webp",
 };
 
-// Iconos representativos para los eventos (Remixicon)
-export const EVENT_ICONS = [
+// Catálogo de iconos representativos (Remixicon) para eventos, tipos de
+// actividad, notas/sugerencias y grupos. Todos deben existir en la versión
+// de Remixicon que carga la web (CDN v4.5.0).
+export const SITE_ICONS = [
+  // General
   "ri-calendar-event-line",
+  "ri-calendar-2-line",
   "ri-map-pin-line",
+  "ri-map-2-line",
+  "ri-road-map-line",
+  "ri-compass-3-line",
+  "ri-book-2-line",
+  "ri-file-list-3-line",
+  "ri-megaphone-line",
+  "ri-lightbulb-line",
+  "ri-star-line",
+  "ri-heart-3-line",
+  "ri-flag-2-line",
+  "ri-ticket-2-line",
+  "ri-gift-line",
+  // Naturaleza y aire libre
   "ri-walk-line",
   "ri-footprint-line",
+  "ri-run-line",
   "ri-bike-line",
-  "ri-road-map-line",
-  "ri-restaurant-line",
-  "ri-goblet-line",
-  "ri-bread-line",
-  "ri-music-2-line",
-  "ri-fire-line",
-  "ri-balloon-line",
-  "ri-basketball-line",
-  "ri-football-line",
-  "ri-boxing-line",
-  "ri-book-2-line",
-  "ri-museum-line",
+  "ri-riding-line",
   "ri-tree-line",
   "ri-leaf-line",
-  "ri-water-flash-line",
-  "ri-heart-3-line",
-  "ri-star-line",
-  "ri-camera-line",
+  "ri-plant-line",
+  "ri-seedling-line",
+  "ri-sun-line",
   "ri-moon-line",
+  "ri-cloud-line",
+  "ri-water-flash-line",
+  "ri-fire-line",
+  // Deporte
+  "ri-football-line",
+  "ri-basketball-line",
+  "ri-ping-pong-line",
+  "ri-billiards-line",
+  "ri-boxing-line",
+  // Comida y bebida
+  "ri-restaurant-line",
+  "ri-goblet-line",
+  "ri-goblet-2-line",
+  "ri-cup-line",
+  "ri-drinks-line",
+  "ri-cake-3-line",
+  "ri-cake-2-line",
+  "ri-bread-line",
+  // Cultura y fiesta
+  "ri-music-2-line",
+  "ri-music-line",
+  "ri-mic-line",
+  "ri-movie-line",
+  "ri-quill-pen-line",
+  "ri-palette-line",
+  "ri-brush-line",
+  "ri-ancient-gate-line",
+  "ri-building-4-line",
+  "ri-sparkling-line",
+  "ri-emotion-happy-line",
+  // Personas
+  "ri-group-line",
+  "ri-team-line",
+  "ri-parent-line",
+  "ri-hand-heart-line",
+  "ri-user-star-line",
+  "ri-graduation-cap-line",
+  // Comercio
+  "ri-store-2-line",
+  "ri-shopping-bag-3-line",
+  "ri-hand-coin-line",
+  // Juegos
+  "ri-gamepad-line",
+  "ri-puzzle-line",
+  "ri-questionnaire-line",
+  // Viajes
+  "ri-flight-takeoff-line",
+  "ri-bus-line",
+  "ri-car-line",
+];
+
+export const EVENT_ICONS = SITE_ICONS;
+
+// Iconos para las automatizaciones (identifican cada automatización en el panel).
+export const AUTOMATION_ICONS = [
+  "ri-robot-2-line",
+  "ri-robot-3-line",
+  "ri-openai-line",
+  "ri-magic-line",
+  "ri-instance-line",
+  "ri-whatsapp-line",
+  "ri-mail-send-line",
+  "ri-notification-3-line",
+  "ri-megaphone-line",
+  "ri-calendar-schedule-line",
+  "ri-calendar-event-line",
+  "ri-image-line",
+  "ri-gift-line",
+  "ri-lightbulb-line",
+  "ri-earth-line",
+  "ri-instagram-line",
+  "ri-facebook-fill",
+  "ri-pulse-line",
 ];

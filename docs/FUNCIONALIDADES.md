@@ -101,14 +101,15 @@ Todas las características de la web y de AppKedamos, por módulo.
   **avisa (correo y push)** cuando se libera una plaza. Tras inscribirte puedes
   **añadir acompañantes** (nombres): cuentan para el **aforo** y solo tú los
   editas (los demás ven el total de personas).
-- **Iconos** representativos por evento.
+- **Iconos** representativos por evento (catálogo amplio compartido con los tipos
+  de actividad, las notas/sugerencias y los grupos).
 - **Mis reservas** (`/mis-reservas`): ver y cancelar.
 - **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**
   y **notificaciones push**, organizados en **secciones plegables** (acordeón).
 - **Eliminar la propia cuenta**: desde el perfil, con confirmaciones y aviso. El
   contenido del usuario se conserva y pasa a mostrarse como **«Usuario
   eliminado»**.
-- **Actividades** (catálogo) y **usuarios** (admin).
+- **Tipos de Actividades** (catálogo con icono) y **usuarios** (admin).
 
 ## 4. Galería multimedia
 
@@ -131,15 +132,17 @@ Todas las características de la web y de AppKedamos, por módulo.
 
 Agrupado en secciones (**Contenido**, **Comunidad**, **Gestión de Usuarios y
 Eventos**, **Automatización y sistema**, **Moderación**) con un **buscador** para
-encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades** y
-**Gestión de encuestas**; el resto es exclusivo del **propietario**.
+encontrar cada opción. El **administrador** solo ve **Portada**, **Tipos de
+Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietario**.
 
-- **Actividades**: catálogo de tipos (nombre, gratis/pago). Una actividad **en
-  uso por eventos no se puede borrar** hasta reasignar esos eventos.
-- **Usuarios** (solo propietario): **buscador** (nombre, correo, ciudad o rol),
-  listado con **correo electrónico**, edición de los datos (nombre, apellidos,
-  ciudad), cambio de rol, **activar/desactivar los avisos**, **guardar todo** y
-  **enviar al usuario un enlace para restablecer la contraseña**.
+- **Tipos de Actividades**: catálogo de tipos (nombre, gratis/pago e **icono**
+  representativo, que se muestra junto al tipo en los eventos). Un tipo **en uso
+  por eventos no se puede borrar** hasta reasignar esos eventos.
+- **Usuarios** (solo propietario): **buscador** (nombre, correo, ciudad o rol) y
+  una **lista plegable** que muestra solo **correo y rol**; al pulsar un usuario
+  se despliega la configuración: edición de los datos (nombre, apellidos,
+  ciudad), cambio de rol, **activar/desactivar los avisos**, guardar y **enviar
+  un enlace para restablecer la contraseña**. También hay **guardar todo**.
 - **Galería**: categorías, subcategorías, imágenes y vídeos. En **Imágenes** se
   suben fotos eligiendo **categoría** y **subcategoría**, y cada categoría tiene
   un **selector de portada** con **miniaturas**.
@@ -154,8 +157,9 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
   - **WhatsApp**: estado, **selector de grupo**, **redacción con IA** (puntos),
     enviar y últimos mensajes (plegados).
   - **Configuración de Grupos**: gestión de enlaces; se puede indicar el **id de
-    WhatsApp** del grupo (queda disponible para enviar) y marcar **recibir fotos
-    y vídeos** de ese grupo (se gestionan en **Gestión de Archivos**).
+    WhatsApp** del grupo (queda disponible para enviar), elegir un **icono** del
+    catálogo y marcar **recibir fotos y vídeos** de ese grupo (se gestionan en
+    **Gestión de Archivos**).
 - **Publicaciones en Redes** (`/admin/redes`, ex «Calendario de redes»): planificar
   publicaciones (red, texto, **imagen elegida de la galería** por categoría,
   fecha), redactarlas con IA y publicarlas (**«Publicar ahora»** para enviar al
@@ -178,7 +182,8 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
   **última ejecución**.
 - **Automatizaciones** (`/admin/automatizaciones`): lista **plegable** de todo lo
   automático, con **activar/desactivar**, **editar** y **borrar**. Cada una muestra
-  solo lo que aplica: **nombre**, **canal**, **grupo** (WhatsApp), **contenido**
+  solo lo que aplica: **nombre**, **icono** (del catálogo, solo para identificarla
+  en el panel), **canal**, **grupo** (WhatsApp), **contenido**
   (manual/IA), **imagen**, **frecuencia** y **hora con minutos**; la de redes
   permite elegir **Facebook/Instagram** y la **imagen** (aleatoria o URL), y la de
   avisos al grupo elegir **qué avisos** publicar (eventos/actividades/galerías).
@@ -362,8 +367,8 @@ encontrar cada opción. El **administrador** solo ve **Portada**, **Actividades*
 - `0` **Usuario**, `1` **Administrador**, `2` **Propietario**
   (`villadeciria@gmail.com`, no degradable).
 - El **propietario** gestiona todo (usuarios, roles y el resto del panel); el
-  **administrador** se limita en el panel a **Portada**, **Actividades** y
-  **Gestión de encuestas**; el **usuario** participa y gestiona lo suyo.
+  **administrador** se limita en el panel a **Portada**, **Tipos de Actividades**
+  y **Gestión de encuestas**; el **usuario** participa y gestiona lo suyo.
 - Los eventos muestran **quién los creó** y cada foto de evento **quién la subió**.
 
 ## 13. Chat de la comunidad

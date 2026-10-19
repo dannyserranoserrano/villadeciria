@@ -26,7 +26,7 @@ más abajo).
 | Tabla | Columnas principales | Notas |
 |---|---|---|
 | `profiles` | id (=auth.users), name, surname, city, role (0/1) | Se crea por trigger al registrarse |
-| `activities` | id, name, pay ('Gratis'/'Pago') | Catálogo de tipos de actividad |
+| `activities` | id, name, pay ('Gratis'/'Pago'), icon | Catálogo de tipos de actividad |
 | `events` | id, activity_id, name, description, price, user_create_id, date_activity, `signup_deadline`, `icon`, `notified`, `reminded`, `whatsapp_reminded`, `signup_enabled`, `capacity`, `payment_method_id`, `payment_details`, `payment_link`, `contact_email` | Eventos |
 | `reserves` | id, event_id, user_id, created_at, `guests` (jsonb; acompañantes), UNIQUE(event_id,user_id) | Inscripciones |
 | `event_waitlist` | id, event_id, user_id, notified, created_at, UNIQUE(event_id,user_id) | Lista de espera (eventos con aforo lleno) |
@@ -47,7 +47,7 @@ más abajo).
 | `whatsapp_media` | id, wa_message_id (UNIQUE), chat_id, author, author_name, media_type, mimetype, r2_key, media_url, caption, status, approved_by, approved_at, gallery_id, created_at | Fotos/vídeos del grupo para la bandeja de aprobación |
 | `social_posts` | id, network, body, image_url, source_type, source_id, status, scheduled_at, published_at, external_id, error, created_by, created_at | Calendario de publicaciones en redes |
 | `whatsapp_queue` | id, text, sent, created_at | Cola de avisos al grupo (nuevas fotos de galería) |
-| `automations` | key, label, description, enabled, hour, day, minutes, kind, channel, target, content_mode, prompt, text, image_url, schedule, run_at, last_run, updated_at | Configuración y automatizaciones personalizadas (panel) |
+| `automations` | key, label, description, enabled, hour, day, minutes, kind, channel, target, content_mode, prompt, text, image_url, icon, schedule, run_at, last_run, updated_at | Configuración y automatizaciones personalizadas (panel) |
 | `automation_runs` | id, automation_key, label, channel, target, text, image_url, status, error, manual, created_at | Historial de ejecuciones de automatizaciones |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario

@@ -7,19 +7,10 @@ import {
 } from "@/lib/siteApi";
 import WhatsappPanel from "@/components/admin/WhatsappPanel";
 import EmailsPanel from "@/components/admin/EmailsPanel";
+import IconPicker from "@/components/admin/IconPicker";
+import { SITE_ICONS } from "@/apps/web/config";
 import useFlash from "@/lib/useFlash";
 import BackButton from "@/components/layout/BackButton";
-
-const ICONS = [
-  "ri-whatsapp-line",
-  "ri-image-line",
-  "ri-search-eye-line",
-  "ri-moon-line",
-  "ri-fire-line",
-  "ri-group-line",
-  "ri-music-2-line",
-  "ri-calendar-event-line",
-];
 
 export default function AdminCommunity() {
   const [links, setLinks] = useState([]);
@@ -124,13 +115,14 @@ export default function AdminCommunity() {
               <input type="checkbox" checked={form.receive_media} onChange={(e) => setForm({ ...form, receive_media: e.target.checked })} />
               Recibir fotos y vídeos de este grupo (se gestionan en «Gestión de Archivos»)
             </label>
-            <div className="flex flex-wrap gap-2 sm:col-span-2">
-              {ICONS.map((ic) => (
-                <button type="button" key={ic} onClick={() => setForm({ ...form, icon: ic })}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg border text-xl ${form.icon === ic ? "border-primary bg-primary/10 text-primary-dark" : "border-gray-200 text-gray-600 dark:text-gray-400"}`}>
-                  <i className={ic} />
-                </button>
-              ))}
+            <div className="sm:col-span-2">
+              <label className="label">Icono del grupo</label>
+              <IconPicker
+                icons={SITE_ICONS}
+                value={form.icon}
+                onChange={(icon) => setForm({ ...form, icon })}
+                label="Icono del grupo"
+              />
             </div>
             <div className="flex gap-2 sm:col-span-2">
               <button type="submit" className="btn btn-success">{editId ? "Guardar" : "Añadir grupo"}</button>
