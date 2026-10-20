@@ -148,6 +148,8 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   dos ingestas simultáneas (causa del timeout y del Qdrant vacío).
 - **Bot de Telegram**: nuevos comandos `/reindex` y `/prod` (con `/clave`).
   `/prod` usa `deploy/prod-root.sh` y la regla `deploy/sudoers-villadeciria-deploy`.
+- **Galería**: botón en el detalle del evento para copiar sus fotos a «Eventos
+  realizados» (migración `0046`; idempotente y sin encolar aviso de WhatsApp).
 - Documentación, `AGENTS.md` y **Novedades** actualizados.
 
 ## 10. Lo hecho (2026-10-16)

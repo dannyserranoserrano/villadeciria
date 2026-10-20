@@ -120,6 +120,7 @@ export const CHANGELOG = [
   {
     date: "2026-10-20",
     items: [
+      "Eventos: en el detalle, el creador o un admin puede añadir las fotos del evento a la galería «Eventos realizados» con un botón; se crea la subcategoría con el nombre del evento y no se duplican.",
       "Estado del sistema: al reindexar el asistente se muestra el progreso en segundo plano; ya no se queda bloqueado ni vacía la base si tarda.",
       "Bot de Telegram: nuevos comandos /reindex (actualizar el asistente) y /prod (despliegue completo), con la misma protección por clave.",
     ],

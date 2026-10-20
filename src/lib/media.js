@@ -73,6 +73,11 @@ export async function uploadEventImageDirect(file, eventId) {
   return regRes.json();
 }
 
+// Copia las fotos del evento a la galería «Eventos realizados» (sin quitarlas
+// del evento). Devuelve { added } con cuántas se añadieron.
+export const promoteEventImages = (eventId) =>
+  waFetch("/event-gallery", { method: "POST", body: JSON.stringify({ eventId }) });
+
 export async function sendNotice(subject, message, files = []) {
   const t = await token();
   const headers = t ? { Authorization: `Bearer ${t}` } : {};

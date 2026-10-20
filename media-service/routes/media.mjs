@@ -134,6 +134,32 @@ router.post("/upload-event", requireAuth, rateLimit({ max: 20 }), upload.single(
   }
 });
 
+// Copia las fotos de un evento a la galería «Eventos realizados» (creador o admin).
+router.post("/event-gallery", requireAuth, rateLimit({ max: 10 }), async (req, res) => {
+  try {
+    const eventId = String(req.body?.eventId || "").replace(/[^0-9]/g, "");
+    if (!eventId) return res.status(400).json({ error: "Falta eventId" });
+    if (!(await canManageEvent(eventId, req.userId))) {
+      return res.status(403).json({ error: "No puedes gestionar las fotos de este evento" });
+    }
+    const r = await sb("rpc/promote_event_images_to_gallery", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ p_event_id: Number(eventId), p_notify: false }),
+    });
+    if (!r.ok) {
+      console.error(`event-gallery: RPC falló (${r.status})`, await r.text());
+      return res.status(500).json({ error: "No se pudieron pasar las fotos a la galería" });
+    }
+    const added = Number(await r.json()) || 0;
+    console.log(`event-gallery: evento ${eventId}, ${added} foto(s) a la galería`);
+    return res.json({ ok: true, added });
+  } catch (err) {
+    console.error("event-gallery error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 router.delete("/object", requireAdmin, async (req, res) => {
   try {
     const { key } = req.body || {};

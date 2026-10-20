@@ -63,6 +63,8 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **Reindexado asíncrono** del asistente con estado en el panel (sin timeout
       ni vaciado de Qdrant).
 - [x] **Bot de Telegram**: `/reindex` y `/prod` (despliegue completo).
+- [x] **Galería**: botón para pasar las fotos de un evento a «Eventos realizados»
+      (subcategoría con el nombre, idempotente y sin aviso al grupo).
 - [x] **Adjuntos**: enviar imágenes, vídeos, audio y documentos por WhatsApp y
       adjuntarlos a los emails de avisos.
 - [x] **Gestión de Archivos**: elegir varios grupos para recibir fotos/vídeos y

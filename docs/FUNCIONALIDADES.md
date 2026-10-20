@@ -104,6 +104,10 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Iconos** representativos por evento (catálogo amplio —naturaleza, deporte,
   comida, cultura, juegos, dinero, trofeos, música y fiestas— compartido con los
   tipos de actividad, las notas/sugerencias y los grupos).
+- **Fotos a «Eventos realizados»**: el creador o un admin puede copiar las fotos
+  de un evento a la galería (categoría `eventos-realizados`, subcategoría con el
+  nombre del evento) desde el detalle del evento, sin quitarlas del evento y sin
+  duplicarlas si se pulsa varias veces.
 - **Mis reservas** (`/mis-reservas`): ver y cancelar.
 - **Perfil** (`/perfil`): datos, cambio de contraseña, **preferencias de avisos**
   y **notificaciones push**, organizados en **secciones plegables** (acordeón).

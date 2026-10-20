@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createReserve, deleteEvent, getEvent, listReservesForEvent, listEventWaitlist, joinEventWaitlist, leaveEventWaitlist, updateReserveGuests } from "@/lib/api";
 import { deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
-import { deleteEventImageObject, uploadEventImageDirect } from "@/lib/media";
+import { deleteEventImageObject, promoteEventImages, uploadEventImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
 import ImageLightbox from "@/components/site/ImageLightbox";
@@ -24,6 +24,7 @@ export default function EventDetail() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [promoting, setPromoting] = useState(false);
   const [progress, setProgress] = useState(null);
   const [lightbox, setLightbox] = useState(null);
   const [consent, setConsent] = useState(false);
@@ -198,6 +199,30 @@ export default function EventDetail() {
       await load();
     } catch (err) {
       setError(err.message);
+    }
+  };
+
+  const handlePromoteImages = async () => {
+    if (
+      !window.confirm(
+        `¿Añadir las fotos de «${event.name}» a la galería «Eventos realizados»?\n\nNo se quitan del evento.`,
+      )
+    )
+      return;
+    setPromoting(true);
+    setError("");
+    setMessage("");
+    try {
+      const r = await promoteEventImages(eventId);
+      setMessage(
+        r.added
+          ? `${r.added} foto(s) añadida(s) a «Eventos realizados».`
+          : "Las fotos ya estaban en «Eventos realizados».",
+      );
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setPromoting(false);
     }
   };
 
@@ -456,6 +481,17 @@ export default function EventDetail() {
                 <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                 Subiendo {progress?.done ?? 0}/{progress?.total ?? 0}… (convirtiendo a WebP)
               </p>
+            )}
+            {images.length > 0 && (
+              <button
+                type="button"
+                onClick={handlePromoteImages}
+                className="btn btn-outline"
+                disabled={promoting}
+              >
+                <i className="ri-gallery-line" />{" "}
+                {promoting ? "Añadiendo…" : "Añadir a Eventos realizados"}
+              </button>
             )}
           </div>
         )}

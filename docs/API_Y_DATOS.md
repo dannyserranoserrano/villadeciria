@@ -63,6 +63,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/upload-event` | sesión (JWT) | Imagen de evento (→WebP→R2) y crea la fila en `event_images` |
 | POST | `/api/media/sign-upload-event` | sesión (JWT) | URL firmada para subir **directo a R2** (sin pasar por el servidor) |
 | POST | `/api/media/register-event-image` | sesión (JWT) | Tras la subida directa: convierte a WebP, mueve el objeto y crea la fila |
+| POST | `/api/media/event-gallery` | sesión (JWT), creador o admin | Copia las fotos del evento a la galería «Eventos realizados» (subcategoría = nombre del evento) sin duplicarlas |
 | POST | `/api/media/delete-event-image` | sesión (JWT) | Borra una imagen de evento de R2 (creador/admin) |
 | POST | `/api/media/notify` | admin (JWT) | Envía correo a suscriptores |
 | POST | `/api/media/suggest` | público | Buzón de sugerencias → correo al pueblo (rate limit + anti-bot) |
