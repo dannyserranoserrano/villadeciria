@@ -50,7 +50,7 @@ export const MANUAL = [
     steps: [
       { t: "El «Calendario» marca los días con eventos del mes.", i: "ri-calendar-line" },
       { t: "Pulsa un día para ver el detalle; hay buscador de eventos por nombre.", i: "ri-search-line" },
-      { t: "Abajo aparecen las «Fiestas y tradiciones».", i: "ri-sparkling-line" },
+      { t: "Abajo verás la agenda del mes con la hora de cada evento; cambia de mes para ver otros.", i: "ri-time-line" },
     ],
   },
   {

@@ -217,7 +217,7 @@ test.describe("Páginas independientes", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Mes anterior" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeVisible();
-    await expect(page.getByText("Fiestas y tradiciones")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /Qué pasa en/ })).toBeVisible();
   });
 
   test("el calendario tiene buscador de eventos", async ({ page }) => {

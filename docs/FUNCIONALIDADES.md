@@ -39,7 +39,7 @@ Todas las características de la web y de AppKedamos, por módulo.
   (Facebook, Instagram y YouTube) con sus iconos.
 - **Calendario (`/calendario`)**: vista mensual de los próximos eventos (marca
   los días con eventos y muestra el detalle al pulsar), **buscador de eventos**
-  por nombre y listado de **fiestas y tradiciones**.
+  por nombre y, debajo, la **agenda del mes** con la hora de cada evento.
 - **Legal (`/legal/:slug`)**: privacidad, términos, aviso y **aviso de lotería
   y pagos** (la web no recoge dinero).
 - **Volver**: todas las páginas (excepto la portada) tienen arriba un botón

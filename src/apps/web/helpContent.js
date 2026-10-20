@@ -48,7 +48,7 @@ export const HELP_SECTIONS = [
     icon: "ri-calendar-2-line",
     title: "Calendario",
     to: "/calendario",
-    text: "Vista mensual de los próximos eventos (los días con eventos se marcan) y listado de fiestas y tradiciones.",
+    text: "Vista mensual de los próximos eventos (los días con eventos se marcan) y agenda del mes con la hora de cada evento.",
     howto: "Usa las flechas para cambiar de mes, el buscador de arriba para filtrar y pulsa un día marcado para ver los eventos.",
   },
   {
@@ -121,6 +121,9 @@ export const CHANGELOG = [
     date: "2026-10-20",
     items: [
       "Eventos: en el detalle, el creador o un admin puede añadir las fotos del evento a la galería «Eventos realizados» con un botón; se crea la subcategoría con el nombre del evento y no se duplican.",
+      "Actividad informativa: ya no aparece «no hace falta apuntarse»; solo se indica que es informativa.",
+      "AppKedamos: la píldora de eventos próximos y el recuadro del próximo evento abren la lista completa de eventos.",
+      "Calendario: debajo del mes se muestra la agenda de ese mes con la hora de cada evento, con un diseño más claro y sin subrayados.",
       "Estado del sistema: al reindexar el asistente se muestra el progreso en segundo plano; ya no se queda bloqueado ni vacía la base si tarda.",
       "Bot de Telegram: nuevos comandos /reindex (actualizar el asistente) y /prod (despliegue completo), con la misma protección por clave.",
     ],

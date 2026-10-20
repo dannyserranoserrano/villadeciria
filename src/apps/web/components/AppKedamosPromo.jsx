@@ -19,10 +19,15 @@ export default function AppKedamosPromo({ eventsCount = 0 }) {
                 Crea planes, apúntate en un clic y no te pierdas nada del pueblo.
               </p>
               {eventsCount > 0 && (
-                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-lg font-bold text-white shadow-sm">
+                <Link
+                  to="/eventos"
+                  title="Ver todos los eventos"
+                  className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-lg font-bold text-white shadow-sm transition-colors hover:bg-white/30"
+                >
                   <i className="ri-calendar-check-line" />
                   {eventsCount} evento{eventsCount !== 1 ? "s" : ""} próximos
-                </p>
+                  <i className="ri-arrow-right-line text-base" />
+                </Link>
               )}
             </div>
           </div>

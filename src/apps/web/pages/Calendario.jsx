@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
-import { getFestivities } from "@/lib/siteApi";
 import BackButton from "@/components/layout/BackButton";
 
 const MONTHS = [
@@ -15,7 +14,6 @@ const toKey = (d) =>
 
 export default function Calendario() {
   const [events, setEvents] = useState([]);
-  const [festivities, setFestivities] = useState([]);
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -25,7 +23,6 @@ export default function Calendario() {
 
   useEffect(() => {
     listEvents({}).then(setEvents).catch(() => {});
-    getFestivities().then(setFestivities).catch(() => {});
   }, []);
 
   const byDay = useMemo(() => {
@@ -46,6 +43,17 @@ export default function Calendario() {
   for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d));
   while (cells.length % 7 !== 0) cells.push(null);
 
+  const monthEvents = useMemo(
+    () =>
+      events
+        .filter((e) => {
+          const d = new Date(e.date_activity);
+          return d.getFullYear() === year && d.getMonth() === month;
+        })
+        .sort((a, b) => new Date(a.date_activity) - new Date(b.date_activity)),
+    [events, year, month],
+  );
+
   const todayKey = toKey(new Date());
   const selectedKey = selected ? toKey(selected) : null;
   const selectedEvents = selectedKey ? byDay[selectedKey] || [] : [];
@@ -62,7 +70,7 @@ export default function Calendario() {
       <BackButton />
       <h1 className="font-pacifico text-4xl">Calendario</h1>
       <p className="mt-2 text-gray-600 dark:text-gray-500">
-        Próximos eventos de AppKedamos y fiestas del pueblo.
+        Consulta la agenda del mes y no te pierdas nada de lo que pasa en el pueblo.
       </p>
 
       <div className="relative mt-4">
@@ -163,7 +171,7 @@ export default function Calendario() {
               <ul className="mt-2 space-y-2">
                 {selectedEvents.map((e) => (
                   <li key={e.id}>
-                    <Link to={`/eventos/${e.id}`} className="flex items-center gap-2 text-sm text-primary underline">
+                    <Link to={`/eventos/${e.id}`} className="flex items-center gap-2 text-sm text-primary hover:opacity-80">
                       {e.icon && <i className={e.icon} />} {e.name}
                     </Link>
                   </li>
@@ -175,22 +183,61 @@ export default function Calendario() {
       </div>
       )}
 
-      <div className="card mt-6 p-6">
-        <h2 className="text-xl">Fiestas y tradiciones</h2>
-        {festivities.length === 0 ? (
-          <p className="mt-2 text-sm text-gray-500">Todavía no hay fiestas registradas.</p>
+      <div className="mt-8">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Agenda</p>
+            <h2 className="mt-1 text-2xl font-bold capitalize">Qué pasa en {MONTHS[month]}</h2>
+          </div>
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary-dark-dark">
+            {monthEvents.length} evento{monthEvents.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+
+        {monthEvents.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-gray-200 p-6 text-center dark:border-gray-700">
+            <i className="ri-calendar-2-line text-3xl text-gray-300" />
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+              No hay eventos en {MONTHS[month]}. Cambia de mes o consulta los próximos eventos.
+            </p>
+          </div>
         ) : (
-          <ul className="mt-3 space-y-3">
-            {festivities.map((f) => (
-              <li key={f.id} className="border-b border-gray-100 pb-2 last:border-0 dark:border-gray-700">
-                <p className="font-medium">{f.name}</p>
-                <p className="text-sm text-gray-500 dark:text-gray-500">
-                  {f.date}
-                  {f.place ? ` · ${f.place}` : ""}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-3">
+            {monthEvents.map((e) => {
+              const d = new Date(e.date_activity);
+              return (
+                <Link
+                  key={e.id}
+                  to={`/eventos/${e.id}`}
+                  className="group flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary-dark-dark">
+                    <span className="text-[10px] font-semibold uppercase leading-none">
+                      {d.toLocaleDateString("es-ES", { weekday: "short" }).replace(".", "")}
+                    </span>
+                    <span className="text-xl font-bold leading-tight">{d.getDate()}</span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium uppercase tracking-wide text-primary">
+                      {e.activities?.icon && <i className={`${e.activities.icon} mr-1`} />}
+                      {e.activities?.name ?? "Evento"}
+                    </p>
+                    <h3 className="truncate text-base font-semibold text-gray-900 group-hover:text-primary dark:text-gray-100">
+                      {e.icon && <i className={`${e.icon} mr-1 text-primary`} />}
+                      {e.name}
+                    </h3>
+                    <p className="mt-0.5 flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+                      <i className="ri-time-line" />
+                      {d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}
+                      <span className="text-gray-300 dark:text-gray-600">·</span>
+                      {d.toLocaleDateString("es-ES", { day: "numeric", month: "long" })}
+                    </p>
+                  </div>
+                  <i className="ri-arrow-right-line shrink-0 text-xl text-gray-300 transition-colors group-hover:text-primary" />
+                </Link>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

@@ -335,7 +335,7 @@ export default function EventDetail() {
         <div className="mt-6 flex flex-wrap gap-2">
           {event.signup_enabled === false ? (
             <span className="rounded-button bg-gray-100 px-3 py-2 text-sm text-gray-500 dark:bg-gray-700 dark:text-gray-300">
-              Actividad informativa — no hace falta apuntarse
+              Actividad informativa
             </span>
           ) : user ? (
             isReserved ? (

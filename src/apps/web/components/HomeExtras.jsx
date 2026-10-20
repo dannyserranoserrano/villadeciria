@@ -128,8 +128,10 @@ function EventsBox({ count, nextEvent, cd }) {
         <span className="text-2xl font-bold text-primary">{count ?? 0}</span>
       </Link>
       {nextEvent ? (
-        <Link to={`/eventos/${nextEvent.id}`} className="mt-2 flex-1 transition-colors hover:text-primary" title="Ver el evento">
-          <p className="text-xs uppercase tracking-wide text-gray-500">Próximo evento</p>
+        <Link to="/eventos" className="mt-2 flex-1 transition-colors hover:text-primary" title="Ver todos los eventos">
+          <p className="flex items-center justify-between text-xs uppercase tracking-wide text-gray-500">
+            Próximo evento <i className="ri-arrow-right-line text-primary" />
+          </p>
           <h3 className="mt-0.5 text-base">{nextEvent.name}</h3>
           <p className="text-sm text-gray-500 dark:text-gray-500">{formatDate(nextEvent.date_activity)}</p>
           {cd ? (
