@@ -65,7 +65,7 @@ function startReindex(recreate) {
 
 router.post("/reindex-knowledge", requireOwner, (req, res) => {
   if (job.running) {
-    return res.status(409).json({ ok: false, busy: true, output: "Ya hay una reindexación en curso." });
+    return res.json({ ok: false, busy: true, output: "Ya hay una reindexación en curso." });
   }
   startReindex(req.query.mode !== "append");
   res.status(202).json({ ok: true, started: true, output: "Reindexación iniciada." });
