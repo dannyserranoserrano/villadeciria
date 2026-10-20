@@ -91,7 +91,8 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - Información: `/ayuda`, `/estado`, `/logs <servicio> [n]`, `/git`,
   `/pregunta <texto>`.
 - Acciones: `/tests`, `/build`, `/backup` 🔒, `/pull` 🔒, `/deploy` 🔒,
-  `/reiniciar <servicio>` 🔒.
+  `/prod` 🔒 (despliegue completo con `deploy/prod.sh`), `/reindex` 🔒
+  (reindexar el asistente), `/reiniciar <servicio>` 🔒.
 - Peticiones: `/solicitar <texto>`.
 
 ## 7. SEO / buscadores
@@ -110,7 +111,7 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - Mejoras opcionales: feed de Instagram en la web (Fase 4 de
   [`REDES_SOCIALES.md`](REDES_SOCIALES.md)).
 
-## 9. Lo hecho (2026-10-18/19)
+## 9. Lo hecho (2026-10-18/20)
 
 - **Ayuda**: manual reordenado según el uso real de la web, con apartados nuevos
   (panel informativo, lugares destacados, cerrar cuenta y mis reservas), fusión
@@ -140,6 +141,13 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   (email: máx. 5 archivos y 15 MB en total).
 - **Migraciones**: `0044_activity_automation_icons.sql` y
   `0045_community_links_visible.sql` aplicadas.
+- **Reindexado asíncrono**: `POST /reindex-knowledge` responde `202` y lanza la
+  ingesta en segundo plano (timeout 15 min); el panel consulta
+  `GET /reindex-knowledge/status` cada 3 s y muestra el progreso. La colección
+  solo se recrea cuando los embeddings están listos y hay un lock para evitar
+  dos ingestas simultáneas (causa del timeout y del Qdrant vacío).
+- **Bot de Telegram**: nuevos comandos `/reindex` y `/prod` (con `/clave`).
+  `/prod` usa `deploy/prod-root.sh` y la regla `deploy/sudoers-villadeciria-deploy`.
 - Documentación, `AGENTS.md` y **Novedades** actualizados.
 
 ## 10. Lo hecho (2026-10-16)

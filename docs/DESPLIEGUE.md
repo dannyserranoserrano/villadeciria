@@ -26,6 +26,7 @@ Producción en **Apache** (`villadeciria.com`), servidor propio detrás de NAT
 | `publish.sh` | Compila y copia `dist/` a producción (rápido, para iterar) |
 | `prod.sh` | Build + media-service + **timer de avisos** + vhosts + reload **y despliega también el entorno de test** (`deploy.sh`) |
 | `deploy.sh` | Despliegue del entorno de **test** (`test.villadeciria.com`) |
+| `prod-root.sh` | Wrapper de `prod.sh` para el bot de Telegram (`ALLOW_ROOT=1` + `sudoers` acotado) |
 | `villadeciria.com.conf` | vhost (SPA + proxies + CSP) |
 | `kedamos-redirect*.conf` | redirección a `/eventos` |
 | `villadeciria-media.service` | systemd del media-service |
@@ -43,6 +44,18 @@ cd /home/chronosdrift01/Documents/github/VilladeciriaWeb
 > `prod.sh` **no** instala dependencias de `media-service`. Si cambian
 > (p. ej. se añadió `web-push`), ejecuta antes
 > `npm install --prefix media-service`.
+
+### Despliegue desde Telegram
+
+El bot puede lanzar `./deploy/prod.sh` con `/prod`. Requiere instalar una vez la
+regla `deploy/sudoers-villadeciria-deploy` (solo autoriza `prod-root.sh`):
+
+```bash
+sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy
+sudo visudo -c
+```
+
+Ver [`BOT_TELEGRAM.md`](BOT_TELEGRAM.md).
 
 ## Base de datos (migraciones)
 

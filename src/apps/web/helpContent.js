@@ -118,6 +118,13 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-10-20",
+    items: [
+      "Estado del sistema: al reindexar el asistente se muestra el progreso en segundo plano; ya no se queda bloqueado ni vacía la base si tarda.",
+      "Bot de Telegram: nuevos comandos /reindex (actualizar el asistente) y /prod (despliegue completo), con la misma protección por clave.",
+    ],
+  },
+  {
     date: "2026-10-19",
     items: [
       "Actividades (panel): la sección se llama ahora «Tipos de Actividades» y cada tipo puede llevar un icono.",

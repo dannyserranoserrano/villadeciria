@@ -1,7 +1,8 @@
 // Reindexa la base de conocimiento del asistente (Qdrant): ejecuta la ingesta de
-// assistant/ingest_knowledge.py. Solo el propietario.
-//   POST /reindex-knowledge            -> reconstruye (--recreate, limpio)
+// assistant/ingest_knowledge.py en segundo plano. Solo el propietario.
+//   POST /reindex-knowledge            -> inicia la reconstrucción (--recreate)
 //   POST /reindex-knowledge?mode=append -> añade sin borrar (p. ej. al guardar)
+//   GET  /reindex-knowledge/status      -> estado y salida de la última ejecución
 import express from "express";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -12,40 +13,66 @@ const router = express.Router();
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT = resolve(REPO, "assistant", "ingest_knowledge.py");
+const TIMEOUT_MS = 15 * 60 * 1000;
 
-let running = false;
+let job = { running: false, ok: null, startedAt: null, finishedAt: null, output: "" };
 
-router.post("/reindex-knowledge", requireOwner, async (req, res) => {
-  if (running) return res.status(409).json({ ok: false, busy: true, output: "Ya hay una reindexación en curso." });
-  running = true;
-  try {
-    const args = [SCRIPT, "--no-sources"];
-    if (req.query.mode !== "append") args.splice(1, 0, "--recreate");
-    const out = await new Promise((done) => {
-      const p = spawn("python3", args, { cwd: REPO });
-      let buf = "";
-      const timer = setTimeout(() => {
-        p.kill("SIGKILL");
-        done("__TIMEOUT__");
-      }, 150000);
-      p.stdout.on("data", (d) => (buf += d));
-      p.stderr.on("data", (d) => (buf += d));
-      p.on("close", (code) => {
-        clearTimeout(timer);
-        done(`exit ${code}\n${buf}`);
-      });
-      p.on("error", (e) => {
-        clearTimeout(timer);
-        done(`error: ${e.message}`);
-      });
-    });
-    const text = String(out);
-    res.json({ ok: text.startsWith("exit 0"), output: text.slice(-2000) });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  } finally {
-    running = false;
+function startReindex(recreate) {
+  const args = [SCRIPT, "--no-sources"];
+  if (recreate) args.splice(1, 0, "--recreate");
+
+  const startedAt = new Date().toISOString();
+  job = { running: true, ok: null, startedAt, finishedAt: null, output: "Iniciando…" };
+
+  const p = spawn("python3", args, {
+    cwd: REPO,
+    env: { ...process.env, PYTHONUNBUFFERED: "1" },
+  });
+
+  let buf = "";
+  const append = (d) => {
+    buf += d;
+    job = { ...job, output: buf.slice(-4000) };
+  };
+  const finish = (ok, extra = "") => {
+    if (!job.running) return;
+    if (extra) buf += extra;
+    job = {
+      running: false,
+      ok,
+      startedAt,
+      finishedAt: new Date().toISOString(),
+      output: buf.slice(-4000),
+    };
+  };
+
+  const timer = setTimeout(() => {
+    p.kill("SIGKILL");
+    finish(false, "\n[!] Tiempo máximo de reindexación alcanzado (15 min).");
+  }, TIMEOUT_MS);
+
+  p.stdout.on("data", append);
+  p.stderr.on("data", append);
+  p.on("close", (code) => {
+    clearTimeout(timer);
+    finish(code === 0, code === 0 ? "" : `\n[!] El proceso terminó con código ${code}.`);
+  });
+  p.on("error", (e) => {
+    clearTimeout(timer);
+    finish(false, `\n[!] ${e.message}`);
+  });
+}
+
+router.post("/reindex-knowledge", requireOwner, (req, res) => {
+  if (job.running) {
+    return res.status(409).json({ ok: false, busy: true, output: "Ya hay una reindexación en curso." });
   }
+  startReindex(req.query.mode !== "append");
+  res.status(202).json({ ok: true, started: true, output: "Reindexación iniciada." });
+});
+
+router.get("/reindex-knowledge/status", requireOwner, (_req, res) => {
+  res.json(job);
 });
 
 export default router;

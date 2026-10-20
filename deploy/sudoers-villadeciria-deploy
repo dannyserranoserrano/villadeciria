@@ -1,0 +1,5 @@
+# Permite al bot de Telegram (usuario chronosdrift01) ejecutar el despliegue
+# completo sin contraseña, solo a través de este wrapper.
+# Instalar: sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy
+# Validar:  sudo visudo -c
+chronosdrift01 ALL=(root) NOPASSWD: /usr/bin/bash /home/chronosdrift01/Documents/github/VilladeciriaWeb/deploy/prod-root.sh

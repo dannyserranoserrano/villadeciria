@@ -58,6 +58,11 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
       opcional.
 - [x] **WhatsApp**: reenviar mensajes a varios grupos, borrar uno a uno y limpiar
       toda la lista.
+- [x] **Adjuntos** en WhatsApp y emails a suscriptores (imágenes, vídeos, audio
+      y documentos).
+- [x] **Reindexado asíncrono** del asistente con estado en el panel (sin timeout
+      ni vaciado de Qdrant).
+- [x] **Bot de Telegram**: `/reindex` y `/prod` (despliegue completo).
 - [x] **Adjuntos**: enviar imágenes, vídeos, audio y documentos por WhatsApp y
       adjuntarlos a los emails de avisos.
 - [x] **Gestión de Archivos**: elegir varios grupos para recibir fotos/vídeos y

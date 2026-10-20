@@ -47,9 +47,11 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
 - **Servidor**: Apache (HTTPS, CSP), certbot.
 - **Bot de operaciones (Telegram)**: `media-service/telegram-bot.mjs` (systemd
   `villadeciria-telegram`). Comandos acotados (`/estado`, `/logs`, `/git`,
-  `/tests`, `/backup`, `/deploy`…) solo para el propietario
+  `/tests`, `/backup`, `/deploy`, `/reindex`, `/prod`…) solo para el propietario
   (`TELEGRAM_CHAT_ID`), con `/clave` (`TELEGRAM_BOT_PASSPHRASE`) para los
-  sensibles. Sin `shell` ni `sudo`. Ver [`docs/BOT_TELEGRAM.md`](docs/BOT_TELEGRAM.md).
+  sensibles. Sin `shell`; `/prod` usa `deploy/prod-root.sh` con una regla
+  `sudoers` acotada (`deploy/sudoers-villadeciria-deploy`). Ver
+  [`docs/BOT_TELEGRAM.md`](docs/BOT_TELEGRAM.md).
 
 ## 3. Comandos
 

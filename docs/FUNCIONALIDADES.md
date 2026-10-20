@@ -214,9 +214,13 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
 - **Estado del sistema** (`/admin/estado`): servicios, conexión de WhatsApp,
   tokens de redes, avisos de Telegram, última ejecución de cada automatización y
   botón **«Reindexar asistente»** (actualiza lo que sabe el chat: lugares,
-  información, actividades, festividades, eventos, **Ayuda y Novedades**).
-  Además el asistente se **reindexa solo cada día** (timer) y **al crear/editar/
-  borrar un evento**.
+  información, actividades, festividades, eventos, **Ayuda y Novedades**). La
+  reindexación se ejecuta **en segundo plano** y el panel muestra el progreso
+  hasta terminar (evita timeouts en ingestas largas). Además el asistente se
+  **reindexa solo cada día** (timer) y **al crear/editar/borrar un evento**.
+- **Bot de Telegram** (`/admin/estado` y `docs/BOT_TELEGRAM.md`): además de
+  estado, logs y pruebas, permite `/reindex` (reindexar el asistente) y `/prod`
+  (despliegue completo con `./deploy/prod.sh`), ambos protegidos con `/clave`.
 - **Estadísticas** (Matomo): abre Matomo (`/matomo/`) en una **ventana nueva**.
 - **Portada** (`/admin/portada`, con pestañas **Notas** / **Carteles**): en
   **Notas** se gestionan las notas/sugerencias que se muestran cuando no hay

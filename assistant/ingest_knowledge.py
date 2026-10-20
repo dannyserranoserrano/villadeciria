@@ -13,11 +13,13 @@ Uso (desde la raíz del repo):
   python3 assistant/ingest_knowledge.py --no-sources
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 import re
 import sys
+import tempfile
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
@@ -97,10 +99,7 @@ def create_collection(recreate=False):
     )
 
 
-def upload_chunks(chunks, dry_run=False):
-    if not chunks:
-        print("  No hay chunks")
-        return
+def build_points(chunks):
     print(f"  Generando embeddings para {len(chunks)} chunks...")
     points = []
     errors = 0
@@ -123,14 +122,10 @@ def upload_chunks(chunks, dry_run=False):
                 print(f"    [!] Error chunk {i}: {e}")
         if (i + 1) % 20 == 0:
             print(f"    {i + 1}/{len(chunks)}...")
+    return points
 
-    if dry_run:
-        print(f"  [DRY RUN] {len(points)} puntos")
-        return
-    if not points:
-        return
 
-    # Deduplicar por id
+def upload_points(points):
     uniq = {p["id"]: p for p in points}
     points = list(uniq.values())
 
@@ -146,6 +141,21 @@ def upload_chunks(chunks, dry_run=False):
 
     total = requests.get(f"{QDRANT_URL}/collections/{COLLECTION}", timeout=5).json()["result"]["points_count"]
     print(f"  Total en colección: {total} vectores")
+
+
+def upload_chunks(chunks, dry_run=False, recreate=False):
+    if not chunks:
+        print("  No hay chunks")
+        return
+    points = build_points(chunks)
+    if dry_run:
+        print(f"  [DRY RUN] {len(points)} puntos")
+        return
+    if not points:
+        print("  [!] No se generó ningún embedding; se conserva la colección actual.")
+        return
+    create_collection(recreate=recreate)
+    upload_points(points)
 
 
 # ----------------------------------------------------------------------
@@ -439,12 +449,22 @@ def main():
     ap.add_argument("--no-sources", action="store_true")
     args = ap.parse_args()
 
+    lock = open(os.path.join(tempfile.gettempdir(), "villadeciria-reindex.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("Ya hay una reindexación en curso.")
+        sys.exit(1)
+
     print("=" * 60)
     print("  Ingesta de Conocimiento - Villa de Ciria")
     print("=" * 60)
 
     print("\n[1/5] Colección Qdrant...")
-    create_collection(recreate=args.recreate)
+    if args.recreate:
+        print("  Se recreará al final, cuando los embeddings estén listos.")
+    else:
+        create_collection(recreate=False)
 
     print("\n[2/5] Contenido (Supabase)...")
     chunks = ingest_supabase()
@@ -476,7 +496,7 @@ def main():
         final.append(c)
 
     print(f"\n[5/5] Subiendo {len(final)} chunks...")
-    upload_chunks(final, dry_run=args.dry_run)
+    upload_chunks(final, dry_run=args.dry_run, recreate=args.recreate)
     print("\n  Ingesta completada")
 
 

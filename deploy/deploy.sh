@@ -10,19 +10,28 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WEB="/var/www/villadeciria-test"
 DOMAIN="test.villadeciria.com"
 
-if [ "$(id -u)" -eq 0 ]; then
+if [ "$(id -u)" -eq 0 ] && [ "${ALLOW_ROOT:-0}" != "1" ]; then
   echo "No ejecutes con sudo. Lánzalo con tu usuario: ./deploy/deploy.sh" >&2
   exit 1
 fi
 
+# Si lo lanza el bot con sudo, compila/instala como el usuario dueño del repo.
+run_as_owner() {
+  if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then
+    sudo -H -u "$SUDO_USER" --preserve-env=PATH "$@"
+  else
+    "$@"
+  fi
+}
+
 echo "==> Compilando"
 cd "$REPO"
 rm -rf dist
-npm run build
+run_as_owner npm run build
 
 echo "==> Servicio de medios (R2)"
 cd "$REPO/media-service"
-[ -d node_modules ] || npm install
+[ -d node_modules ] || run_as_owner npm install
 sudo cp "$REPO/deploy/villadeciria-media.service" /etc/systemd/system/villadeciria-media.service
 sudo systemctl daemon-reload
 sudo systemctl enable villadeciria-media >/dev/null

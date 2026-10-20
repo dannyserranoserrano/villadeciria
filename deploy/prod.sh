@@ -15,15 +15,25 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WEB="/var/www/villadeciria-web"
 SITES="/etc/apache2/sites-available"
 
-if [ "$(id -u)" -eq 0 ]; then
+if [ "$(id -u)" -eq 0 ] && [ "${ALLOW_ROOT:-0}" != "1" ]; then
   echo "No ejecutes con sudo. Lánzalo con tu usuario: ./deploy/prod.sh" >&2
   exit 1
 fi
 
+# Si lo lanza el bot con sudo, compila como el usuario dueño del repo para que
+# dist/ y node_modules/ no queden propiedad de root.
+run_as_owner() {
+  if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then
+    sudo -H -u "$SUDO_USER" --preserve-env=PATH "$@"
+  else
+    "$@"
+  fi
+}
+
 echo "==> Compilando"
 cd "$REPO"
 rm -rf dist
-npm run build
+run_as_owner npm run build
 
 echo "==> Publicando en $WEB"
 sudo mkdir -p "$WEB"

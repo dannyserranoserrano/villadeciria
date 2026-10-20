@@ -6,18 +6,20 @@ del sistema y ejecutar tareas acotadas desde el móvil.
 
 > Es un **bot de comandos fijos y seguros** (no un agente libre): no escribe
 > código ni ejecuta órdenes arbitrarias. Cada comando hace una cosa concreta y
-> conocida. No usa `shell` y **no usa `sudo`**.
+> conocida. No usa `shell`; solo `/prod` usa un wrapper acotado con `sudo` sin
+> contraseña (ver más abajo).
 
 ## Seguridad
 
 - **Solo responde al propietario**: mensajes cuyo `chat.id` coincida con
   `TELEGRAM_CHAT_ID`. Cualquier otro chat se ignora.
-- **Comandos sensibles** (`deploy`, `reiniciar`, `pull`, `backup`) requieren
-  desbloquearse antes con `/clave <frase>`. La frase es
+- **Comandos sensibles** (`deploy`, `prod`, `reindex`, `reiniciar`, `pull`,
+  `backup`) requieren desbloquearse antes con `/clave <frase>`. La frase es
   `TELEGRAM_BOT_PASSPHRASE` (en `media-service/.env`); el desbloqueo dura
   **20 minutos**.
-- **Sin `sudo`**: los comandos que lo necesiten (`deploy`, `reiniciar`) avisan
-  si fallan por permisos; esos los lanza el usuario a mano.
+- **Sin `sudo` general**: `deploy` y `reiniciar` avisan si fallan por permisos.
+  `/prod` usa un wrapper autorizado con una regla `sudoers` acotada (ver
+  «Despliegue completo desde Telegram»).
 - **Sin `shell`**: se ejecutan binarios con argumentos fijos (`execFile`), por lo
   que no hay inyección de comandos.
 - **Rate limit**: máx. 15 mensajes por minuto.
@@ -84,6 +86,8 @@ Servicios válidos para `/logs` y `/reiniciar`:
 | `/backup` | 🔒 | Copia de seguridad de la BD a R2 (`backup-db.mjs`). |
 | `/pull` | 🔒 | Actualiza el repo local (`git pull --ff-only`). |
 | `/deploy` | 🔒 | Publica la web (`./deploy/publish.sh`). Requiere `sudo`; si no hay permiso, avisa. |
+| `/prod` | 🔒 | Despliegue completo (`./deploy/prod.sh`): web, servicios, Apache y test. Requiere la regla sudoers indicada abajo. |
+| `/reindex` | 🔒 | Reindexa la base del asistente (`assistant/ingest_knowledge.py --recreate`). |
 | `/reiniciar <servicio>` | 🔒 | Reinicia un servicio. Requiere `sudo`; si no hay permiso, avisa. |
 
 🔒 = hay que desbloquear antes con `/clave <frase>`.
@@ -107,23 +111,43 @@ Servicios válidos para `/logs` y `/reiniciar`:
 /backup
 /tests
 /deploy
+/prod
+/reindex
 /reiniciar villadeciria-media
 ```
 
 ## Desbloquear los comandos sensibles
 
 1. Envía `/clave <frase>` (la de `TELEGRAM_BOT_PASSPHRASE`).
-2. Durante 20 minutos podrás usar `/deploy`, `/reiniciar`, `/pull` y `/backup`.
+2. Durante 20 minutos podrás usar `/deploy`, `/prod`, `/reindex`, `/reiniciar`,
+   `/pull` y `/backup`.
 3. Pasado ese tiempo, vuelve a bloquearse.
+
+## Despliegue completo desde Telegram
+
+`/prod` ejecuta `deploy/prod-root.sh`, un wrapper que llama a `deploy/prod.sh`
+con `ALLOW_ROOT=1`. Para que funcione sin contraseña hay que instalar **una vez**
+la regla incluida en el repo:
+
+```bash
+sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy
+sudo visudo -c
+```
+
+La regla solo autoriza `/usr/bin/bash <ruta-del-repo>/deploy/prod-root.sh`; no
+abre `sudo` para nada más. Si mueves el repositorio de ruta, actualiza la regla.
+Sin ella, `/prod` responde con estas mismas instrucciones.
 
 ## Límites y notas
 
 - El bot **no modifica código ni hace cambios por sí solo**. Para eso existe el
   desarrollo normal (o, en el futuro, un modo «agente» que **proponga** cambios
   en una rama y espere tu aprobación).
-- `deploy` y `reiniciar` necesitan `sudo`. Si quieres que el bot pueda hacerlos,
-  se puede autorizar **sin contraseña** solo esos comandos concretos en
-  `/etc/sudoers.d/` (opcional y bajo tu criterio).
+- `deploy` y `reiniciar` necesitan `sudo` y fallarán sin una regla específica.
+  `/prod` sí está cubierto por `deploy/sudoers-villadeciria-deploy`.
+- `/reindex` no necesita `sudo`: ejecuta la ingesta como el usuario del bot y
+  puede tardar varios minutos. Si ya hay una en curso, avisa y no lanza otra
+  (lock en `/tmp/villadeciria-reindex.lock`).
 - El bot es un **canal de operaciones**: protege bien el token. Si se filtra,
   cualquiera podría intentar usarlo (aunque solo el `chat_id` del propietario es
   atendido, y los comandos sensibles piden `/clave`).

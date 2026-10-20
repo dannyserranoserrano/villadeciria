@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getSystemStatus, telegramTest, reindexAssistant } from "@/lib/media";
+import { getSystemStatus, telegramTest, reindexAssistant, getReindexStatus } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
 import BackButton from "@/components/layout/BackButton";
@@ -40,7 +40,26 @@ export default function AdminEstado() {
     setReindexing(true);
     try {
       const r = await reindexAssistant();
-      setReindexMsg(r.ok ? "Asistente reindexado correctamente." : `Terminó con avisos:\n${String(r.output || "").trim().split("\n").slice(-3).join("\n")}`);
+      if (r.busy) {
+        setReindexMsg(r.output || "Ya hay una reindexación en curso.");
+        return;
+      }
+      setReindexMsg("Reindexando… (puede tardar varios minutos)");
+      for (let i = 0; i < 200; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        const st = await getReindexStatus();
+        if (!st.running) {
+          setReindexMsg(
+            st.ok
+              ? "Asistente reindexado correctamente."
+              : `Terminó con avisos:\n${String(st.output || "").trim().split("\n").slice(-3).join("\n")}`,
+          );
+          return;
+        }
+        const last = String(st.output || "").trim().split("\n").slice(-1)[0];
+        setReindexMsg(`Reindexando…${last ? ` ${last}` : ""}`);
+      }
+      setReindexMsg("La reindexación sigue en curso; puedes consultar el estado más tarde.");
     } catch (e) {
       setReindexMsg(e.message);
     } finally {

@@ -195,6 +195,7 @@ export const getSystemStatus = () => waFetch("/system-status");
 export const telegramTest = () => waFetch("/telegram-test", { method: "POST" });
 export const reindexAssistant = (append = false) =>
   waFetch(`/reindex-knowledge${append ? "?mode=append" : ""}`, { method: "POST" });
+export const getReindexStatus = () => waFetch("/reindex-knowledge/status");
 
 // Cartel de la portada.
 export async function getPoster() {
