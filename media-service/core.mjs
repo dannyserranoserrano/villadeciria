@@ -3,7 +3,11 @@
 // compartidas por los routers (routes/*.mjs).
 // ============================================================
 import "dotenv/config";
+import dns from "node:dns";
 import crypto from "node:crypto";
+
+// La máquina no tiene IPv6 de salida; evita que fetch intente AAAA primero.
+dns.setDefaultResultOrder("ipv4first");
 import nodemailer from "nodemailer";
 import multer from "multer";
 import sharp from "sharp";

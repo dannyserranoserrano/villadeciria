@@ -9,7 +9,11 @@
 // Pensado para ejecutarse periódicamente (systemd timer).
 // ============================================================
 import "dotenv/config";
+import dns from "node:dns";
 import nodemailer from "nodemailer";
+
+// La máquina no tiene IPv6 de salida; evita que fetch intente AAAA primero.
+dns.setDefaultResultOrder("ipv4first");
 import webpush from "web-push";
 import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";

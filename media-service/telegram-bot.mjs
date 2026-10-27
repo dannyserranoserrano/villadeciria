@@ -8,7 +8,11 @@
 // comandos sensibles, TELEGRAM_BOT_PASSPHRASE.
 // ============================================================
 import "dotenv/config";
+import dns from "node:dns";
 import { execFile } from "node:child_process";
+
+// La máquina no tiene IPv6 de salida; evita que fetch intente AAAA primero.
+dns.setDefaultResultOrder("ipv4first");
 import { promisify } from "node:util";
 import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
