@@ -7,4 +7,6 @@ Type=oneshot
 User=chronosdrift01
 WorkingDirectory=/home/chronosdrift01/Documents/github/VilladeciriaWeb/media-service
 EnvironmentFile=/home/chronosdrift01/Documents/github/VilladeciriaWeb/media-service/.env
+# La máquina no tiene IPv6 de salida: evita que fetch intente AAAA primero.
+Environment=NODE_OPTIONS=--dns-result-order=ipv4first
 ExecStart=/usr/bin/node notify-events.mjs
