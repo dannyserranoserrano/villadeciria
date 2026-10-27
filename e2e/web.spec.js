@@ -10,7 +10,7 @@ test.describe("Portada de Villa de Ciria", () => {
     await expect(page.getByText("Galería Multimedia")).toBeVisible();
     await expect(page.getByText("Mapa Interactivo")).toBeVisible();
     await expect(page.getByText("Información de la Villa")).toBeVisible();
-    await expect(page.getByText("Actividades y Eventos")).toBeVisible();
+    await expect(page.locator("#appkedamos")).toBeVisible();
   });
 
   test("las imágenes llegan desde Cloudflare (dominio propio)", async ({ page }) => {
@@ -229,8 +229,10 @@ test.describe("Páginas independientes", () => {
   test("la sección de ayuda carga (manual con capturas, guía y novedades)", async ({ page }) => {
     await page.goto("/ayuda");
     await expect(page.getByRole("heading", { level: 1, name: "Ayuda" })).toBeVisible();
-    // Manual por defecto, con capturas reales
+    // Manual por defecto, con capturas reales. Los apartados empiezan
+    // plegados, así que hay que abrir el primero para ver su captura.
     await expect(page.getByText("Primeros pasos")).toBeVisible();
+    await page.getByRole("button", { name: /Primeros pasos/ }).click();
     await expect(page.locator('img[alt^="Captura:"]').first()).toBeVisible();
     // Guía
     await page.getByTestId("help-tab-guia").click();

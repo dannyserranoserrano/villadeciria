@@ -1,8 +1,12 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Kedamos (eventos y actividades)", () => {
-  test("los eventos requieren login (anónimo redirige)", async ({ page }) => {
+  test("los eventos son públicos en solo lectura", async ({ page }) => {
     await page.goto("/eventos");
+    await expect(page).toHaveURL(/\/eventos$/);
+    await expect(page.getByRole("heading", { name: "AppKedamos" })).toBeVisible();
+    // Crear un evento sí exige sesión.
+    await page.goto("/eventos/nuevo");
     await expect(page).toHaveURL(/\/login/);
   });
 
