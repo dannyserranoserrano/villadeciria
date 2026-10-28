@@ -41,7 +41,10 @@ echo "==> Publicando web en $WEB"
 # Migración del nombre antiguo, si venía de /var/www/villadeciria-nueva
 [ -d /var/www/villadeciria-nueva ] && [ ! -d "$WEB" ] && sudo mv /var/www/villadeciria-nueva "$WEB" || true
 sudo mkdir -p "$WEB"
-sudo rsync -a --delete "$REPO/dist/" "$WEB/"
+# No publicar enlaces simbólicos ni .htaccess que puedan saltarse el vhost.
+find "$REPO/dist" -type l -delete
+find "$REPO/dist" -name '.htaccess' -delete
+sudo rsync -a --delete --safe-links --chmod=D755,F644 "$REPO/dist/" "$WEB/"
 sudo chown -R www-data:www-data "$WEB"
 
 echo "==> Vhost HTTP"
