@@ -49,8 +49,10 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   `villadeciria-telegram`). Comandos acotados (`/estado`, `/logs`, `/git`,
   `/tests`, `/backup`, `/deploy`, `/reindex`, `/prod`…) solo para el propietario
   (`TELEGRAM_CHAT_ID`), con `/clave` (`TELEGRAM_BOT_PASSPHRASE`) para los
-  sensibles. Sin `shell`; `/prod` usa `deploy/prod-root.sh` con una regla
-  `sudoers` acotada (`deploy/sudoers-villadeciria-deploy`). Ver
+  sensibles. Sin `shell`; `/deploy` usa el wrapper root-owned
+  `/usr/local/sbin/villadeciria-publish` con una regla `sudoers` acotada
+  (`deploy/sudoers-villadeciria-deploy`). El despliegue completo
+  (`./deploy/prod.sh`) que toca Apache/systemd es manual. Ver
   [`docs/BOT_TELEGRAM.md`](docs/BOT_TELEGRAM.md).
 
 ## 3. Comandos

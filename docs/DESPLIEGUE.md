@@ -26,7 +26,7 @@ Producción en **Apache** (`villadeciria.com`), servidor propio detrás de NAT
 | `publish.sh` | Compila y copia `dist/` a producción (rápido, para iterar) |
 | `prod.sh` | Build + media-service + **timer de avisos** + vhosts + reload **y despliega también el entorno de test** (`deploy.sh`) |
 | `deploy.sh` | Despliegue del entorno de **test** (`test.villadeciria.com`) |
-| `prod-root.sh` | Wrapper de `prod.sh` para el bot de Telegram (`ALLOW_ROOT=1` + `sudoers` acotado) |
+| `publish-root.sh` | Wrapper root-owned para publicar la web desde el bot (`/usr/local/sbin/villadeciria-publish`) |
 | `villadeciria.com.conf` | vhost (SPA + proxies + CSP) |
 | `kedamos-redirect*.conf` | redirección a `/eventos` |
 | `villadeciria-media.service` | systemd del media-service |
@@ -47,15 +47,18 @@ cd /home/chronosdrift01/Documents/github/VilladeciriaWeb
 
 ### Despliegue desde Telegram
 
-El bot puede lanzar `./deploy/prod.sh` con `/prod`. Requiere instalar una vez la
-regla `deploy/sudoers-villadeciria-deploy` (solo autoriza `prod-root.sh`):
+El bot puede publicar la web con `/deploy`. Usa un wrapper root-owned que
+compila como el usuario del repo y copia `dist/` a `/var/www`; no ejecuta scripts
+del repositorio como root. Instalación (una vez):
 
 ```bash
+sudo install -m 0755 -o root -g root deploy/publish-root.sh /usr/local/sbin/villadeciria-publish
 sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy
 sudo visudo -c
 ```
 
-Ver [`BOT_TELEGRAM.md`](BOT_TELEGRAM.md).
+El despliegue completo (`./deploy/prod.sh`, con Apache/systemd) es manual; `/prod`
+solo devuelve las instrucciones. Ver [`BOT_TELEGRAM.md`](BOT_TELEGRAM.md).
 
 ## Base de datos (migraciones)
 

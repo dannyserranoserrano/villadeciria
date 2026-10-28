@@ -1,8 +1,8 @@
 // ============================================================
 // Villa de Ciria — bot de operaciones por Telegram.
 // Escucha mensajes del propietario y ejecuta comandos acotados y seguros
-// (estado, logs, git, tests, backup, deploy, reindex…). NO usa shell; /prod
-// usa un wrapper acotado con sudo sin contraseña (deploy/prod-root.sh).
+// (estado, logs, git, tests, backup, deploy, reindex…). NO usa shell; /deploy
+// usa un wrapper root-owned con sudo sin contraseña (villadeciria-publish).
 //
 // Requiere: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (propietario) y, para los
 // comandos sensibles, TELEGRAM_BOT_PASSPHRASE.
@@ -52,7 +52,7 @@ const SERVICES = [
 ];
 
 // Comandos que requieren desbloqueo con /clave (si hay frase configurada).
-const SENSITIVE = new Set(["deploy", "prod", "reindex", "reiniciar", "pull", "backup"]);
+const SENSITIVE = new Set(["deploy", "reindex", "reiniciar", "pull", "backup"]);
 
 let unlockedUntil = 0;
 const isUnlocked = () => Date.now() < unlockedUntil;
@@ -113,8 +113,8 @@ Comandos disponibles:
 • /build — compila la web
 • /backup — copia de seguridad de la BD a R2 🔒
 • /pull — actualiza el repo (git pull) 🔒
-• /deploy — publica la web 🔒
-• /prod — despliegue completo (prod.sh) 🔒
+• /deploy — publica la web (wrapper seguro) 🔒
+• /prod — instrucciones del despliegue completo manual
 • /reindex — reindexa la base del asistente 🔒
 • /reiniciar &lt;servicio&gt; — reinicia un servicio 🔒
 
@@ -192,26 +192,30 @@ async function cmdPull() {
 }
 
 async function cmdDeploy() {
-  await send("⏳ Publicando la web… (si pide contraseña de sudo, fallará; ver el manual)");
-  const r = await run("bash", ["deploy/publish.sh"], { timeout: 300000 });
-  return r.ok ? "🟢 Web publicada." : `<b>🔴 Deploy falló</b>\n<pre>${esc(cut(r.out))}</pre>`;
-}
-
-async function cmdProd() {
-  const wrapper = join(REPO, "deploy", "prod-root.sh");
-  await send("⏳ Ejecutando deploy/prod.sh… (puede tardar varios minutos)");
-  const r = await run("sudo", ["-n", "/usr/bin/bash", wrapper], { timeout: 900000 });
+  await send("⏳ Publicando la web…");
+  const r = await run("sudo", ["-n", "/usr/local/sbin/villadeciria-publish"], { timeout: 300000 });
   if (!r.ok && /password|terminal|authentication|interactive|not allowed|no tty/i.test(r.out)) {
     return (
-      "<b>🔴 /prod necesita sudo sin contraseña.</b>\n\n" +
-      "Instala una vez la regla incluida en el repo:\n" +
-      "<pre>sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy\nsudo visudo -c</pre>\n" +
-      "Después vuelve a intentarlo."
+      "<b>🔴 /deploy necesita el wrapper de publicación.</b>\n\n" +
+      "Instálalo una vez:\n" +
+      "<pre>sudo install -m 0755 -o root -g root deploy/publish-root.sh /usr/local/sbin/villadeciria-publish\n" +
+      "sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy\n" +
+      "sudo visudo -c</pre>"
     );
   }
   return r.ok
-    ? `<b>🟢 Despliegue completo terminado</b>\n<pre>${esc(cut(r.out.split("\n").slice(-10).join("\n"), 1800))}</pre>`
-    : `<b>🔴 prod.sh falló</b>\n<pre>${esc(cut(r.out))}</pre>`;
+    ? "🟢 Web publicada."
+    : `<b>🔴 Deploy falló</b>\n<pre>${esc(cut(r.out))}</pre>`;
+}
+
+async function cmdProd() {
+  return (
+    "<b>ℹ️ Despliegue completo manual</b>\n\n" +
+    "Por seguridad, el despliegue que modifica Apache/systemd no se ejecuta desde Telegram.\n" +
+    "En el servidor:\n" +
+    "<pre>cd /home/chronosdrift01/Documents/github/VilladeciriaWeb\n./deploy/prod.sh</pre>\n" +
+    "Desde Telegram puedes publicar solo la web con /deploy."
+  );
 }
 
 async function cmdReindex() {

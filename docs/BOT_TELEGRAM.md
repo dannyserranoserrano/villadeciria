@@ -6,20 +6,20 @@ del sistema y ejecutar tareas acotadas desde el móvil.
 
 > Es un **bot de comandos fijos y seguros** (no un agente libre): no escribe
 > código ni ejecuta órdenes arbitrarias. Cada comando hace una cosa concreta y
-> conocida. No usa `shell`; solo `/prod` usa un wrapper acotado con `sudo` sin
-> contraseña (ver más abajo).
+> conocida. No usa `shell`; solo `/deploy` usa un wrapper root-owned con `sudo`
+> sin contraseña (ver más abajo).
 
 ## Seguridad
 
 - **Solo responde al propietario**: mensajes cuyo `chat.id` coincida con
   `TELEGRAM_CHAT_ID`. Cualquier otro chat se ignora.
-- **Comandos sensibles** (`deploy`, `prod`, `reindex`, `reiniciar`, `pull`,
-  `backup`) requieren desbloquearse antes con `/clave <frase>`. La frase es
+- **Comandos sensibles** (`deploy`, `reindex`, `reiniciar`, `pull`, `backup`)
+  requieren desbloquearse antes con `/clave <frase>`. La frase es
   `TELEGRAM_BOT_PASSPHRASE` (en `media-service/.env`); el desbloqueo dura
   **20 minutos**.
-- **Sin `sudo` general**: `deploy` y `reiniciar` avisan si fallan por permisos.
-  `/prod` usa un wrapper autorizado con una regla `sudoers` acotada (ver
-  «Despliegue completo desde Telegram»).
+- **Sin `sudo` general**: `deploy` usa un wrapper root-owned autorizado con una
+  regla `sudoers` acotada; `reiniciar` avisa si falla por permisos. El
+  despliegue completo es manual.
 - **Sin `shell`**: se ejecutan binarios con argumentos fijos (`execFile`), por lo
   que no hay inyección de comandos.
 - **Rate limit**: máx. 15 mensajes por minuto.
@@ -85,8 +85,8 @@ Servicios válidos para `/logs` y `/reiniciar`:
 | `/build` | — | Compila la web (`npm run build`). |
 | `/backup` | 🔒 | Copia de seguridad de la BD a R2 (`backup-db.mjs`). |
 | `/pull` | 🔒 | Actualiza el repo local (`git pull --ff-only`). |
-| `/deploy` | 🔒 | Publica la web (`./deploy/publish.sh`). Requiere `sudo`; si no hay permiso, avisa. |
-| `/prod` | 🔒 | Despliegue completo (`./deploy/prod.sh`): web, servicios, Apache y test. Requiere la regla sudoers indicada abajo. |
+| `/deploy` | 🔒 | Publica solo la web con el wrapper root-owned `/usr/local/sbin/villadeciria-publish`. |
+| `/prod` | — | Muestra las instrucciones del despliegue completo manual (`./deploy/prod.sh`); no ejecuta nada. |
 | `/reindex` | 🔒 | Reindexa la base del asistente (`assistant/ingest_knowledge.py --recreate`). |
 | `/reiniciar <servicio>` | 🔒 | Reinicia un servicio. Requiere `sudo`; si no hay permiso, avisa. |
 
@@ -119,32 +119,45 @@ Servicios válidos para `/logs` y `/reiniciar`:
 ## Desbloquear los comandos sensibles
 
 1. Envía `/clave <frase>` (la de `TELEGRAM_BOT_PASSPHRASE`).
-2. Durante 20 minutos podrás usar `/deploy`, `/prod`, `/reindex`, `/reiniciar`,
+2. Durante 20 minutos podrás usar `/deploy`, `/reindex`, `/reiniciar`,
    `/pull` y `/backup`.
 3. Pasado ese tiempo, vuelve a bloquearse.
 
-## Despliegue completo desde Telegram
+## Publicar la web desde Telegram
 
-`/prod` ejecuta `deploy/prod-root.sh`, un wrapper que llama a `deploy/prod.sh`
-con `ALLOW_ROOT=1`. Para que funcione sin contraseña hay que instalar **una vez**
-la regla incluida en el repo:
+`/deploy` ejecuta el wrapper root-owned `/usr/local/sbin/villadeciria-publish`.
+El wrapper compila como `chronosdrift01` y copia `dist/` a `/var/www`; no
+ejecuta scripts del repositorio como root. Instalación (una vez):
 
 ```bash
+sudo install -m 0755 -o root -g root deploy/publish-root.sh /usr/local/sbin/villadeciria-publish
 sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy
 sudo visudo -c
 ```
 
-La regla solo autoriza `/usr/bin/bash <ruta-del-repo>/deploy/prod-root.sh`; no
-abre `sudo` para nada más. Si mueves el repositorio de ruta, actualiza la regla.
-Sin ella, `/prod` responde con estas mismas instrucciones.
+La regla solo autoriza ese binario root-owned. Si cambias la ruta del wrapper,
+actualiza también el código del bot y la regla sudoers.
+
+## Despliegue completo (manual)
+
+Los cambios de Apache, systemd o servicios se aplican a mano:
+
+```bash
+cd /home/chronosdrift01/Documents/github/VilladeciriaWeb
+./deploy/prod.sh
+```
+
+`/prod` solo devuelve estas instrucciones; ya no se ejecuta con `sudo` desde el
+bot. Así ningún script escribible del repo se ejecuta como root.
 
 ## Límites y notas
 
 - El bot **no modifica código ni hace cambios por sí solo**. Para eso existe el
   desarrollo normal (o, en el futuro, un modo «agente» que **proponga** cambios
   en una rama y espere tu aprobación).
-- `deploy` y `reiniciar` necesitan `sudo` y fallarán sin una regla específica.
-  `/prod` sí está cubierto por `deploy/sudoers-villadeciria-deploy`.
+- `deploy` usa el wrapper root-owned cubierto por
+  `deploy/sudoers-villadeciria-deploy`. `reiniciar` necesita `sudo` y fallará sin
+  una regla específica. `/prod` solo muestra las instrucciones manuales.
 - `/reindex` no necesita `sudo`: ejecuta la ingesta como el usuario del bot y
   puede tardar varios minutos. Si ya hay una en curso, avisa y no lanza otra
   (lock en `/tmp/villadeciria-reindex.lock`).

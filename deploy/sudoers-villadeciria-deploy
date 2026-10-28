@@ -1,5 +1,7 @@
-# Permite al bot de Telegram (usuario chronosdrift01) ejecutar el despliegue
-# completo sin contraseña, solo a través de este wrapper.
-# Instalar: sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy
-# Validar:  sudo visudo -c
-chronosdrift01 ALL=(root) NOPASSWD: /usr/bin/bash /home/chronosdrift01/Documents/github/VilladeciriaWeb/deploy/prod-root.sh
+# Permite al bot de Telegram (usuario chronosdrift01) publicar la web con un
+# wrapper root-owned. No autoriza scripts escribibles del repositorio.
+# Instalar:
+#   sudo install -m 0755 -o root -g root deploy/publish-root.sh /usr/local/sbin/villadeciria-publish
+#   sudo install -m 0440 deploy/sudoers-villadeciria-deploy /etc/sudoers.d/villadeciria-deploy
+# Validar: sudo visudo -c
+chronosdrift01 ALL=(root) NOPASSWD: /usr/local/sbin/villadeciria-publish

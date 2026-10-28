@@ -146,8 +146,10 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   `GET /reindex-knowledge/status` cada 3 s y muestra el progreso. La colección
   solo se recrea cuando los embeddings están listos y hay un lock para evitar
   dos ingestas simultáneas (causa del timeout y del Qdrant vacío).
-- **Bot de Telegram**: nuevos comandos `/reindex` y `/prod` (con `/clave`).
-  `/prod` usa `deploy/prod-root.sh` y la regla `deploy/sudoers-villadeciria-deploy`.
+- **Bot de Telegram**: `/deploy` publica la web con el wrapper root-owned
+  `/usr/local/sbin/villadeciria-publish` (regla `deploy/sudoers-villadeciria-deploy`).
+  `/prod` solo muestra las instrucciones del despliegue completo manual; los
+  cambios de Apache/systemd no se ejecutan desde Telegram.
 - **Galería**: botón en el detalle del evento para copiar sus fotos a «Eventos
   realizados» (migración `0046`; idempotente y sin encolar aviso de WhatsApp).
 - Documentación, `AGENTS.md` y **Novedades** actualizados.
