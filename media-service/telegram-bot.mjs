@@ -336,6 +336,7 @@ async function handle(text) {
 // ---- Bucle de long polling ----
 
 let offset = 0;
+let pollFailures = 0;
 
 async function poll() {
   // Arranca desde el último update para no reejecutar mensajes antiguos.
@@ -351,7 +352,9 @@ async function poll() {
   for (;;) {
     try {
       const r = await fetch(`${API}/getUpdates?offset=${offset}&timeout=30`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const d = await r.json();
+      pollFailures = 0;
       for (const u of d?.result || []) {
         offset = u.update_id + 1;
         const msg = u.message || u.edited_message;
@@ -372,8 +375,14 @@ async function poll() {
         }
       }
     } catch (e) {
-      console.error("poll:", e.message);
-      await new Promise((r) => setTimeout(r, 3000));
+      // Los cierres del long polling de Telegram son normales; reintentar con
+      // backoff y no llenar el journal de errores.
+      pollFailures += 1;
+      const cause = e?.cause?.code || e?.cause?.message || e?.message || "error";
+      if (pollFailures === 1 || pollFailures % 10 === 0) {
+        console.warn(`poll: reintentando (${pollFailures}): ${cause}`);
+      }
+      await new Promise((r) => setTimeout(r, Math.min(30000, 1000 * pollFailures)));
     }
   }
 }
