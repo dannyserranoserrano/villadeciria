@@ -133,18 +133,29 @@ export async function waSendAudio(chatId, url, mimetype = "") {
   });
 }
 
-// Envía una publicación a un chat: si lleva imagen, la adjunta; si falla el
-// envío de la imagen, manda el texto con la URL para que se pueda ver igual.
-export async function waSendPost(chatId, text, imageUrl) {
-  if (imageUrl) {
+// Envía una publicación a un chat: si lleva imagen(es), las adjunta; si falla el
+// envío de alguna, manda el texto con la URL para que se pueda ver igual.
+export async function waSendPost(chatId, text, imageUrlOrArray) {
+  const images = Array.isArray(imageUrlOrArray)
+    ? imageUrlOrArray.filter(Boolean)
+    : (imageUrlOrArray ? [imageUrlOrArray] : []);
+  if (!images.length) return waSendText(chatId, text);
+  let last;
+  try {
+    last = await waSendImage(chatId, images[0], text);
+  } catch (e) {
+    console.error("wa: no se pudo enviar la imagen, se manda la URL:", e.message);
+    last = await waSendText(chatId, `${text}\n\n${images[0]}`);
+  }
+  for (let i = 1; i < images.length; i++) {
     try {
-      return await waSendImage(chatId, imageUrl, text);
+      await waSendImage(chatId, images[i], "");
     } catch (e) {
-      console.error("wa: no se pudo enviar la imagen, se manda la URL:", e.message);
-      return await waSendText(chatId, `${text}\n\n${imageUrl}`);
+      console.error("wa: no se pudo enviar la imagen adicional:", e.message);
+      try { await waSendText(chatId, images[i]); } catch { /* ignore */ }
     }
   }
-  return waSendText(chatId, text);
+  return last;
 }
 
 // Igual que waSendPost pero al grupo configurado por defecto.

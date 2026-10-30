@@ -829,22 +829,25 @@ async function publishScheduledPosts() {
   const cutoff = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const r = await sb(
     `social_posts?status=eq.scheduled&scheduled_at=lte.${nowIso}&scheduled_at=gte.${cutoff}` +
-      `&select=id,network,body,image_url,target&order=scheduled_at.asc&limit=50`,
+      `&select=id,network,body,image_url,image_urls,target&order=scheduled_at.asc&limit=50`,
   );
   const posts = await r.json();
   for (const p of Array.isArray(posts) ? posts : []) {
+    const images = Array.isArray(p.image_urls) && p.image_urls.length
+      ? p.image_urls
+      : (p.image_url ? [p.image_url] : []);
     let externalId = null;
     let auto = false;
     let error = null;
     try {
       if (p.network === "facebook" && FB_PAGE_ID && FB_PAGE_TOKEN) {
-        externalId = await publishToFacebook(p.body, p.image_url);
+        externalId = await publishToFacebook(p.body, images);
         auto = true;
       } else if (p.network === "instagram" && IG_USER_ID && FB_PAGE_TOKEN) {
-        externalId = await publishToInstagram(p.body, p.image_url);
+        externalId = await publishToInstagram(p.body, images);
         auto = true;
       } else if (p.network === "whatsapp") {
-        await (p.target ? waSendPost(p.target, p.body, p.image_url) : waSendPostToGroup(p.body, p.image_url));
+        externalId = await (p.target ? waSendPost(p.target, p.body, images) : waSendPostToGroup(p.body, images));
         auto = true;
       }
       // Otras redes se marcan como publicadas (a mano).
@@ -864,7 +867,7 @@ async function publishScheduledPosts() {
       console.error(`Publicación programada ${p.id} (${p.network}) falló:`, error);
       await sendTelegram(`🔴 Publicación programada ${p.id} (${p.network}) falló:\n${error}`);
     } else {
-      console.log(`Publicación programada ${p.id} (${p.network})${p.image_url ? " [imagen]" : ""}${auto ? "" : " [marcada]"} publicada`);
+      console.log(`Publicación programada ${p.id} (${p.network})${images && images.length ? " [imagen]" : ""}${auto ? "" : " [marcada]"} publicada`);
     }
   }
 }

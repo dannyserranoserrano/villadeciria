@@ -64,39 +64,105 @@ function withSite(text) {
   return t.includes(PUBLIC_URL) ? t : `${t}\n\n${PUBLIC_URL}`;
 }
 
-// Publica en la Página de Facebook (foto si hay imagen; si no, texto).
-export async function publishToFacebook(message, imageUrl) {
+// Publica en la Página de Facebook (una o varias fotos; si no hay imagen, texto).
+export async function publishToFacebook(message, imageUrlOrArray) {
+  const images = Array.isArray(imageUrlOrArray)
+    ? imageUrlOrArray.filter(Boolean)
+    : (imageUrlOrArray ? [imageUrlOrArray] : []);
   const msg = withSite(message);
   const base = `${GRAPH}/${FB_PAGE_ID}`;
-  const params = imageUrl
-    ? new URLSearchParams({ url: imageUrl, caption: msg, access_token: FB_PAGE_TOKEN })
-    : new URLSearchParams({ message: msg, access_token: FB_PAGE_TOKEN });
-  const r = await fetch(`${base}/${imageUrl ? "photos" : "feed"}`, { method: "POST", body: params });
+  if (!images.length) {
+    const r = await fetch(`${base}/feed`, { method: "POST", body: new URLSearchParams({ message: msg, access_token: FB_PAGE_TOKEN }) });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error.message || "error de Facebook");
+    return d.id || null;
+  }
+  if (images.length === 1) {
+    const r = await fetch(`${base}/photos`, { method: "POST", body: new URLSearchParams({ url: images[0], caption: msg, access_token: FB_PAGE_TOKEN }) });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error.message || "error de Facebook");
+    return d.id || null;
+  }
+  // Álbum: sube cada foto sin publicar y crea un post con attached_media.
+  const photoIds = [];
+  for (const url of images) {
+    const r = await fetch(`${base}/photos`, { method: "POST", body: new URLSearchParams({ url, published: "false", access_token: FB_PAGE_TOKEN }) });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error.message || "error subiendo foto a Facebook");
+    if (d.id) photoIds.push(d.id);
+  }
+  if (!photoIds.length) throw new Error("Facebook no devolvió ids de las fotos");
+  const params = new URLSearchParams({ message: msg, access_token: FB_PAGE_TOKEN });
+  params.append("attached_media", JSON.stringify(photoIds.map((id) => ({ media_fbid: id }))));
+  const r = await fetch(`${base}/feed`, { method: "POST", body: params });
   const d = await r.json();
   if (d.error) throw new Error(d.error.message || "error de Facebook");
   return d.id || null;
 }
 
-// Publica en Instagram (requiere imagen).
-export async function publishToInstagram(caption, imageUrl) {
-  if (!imageUrl) throw new Error("Instagram necesita una imagen (no admite solo texto)");
+// Publica en Instagram (una imagen o carrusel de varias).
+export async function publishToInstagram(caption, imageUrlOrArray) {
+  const images = Array.isArray(imageUrlOrArray)
+    ? imageUrlOrArray.filter(Boolean)
+    : (imageUrlOrArray ? [imageUrlOrArray] : []);
+  if (!images.length) throw new Error("Instagram necesita una imagen (no admite solo texto)");
   const base = `${GRAPH}/${IG_USER_ID}`;
-  const c = await fetch(`${base}/media`, {
-    method: "POST",
-    body: new URLSearchParams({ image_url: imageUrl, caption: withSite(caption), access_token: FB_PAGE_TOKEN }),
-  });
-  const cd = await c.json();
-  if (cd.error) throw new Error(cd.error.message || "error de Instagram");
-  for (let i = 0; i < 15; i++) {
-    const s = await fetch(`${GRAPH}/${cd.id}?fields=status_code&access_token=${FB_PAGE_TOKEN}`);
-    const sd = await s.json();
-    if (sd.status_code === "FINISHED") break;
-    if (sd.status_code === "ERROR") throw new Error("Instagram: el contenedor falló al procesarse");
-    await new Promise((r) => setTimeout(r, 3000));
+  const cap = withSite(caption);
+
+  const poll = async (id) => {
+    for (let i = 0; i < 20; i++) {
+      const s = await fetch(`${GRAPH}/${id}?fields=status_code&access_token=${FB_PAGE_TOKEN}`);
+      const sd = await s.json();
+      if (sd.status_code === "FINISHED") return;
+      if (sd.status_code === "ERROR") throw new Error("Instagram: el contenedor falló al procesarse");
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  };
+
+  if (images.length === 1) {
+    const c = await fetch(`${base}/media`, {
+      method: "POST",
+      body: new URLSearchParams({ image_url: images[0], caption: cap, access_token: FB_PAGE_TOKEN }),
+    });
+    const cd = await c.json();
+    if (cd.error) throw new Error(cd.error.message || "error de Instagram");
+    await poll(cd.id);
+    const p = await fetch(`${base}/media_publish`, {
+      method: "POST",
+      body: new URLSearchParams({ creation_id: cd.id, access_token: FB_PAGE_TOKEN }),
+    });
+    const pd = await p.json();
+    if (pd.error) throw new Error(pd.error.message || "error al publicar en Instagram");
+    return pd.id || null;
   }
+
+  // Carrusel: crea un contenedor por imagen y luego el contenedor carrusel.
+  const childIds = [];
+  for (const url of images.slice(0, 10)) {
+    const c = await fetch(`${base}/media`, {
+      method: "POST",
+      body: new URLSearchParams({ image_url: url, is_carousel_item: "true", access_token: FB_PAGE_TOKEN }),
+    });
+    const cd = await c.json();
+    if (cd.error) throw new Error(cd.error.message || "error de Instagram");
+    await poll(cd.id);
+    childIds.push(cd.id);
+  }
+  const carousel = await fetch(`${base}/media`, {
+    method: "POST",
+    body: new URLSearchParams({
+      media_type: "CAROUSEL",
+      children: childIds.join(","),
+      caption: cap,
+      access_token: FB_PAGE_TOKEN,
+    }),
+  });
+  const car = await carousel.json();
+  if (car.error) throw new Error(car.error.message || "error creando carrusel");
+  await poll(car.id);
   const p = await fetch(`${base}/media_publish`, {
     method: "POST",
-    body: new URLSearchParams({ creation_id: cd.id, access_token: FB_PAGE_TOKEN }),
+    body: new URLSearchParams({ creation_id: car.id, access_token: FB_PAGE_TOKEN }),
   });
   const pd = await p.json();
   if (pd.error) throw new Error(pd.error.message || "error al publicar en Instagram");

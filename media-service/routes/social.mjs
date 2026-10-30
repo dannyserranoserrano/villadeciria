@@ -81,13 +81,17 @@ router.post("/social-posts", requireAdmin, rateLimit({ max: 60 }), async (req, r
     const text = String(req.body?.body || "").trim().slice(0, 3000);
     if (!net || !text) return res.status(400).json({ error: "Faltan la red o el texto" });
     const scheduled = req.body?.scheduled_at || null;
+    const imageUrls = Array.isArray(req.body?.image_urls)
+      ? req.body.image_urls.map((u) => String(u).slice(0, 500)).filter(Boolean).slice(0, 10)
+      : (req.body?.image_url ? [String(req.body.image_url).slice(0, 500)] : []);
     const ins = await sb("social_posts", {
       method: "POST",
       headers: { Prefer: "return=representation" },
       body: JSON.stringify({
         network: net,
         body: text,
-        image_url: req.body?.image_url || null,
+        image_url: imageUrls[0] || null,
+        image_urls: imageUrls.length ? imageUrls : null,
         target: req.body?.target ? String(req.body.target).slice(0, 200) : null,
         scheduled_at: scheduled,
         source_type: req.body?.source_type || "manual",
@@ -111,7 +115,16 @@ router.post("/social-posts-update", requireAdmin, rateLimit({ max: 60 }), async 
     if (!id) return res.status(400).json({ error: "Falta id" });
     const fields = {};
     if (typeof req.body.body === "string") fields.body = req.body.body.slice(0, 3000);
-    if ("image_url" in req.body) fields.image_url = req.body.image_url || null;
+    if ("image_urls" in req.body) {
+      const urls = Array.isArray(req.body.image_urls)
+        ? req.body.image_urls.map((u) => String(u).slice(0, 500)).filter(Boolean).slice(0, 10)
+        : [];
+      fields.image_urls = urls.length ? urls : null;
+      fields.image_url = urls[0] || null;
+    } else if ("image_url" in req.body) {
+      fields.image_url = req.body.image_url ? String(req.body.image_url).slice(0, 500) : null;
+      fields.image_urls = req.body.image_url ? [String(req.body.image_url).slice(0, 500)] : null;
+    }
     if ("target" in req.body) fields.target = req.body.target ? String(req.body.target).slice(0, 200) : null;
     if ("scheduled_at" in req.body) {
       fields.scheduled_at = req.body.scheduled_at || null;
@@ -132,22 +145,25 @@ router.post("/social-posts-publish", requireAdmin, rateLimit({ max: 60 }), async
   try {
     const id = Number(req.body?.id);
     if (!id) return res.status(400).json({ error: "Falta id" });
-    const r = await sb(`social_posts?id=eq.${id}&select=id,network,body,image_url,target`);
+    const r = await sb(`social_posts?id=eq.${id}&select=id,network,body,image_url,image_urls,target`);
     const [post] = await r.json();
     if (!post) return res.status(404).json({ error: "No encontrada" });
 
     let external_id = null;
     let auto = false;
     let publish = null;
+    const images = Array.isArray(post.image_urls) && post.image_urls.length
+      ? post.image_urls
+      : (post.image_url ? [post.image_url] : []);
     if (post.network === "facebook" && FB_PAGE_ID && FB_PAGE_TOKEN) {
-      publish = () => publishToFacebook(post.body, post.image_url);
+      publish = () => publishToFacebook(post.body, images);
     } else if (post.network === "instagram" && IG_USER_ID && FB_PAGE_TOKEN) {
-      publish = () => publishToInstagram(post.body, post.image_url);
+      publish = () => publishToInstagram(post.body, images);
     } else if (post.network === "whatsapp") {
       publish = async () => {
         const out = post.target
-          ? await waSendPost(post.target, post.body, post.image_url)
-          : await waSendPostToGroup(post.body, post.image_url);
+          ? await waSendPost(post.target, post.body, images)
+          : await waSendPostToGroup(post.body, images);
         return out?.messageId || null;
       };
     }

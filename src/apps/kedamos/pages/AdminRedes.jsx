@@ -32,7 +32,7 @@ const STATUS = {
 
 const netOf = (id) => NETWORKS.find((n) => n.id === id) || { label: id, icon: "ri-share-line" };
 
-const empty = { networks: [], theme: "", body: "", image_url: "", scheduled_at: "", target: "" };
+const empty = { networks: [], theme: "", body: "", image_urls: [], scheduled_at: "", target: "" };
 
 export default function AdminRedes() {
   const [posts, setPosts] = useState([]);
@@ -47,6 +47,7 @@ export default function AdminRedes() {
   const [pickerImgs, setPickerImgs] = useState([]);
   const [showPicker, setShowPicker] = useState(false);
   const [groups, setGroups] = useState([]);
+  const [addUrl, setAddUrl] = useState("");
 
   const load = () => getSocialPosts(filter).then(setPosts).catch((e) => setError(e.message));
   useEffect(() => {
@@ -129,7 +130,8 @@ export default function AdminRedes() {
           id: editingId,
           network: form.networks[0],
           body: form.body,
-          image_url: form.image_url || null,
+          image_url: form.image_urls[0] || null,
+          image_urls: form.image_urls.length ? form.image_urls : null,
           target: form.networks[0] === "whatsapp" ? form.target || null : null,
           scheduled_at,
         });
@@ -138,7 +140,8 @@ export default function AdminRedes() {
           await createSocialPost({
             network,
             body: form.body,
-            image_url: form.image_url || null,
+            image_url: form.image_urls[0] || null,
+            image_urls: form.image_urls.length ? form.image_urls : null,
             target: network === "whatsapp" ? form.target || null : null,
             scheduled_at,
           });
@@ -167,7 +170,8 @@ export default function AdminRedes() {
         const created = await createSocialPost({
           network,
           body: form.body,
-          image_url: form.image_url || null,
+          image_url: form.image_urls[0] || null,
+          image_urls: form.image_urls.length ? form.image_urls : null,
           target: network === "whatsapp" ? form.target || null : null,
           scheduled_at: null,
         });
@@ -194,7 +198,9 @@ export default function AdminRedes() {
       networks: [p.network],
       theme: "",
       body: p.body || "",
-      image_url: p.image_url || "",
+      image_urls: Array.isArray(p.image_urls) && p.image_urls.length
+        ? p.image_urls
+        : (p.image_url ? [p.image_url] : []),
       scheduled_at: p.scheduled_at ? new Date(p.scheduled_at).toISOString().slice(0, 16) : "",
       target: p.target || "",
     });
@@ -282,14 +288,61 @@ export default function AdminRedes() {
           <textarea id="texto" rows={4} className="input" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
         </div>
         <div>
-          <label className="label" htmlFor="img">Imagen</label>
+          <label className="label">Imágenes (puedes añadir varias)</label>
           <div className="flex gap-2">
-            <input id="img" className="input" placeholder="https://villadeciria.com/media-img/..." value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+            <input
+              id="img"
+              className="input"
+              placeholder="https://villadeciria.com/media-img/..."
+              value={addUrl}
+              onChange={(e) => setAddUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  const u = addUrl.trim();
+                  if (u) {
+                    setForm((f) => ({ ...f, image_urls: f.image_urls.includes(u) ? f.image_urls : [...f.image_urls, u] }));
+                    setAddUrl("");
+                  }
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="btn btn-outline shrink-0"
+              onClick={() => {
+                const u = addUrl.trim();
+                if (u) {
+                  setForm((f) => ({ ...f, image_urls: f.image_urls.includes(u) ? f.image_urls : [...f.image_urls, u] }));
+                  setAddUrl("");
+                }
+              }}
+            >
+              <i className="ri-add-line" /> Añadir
+            </button>
             <button type="button" className="btn btn-outline shrink-0" onClick={() => setShowPicker((v) => !v)}>
               <i className="ri-image-line" /> Galería
             </button>
           </div>
-          {form.image_url && <img src={form.image_url} alt="" className="mt-2 h-24 rounded-lg object-cover" />}
+
+          {form.image_urls.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {form.image_urls.map((u, idx) => (
+                <div key={u + idx} className="relative">
+                  <img src={u} alt="" className="h-20 w-20 rounded-lg object-cover ring-1 ring-gray-200 dark:ring-gray-700" />
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, image_urls: f.image_urls.filter((_, i) => i !== idx) }))}
+                    className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs text-white shadow"
+                    title="Quitar"
+                  >
+                    <i className="ri-close-line" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           {showPicker && (
             <div className="mt-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
               <select className="input" value={pickerCat} onChange={(e) => setPickerCat(e.target.value)}>
@@ -297,19 +350,34 @@ export default function AdminRedes() {
                   <option key={c.key} value={c.key}>{c.title}</option>
                 ))}
               </select>
+              <p className="mt-2 text-xs text-gray-500">Pulsa las imágenes para añadirlas (varias).</p>
               <div className="mt-3 grid max-h-64 grid-cols-3 gap-2 overflow-auto sm:grid-cols-4">
-                {pickerImgs.map((im) => (
-                  <button
-                    type="button"
-                    key={im.id}
-                    onClick={() => {
-                      setForm((f) => ({ ...f, image_url: im.image }));
-                      setShowPicker(false);
-                    }}
-                  >
-                    <img src={im.image} alt="" loading="lazy" className="h-20 w-full rounded object-cover hover:ring-2 hover:ring-primary" />
-                  </button>
-                ))}
+                {pickerImgs.map((im) => {
+                  const selected = form.image_urls.includes(im.image);
+                  return (
+                    <button
+                      type="button"
+                      key={im.id}
+                      onClick={() => {
+                        setForm((f) => ({
+                          ...f,
+                          image_urls: selected
+                            ? f.image_urls.filter((u) => u !== im.image)
+                            : [...f.image_urls, im.image],
+                        }));
+                      }}
+                    >
+                      <img
+                        src={im.image}
+                        alt=""
+                        loading="lazy"
+                        className={`h-20 w-full rounded object-cover hover:ring-2 hover:ring-primary ${
+                          selected ? "ring-2 ring-primary" : ""
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
                 {pickerImgs.length === 0 && (
                   <p className="col-span-full text-sm text-gray-400">Sin imágenes en esta categoría.</p>
                 )}
@@ -376,13 +444,23 @@ export default function AdminRedes() {
             const canAuto = AUTO_PUBLISH.includes(p.network);
             return (
               <div key={p.id} className="card flex items-center gap-3 p-3">
-                {p.image_url ? (
-                  <img src={p.image_url} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                ) : (
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
-                    <i className="ri-image-line text-xl" />
-                  </span>
-                )}
+                {(() => {
+                  const imgs = Array.isArray(p.image_urls) && p.image_urls.length ? p.image_urls : (p.image_url ? [p.image_url] : []);
+                  return imgs.length ? (
+                    <div className="relative shrink-0">
+                      <img src={imgs[0]} alt="" loading="lazy" className="h-14 w-14 rounded-lg object-cover" />
+                      {imgs.length > 1 && (
+                        <span className="absolute -bottom-1 -right-1 rounded-full bg-primary px-1.5 text-[10px] font-bold text-white">
+                          +{imgs.length - 1}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800">
+                      <i className="ri-image-line text-xl" />
+                    </span>
+                  );
+                })()}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-200">
