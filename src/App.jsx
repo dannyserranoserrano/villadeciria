@@ -1,6 +1,7 @@
 import { lazy, useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
+import BackButton from "@/components/layout/BackButton";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import MfaGate from "@/components/site/MfaGate";
 import PasswordRecoveryGate from "@/components/site/PasswordRecoveryGate";
@@ -48,7 +49,7 @@ function NotFound() {
     <div className="mx-auto max-w-xl px-4 py-24 text-center">
       <h1 className="text-4xl">404</h1>
       <p className="mt-2 text-gray-500 dark:text-gray-400">Esta página no existe.</p>
-      <a href="/" className="btn btn-primary mt-6">Volver al inicio</a>
+      <BackButton to="/" label="Volver al inicio" />
     </div>
   );
 }

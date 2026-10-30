@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import BackButton from "@/components/layout/BackButton";
 
 export function GalleryModal({ open, title, items, subcovers, onClose, onImage }) {
   const [sub, setSub] = useState(null);
@@ -35,12 +36,11 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
         </button>
         <div className="flex-1 overflow-y-auto p-8">
           {sub && (
-            <button
-              className="mb-3 inline-flex items-center gap-1 text-sm text-primary underline"
+            <BackButton
               onClick={() => setSub(null)}
-            >
-              <i className="ri-arrow-left-line" /> Subcategorías
-            </button>
+              label="Subcategorías"
+              className="mb-3"
+            />
           )}
           <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">{sub || title}</h3>
 

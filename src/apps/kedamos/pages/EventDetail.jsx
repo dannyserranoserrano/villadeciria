@@ -264,7 +264,7 @@ export default function EventDetail() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <p className="text-gray-500 dark:text-gray-400">Evento no encontrado.</p>
-        <Link to="/eventos" className="btn btn-primary mt-4">Volver</Link>
+        <BackButton to="/eventos" />
       </div>
     );
   }
