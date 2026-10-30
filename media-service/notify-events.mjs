@@ -374,6 +374,7 @@ async function sendReminders(subs, pushSubs = []) {
     await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ reminded: true }) });
     console.log(`Recordatorio evento ${ev.id} "${ev.name}": ${sent}/${emails.length} email, ${pushed} push`);
   }
+  if (await emailNotifyType("reminders")) await markRun("email_notify");
 }
 
 // Resumen diario de solicitudes de lotería para quien publicó la oferta.
@@ -972,7 +973,7 @@ async function runEventReminders() {
       console.log(`Aviso de evento ${ev.id} "${ev.name}" enviado al grupo`);
     }
   }
-  if (sent > 0) await markRun("event_reminder");
+  await markRun("event_reminder");
 }
 
 // Vigila los servicios y avisa por Telegram en los cambios arriba/abajo.
