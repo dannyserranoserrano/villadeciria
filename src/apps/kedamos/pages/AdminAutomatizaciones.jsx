@@ -29,6 +29,32 @@ const SCHEDULES = [
   { id: "weekly", label: "Cada semana" },
   { id: "custom_days", label: "Días personalizados" },
 ];
+const TRIGGERS = [
+  { id: "", label: "Tiempo (programado)" },
+  { id: "new_event", label: "Nuevo evento" },
+  { id: "new_activity", label: "Nueva actividad" },
+  { id: "new_gallery", label: "Nueva imagen en la galería" },
+  { id: "new_neighbor", label: "Nuevo vecino por el mundo" },
+  { id: "new_poll", label: "Nueva encuesta" },
+  { id: "new_chat_message", label: "Nuevo mensaje en el chat" },
+  { id: "new_reservation", label: "Nueva inscripción a un evento" },
+  { id: "new_report", label: "Nuevo reporte de contenido" },
+  { id: "new_lottery_offer", label: "Nueva oferta de lotería" },
+  { id: "new_lottery_entry", label: "Nueva participación en lotería" },
+];
+const SAMPLE_CONTEXT = {
+  new_event: "- Evento: Fiesta de ejemplo (2026-11-15 18:00) — Precio: Gratis",
+  new_activity: "- Actividad: Senderismo por el castillo — Ruta guiada",
+  new_gallery: "- Imagen: Portada del pueblo (https://villadeciria.com/media-img/ejemplo.webp)",
+  new_neighbor: "- Vecino: Ana (Madrid) — Un saludo desde la capital",
+  new_poll: "- Encuesta: ¿Qué te gusta más de Ciria?",
+  new_chat_message: "- Mensaje: Hola a todos, ¿hay alguien por ahí?",
+  new_reservation: "- Inscripción: Juan se ha apuntado a «Fiesta de ejemplo»",
+  new_report: "- Reporte: imagen reportada en la galería",
+  new_lottery_offer: "- Oferta de lotería: Número 42 (5 €)",
+  new_lottery_entry: "- Participación: María pide 2 números",
+};
+const TRIGGER_LABEL = Object.fromEntries(TRIGGERS.map((t) => [t.id, t.label]));
 const NETWORKS = [
   { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
   { id: "instagram", label: "Instagram", icon: "ri-instagram-line" },
@@ -62,6 +88,9 @@ const emptyForm = {
   image_url: "",
   icon: "ri-robot-2-line",
   schedule: "daily",
+  trigger: "",
+  group: true,
+  end_at: "",
   hour: "10",
   minutes: "0",
   day: "1",
@@ -155,6 +184,9 @@ export default function AdminAutomatizaciones() {
       image_url: a.image_url || "",
       icon: a.icon || "ri-robot-2-line",
       schedule: a.schedule || (a.day != null ? "weekly" : "daily"),
+      trigger: a.trigger || "",
+      group: a.config?.group !== false,
+      end_at: a.end_at ? new Date(a.end_at).toISOString().slice(0, 16) : "",
       hour: a.hour ?? "10",
       minutes: a.minutes ?? "0",
       day: a.day ?? "1",
@@ -241,11 +273,11 @@ export default function AdminAutomatizaciones() {
     if (next) loadRuns(next);
   };
 
-  const runNow = async (r) => {
+  const runNow = async (r, context = null) => {
     reset();
     setBusy(r.key);
     try {
-      await runAutomation(r.key);
+      await runAutomation(r.key, context);
       setMsg("Ejecutada correctamente.");
       await loadRuns(r.key);
       load();
@@ -262,6 +294,7 @@ export default function AdminAutomatizaciones() {
   const whenText = (r) => {
     if (r.kind !== "custom" && r.key === "event_reminder") return `${r.minutes ?? 10} minutos antes de cada evento`;
     if (r.kind !== "custom" && (r.key === "gallery_notify" || r.key === "whatsapp_notify_group")) return "cuando ocurra";
+    if (r.trigger) return `Al crear: ${TRIGGER_LABEL[r.trigger] || r.trigger}${r.end_at ? " (hasta " + new Date(r.end_at).toLocaleDateString("es-ES") + ")" : ""}`;
     if (r.schedule === "once" && r.run_at) return new Date(r.run_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
     if (r.schedule === "custom_days" && Array.isArray(r.days) && r.days.length && r.hour != null) {
       const hh = String(r.hour).padStart(2, "0");
@@ -427,6 +460,29 @@ export default function AdminAutomatizaciones() {
           <div className="grid gap-4 sm:grid-cols-3">
             {!editingBuiltin && (
               <div>
+                <label className="label" htmlFor="a-trigger">Disparador</label>
+                <select id="a-trigger" className="input" value={form.trigger} onChange={(e) => setForm({ ...form, trigger: e.target.value })}>
+                  {TRIGGERS.map((t) => (
+                    <option key={t.id} value={t.id}>{t.label}</option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-gray-500">«Tiempo» ejecuta según la frecuencia; un evento ejecuta al crearse algo nuevo.</p>
+              </div>
+            )}
+            {!editingBuiltin && (
+              <div>
+                <label className="label" htmlFor="a-end">Repetir hasta (opcional)</label>
+                <input id="a-end" type="datetime-local" className="input" value={form.end_at} onChange={(e) => setForm({ ...form, end_at: e.target.value })} />
+              </div>
+            )}
+            {!editingBuiltin && form.trigger && (
+              <div className="flex items-center gap-2">
+                <input id="a-group" type="checkbox" checked={form.group} onChange={(e) => setForm({ ...form, group: e.target.checked })} />
+                <label htmlFor="a-group" className="text-sm text-gray-700 dark:text-gray-200">Agrupar avisos nuevos en un solo mensaje</label>
+              </div>
+            )}
+            {!editingBuiltin && !form.trigger && (
+              <div>
                 <label className="label" htmlFor="a-sched">Frecuencia</label>
                 <select id="a-sched" className="input" value={form.schedule} onChange={(e) => setForm({ ...form, schedule: e.target.value })}>
                   {SCHEDULES.map((s) => (
@@ -435,12 +491,12 @@ export default function AdminAutomatizaciones() {
                 </select>
               </div>
             )}
-            {!editingBuiltin && form.schedule === "once" ? (
+            {!editingBuiltin && !form.trigger && form.schedule === "once" ? (
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="a-run">Fecha y hora</label>
                 <input id="a-run" type="datetime-local" className="input" value={form.run_at} onChange={(e) => setForm({ ...form, run_at: e.target.value })} />
               </div>
-            ) : (
+            ) : (!editingBuiltin && !form.trigger ? (
               <>
                 {!editingBuiltin && form.schedule === "custom_days" && (
                   <div className="sm:col-span-3">
@@ -488,7 +544,7 @@ export default function AdminAutomatizaciones() {
                   </div>
                 )}
               </>
-            )}
+            ) : null)}
           </div>
 
           {editingBuiltin && (
@@ -544,9 +600,22 @@ export default function AdminAutomatizaciones() {
                   {r.last_run && <p className="mt-1 text-xs text-gray-400">Última ejecución: {new Date(r.last_run).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}</p>}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {r.kind === "custom" && (
-                      <button type="button" className="btn btn-outline" disabled={busy === r.key} onClick={() => runNow(r)}>
-                        <i className="ri-play-line" /> {busy === r.key ? "Enviando…" : "Ejecutar ahora"}
-                      </button>
+                      <>
+                        <button type="button" className="btn btn-outline" disabled={busy === r.key} onClick={() => runNow(r)}>
+                          <i className="ri-play-line" /> {busy === r.key ? "Enviando…" : "Ejecutar ahora"}
+                        </button>
+                        {r.trigger && (
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            disabled={busy === r.key}
+                            onClick={() => runNow(r, SAMPLE_CONTEXT[r.trigger] || "Datos de ejemplo")}
+                            title="Envía un aviso de prueba con datos de ejemplo"
+                          >
+                            <i className="ri-test-tube-line" /> Probar con datos de ejemplo
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                   {runs[r.key]?.length > 0 && (

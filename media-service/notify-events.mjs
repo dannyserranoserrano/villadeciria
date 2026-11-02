@@ -403,6 +403,7 @@ async function notifyLotteryDigest() {
   if (!a || !a.enabled) return;
   const hour0 = a?.hour ?? LOTTERY_DIGEST_HOUR;
   const now = new Date();
+  if (a.end_at && now > new Date(a.end_at)) return false;
   const today = now.toISOString().slice(0, 10);
   if (readDigestDate() === today) return;
   if (now.getHours() < hour0) return;
@@ -681,6 +682,7 @@ async function notifyDailyWeather() {
   const hour0 = a?.hour ?? DAILY_WEATHER_HOUR;
   if (!(await groupNotifyEnabled())) return;
   const now = new Date();
+  if (a.end_at && now > new Date(a.end_at)) return false;
   const today = now.toISOString().slice(0, 10);
   if (readDayState(WEATHER_STATE) === today) return;
   // Solo por la mañana (ventana de 4 h por si el servidor estuvo parado).
@@ -724,6 +726,7 @@ async function notifySocialReport() {
   const hour0 = a?.hour ?? SOCIAL_REPORT_HOUR;
   if (!socialReportConfigured) return;
   const now = new Date();
+  if (a.end_at && now > new Date(a.end_at)) return false;
   const today = now.toISOString().slice(0, 10);
   if (readDayState(SOCIAL_REPORT_STATE) === today) return;
   if (now.getDay() !== day0) return;
@@ -773,6 +776,7 @@ async function autoPublishDaily() {
   if (!socialPublishConfigured) return;
   const start = (a?.hour ?? SOCIAL_AUTOPUBLISH_HOUR) * 60 + (a?.minutes ?? 0);
   const now = new Date();
+  if (a.end_at && now > new Date(a.end_at)) return false;
   const today = now.toISOString().slice(0, 10);
   if (readDayState(SOCIAL_AUTOPUBLISH_STATE) === today) return;
   const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -884,6 +888,7 @@ async function randomGalleryImage() {
 
 function shouldRunNow(a) {
   const now = new Date();
+  if (a.end_at && now > new Date(a.end_at)) return false;
   const today = now.toISOString().slice(0, 10);
   const lastDay = a.last_run ? new Date(a.last_run).toISOString().slice(0, 10) : null;
   const start = (a.hour ?? 9) * 60 + (a.minutes ?? 0);
@@ -904,6 +909,109 @@ function shouldRunNow(a) {
     return nowMin >= start && nowMin < start + 360;
   }
   return false;
+}
+
+// Automatizaciones disparadas por contenido nuevo (no por tiempo).
+async function fetchNew(trigger, lastRun) {
+  const since = lastRun ? new Date(lastRun).toISOString() : new Date().toISOString();
+  let path = "";
+  let map = (x) => x;
+  if (trigger === "new_event") {
+    path = `events?created_at=gt.${since}&select=id,name,description,price,date_activity&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_activity") {
+    path = `site_activities?created_at=gt.${since}&select=id,name,description&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_gallery") {
+    path = `site_gallery?created_at=gt.${since}&select=id,category,group_title,image&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_neighbor") {
+    path = `world_neighbors?created_at=gt.${since}&select=id,name,city,country,message&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_poll") {
+    path = `polls?created_at=gt.${since}&select=id,question,description&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_chat_message") {
+    path = `chat_logs?created_at=gt.${since}&select=id,message,user_id&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_reservation") {
+    path = `reserves?created_at=gt.${since}&select=id,event_id,user_id,events(name)&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_report") {
+    path = `content_reports?created_at=gt.${since}&select=id,content_type,content_id,reason&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_lottery_offer") {
+    path = `lottery_offers?created_at=gt.${since}&select=id,title,description&order=created_at.asc&limit=20`;
+  } else if (trigger === "new_lottery_entry") {
+    path = `lottery_entries?created_at=gt.${since}&select=id,offer_id,name,quantity&order=created_at.asc&limit=20`;
+  } else {
+    return [];
+  }
+  const r = await sb(path);
+  const rows = await r.json();
+  return Array.isArray(rows) ? rows : [];
+}
+
+function describeItems(trigger, items) {
+  return items
+    .map((x) => {
+      if (trigger === "new_event")
+        return `- Evento: ${x.name} (${x.date_activity ? new Date(x.date_activity).toLocaleString("es-ES") : ""})`;
+      if (trigger === "new_activity") return `- Actividad: ${x.name}${x.description ? " — " + x.description : ""}`;
+      if (trigger === "new_gallery") return `- Imagen: ${x.group_title || x.category || "galería"} (${x.image})`;
+      if (trigger === "new_neighbor") return `- Vecino: ${x.name}${x.city ? " (" + x.city + ")" : ""}${x.message ? " — " + x.message : ""}`;
+      if (trigger === "new_poll") return `- Encuesta: ${x.question}`;
+      if (trigger === "new_chat_message") return `- Mensaje: ${x.message}`;
+      if (trigger === "new_reservation") return `- Inscripción: ${x.events?.name || "evento"} (usuario ${x.user_id})`;
+      if (trigger === "new_report") return `- Reporte: ${x.content_type || "contenido"} #${x.content_id || ""}${x.reason ? " — " + x.reason : ""}`;
+      if (trigger === "new_lottery_offer") return `- Oferta de lotería: ${x.title}${x.description ? " — " + x.description : ""}`;
+      if (trigger === "new_lottery_entry") return `- Participación: ${x.name || "alguien"} (${x.quantity || 1} número(s))`;
+      return `- ${JSON.stringify(x)}`;
+    })
+    .join("\n");
+}
+
+async function runTriggeredAutomations() {
+  const r = await sb("automations?kind=eq.custom&enabled=eq.true&trigger=not.is.null&select=*");
+  const rows = await r.json();
+  if (!Array.isArray(rows) || !rows.length) return;
+  // Agrupa por trigger para no repetir consultas.
+  const byTrigger = {};
+  for (const a of rows) (byTrigger[a.trigger] ||= []).push(a);
+  for (const [trigger, autos] of Object.entries(byTrigger)) {
+    // Si alguna no tiene last_run, inicialízala y sáltala esta vez.
+    const ready = [];
+    for (const a of autos) {
+      if (a.end_at && new Date() > new Date(a.end_at)) continue;
+      if (!a.last_run) {
+        await sb(`automations?key=eq.${a.key}`, { method: "PATCH", body: JSON.stringify({ last_run: new Date().toISOString() }) });
+        continue;
+      }
+      ready.push(a);
+    }
+    if (!ready.length) continue;
+    const lastRun = ready.reduce((m, a) => (!m || new Date(a.last_run) < new Date(m)) ? a.last_run : m, ready[0].last_run);
+    // Usar el last_run más reciente para no reenviar.
+    const since = ready.map((a) => a.last_run).sort().pop();
+    const items = await fetchNew(trigger, since);
+    if (!items.length) continue;
+    const group = (a) => a?.config?.group !== false;
+    for (const a of ready) {
+      if (group(a)) {
+        const context = describeItems(trigger, items);
+        const res = await executeAutomation(a, { manual: false, context });
+        if (res.status === "ok") {
+          await sb(`automations?key=eq.${a.key}`, { method: "PATCH", body: JSON.stringify({ last_run: new Date().toISOString() }) });
+          console.log(`Autom. disparada "${a.label}" (${trigger}) ejecutada (${a.channel})`);
+        } else {
+          console.error(`Autom. "${a.label}" (${trigger}):`, res.error);
+        }
+      } else {
+        for (const item of items) {
+          const context = describeItems(trigger, [item]);
+          const res = await executeAutomation(a, { manual: false, context });
+          if (res.status === "ok") {
+            await sb(`automations?key=eq.${a.key}`, { method: "PATCH", body: JSON.stringify({ last_run: new Date().toISOString() }) });
+            console.log(`Autom. disparada "${a.label}" (${trigger}) ejecutada (${a.channel})`);
+          } else {
+            console.error(`Autom. "${a.label}" (${trigger}):`, res.error);
+          }
+        }
+      }
+    }
+  }
 }
 
 // Ejecuta las automatizaciones personalizadas (creadas en el panel).
@@ -933,6 +1041,7 @@ async function runDatabaseBackup() {
   const day = a?.day ?? 0;
   const hour0 = a?.hour ?? 4;
   const now = new Date();
+  if (a.end_at && now > new Date(a.end_at)) return false;
   const today = now.toISOString().slice(0, 10);
   if (readDayState(DB_BACKUP_STATE) === today) return;
   if (now.getDay() !== day || now.getHours() < hour0 || now.getHours() >= hour0 + 6) return;
@@ -1084,6 +1193,7 @@ async function main() {
   await notifySocialReport();
   await autoPublishDaily();
   await publishScheduledPosts();
+  await runTriggeredAutomations();
   await runCustomAutomations();
   await runEventReminders();
   await runDatabaseBackup();

@@ -236,7 +236,7 @@ router.get("/automations", requireAdmin, async (_req, res) => {
   try {
     const r = await sb(
       "automations?select=key,label,description,enabled,hour,day,minutes,kind,channel,target," +
-        "content_mode,prompt,text,image_url,schedule,run_at,last_run,config,icon&order=kind.desc,label",
+        "content_mode,prompt,text,image_url,schedule,trigger,end_at,run_at,last_run,config,icon&order=kind.desc,label",
     );
     const rows = await r.json();
     res.json(Array.isArray(rows) ? rows : []);
@@ -252,6 +252,8 @@ router.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (
     const label = String(b.label || "").trim().slice(0, 80);
     const channel = ["whatsapp", "facebook", "instagram", "email"].includes(b.channel) ? b.channel : null;
     const schedule = ["once", "daily", "weekly", "custom_days"].includes(b.schedule) ? b.schedule : "daily";
+    const TRIGGERS = ["new_event", "new_activity", "new_gallery", "new_neighbor", "new_poll", "new_chat_message"];
+    const trigger = TRIGGERS.includes(b.trigger) ? b.trigger : null;
     if (!label || !channel) return res.status(400).json({ error: "Faltan nombre o canal" });
     const key = "custom_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const row = {
@@ -266,12 +268,16 @@ router.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (
       text: b.text ? String(b.text).slice(0, 4000) : null,
       image_url: b.image_url ? String(b.image_url).slice(0, 500) : null,
       icon: /^ri-[a-z0-9-]+$/.test(String(b.icon || "")) ? b.icon : null,
-      schedule,
-      hour: b.hour === "" || b.hour == null ? null : Math.max(0, Math.min(23, Number(b.hour))),
+      config: b.config || (b.group !== undefined ? { group: b.group !== false } : null),
+      schedule: trigger ? null : schedule,
+      trigger,
+      end_at: b.end_at ? new Date(b.end_at).toISOString() : null,
+      hour: trigger ? null : (b.hour === "" || b.hour == null ? null : Math.max(0, Math.min(23, Number(b.hour)))),
       day: b.day === "" || b.day == null ? null : Math.max(0, Math.min(6, Number(b.day))),
       days: Array.isArray(b.days) ? b.days.map((n) => Math.max(0, Math.min(6, Number(n)))).filter((n) => !Number.isNaN(n)) : null,
       run_at: schedule === "once" && b.run_at ? new Date(b.run_at).toISOString() : null,
       enabled: b.enabled !== false,
+      last_run: trigger ? new Date().toISOString() : null,
     };
     const ins = await sb("automations", {
       method: "POST",
@@ -306,8 +312,18 @@ router.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (
     if ("image_url" in b) fields.image_url = b.image_url ? String(b.image_url).slice(0, 500) : null;
     if ("icon" in b) fields.icon = /^ri-[a-z0-9-]+$/.test(String(b.icon || "")) ? b.icon : null;
     if ("schedule" in b && ["once", "daily", "weekly", "custom_days"].includes(b.schedule)) fields.schedule = b.schedule;
+    const TRIGGERS = ["new_event", "new_activity", "new_gallery", "new_neighbor", "new_poll", "new_chat_message"];
+    if ("trigger" in b) {
+      fields.trigger = TRIGGERS.includes(b.trigger) ? b.trigger : null;
+      if (fields.trigger) {
+        fields.schedule = null;
+        fields.last_run = new Date().toISOString();
+      }
+    }
     if ("run_at" in b) fields.run_at = b.run_at ? new Date(b.run_at).toISOString() : null;
+    if ("end_at" in b) fields.end_at = b.end_at ? new Date(b.end_at).toISOString() : null;
     if ("config" in b) fields.config = b.config || null;
+    if ("group" in b) fields.config = { ...(fields.config || {}), group: b.group !== false };
     await sb(`automations?key=eq.${key}`, { method: "PATCH", body: JSON.stringify(fields) });
     res.json({ ok: true });
   } catch (err) {
@@ -335,7 +351,7 @@ router.post("/automations-run", requireAdmin, rateLimit({ max: 20 }), async (req
     const r = await sb(`automations?key=eq.${key}&select=*`);
     const [a] = await r.json();
     if (!a) return res.status(404).json({ error: "No encontrada" });
-    const result = await executeAutomation(a, { manual: true });
+    const result = await executeAutomation(a, { manual: true, context: req.body?.context || null });
     if (result.status !== "ok") return res.status(502).json({ error: result.error, result });
     res.json({ ok: true, result });
   } catch (err) {
