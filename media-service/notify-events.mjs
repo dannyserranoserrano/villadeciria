@@ -271,23 +271,23 @@ async function notifyNewEvents(subs, pushSubs = []) {
         ? "Sin definir"
         : Number(ev.price) > 0
           ? `${Number(ev.price).toFixed(2)} €`
-          : "Gratis";
+          : null;
     const sent = await sendTo(
       emails,
       `Nuevo evento en Ciria: ${ev.name}`,
       wrap(`<h2 style="margin:0 0 8px">${ev.name}</h2>
         <p>${ev.description || ""}</p>
-        <p><b>Fecha:</b> ${fecha}<br><b>Precio:</b> ${precio}</p>
+        <p><b>Fecha:</b> ${fecha}${precio ? `<br><b>Precio:</b> ${precio}` : ""}</p>
         <p><a href="${SITE_URL}/eventos/${ev.id}" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Ver e inscribirme</a></p>`),
     );
     const pushed = await sendPush(pushRecipients, {
       title: `Nuevo evento: ${ev.name}`,
-      body: `${fecha} · ${precio}`,
+      body: `${fecha}${precio ? ` · ${precio}` : ""}`,
       url: `${SITE_URL}/eventos/${ev.id}`,
     });
     await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ notified: true }) });
     if (await groupNotifyType("events")) {
-      await notifyGroup(`📅 Nuevo evento en Ciria: ${ev.name}\n${fecha} · ${precio}\n${SITE_URL}/eventos/${ev.id}`);
+      await notifyGroup(`📅 Nuevo evento en Ciria: ${ev.name}\n${fecha}${precio ? ` · ${precio}` : ""}\n${SITE_URL}/eventos/${ev.id}`);
       await markRun("whatsapp_notify_group");
     }
     console.log(`Evento ${ev.id} "${ev.name}": ${sent}/${emails.length} email, ${pushed}/${pushRecipients.length} push`);
