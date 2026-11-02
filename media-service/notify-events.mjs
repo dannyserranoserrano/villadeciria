@@ -897,6 +897,12 @@ function shouldRunNow(a) {
     if (lastDay === today) return false;
     return now.getDay() === (a.day ?? 1) && nowMin >= start && nowMin < start + 360;
   }
+  if (a.schedule === "custom_days") {
+    if (lastDay === today) return false;
+    const days = Array.isArray(a.days) ? a.days : [];
+    if (!days.includes(now.getDay())) return false;
+    return nowMin >= start && nowMin < start + 360;
+  }
   return false;
 }
 

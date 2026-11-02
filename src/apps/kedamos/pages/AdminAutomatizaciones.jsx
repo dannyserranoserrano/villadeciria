@@ -27,6 +27,7 @@ const SCHEDULES = [
   { id: "once", label: "Una vez" },
   { id: "daily", label: "Cada día" },
   { id: "weekly", label: "Cada semana" },
+  { id: "custom_days", label: "Días personalizados" },
 ];
 const NETWORKS = [
   { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
@@ -64,6 +65,7 @@ const emptyForm = {
   hour: "10",
   minutes: "0",
   day: "1",
+  days: [],
   run_at: "",
   enabled: true,
   networks: ["facebook", "instagram"],
@@ -156,6 +158,7 @@ export default function AdminAutomatizaciones() {
       hour: a.hour ?? "10",
       minutes: a.minutes ?? "0",
       day: a.day ?? "1",
+      days: Array.isArray(a.days) ? a.days : (a.day != null ? [a.day] : []),
       run_at: a.run_at ? new Date(a.run_at).toISOString().slice(0, 16) : "",
       enabled: a.enabled !== false,
       networks: Array.isArray(cfg.networks) && cfg.networks.length ? cfg.networks : ["facebook", "instagram"],
@@ -177,6 +180,7 @@ export default function AdminAutomatizaciones() {
     e.preventDefault();
     reset();
     if (!form.label.trim()) return setError("Ponle un nombre.");
+    if (!editingBuiltin && form.schedule === "custom_days" && (!form.days || form.days.length === 0)) return setError("Elige al menos un día.");
     setBusy("form");
     try {
       if (editingBuiltin) {
@@ -259,10 +263,15 @@ export default function AdminAutomatizaciones() {
     if (r.kind !== "custom" && r.key === "event_reminder") return `${r.minutes ?? 10} minutos antes de cada evento`;
     if (r.kind !== "custom" && (r.key === "gallery_notify" || r.key === "whatsapp_notify_group")) return "cuando ocurra";
     if (r.schedule === "once" && r.run_at) return new Date(r.run_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
+    if (r.schedule === "custom_days" && Array.isArray(r.days) && r.days.length && r.hour != null) {
+      const hh = String(r.hour).padStart(2, "0");
+      const mm = String(r.minutes ?? 0).padStart(2, "0");
+      return `${r.days.map((d) => DAYS[d]).join(", ")} a las ${hh}:${mm}`;
+    }
     if (r.hour != null) {
       const hh = String(r.hour).padStart(2, "0");
       const mm = String(r.minutes ?? 0).padStart(2, "0");
-      return `${r.day != null ? `${DAYS[r.day]} ` : "Cada día "}a las ${hh}:${mm}`;
+      return `${r.day != null && r.schedule === "weekly" ? `${DAYS[r.day]} ` : "Cada día "}a las ${hh}:${mm}`;
     }
     return "";
   };
@@ -433,6 +442,29 @@ export default function AdminAutomatizaciones() {
               </div>
             ) : (
               <>
+                {!editingBuiltin && form.schedule === "custom_days" && (
+                  <div className="sm:col-span-3">
+                    <label className="label">Días de la semana</label>
+                    <div className="flex flex-wrap gap-3">
+                      {DAYS.map((dd, i) => (
+                        <label key={i} className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200">
+                          <input
+                            type="checkbox"
+                            checked={form.days.includes(i)}
+                            onChange={(e) =>
+                              setForm((f) => ({
+                                ...f,
+                                days: e.target.checked ? [...f.days, i] : f.days.filter((x) => x !== i),
+                              }))
+                            }
+                          />
+                          {dd}
+                        </label>
+                      ))}
+                    </div>
+                    {form.days.length === 0 && <p className="mt-1 text-xs text-red-600">Elige al menos un día.</p>}
+                  </div>
+                )}
                 {((!editingBuiltin && form.schedule === "weekly") || m?.day) && (
                   <div>
                     <label className="label" htmlFor="a-day">Día</label>

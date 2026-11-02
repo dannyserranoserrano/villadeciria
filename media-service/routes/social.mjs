@@ -251,7 +251,7 @@ router.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (
     const b = req.body || {};
     const label = String(b.label || "").trim().slice(0, 80);
     const channel = ["whatsapp", "facebook", "instagram", "email"].includes(b.channel) ? b.channel : null;
-    const schedule = ["once", "daily", "weekly"].includes(b.schedule) ? b.schedule : "daily";
+    const schedule = ["once", "daily", "weekly", "custom_days"].includes(b.schedule) ? b.schedule : "daily";
     if (!label || !channel) return res.status(400).json({ error: "Faltan nombre o canal" });
     const key = "custom_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const row = {
@@ -269,6 +269,7 @@ router.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (
       schedule,
       hour: b.hour === "" || b.hour == null ? null : Math.max(0, Math.min(23, Number(b.hour))),
       day: b.day === "" || b.day == null ? null : Math.max(0, Math.min(6, Number(b.day))),
+      days: Array.isArray(b.days) ? b.days.map((n) => Math.max(0, Math.min(6, Number(n)))).filter((n) => !Number.isNaN(n)) : null,
       run_at: schedule === "once" && b.run_at ? new Date(b.run_at).toISOString() : null,
       enabled: b.enabled !== false,
     };
@@ -294,6 +295,7 @@ router.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (
     if ("enabled" in b) fields.enabled = Boolean(b.enabled);
     if ("hour" in b) fields.hour = b.hour === null || b.hour === "" ? null : Math.max(0, Math.min(23, Number(b.hour)));
     if ("day" in b) fields.day = b.day === null || b.day === "" ? null : Math.max(0, Math.min(6, Number(b.day)));
+    if ("days" in b) fields.days = Array.isArray(b.days) ? b.days.map((n) => Math.max(0, Math.min(6, Number(n)))).filter((n) => !Number.isNaN(n)) : null;
     if ("minutes" in b) fields.minutes = b.minutes === null || b.minutes === "" ? null : Math.max(1, Math.min(1440, Number(b.minutes)));
     if ("label" in b) fields.label = String(b.label || "").slice(0, 80);
     if ("channel" in b && ["whatsapp", "facebook", "instagram", "email"].includes(b.channel)) fields.channel = b.channel;
@@ -303,7 +305,7 @@ router.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (
     if ("text" in b) fields.text = b.text ? String(b.text).slice(0, 4000) : null;
     if ("image_url" in b) fields.image_url = b.image_url ? String(b.image_url).slice(0, 500) : null;
     if ("icon" in b) fields.icon = /^ri-[a-z0-9-]+$/.test(String(b.icon || "")) ? b.icon : null;
-    if ("schedule" in b && ["once", "daily", "weekly"].includes(b.schedule)) fields.schedule = b.schedule;
+    if ("schedule" in b && ["once", "daily", "weekly", "custom_days"].includes(b.schedule)) fields.schedule = b.schedule;
     if ("run_at" in b) fields.run_at = b.run_at ? new Date(b.run_at).toISOString() : null;
     if ("config" in b) fields.config = b.config || null;
     await sb(`automations?key=eq.${key}`, { method: "PATCH", body: JSON.stringify(fields) });
