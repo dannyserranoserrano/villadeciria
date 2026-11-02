@@ -5,7 +5,7 @@
 import { sb, mailer, MAIL_USER, PUBLIC_URL } from "./core.mjs";
 import { waSendText, waSendPost } from "./whatsapp.js";
 import { publishToFacebook, publishToInstagram, generateText } from "./social-publish.mjs";
-import { runAction } from "./actions.mjs";
+import { runAction, sendActionMessage } from "./actions.mjs";
 
 const wrap = (inner) =>
   `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2937">${inner}` +
@@ -105,27 +105,11 @@ export async function executeAutomation(a, { manual = false, context = null } = 
     if (!image && (a.channel === "instagram" || a.action === "image")) image = await randomGalleryImage();
     result.image = image;
 
-    if (a.channel === "whatsapp") {
-      const chatId = a.target || process.env.WHATSAPP_GROUP_ID;
-      if (!chatId) throw new Error("sin grupo destino");
-      // Si la automatización lleva imagen (p. ej. una captura de /help/), se adjunta.
-      if (a.image_url) await waSendPost(chatId, text, a.image_url);
-      else await waSendText(chatId, text);
-      result.target = chatId;
-    } else if (a.channel === "facebook") {
-      await publishToFacebook(text, image);
-    } else if (a.channel === "instagram") {
-      await publishToInstagram(text, image);
-    } else if (a.channel === "email") {
-      if (!mailer) throw new Error("correo no configurado");
-      await mailer.sendMail({
-        from: `Villa de Ciria <${MAIL_USER}>`,
-        to: a.target || MAIL_USER,
-        subject: a.label || "Villa de Ciria",
-        html: wrap(text.replace(/\n/g, "<br>")),
-      });
-    } else {
-      throw new Error("canal no válido");
+    const chs = Array.isArray(a.channels) && a.channels.length ? a.channels : (a.channel ? [a.channel] : []);
+    if (!chs.length) throw new Error("sin canal");
+    for (const ch of chs) {
+      await sendActionMessage({ ...a, channel: ch }, text, image);
+      if (ch === "whatsapp") result.target = a.target || process.env.WHATSAPP_GROUP_ID;
     }
   } catch (e) {
     result.status = "error";

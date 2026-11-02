@@ -44,7 +44,7 @@ const WMO = {
 
 const money = (n) => Number(n || 0).toFixed(2);
 
-async function sendActionMessage(a, text, image = null) {
+export async function sendActionMessage(a, text, image = null) {
   const channel = a.channel;
   const target = a.target || null;
   if (channel === "whatsapp") {
@@ -59,6 +59,17 @@ async function sendActionMessage(a, text, image = null) {
     await mailer.sendMail({ from: `Villa de Ciria <${MAIL_USER}>`, to: target || MAIL_USER, subject: a.label || "Villa de Ciria", html: `<div style="font-family:sans-serif">${String(text).replace(/\n/g, "<br>")}</div>` });
   } else {
     throw new Error("canal no válido");
+  }
+}
+
+function channelsOf(a) {
+  if (Array.isArray(a.channels) && a.channels.length) return a.channels;
+  return a.channel ? [a.channel] : [];
+}
+
+export async function sendToChannels(a, text, image = null) {
+  for (const ch of channelsOf(a)) {
+    await sendActionMessage({ ...a, channel: ch }, text, image);
   }
 }
 
@@ -111,11 +122,9 @@ export async function runAction(a, { manual = false, context = null } = {}) {
         text = a.text || `${icon} ¡Buenos días, Ciria! Hoy, ${fecha}: ${desc.toLowerCase()}. Temperaturas entre ${tmin}° y ${tmax}°${typeof rain === "number" && rain >= 20 ? `, con un ${rain}% de probabilidad de lluvia` : ""}${wind >= 30 ? `. Viento fuerte, hasta ${wind} km/h` : ""}. ¡Que tengáis un buen día!\nEntra en www.villadeciria.com para ver más.`;
       }
       result.text = text;
-      const ok = await (a.target ? waSendPost(a.target, text, a.image_url || undefined) : waSendPostToGroup(text, a.image_url || undefined));
-      if (ok) {
-        writeDayState(WEATHER_STATE, today);
-        console.log(`Acción weather ejecutada`);
-      }
+      await sendToChannels(a, text, a.image_url || null);
+      writeDayState(WEATHER_STATE, today);
+      console.log(`Acción weather ejecutada`);
       return result;
     }
 
@@ -126,7 +135,7 @@ export async function runAction(a, { manual = false, context = null } = {}) {
       if (a.content_mode === "ai") text = await generateText(`${a.prompt || a.label}\n\n${info}`, "message");
       else text = a.text || info;
       result.text = text;
-      await sendActionMessage(a, text, a.image_url || null);
+      await sendToChannels(a, text, a.image_url || null);
       return result;
     }
 
@@ -257,11 +266,9 @@ export async function runAction(a, { manual = false, context = null } = {}) {
         } catch {
           text = `⏰ ¡Va a empezar "${ev.name}" a las ${when}! Nos vemos allí.`;
         }
-        const ok = await (a.target ? waSendPost(a.target, text, a.image_url || undefined) : waSendPostToGroup(text, a.image_url || undefined));
-        if (ok) {
-          await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ whatsapp_reminded: true }) });
-          sent++;
-        }
+        await (a.target ? waSendPost(a.target, text, a.image_url || undefined) : waSendPostToGroup(text, a.image_url || undefined));
+        await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ whatsapp_reminded: true }) });
+        sent++;
       }
       result.text = `Avisos de evento: ${sent} enviados`;
       return result;
@@ -307,7 +314,7 @@ export async function runAction(a, { manual = false, context = null } = {}) {
     } else {
       result.text = a.text || "";
     }
-    if (result.text) await sendActionMessage(a, result.text, a.image_url || null);
+    if (result.text) await sendToChannels(a, result.text, a.image_url || null);
     return result;
   } catch (e) {
     result.status = "error";

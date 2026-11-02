@@ -91,6 +91,7 @@ const BUILTIN = {
 const emptyForm = {
   label: "",
   channel: "whatsapp",
+  channels: ["whatsapp"],
   target: "",
   content_mode: "manual",
   prompt: "",
@@ -188,6 +189,7 @@ export default function AdminAutomatizaciones() {
     setForm({
       label: a.label || "",
       channel: a.channel || "whatsapp",
+      channels: Array.isArray(a.channels) && a.channels.length ? a.channels : (a.channel ? [a.channel] : ["whatsapp"]),
       target: a.target || "",
       content_mode: a.content_mode || "manual",
       prompt: a.prompt || "",
@@ -224,6 +226,7 @@ export default function AdminAutomatizaciones() {
     e.preventDefault();
     reset();
     if (!form.label.trim()) return setError("Ponle un nombre.");
+    if (!editingBuiltin && form.channels.length === 0) return setError("Elige al menos un canal.");
     if (!editingBuiltin && form.schedule === "custom_days" && (!form.days || form.days.length === 0)) return setError("Elige al menos un día.");
     setBusy("form");
     try {
@@ -360,13 +363,27 @@ export default function AdminAutomatizaciones() {
 
           {!editingBuiltin && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="label" htmlFor="a-channel">Canal</label>
-                <select id="a-channel" className="input" value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>
+              <div className="sm:col-span-2">
+                <label className="label">Canales (puedes marcar varios)</label>
+                <div className="flex flex-wrap gap-3">
                   {CHANNELS.map((c) => (
-                    <option key={c.id} value={c.id}>{c.label}</option>
+                    <label key={c.id} className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200">
+                      <input
+                        type="checkbox"
+                        checked={form.channels.includes(c.id)}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            channels: e.target.checked ? [...f.channels, c.id] : f.channels.filter((x) => x !== c.id),
+                            channel: e.target.checked ? (f.channels[0] || c.id) : (f.channels.filter((x) => x !== c.id)[0] || ""),
+                          }))
+                        }
+                      />
+                      <i className={`${c.icon} text-lg text-primary`} /> {c.label}
+                    </label>
                   ))}
-                </select>
+                </div>
+                {form.channels.length === 0 && <p className="mt-1 text-xs text-red-600">Elige al menos un canal.</p>}
               </div>
               {form.channel === "email" && (
                 <div>
