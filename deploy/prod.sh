@@ -12,6 +12,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+chmod +x "$REPO"/deploy/*.sh 2>/dev/null || true
 WEB="/var/www/villadeciria-web"
 SITES="/etc/apache2/sites-available"
 
