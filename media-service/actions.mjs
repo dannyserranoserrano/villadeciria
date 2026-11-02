@@ -233,8 +233,22 @@ export async function runAction(a, { manual = false, context = null } = {}) {
         (Array.isArray(rows) ? rows : []).forEach((s) => { if (s.email) emailByUser[s.user_id] = s.email; });
       }
       for (const offer of Object.values(offers)) {
-        const to = offer.contact_email || emailByUser[offer.user_id];
-        if (!to) continue;
+        const recCfg = Array.isArray(a.config?.recipients) && a.config.recipients.length ? a.config.recipients : ["organizer"];
+        const recipientSet = new Set();
+        if (recCfg.includes("organizer")) {
+          const em = offer.contact_email || emailByUser[offer.user_id];
+          if (em) recipientSet.add(em);
+        }
+        if (recCfg.includes("admin") && MAIL_USER) recipientSet.add(MAIL_USER);
+        if (recCfg.includes("all")) {
+          const rr = await sb("newsletter_subscriptions?enabled=eq.true&select=email");
+          const rows = await rr.json();
+          (Array.isArray(rows) ? rows : []).forEach((x) => x.email && recipientSet.add(x.email));
+        }
+        if (recCfg.includes("custom") && a.config?.custom_email) recipientSet.add(a.config.custom_email);
+        const toList = [...recipientSet];
+        if (!toList.length) continue;
+        const to = toList.join(",");
         const totalBoletos = offer.items.reduce((n, e) => n + (e.quantity || 0), 0);
         const totalImporte = offer.items.reduce((n, e) => n + Number(e.amount || 0), 0);
         const rows = offer.items.map((e) => `<tr><td style="padding:6px 8px;border-bottom:1px solid #eee">${e.name}${e.reference ? ` <span style="color:#888">(${e.reference})</span>` : ""}</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center">${e.quantity}</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${money(e.amount)} €</td><td style="padding:6px 8px;border-bottom:1px solid #eee">${e.paid ? "Pagado" : "Pendiente"}${e.payment_methods?.name ? ` (${e.payment_methods.name})` : ""}</td></tr>`).join("");
@@ -289,14 +303,22 @@ export async function runAction(a, { manual = false, context = null } = {}) {
         const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
         const organizerEmail = null;
         // obtener email del creador
-        let toEmail = a.target || MAIL_USER;
-        if (ev.user_create_id) {
+        const recCfg = Array.isArray(a.config?.recipients) && a.config.recipients.length ? a.config.recipients : ["organizer", "admin"];
+        const recipientSet = new Set();
+        if (recCfg.includes("organizer") && ev.user_create_id) {
           const pr = await sb(`profiles?id=eq.${ev.user_create_id}&select=email`);
           const [prof] = await pr.json();
-          if (prof?.email) toEmail = prof.email;
+          if (prof?.email) recipientSet.add(prof.email);
         }
-        const recipients = [toEmail];
-        if (MAIL_USER && !recipients.includes(MAIL_USER)) recipients.push(MAIL_USER);
+        if (recCfg.includes("admin") && MAIL_USER) recipientSet.add(MAIL_USER);
+        if (recCfg.includes("all")) {
+          const rr = await sb("newsletter_subscriptions?enabled=eq.true&select=email");
+          const rows = await rr.json();
+          (Array.isArray(rows) ? rows : []).forEach((x) => x.email && recipientSet.add(x.email));
+        }
+        if (recCfg.includes("custom") && a.config?.custom_email) recipientSet.add(a.config.custom_email);
+        const recipients = [...recipientSet];
+        if (!recipients.length) { console.log(`Resumen de inscritos evento ${ev.id}: sin destinatarios`); continue; }
         const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2937"><h2 style="margin:0 0 8px">Resumen de inscritos: ${ev.name}</h2><p><b>Fecha:</b> ${fecha}</p><p><b>Inscritos (${list.length}):</b></p><ul>${list.map((n) => `<li>${n}</li>`).join("") || "<li>Sin inscritos</li>"}</ul><p><a href="${PUBLIC_URL}/eventos/${ev.id}" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Ver evento</a></p></div>`;
         await mailer.sendMail({ from: `Villa de Ciria <${MAIL_USER}>`, to: recipients.join(","), subject: `Resumen de inscritos: ${ev.name}`, html });
         await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ inscritos_summary_sent: true }) });

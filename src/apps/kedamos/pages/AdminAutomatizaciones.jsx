@@ -102,6 +102,8 @@ const emptyForm = {
   trigger: "",
   action_type: "",
   group: true,
+  recipients: [],
+  custom_email: "",
   end_at: "",
   hour: "10",
   minutes: "0",
@@ -200,6 +202,8 @@ export default function AdminAutomatizaciones() {
       trigger: a.trigger || "",
       action_type: a.action_type || "",
       group: a.config?.group !== false,
+      recipients: Array.isArray(a.config?.recipients) ? a.config.recipients : (a.action_type === "lottery_digest" || a.action_type === "event_inscritos" ? ["organizer", "admin"] : []),
+      custom_email: a.config?.custom_email || "",
       end_at: a.end_at ? new Date(a.end_at).toISOString().slice(0, 16) : "",
       hour: a.hour ?? "10",
       minutes: a.minutes ?? "0",
@@ -505,6 +509,10 @@ export default function AdminAutomatizaciones() {
                           : v === "event_inscritos"
                             ? (f.minutes && Number(f.minutes) > 0 ? f.minutes : "1440")
                             : f.minutes,
+                      recipients:
+                        v === "lottery_digest" || v === "event_inscritos"
+                          ? ["organizer", "admin"]
+                          : (v === "social_report" ? ["admin"] : f.recipients),
                     }));
                   }}
                 >
@@ -524,6 +532,34 @@ export default function AdminAutomatizaciones() {
                   ))}
                 </select>
                 <p className="mt-1 text-xs text-gray-500">«Tiempo» ejecuta según la frecuencia; un evento ejecuta al crearse algo nuevo.</p>
+              </div>
+            )}
+            {!editingBuiltin && form.channels.includes("email") && (
+              <div className="sm:col-span-3">
+                <label className="label">Destinatarios del correo</label>
+                <div className="flex flex-wrap gap-3">
+                  {(form.action_type === "lottery_digest" || form.action_type === "event_inscritos") && (
+                    <label className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200">
+                      <input type="checkbox" checked={form.recipients.includes("organizer")} onChange={(e) => setForm((f) => ({ ...f, recipients: e.target.checked ? [...f.recipients, "organizer"] : f.recipients.filter((x) => x !== "organizer") }))} />
+                      Organizador
+                    </label>
+                  )}
+                  <label className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200">
+                    <input type="checkbox" checked={form.recipients.includes("admin")} onChange={(e) => setForm((f) => ({ ...f, recipients: e.target.checked ? [...f.recipients, "admin"] : f.recipients.filter((x) => x !== "admin") }))} />
+                    Administrador
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200">
+                    <input type="checkbox" checked={form.recipients.includes("all")} onChange={(e) => setForm((f) => ({ ...f, recipients: e.target.checked ? [...f.recipients, "all"] : f.recipients.filter((x) => x !== "all") }))} />
+                    Todos los suscriptores
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200">
+                    <input type="checkbox" checked={form.recipients.includes("custom")} onChange={(e) => setForm((f) => ({ ...f, recipients: e.target.checked ? [...f.recipients, "custom"] : f.recipients.filter((x) => x !== "custom") }))} />
+                    Correo personalizado
+                  </label>
+                </div>
+                {form.recipients.includes("custom") && (
+                  <input className="input mt-2" placeholder="correo@ejemplo.com" value={form.custom_email} onChange={(e) => setForm({ ...f, custom_email: e.target.value })} />
+                )}
               </div>
             )}
             {!editingBuiltin && (
