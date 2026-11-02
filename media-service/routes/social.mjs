@@ -236,7 +236,7 @@ router.get("/automations", requireAdmin, async (_req, res) => {
   try {
     const r = await sb(
       "automations?select=key,label,description,enabled,hour,day,minutes,kind,channel,target," +
-        "content_mode,prompt,text,image_url,schedule,trigger,end_at,run_at,last_run,config,icon&order=kind.desc,label",
+        "content_mode,prompt,text,image_url,schedule,trigger,end_at,action_type,run_at,last_run,config,icon&order=kind.desc,label",
     );
     const rows = await r.json();
     res.json(Array.isArray(rows) ? rows : []);

@@ -55,6 +55,16 @@ const SAMPLE_CONTEXT = {
   new_lottery_entry: "- Participación: María pide 2 números",
 };
 const TRIGGER_LABEL = Object.fromEntries(TRIGGERS.map((t) => [t.id, t.label]));
+const ACTIONS = [
+  { id: "", label: "Genérica (texto / IA)" },
+  { id: "weather", label: "Saludo diario + tiempo" },
+  { id: "backup", label: "Copia de seguridad" },
+  { id: "lottery_digest", label: "Resumen diario de lotería" },
+  { id: "social_report", label: "Informe semanal de redes" },
+  { id: "auto_publish", label: "Publicación diaria en redes" },
+  { id: "event_reminder", label: "Aviso de evento próximo" },
+  { id: "event_inscritos", label: "Resumen de inscritos" },
+];
 const NETWORKS = [
   { id: "facebook", label: "Facebook", icon: "ri-facebook-fill" },
   { id: "instagram", label: "Instagram", icon: "ri-instagram-line" },
@@ -89,6 +99,7 @@ const emptyForm = {
   icon: "ri-robot-2-line",
   schedule: "daily",
   trigger: "",
+  action_type: "",
   group: true,
   end_at: "",
   hour: "10",
@@ -185,6 +196,7 @@ export default function AdminAutomatizaciones() {
       icon: a.icon || "ri-robot-2-line",
       schedule: a.schedule || (a.day != null ? "weekly" : "daily"),
       trigger: a.trigger || "",
+      action_type: a.action_type || "",
       group: a.config?.group !== false,
       end_at: a.end_at ? new Date(a.end_at).toISOString().slice(0, 16) : "",
       hour: a.hour ?? "10",
@@ -294,6 +306,7 @@ export default function AdminAutomatizaciones() {
   const whenText = (r) => {
     if (r.kind !== "custom" && r.key === "event_reminder") return `${r.minutes ?? 10} minutos antes de cada evento`;
     if (r.kind !== "custom" && (r.key === "gallery_notify" || r.key === "whatsapp_notify_group")) return "cuando ocurra";
+    if (r.action_type) return `${ACTIONS.find((a) => a.id === r.action_type)?.label || r.action_type}${r.end_at ? " (hasta " + new Date(r.end_at).toLocaleDateString("es-ES") + ")" : ""}`;
     if (r.trigger) return `Al crear: ${TRIGGER_LABEL[r.trigger] || r.trigger}${r.end_at ? " (hasta " + new Date(r.end_at).toLocaleDateString("es-ES") + ")" : ""}`;
     if (r.schedule === "once" && r.run_at) return new Date(r.run_at).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
     if (r.schedule === "custom_days" && Array.isArray(r.days) && r.days.length && r.hour != null) {
@@ -458,6 +471,17 @@ export default function AdminAutomatizaciones() {
           )}
 
           <div className="grid gap-4 sm:grid-cols-3">
+            {!editingBuiltin && (
+              <div>
+                <label className="label" htmlFor="a-action">Acción</label>
+                <select id="a-action" className="input" value={form.action_type} onChange={(e) => setForm({ ...form, action_type: e.target.value })}>
+                  {ACTIONS.map((a) => (
+                    <option key={a.id} value={a.id}>{a.label}</option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-gray-500">«Genérica» envía el texto/IA por el canal elegido; las demás ejecutan su lógica especial.</p>
+              </div>
+            )}
             {!editingBuiltin && (
               <div>
                 <label className="label" htmlFor="a-trigger">Disparador</label>

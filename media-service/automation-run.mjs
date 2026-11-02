@@ -5,6 +5,7 @@
 import { sb, mailer, MAIL_USER, PUBLIC_URL } from "./core.mjs";
 import { waSendText, waSendPost } from "./whatsapp.js";
 import { publishToFacebook, publishToInstagram, generateText } from "./social-publish.mjs";
+import { runAction } from "./actions.mjs";
 
 const wrap = (inner) =>
   `<div style="font-family:sans-serif;font-size:15px;line-height:1.6;color:#1f2937">${inner}` +
@@ -41,7 +42,7 @@ async function recentTexts(key, limit = 8) {
 // Genera el contenido (si es IA), lo envía por el canal y registra el resultado
 // en `automation_runs`. `manual: true` cuando lo lanza el panel (prueba), para no
 // confundirlo con la ejecución programada.
-export async function executeAutomation(a, { manual = false } = {}) {
+export async function executeAutomation(a, { manual = false, context = null } = {}) {
   const result = {
     key: a.key,
     label: a.label || "",
@@ -54,10 +55,41 @@ export async function executeAutomation(a, { manual = false } = {}) {
     manual,
   };
   try {
+    if (a.action_type) {
+      const r = await runAction(a, { manual, context });
+      // Registrar resultado (igual que abajo) se hace después; devolvemos ya.
+      // Pero aún registramos en automation_runs. Copiamos campos.
+      result.status = r.status || result.status;
+      result.text = r.text ?? result.text;
+      result.image = r.image ?? result.image;
+      result.error = r.error ?? result.error;
+      // Registrar run
+      try {
+        await sb("automation_runs", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({
+            automation_key: result.key,
+            label: result.label,
+            channel: result.channel,
+            target: result.target,
+            text: result.text,
+            image_url: result.image,
+            status: result.status,
+            error: result.error,
+            manual: result.manual,
+          }),
+        });
+      } catch (e) {
+        console.error("automation_runs:", e.message);
+      }
+      return result;
+    }
     let text = a.text || "";
     if (a.content_mode === "ai") {
       const kind = a.channel === "facebook" || a.channel === "instagram" ? "social" : "message";
       let prompt = a.prompt || a.label;
+      if (context) prompt += `\n\nContexto del disparador (datos recién creados):\n${context}`;
       const prev = await recentTexts(a.key);
       if (prev.length) {
         prompt +=

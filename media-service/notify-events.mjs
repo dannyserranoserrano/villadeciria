@@ -1188,15 +1188,9 @@ async function main() {
   await cleanupExpiredEvents();
   await cleanupExpiredLotteries();
   await notifyLotteryRemovals();
-  await notifyLotteryDigest();
-  await notifyDailyWeather();
-  await notifySocialReport();
-  await autoPublishDaily();
   await publishScheduledPosts();
   await runTriggeredAutomations();
   await runCustomAutomations();
-  await runEventReminders();
-  await runDatabaseBackup();
   const subs = await getSubscribers();
   const pushSubs = await getPushSubs();
   if (subs.length === 0 && pushSubs.length === 0 && !(await groupNotifyEnabled())) {
