@@ -236,7 +236,7 @@ router.get("/automations", requireAdmin, async (_req, res) => {
   try {
     const r = await sb(
       "automations?select=key,label,description,enabled,hour,day,minutes,kind,channel,target," +
-        "content_mode,prompt,text,image_url,schedule,trigger,end_at,action_type,run_at,last_run,config,icon&order=kind.desc,label",
+        "content_mode,prompt,text,image_url,schedule,trigger,end_at,action_type,channels,days,run_at,last_run,config,icon&order=kind.desc,label",
     );
     const rows = await r.json();
     res.json(Array.isArray(rows) ? rows : []);
@@ -251,6 +251,9 @@ router.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (
     const b = req.body || {};
     const label = String(b.label || "").trim().slice(0, 80);
     const channel = ["whatsapp", "facebook", "instagram", "email"].includes(b.channel) ? b.channel : null;
+    const channels = Array.isArray(b.channels)
+      ? b.channels.filter((c) => ["whatsapp", "facebook", "instagram", "email"].includes(c))
+      : (channel ? [channel] : []);
     const schedule = ["once", "daily", "weekly", "custom_days"].includes(b.schedule) ? b.schedule : "daily";
     const TRIGGERS = ["new_event", "new_activity", "new_gallery", "new_neighbor", "new_poll", "new_chat_message"];
     const trigger = TRIGGERS.includes(b.trigger) ? b.trigger : null;
@@ -261,7 +264,8 @@ router.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (
       kind: "custom",
       label,
       description: "Automatización personalizada",
-      channel,
+      channel: channels[0] || channel,
+      channels: channels.length ? channels : null,
       target: b.target ? String(b.target).slice(0, 200) : null,
       content_mode: b.content_mode === "ai" ? "ai" : "manual",
       prompt: b.prompt ? String(b.prompt).slice(0, 1500) : null,
@@ -304,7 +308,14 @@ router.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (
     if ("days" in b) fields.days = Array.isArray(b.days) ? b.days.map((n) => Math.max(0, Math.min(6, Number(n)))).filter((n) => !Number.isNaN(n)) : null;
     if ("minutes" in b) fields.minutes = b.minutes === null || b.minutes === "" ? null : Math.max(1, Math.min(1440, Number(b.minutes)));
     if ("label" in b) fields.label = String(b.label || "").slice(0, 80);
-    if ("channel" in b && ["whatsapp", "facebook", "instagram", "email"].includes(b.channel)) fields.channel = b.channel;
+    if ("channels" in b) {
+      const chs = Array.isArray(b.channels) ? b.channels.filter((c) => ["whatsapp", "facebook", "instagram", "email"].includes(c)) : [];
+      fields.channels = chs.length ? chs : null;
+      fields.channel = chs[0] || fields.channel || null;
+    } else if ("channel" in b && ["whatsapp", "facebook", "instagram", "email"].includes(b.channel)) {
+      fields.channel = b.channel;
+      fields.channels = [b.channel];
+    }
     if ("target" in b) fields.target = b.target ? String(b.target).slice(0, 200) : null;
     if ("content_mode" in b) fields.content_mode = b.content_mode === "ai" ? "ai" : "manual";
     if ("prompt" in b) fields.prompt = b.prompt ? String(b.prompt).slice(0, 1500) : null;
