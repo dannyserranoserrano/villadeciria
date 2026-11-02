@@ -57,7 +57,8 @@ export async function sendActionMessage(a, text, image = null) {
   } else if (channel === "email") {
     if (!mailer) throw new Error("correo no configurado");
     const recCfg = Array.isArray(a.config?.recipients) && a.config.recipients.length ? a.config.recipients : null;
-    let to = target || MAIL_USER;
+    const isEmail = (v) => typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !v.endsWith("@c.us") && !v.endsWith("@g.us");
+    let to = isEmail(target) ? target : MAIL_USER;
     if (recCfg) {
       const set = new Set();
       if (recCfg.includes("admin") && MAIL_USER) set.add(MAIL_USER);
