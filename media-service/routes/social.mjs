@@ -272,7 +272,13 @@ router.post("/automations-create", requireAdmin, rateLimit({ max: 60 }), async (
       text: b.text ? String(b.text).slice(0, 4000) : null,
       image_url: b.image_url ? String(b.image_url).slice(0, 500) : null,
       icon: /^ri-[a-z0-9-]+$/.test(String(b.icon || "")) ? b.icon : null,
-      config: b.config || (b.group !== undefined ? { group: b.group !== false } : null),
+      config: (() => {
+        const cfg = { ...(b.config || {}) };
+        if (b.group !== undefined) cfg.group = b.group !== false;
+        if (Array.isArray(b.recipients)) cfg.recipients = b.recipients;
+        if (b.custom_email) cfg.custom_email = String(b.custom_email).slice(0, 200);
+        return Object.keys(cfg).length ? cfg : null;
+      })(),
       schedule: trigger ? null : schedule,
       trigger,
       end_at: b.end_at ? new Date(b.end_at).toISOString() : null,
@@ -334,7 +340,15 @@ router.post("/automations-update", requireAdmin, rateLimit({ max: 60 }), async (
     if ("run_at" in b) fields.run_at = b.run_at ? new Date(b.run_at).toISOString() : null;
     if ("end_at" in b) fields.end_at = b.end_at ? new Date(b.end_at).toISOString() : null;
     if ("config" in b) fields.config = b.config || null;
-    if ("group" in b) fields.config = { ...(fields.config || {}), group: b.group !== false };
+    if ("group" in b || "recipients" in b || "custom_email" in b) {
+      const r = await sb(`automations?key=eq.${key}&select=config`);
+      const [cur] = await r.json();
+      const cfg = { ...(cur?.config || {}) };
+      if ("group" in b) cfg.group = b.group !== false;
+      if ("recipients" in b) cfg.recipients = Array.isArray(b.recipients) ? b.recipients : [];
+      if ("custom_email" in b) cfg.custom_email = b.custom_email ? String(b.custom_email).slice(0, 200) : null;
+      fields.config = Object.keys(cfg).length ? cfg : null;
+    }
     await sb(`automations?key=eq.${key}`, { method: "PATCH", body: JSON.stringify(fields) });
     res.json({ ok: true });
   } catch (err) {
