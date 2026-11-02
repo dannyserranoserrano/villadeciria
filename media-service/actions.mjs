@@ -307,7 +307,8 @@ export async function runAction(a, { manual = false, context = null } = {}) {
         const recipientSet = new Set();
         if (recCfg.includes("organizer") && ev.user_create_id) {
           const pr = await sb(`profiles?id=eq.${ev.user_create_id}&select=email`);
-          const [prof] = await pr.json();
+          const profs = await pr.json();
+          const prof = Array.isArray(profs) ? profs[0] : null;
           if (prof?.email) recipientSet.add(prof.email);
         }
         if (recCfg.includes("admin") && MAIL_USER) recipientSet.add(MAIL_USER);
