@@ -265,7 +265,7 @@ async function notifyNewEvents(subs, pushSubs = []) {
     return !s || s.event_notices !== false;
   });
   for (const ev of Array.isArray(events) ? events : []) {
-    const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
+    const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" });
     const precio =
       ev.price === null || ev.price === undefined || ev.price === ""
         ? "Sin definir"
@@ -344,7 +344,7 @@ async function sendReminders(subs, pushSubs = []) {
   const events = await r.json();
   const emails = (await emailNotifyType("reminders")) ? emailsWhere(subs, "reminders") : [];
   for (const ev of Array.isArray(events) ? events : []) {
-    const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
+    const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" });
     const sent = await sendTo(
       emails,
       `Recordatorio: mañana es "${ev.name}"`,
@@ -556,7 +556,7 @@ async function cleanupExpiredEvents() {
         [to],
         `Tu evento "${ev.name}" se ha eliminado`,
         wrap(`<h2 style="margin:0 0 8px">Evento eliminado</h2>
-          <p>El evento <b>${ev.name}</b> (${new Date(ev.date_activity).toLocaleDateString("es")}) ya ha pasado, así que se ha eliminado de la web.</p>`),
+          <p>El evento <b>${ev.name}</b> (${new Date(ev.date_activity).toLocaleDateString("es", { timeZone: "Europe/Madrid" })}) ya ha pasado, así que se ha eliminado de la web.</p>`),
       );
     }
     await sb(`events?id=eq.${ev.id}`, { method: "DELETE" });
@@ -700,7 +700,7 @@ async function notifyDailyWeather() {
     const tmin = Math.round(day.temperature_2m_min[0]);
     const rain = day.precipitation_probability_max?.[0];
     const wind = Math.round(day.wind_speed_10m_max?.[0] ?? 0);
-    const fecha = now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+    const fecha = now.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
     let text = `${icon} ¡Buenos días, Ciria! Hoy, ${fecha}: ${desc.toLowerCase()}. Temperaturas entre ${tmin}° y ${tmax}°`;
     if (typeof rain === "number" && rain >= 20) text += `, con un ${rain}% de probabilidad de lluvia`;
     if (wind >= 30) text += `. Viento fuerte, hasta ${wind} km/h`;
@@ -956,7 +956,7 @@ async function runEventReminders() {
   const events = await r.json();
   let sent = 0;
   for (const ev of Array.isArray(events) ? events : []) {
-    const when = new Date(ev.date_activity).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    const when = new Date(ev.date_activity).toLocaleTimeString("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" });
     let text;
     try {
       text = await generateText(
@@ -1027,7 +1027,7 @@ async function notifyWaitlist() {
     const count = (await cr.json()).length;
     let free = ev.capacity - count;
     if (free <= 0) continue;
-    const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" });
+    const fecha = new Date(ev.date_activity).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" });
     for (const w of entries) {
       if (free <= 0) break;
       try {

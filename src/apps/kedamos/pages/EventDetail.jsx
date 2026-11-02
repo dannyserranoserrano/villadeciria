@@ -5,6 +5,7 @@ import { deleteEventImage, getEventImages, queueEmail } from "@/lib/siteApi";
 import { deleteEventImageObject, promoteEventImages, uploadEventImageDirect } from "@/lib/media";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
+import { spainDateKey } from "@/lib/dates";
 import ImageLightbox from "@/components/site/ImageLightbox";
 import ShareButtons from "@/components/site/ShareButtons";
 import EventJsonLd from "@/components/site/EventJsonLd";
@@ -58,7 +59,7 @@ export default function EventDetail() {
   const isReserved = Boolean(user && reserves.some((r) => r.user_id === user.id));
   const canManage = isAdmin || (user && event?.user_create_id === user.id);
   const signupClosed = event?.signup_deadline
-    ? String(event.signup_deadline).slice(0, 10) < new Date().toISOString().slice(0, 10)
+    ? String(event.signup_deadline).slice(0, 10) < spainDateKey(new Date())
     : false;
   const capacity = event?.capacity ?? null;
   // Ocupación = personas inscritas + sus acompañantes.

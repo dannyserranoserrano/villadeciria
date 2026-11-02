@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { formatDate, formatPrice } from "@/lib/format";
+import { spainParts } from "@/lib/dates";
 import AppKedamos from "@/components/AppKedamos";
 import BackButton from "@/components/layout/BackButton";
 
@@ -26,7 +27,8 @@ export default function Events() {
   const renderList = (list) => (
     <div className="space-y-3">
       {list.map((ev) => {
-        const d = new Date(ev.date_activity);
+        const sp = spainParts(ev.date_activity) || { month: new Date(ev.date_activity).getMonth() + 1, day: new Date(ev.date_activity).getDate() };
+        const monthShort = new Date(2020, sp.month - 1, 1).toLocaleDateString("es-ES", { month: "short" }).replace(".", "");
         return (
           <Link
             key={ev.id}
@@ -35,9 +37,9 @@ export default function Events() {
           >
             <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary-dark-dark">
               <span className="text-[11px] font-medium uppercase leading-none">
-                {d.toLocaleDateString("es-ES", { month: "short" }).replace(".", "")}
+                {monthShort}
               </span>
-              <span className="text-2xl font-bold leading-tight">{d.getDate()}</span>
+              <span className="text-2xl font-bold leading-tight">{sp.day}</span>
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium uppercase tracking-wide text-primary">

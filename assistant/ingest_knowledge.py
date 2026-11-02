@@ -20,7 +20,7 @@ import os
 import re
 import sys
 import tempfile
-from datetime import date
+from datetime import date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -250,9 +250,20 @@ def ingest_supabase():
 
         # Próximos eventos (AppKedamos), para responder «¿qué hay este finde?».
         try:
+            try:
+                from zoneinfo import ZoneInfo
+                _madrid = ZoneInfo("Europe/Madrid")
+            except Exception:
+                _madrid = None
             today = date.today().isoformat()
             for e in _sb("events", f"select=name,description,date_activity,price&date_activity=gte.{today}&order=date_activity.asc&limit=40"):
-                when = (e.get("date_activity") or "")[:10]
+                raw = e.get("date_activity") or ""
+                when = raw[:10]
+                if _madrid is not None and raw:
+                    try:
+                        when = datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(_madrid).date().isoformat()
+                    except Exception:
+                        when = raw[:10]
                 text = f"Próximo evento programado en Villa de Ciria: {e.get('name')}, el {when}. {e.get('description') or ''}"
                 price = e.get("price")
                 if price not in (None, "", 0):

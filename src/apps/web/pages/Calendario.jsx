@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
+import { spainDateKey, spainParts } from "@/lib/dates";
 import BackButton from "@/components/layout/BackButton";
 
 const MONTHS = [
@@ -15,8 +16,8 @@ const toKey = (d) =>
 export default function Calendario() {
   const [events, setEvents] = useState([]);
   const [cursor, setCursor] = useState(() => {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1);
+    const sp = spainParts(new Date());
+    return new Date(sp.year, sp.month - 1, 1);
   });
   const [selected, setSelected] = useState(null);
   const [q, setQ] = useState("");
@@ -28,7 +29,7 @@ export default function Calendario() {
   const byDay = useMemo(() => {
     const map = {};
     events.forEach((e) => {
-      const key = toKey(new Date(e.date_activity));
+      const key = spainDateKey(e.date_activity);
       (map[key] ||= []).push(e);
     });
     return map;
@@ -47,14 +48,14 @@ export default function Calendario() {
     () =>
       events
         .filter((e) => {
-          const d = new Date(e.date_activity);
-          return d.getFullYear() === year && d.getMonth() === month;
+          const sp = spainParts(e.date_activity);
+          return sp && sp.year === year && sp.month - 1 === month;
         })
         .sort((a, b) => new Date(a.date_activity) - new Date(b.date_activity)),
     [events, year, month],
   );
 
-  const todayKey = toKey(new Date());
+  const todayKey = spainDateKey(new Date());
   const selectedKey = selected ? toKey(selected) : null;
   const selectedEvents = selectedKey ? byDay[selectedKey] || [] : [];
 
@@ -96,7 +97,7 @@ export default function Calendario() {
                   <b>{e.name}</b>
                   {e.activities?.name ? <span className="text-sm text-gray-500 dark:text-gray-500"> · {e.activities.name}</span> : null}
                 </span>
-                <span className="text-sm text-gray-500 dark:text-gray-500">{new Date(e.date_activity).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" })}</span>
+                <span className="text-sm text-gray-500 dark:text-gray-500">{new Date(e.date_activity).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" })}</span>
               </li>
             ))}
             {matches.length === 0 && <li className="text-sm text-gray-500">Sin coincidencias.</li>}
@@ -163,7 +164,7 @@ export default function Calendario() {
         {selected && (
           <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-700">
             <p className="text-sm font-medium capitalize">
-              {selected.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}
+              {selected.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" })}
             </p>
             {selectedEvents.length === 0 ? (
               <p className="mt-1 text-sm text-gray-500">Sin eventos este día.</p>
@@ -213,7 +214,7 @@ export default function Calendario() {
                 >
                   <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary-dark-dark">
                     <span className="text-[10px] font-semibold uppercase leading-none">
-                      {d.toLocaleDateString("es-ES", { weekday: "short" }).replace(".", "")}
+                      {d.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", weekday: "short" }).replace(".", "")}
                     </span>
                     <span className="text-xl font-bold leading-tight">{d.getDate()}</span>
                   </div>
@@ -228,9 +229,9 @@ export default function Calendario() {
                     </h3>
                     <p className="mt-0.5 flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
                       <i className="ri-time-line" />
-                      {d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}
+                      {d.toLocaleTimeString("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" })}
                       <span className="text-gray-300 dark:text-gray-600">·</span>
-                      {d.toLocaleDateString("es-ES", { day: "numeric", month: "long" })}
+                      {d.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long" })}
                     </p>
                   </div>
                   <i className="ri-arrow-right-line shrink-0 text-xl text-gray-300 transition-colors group-hover:text-primary" />

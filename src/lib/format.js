@@ -1,7 +1,10 @@
+import { SPAIN_TZ } from "@/lib/dates";
+
 export function formatDate(value) {
   if (!value) return "Sin fecha";
   try {
     return new Date(value).toLocaleString("es-ES", {
+      timeZone: SPAIN_TZ,
       dateStyle: "long",
       timeStyle: "short",
     });

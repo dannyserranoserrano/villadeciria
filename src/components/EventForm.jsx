@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { toSpainDateTimeLocal, fromSpainDateTimeLocal } from "@/lib/dates";
 import { listActivities } from "@/lib/api";
 import { getPaymentMethods } from "@/lib/siteApi";
 import { EVENT_ICONS } from "@/apps/web/config";
@@ -56,7 +57,12 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
     setError("");
     setSaving(true);
     try {
-      await onSubmit(form);
+      const payload = {
+        ...form,
+        date_activity: fromSpainDateTimeLocal(form.date_activity),
+        signup_deadline: form.signup_deadline || null,
+      };
+      await onSubmit(payload);
     } catch (err) {
       setError(err.message || "No se pudo guardar el evento");
     } finally {
@@ -64,8 +70,8 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
     }
   };
 
-  // datetime-local necesita el formato YYYY-MM-DDTHH:mm
-  const dateValue = form.date_activity ? String(form.date_activity).slice(0, 16) : "";
+  // datetime-local necesita el formato YYYY-MM-DDTHH:mm en horario de España
+  const dateValue = form.date_activity ? toSpainDateTimeLocal(form.date_activity) : "";
 
   return (
     <form onSubmit={handleSubmit} className="card space-y-4 p-6">

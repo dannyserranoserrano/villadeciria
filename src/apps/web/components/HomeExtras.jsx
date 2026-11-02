@@ -4,6 +4,7 @@ import { listEvents } from "@/lib/api";
 import { getNeighbors, getStats, getHomeTips } from "@/lib/siteApi";
 import { getPoster } from "@/lib/media";
 import { formatDate } from "@/lib/format";
+import { spainParts } from "@/lib/dates";
 import { flagOf } from "../flags";
 import CommunityChat from "@/components/site/CommunityChat";
 import LotteryBox from "./LotteryBox";
@@ -152,18 +153,18 @@ function EventsBox({ count, nextEvent, cd }) {
 }
 
 function MiniCalendar({ events }) {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
+  const spNow = spainParts(new Date());
+  const year = spNow.year;
+  const month = spNow.month - 1;
   const first = new Date(year, month, 1);
   const startDay = (first.getDay() + 6) % 7; // lunes = 0
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const today = now.getDate();
+  const today = spNow.day;
   const eventDays = new Set(
     (events || [])
-      .map((e) => new Date(e.date_activity))
-      .filter((d) => d.getFullYear() === year && d.getMonth() === month)
-      .map((d) => d.getDate()),
+      .map((e) => spainParts(e.date_activity))
+      .filter((p) => p && p.year === year && p.month - 1 === month)
+      .map((p) => p.day),
   );
   const cells = [];
   for (let i = 0; i < startDay; i++) cells.push(null);
