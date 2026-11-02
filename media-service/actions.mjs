@@ -56,7 +56,20 @@ export async function sendActionMessage(a, text, image = null) {
     await publishToInstagram(text, image || undefined);
   } else if (channel === "email") {
     if (!mailer) throw new Error("correo no configurado");
-    await mailer.sendMail({ from: `Villa de Ciria <${MAIL_USER}>`, to: target || MAIL_USER, subject: a.label || "Villa de Ciria", html: `<div style="font-family:sans-serif">${String(text).replace(/\n/g, "<br>")}</div>` });
+    const recCfg = Array.isArray(a.config?.recipients) && a.config.recipients.length ? a.config.recipients : null;
+    let to = target || MAIL_USER;
+    if (recCfg) {
+      const set = new Set();
+      if (recCfg.includes("admin") && MAIL_USER) set.add(MAIL_USER);
+      if (recCfg.includes("all")) {
+        const r = await sb("newsletter_subscriptions?enabled=eq.true&select=email");
+        const rows = await r.json();
+        (Array.isArray(rows) ? rows : []).forEach((x) => x.email && set.add(x.email));
+      }
+      if (recCfg.includes("custom") && a.config?.custom_email) set.add(a.config.custom_email);
+      if (set.size) to = [...set].join(",");
+    }
+    await mailer.sendMail({ from: `Villa de Ciria <${MAIL_USER}>`, to, subject: a.label || "Villa de Ciria", html: `<div style="font-family:sans-serif">${String(text).replace(/\n/g, "<br>")}</div>` });
   } else {
     throw new Error("canal no válido");
   }

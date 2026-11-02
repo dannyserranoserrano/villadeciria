@@ -388,12 +388,7 @@ export default function AdminAutomatizaciones() {
                 </div>
                 {form.channels.length === 0 && <p className="mt-1 text-xs text-gray-500">Sin canales no se enviará ningún mensaje (útil para copias de seguridad).</p>}
               </div>
-              {form.channel === "email" && (
-                <div>
-                  <label className="label" htmlFor="a-target-email">Correo destino</label>
-                  <input id="a-target-email" className="input" value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} />
-                </div>
-              )}
+
             </div>
           )}
 
