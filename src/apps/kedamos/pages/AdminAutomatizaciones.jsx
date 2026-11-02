@@ -189,7 +189,7 @@ export default function AdminAutomatizaciones() {
     setForm({
       label: a.label || "",
       channel: a.channel || "whatsapp",
-      channels: Array.isArray(a.channels) && a.channels.length ? a.channels : (a.channel ? [a.channel] : ["whatsapp"]),
+      channels: Array.isArray(a.channels) ? a.channels : (a.channel ? [a.channel] : []),
       target: a.target || "",
       content_mode: a.content_mode || "manual",
       prompt: a.prompt || "",
@@ -382,7 +382,7 @@ export default function AdminAutomatizaciones() {
                     </label>
                   ))}
                 </div>
-                {form.channels.length === 0 && <p className="mt-1 text-xs text-red-600">Elige al menos un canal.</p>}
+                {form.channels.length === 0 && <p className="mt-1 text-xs text-gray-500">Sin canales no se enviará ningún mensaje (útil para copias de seguridad).</p>}
               </div>
               {form.channel === "email" && (
                 <div>
