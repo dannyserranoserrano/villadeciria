@@ -226,7 +226,6 @@ export default function AdminAutomatizaciones() {
     e.preventDefault();
     reset();
     if (!form.label.trim()) return setError("Ponle un nombre.");
-    if (!editingBuiltin && form.channels.length === 0) return setError("Elige al menos un canal.");
     if (!editingBuiltin && form.schedule === "custom_days" && (!form.days || form.days.length === 0)) return setError("Elige al menos un día.");
     setBusy("form");
     try {
@@ -491,7 +490,24 @@ export default function AdminAutomatizaciones() {
             {!editingBuiltin && (
               <div>
                 <label className="label" htmlFor="a-action">Acción</label>
-                <select id="a-action" className="input" value={form.action_type} onChange={(e) => setForm({ ...form, action_type: e.target.value })}>
+                <select
+                  id="a-action"
+                  className="input"
+                  value={form.action_type}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setForm((f) => ({
+                      ...f,
+                      action_type: v,
+                      minutes:
+                        v === "event_reminder"
+                          ? (f.minutes && Number(f.minutes) > 0 ? f.minutes : "15")
+                          : v === "event_inscritos"
+                            ? (f.minutes && Number(f.minutes) > 0 ? f.minutes : "1440")
+                            : f.minutes,
+                    }));
+                  }}
+                >
                   {ACTIONS.map((a) => (
                     <option key={a.id} value={a.id}>{a.label}</option>
                   ))}
@@ -516,13 +532,20 @@ export default function AdminAutomatizaciones() {
                 <input id="a-end" type="datetime-local" className="input" value={form.end_at} onChange={(e) => setForm({ ...form, end_at: e.target.value })} />
               </div>
             )}
+            {!editingBuiltin && (form.action_type === "event_reminder" || form.action_type === "event_inscritos") && (
+              <div>
+                <label className="label" htmlFor="a-min">Minutos antes del evento</label>
+                <input id="a-min" type="number" min="1" max="10080" className="input" value={form.minutes} onChange={(e) => setForm({ ...form, minutes: e.target.value })} />
+                <p className="mt-1 text-xs text-gray-500">Con cuánta antelación se ejecuta la acción.</p>
+              </div>
+            )}
             {!editingBuiltin && form.trigger && (
               <div className="flex items-center gap-2">
                 <input id="a-group" type="checkbox" checked={form.group} onChange={(e) => setForm({ ...form, group: e.target.checked })} />
                 <label htmlFor="a-group" className="text-sm text-gray-700 dark:text-gray-200">Agrupar avisos nuevos en un solo mensaje</label>
               </div>
             )}
-            {!editingBuiltin && !form.trigger && (
+            {!editingBuiltin && !form.trigger && form.action_type !== "event_reminder" && form.action_type !== "event_inscritos" && (
               <div>
                 <label className="label" htmlFor="a-sched">Frecuencia</label>
                 <select id="a-sched" className="input" value={form.schedule} onChange={(e) => setForm({ ...form, schedule: e.target.value })}>
@@ -532,12 +555,12 @@ export default function AdminAutomatizaciones() {
                 </select>
               </div>
             )}
-            {!editingBuiltin && !form.trigger && form.schedule === "once" ? (
+            {!editingBuiltin && !form.trigger && form.action_type !== "event_reminder" && form.action_type !== "event_inscritos" && form.schedule === "once" ? (
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="a-run">Fecha y hora</label>
                 <input id="a-run" type="datetime-local" className="input" value={form.run_at} onChange={(e) => setForm({ ...form, run_at: e.target.value })} />
               </div>
-            ) : (!editingBuiltin && !form.trigger ? (
+            ) : (!editingBuiltin && !form.trigger && form.action_type !== "event_reminder" && form.action_type !== "event_inscritos" ? (
               <>
                 {!editingBuiltin && form.schedule === "custom_days" && (
                   <div className="sm:col-span-3">

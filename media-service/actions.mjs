@@ -248,6 +248,7 @@ export async function runAction(a, { manual = false, context = null } = {}) {
     }
 
     if (a.action_type === "event_reminder") {
+      if (!channelsOf(a).length) return { status: "skipped", text: null, image: null, error: "sin canal" };
       if (!(await (async () => { const rr = await sb("automations?select=key,enabled&key=eq.whatsapp_notify_group"); const rows = await rr.json(); return Array.isArray(rows) && rows.length ? rows[0].enabled : true; })())) {
         // no-op
       }
@@ -266,7 +267,7 @@ export async function runAction(a, { manual = false, context = null } = {}) {
         } catch {
           text = `⏰ ¡Va a empezar "${ev.name}" a las ${when}! Nos vemos allí.`;
         }
-        await (a.target ? waSendPost(a.target, text, a.image_url || undefined) : waSendPostToGroup(text, a.image_url || undefined));
+        await sendToChannels(a, text, a.image_url || undefined);
         await sb(`events?id=eq.${ev.id}`, { method: "PATCH", body: JSON.stringify({ whatsapp_reminded: true }) });
         sent++;
       }
