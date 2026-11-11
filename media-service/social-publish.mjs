@@ -3,6 +3,10 @@
 // Compartido por server.js y notify-events.mjs.
 // ============================================================
 import { PUBLIC_URL } from "./site.mjs";
+import { s3, R2_BUCKET, R2_PUBLIC_URL } from "./core.mjs";
+import sharp from "sharp";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { randomUUID } from "node:crypto";
 
 const { FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, VISION_API_KEY, VISION_MODEL } = process.env;
 const VISION_API_URL =
@@ -100,14 +104,53 @@ export async function publishToFacebook(message, imageUrlOrArray) {
   return d.id || null;
 }
 
+// Instagram solo acepta imágenes con relación de aspecto entre 4:5 (0,8) y 1,91:1.
+// Si la imagen está fuera de ese rango, se recorta al centro y se sube a R2 como JPEG.
+async function normalizeForInstagram(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return url;
+    const buf = Buffer.from(await res.arrayBuffer());
+    const meta = await sharp(buf).metadata();
+    if (!meta.width || !meta.height) return url;
+    const ratio = meta.width / meta.height;
+    const MIN = 0.8;
+    const MAX = 1.91;
+    let pipeline = sharp(buf).rotate();
+    if (ratio < MIN) {
+      const newHeight = Math.max(1, Math.round(meta.width / MIN));
+      const top = Math.max(0, Math.round((meta.height - newHeight) / 2));
+      pipeline = pipeline.extract({ left: 0, top, width: meta.width, height: newHeight });
+    } else {
+      const newWidth = Math.max(1, Math.round(meta.height * MAX));
+      const left = Math.max(0, Math.round((meta.width - newWidth) / 2));
+      pipeline = pipeline.extract({ left, top: 0, width: newWidth, height: meta.height });
+    }
+    const out = await pipeline.jpeg({ quality: 85 }).toBuffer();
+    const key = `instagram/${Date.now()}-${randomUUID()}.jpg`;
+    await s3.send(
+      new PutObjectCommand({ Bucket: R2_BUCKET, Key: key, Body: out, ContentType: "image/jpeg", CacheControl: "public, max-age=86400" }),
+    );
+    return `${R2_PUBLIC_URL}/${key}`;
+  } catch (e) {
+    console.error("normalizeForInstagram:", e.message);
+    return url;
+  }
+}
+
 // Publica en Instagram (una imagen o carrusel de varias).
 export async function publishToInstagram(caption, imageUrlOrArray) {
-  const images = Array.isArray(imageUrlOrArray)
+  let images = Array.isArray(imageUrlOrArray)
     ? imageUrlOrArray.filter(Boolean)
     : (imageUrlOrArray ? [imageUrlOrArray] : []);
   if (!images.length) throw new Error("Instagram necesita una imagen (no admite solo texto)");
   const base = `${GRAPH}/${IG_USER_ID}`;
   const cap = withSite(caption);
+
+  // Normaliza el aspect ratio de cada imagen antes de publicar.
+  const normalized = [];
+  for (const u of images) normalized.push(await normalizeForInstagram(u));
+  images = normalized;
 
   const poll = async (id) => {
     for (let i = 0; i < 20; i++) {
