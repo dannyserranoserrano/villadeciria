@@ -105,7 +105,7 @@ export async function publishToFacebook(message, imageUrlOrArray) {
 }
 
 // Instagram solo acepta imágenes con relación de aspecto entre 4:5 (0,8) y 1,91:1.
-// Si la imagen está fuera de ese rango, se recorta al centro y se sube a R2 como JPEG.
+// Si la imagen está fuera del rango permitido, se recorta al centro y se sube a R2 en WebP.
 async function normalizeForInstagram(url) {
   try {
     const res = await fetch(url);
@@ -116,6 +116,10 @@ async function normalizeForInstagram(url) {
     const ratio = meta.width / meta.height;
     const MIN = 0.8;
     const MAX = 1.91;
+    // Si el aspect ratio ya es compatible, se reutiliza la imagen original (WebP)
+    // sin subir nada nuevo a R2.
+    if (ratio >= MIN && ratio <= MAX) return url;
+
     let pipeline = sharp(buf).rotate();
     if (ratio < MIN) {
       const newHeight = Math.max(1, Math.round(meta.width / MIN));
@@ -126,10 +130,10 @@ async function normalizeForInstagram(url) {
       const left = Math.max(0, Math.round((meta.width - newWidth) / 2));
       pipeline = pipeline.extract({ left, top: 0, width: newWidth, height: meta.height });
     }
-    const out = await pipeline.jpeg({ quality: 85 }).toBuffer();
-    const key = `instagram/${Date.now()}-${randomUUID()}.jpg`;
+    const out = await pipeline.webp({ quality: 82 }).toBuffer();
+    const key = `instagram/${Date.now()}-${randomUUID()}.webp`;
     await s3.send(
-      new PutObjectCommand({ Bucket: R2_BUCKET, Key: key, Body: out, ContentType: "image/jpeg", CacheControl: "public, max-age=86400" }),
+      new PutObjectCommand({ Bucket: R2_BUCKET, Key: key, Body: out, ContentType: "image/webp", CacheControl: "public, max-age=86400" }),
     );
     return `${R2_PUBLIC_URL}/${key}`;
   } catch (e) {
