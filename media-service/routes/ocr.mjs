@@ -56,11 +56,25 @@ async function analyzePoster(buffer) {
     parsed = JSON.parse(m[0]);
   }
   const list = Array.isArray(parsed?.events) ? parsed.events : Array.isArray(parsed) ? parsed : [];
+  // Normaliza la fecha a YYYY-MM-DD (rellenando ceros) y la hora a HH:MM.
+  const normDate = (v) => {
+    if (!v) return null;
+    const m = String(v).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(v).trim())) return String(v).trim();
+    return null;
+  };
+  const normTime = (v) => {
+    if (!v) return null;
+    const m = String(v).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+    if (m) return `${m[1].padStart(2, "0")}:${m[2]}`;
+    return null;
+  };
   const events = list
     .map((e) => ({
       name: String(e.name || e.title || "").slice(0, 120),
-      date: /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : null,
-      time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : null,
+      date: normDate(e.date),
+      time: normTime(e.time),
       place: String(e.place || e.lugar || "").slice(0, 120),
       price: parsePrice(e.price ?? e.precio),
       description: String(e.description || "").slice(0, 500),
