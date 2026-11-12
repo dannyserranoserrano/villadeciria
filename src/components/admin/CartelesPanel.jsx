@@ -108,19 +108,26 @@ export default function CartelesPanel() {
     const valid = events.filter((ev) => ev.name && ev.date);
     if (!valid.length) return setError("Hacen falta al menos un nombre y una fecha.");
     setCreating(true);
+    if (!user?.id) return setError("Debes tener la sesión iniciada para crear eventos.");
     let ok = 0;
     try {
       for (const ev of valid) {
         const fullName = title.trim() ? `${title.trim()} / ${ev.name}` : ev.name;
+        // Si no se ha elegido actividad, se usa la primera disponible (la BD exige activity_id).
+        const activityId = Number(ev.activityId) || activities[0]?.id;
+        if (!activityId) {
+          setError(`${fullName}: no hay ninguna actividad/categoría disponible.`);
+          continue;
+        }
         try {
           const dateActivity = new Date(`${ev.date}T${ev.time || "12:00"}:00`).toISOString();
           const description = [ev.place ? `Lugar: ${ev.place}.` : "", ev.description || ""].join(" ").trim();
           await createEvent({
-            activityId: Number(ev.activityId) || undefined,
+            activityId,
             name: fullName,
             description,
             dateActivity,
-            userId: user?.id,
+            userId: user.id,
             price: ev.price,
             signupEnabled: ev.signup_enabled,
           });
