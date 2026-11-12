@@ -59,9 +59,14 @@ async function analyzePoster(buffer) {
   // Normaliza la fecha a YYYY-MM-DD (rellenando ceros) y la hora a HH:MM.
   const normDate = (v) => {
     if (!v) return null;
-    const m = String(v).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    const s = String(v).trim();
+    // YYYY-MM-DD o YYYY/MM/DD
+    let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
     if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(String(v).trim())) return String(v).trim();
+    // DD/MM/YYYY o DD-MM-YYYY
+    m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
     return null;
   };
   const normTime = (v) => {
