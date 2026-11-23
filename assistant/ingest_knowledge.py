@@ -340,6 +340,39 @@ def ingest_services():
 
 
 # ----------------------------------------------------------------------
+# Archivos históricos (documentos transcritos y cartografía)
+# ----------------------------------------------------------------------
+def ingest_historical_documents():
+    filepath = os.path.join(PROJECT_DIR, "..", "src", "data", "historicalDocuments.json")
+    if not os.path.exists(filepath):
+        return []
+    try:
+        docs = json.load(open(filepath, encoding="utf-8"))
+    except Exception as e:
+        print(f"  [!] No se pudieron leer los archivos históricos ({e})")
+        return []
+    chunks = []
+    for d in docs:
+        title = d.get("title") or "Documento histórico"
+        subtitle = d.get("subtitle") or ""
+        description = d.get("description") or ""
+        facts = "; ".join(
+            f"{x.get('label')}: {x.get('value')}" for x in (d.get("destacados") or []) if x.get("label")
+        )
+        text = f"Archivo histórico de Ciria — {title}. {subtitle}. {description} {facts}"
+        chunks.append({
+            "text": clean_text(text),
+            "source": "archivo_historico",
+            "metadata": {"id": d.get("id"), "title": title},
+        })
+        # Texto completo de los documentos transcritos (Catastro, Madoz...).
+        body = d.get("modernText") or d.get("diplomaticText") or ""
+        if body:
+            chunks.extend(chunk_text(clean_text(body), "archivo_historico"))
+    return [c for c in chunks if is_usable(c["text"])]
+
+
+# ----------------------------------------------------------------------
 # Ayuda y Novedades de la web (script prebuild -> assistant/data/help.json)
 # ----------------------------------------------------------------------
 def ingest_help():
@@ -485,8 +518,8 @@ def main():
         chunks = ingest_datos_json()
         print(f"  {len(chunks)} chunks desde datos.json (respaldo)")
 
-    print("\n[3/5] Ayuda y servicios...")
-    svc = ingest_services() + ingest_help()
+    print("\n[3/5] Ayuda, servicios y archivos históricos...")
+    svc = ingest_services() + ingest_help() + ingest_historical_documents()
     chunks.extend(svc)
     print(f"  {len(svc)} chunks")
 
