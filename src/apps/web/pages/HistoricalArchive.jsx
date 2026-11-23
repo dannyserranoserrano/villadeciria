@@ -230,7 +230,7 @@ export default function HistoricalArchive() {
               <div className="flex items-center gap-1">
                 <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="btn btn-xs btn-outline">−</button>
                 <span className="text-xs font-medium w-12 text-center">{Math.round(zoom * 100)}%</span>
-                <button onClick={() => setZoom(1)} className="btn btn-xs btn-outline">100%</button>
+                <button onClick={() => setZoom(1)} className="btn btn-xs btn-outline">Reset</button>
                 <button onClick={() => setZoom((z) => Math.min(3, z + 0.25))} className="btn btn-xs btn-outline">+</button>
               </div>
             </div>
