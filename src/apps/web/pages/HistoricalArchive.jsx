@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/layout/BackButton";
@@ -104,11 +105,11 @@ export default function HistoricalArchive() {
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
   const imgContainerRef = useRef(null);
+  const fsOverlayRef = useRef(null);
   const [isFs, setIsFs] = useState(false);
   useEffect(() => {
     const handler = () => setIsFs(!!document.fullscreenElement);
     const keyHandler = (e) => {
-      // En pantalla completa, solo Escape puede salir; el resto no hace nada.
       if (document.fullscreenElement && e.key !== "Escape") {
         e.preventDefault();
         e.stopPropagation();
@@ -129,6 +130,12 @@ export default function HistoricalArchive() {
       document.removeEventListener("wheel", wheelHandler, { capture: true });
     };
   }, []);
+  // Al activar el modo fullscreen, pedir fullscreen sobre el overlay.
+  useEffect(() => {
+    if (isFs && fsOverlayRef.current && !document.fullscreenElement) {
+      fsOverlayRef.current.requestFullscreen?.().catch(() => {});
+    }
+  }, [isFs]);
 
   const doc = selectedDoc;
 
@@ -182,6 +189,7 @@ export default function HistoricalArchive() {
   }
 
   return (
+    <>
     <div className="mx-auto max-w-7xl px-4 py-8">
       <BackButton onClick={() => setSelectedDoc(null)} />
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
@@ -286,16 +294,12 @@ export default function HistoricalArchive() {
               {/* Icono de pantalla completa en la esquina superior derecha */}
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!document.fullscreenElement) imgContainerRef.current?.requestFullscreen?.();
-                  else document.exitFullscreen?.();
-                }}
+                onClick={() => setIsFs(true)}
                 className="absolute top-2 right-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
-                aria-label={isFs ? "Salir de pantalla completa" : "Pantalla completa"}
-                title={isFs ? "Salir de pantalla completa" : "Pantalla completa"}
+                aria-label="Pantalla completa"
+                title="Pantalla completa"
               >
-                <i className={isFs ? "ri-fullscreen-exit-line" : "ri-fullscreen-line"} />
+                <i className="ri-fullscreen-line" />
               </button>
             </div>
             <div className="flex items-center justify-between mt-2">
@@ -333,5 +337,29 @@ export default function HistoricalArchive() {
         dudosas y [...] los pasajes ilegibles. El documento original está incompleto (termina en la pregunta 33.ª).
       </p>
     </div>
+    {isFs && createPortal(
+      <div
+        ref={fsOverlayRef}
+        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black"
+        style={{ overscrollBehavior: "contain", touchAction: "none" }}
+      >
+        <img
+          src={displayPage.image}
+          alt={`Fotograma ${displayPage.fotograma}`}
+          className="max-w-full max-h-full object-contain"
+        />
+        <button
+          type="button"
+          onClick={() => document.exitFullscreen?.()}
+          className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40"
+          aria-label="Salir de pantalla completa"
+          title="Salir de pantalla completa"
+        >
+          <i className="ri-fullscreen-exit-line text-xl" />
+        </button>
+      </div>,
+      document.body
+    )}
+    </>
   );
 }
