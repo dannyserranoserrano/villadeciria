@@ -2,10 +2,13 @@ import { useState } from "react";
 import Modal from "@/components/site/Modal";
 import { useAuthGate } from "@/lib/useAuthGate";
 
+import { Link } from "react-router-dom";
+
 const ICONS = {
   historia: "ri-history-line",
   arquitectura: "ri-building-4-line",
   gastronomia: "ri-goblet-line",
+  archivos: "ri-archive-2-line",
 };
 
 export default function InformacionVilla({ info }) {
@@ -19,7 +22,7 @@ export default function InformacionVilla({ info }) {
     <section id="informacion" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
         <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Información de la Villa</h2>
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           {sections.map((s) => (
             <div key={s.key} className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-xl dark:bg-gray-800">
               <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
@@ -40,6 +43,27 @@ export default function InformacionVilla({ info }) {
               </div>
             </div>
           ))}
+          <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-xl dark:bg-gray-800">
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+              <i className={`${ICONS.archivos} ri-2x text-primary`} />
+            </div>
+            <h3 className="mb-4 text-center text-2xl font-bold md:text-3xl">Archivos históricos</h3>
+            <p className="mb-6 line-clamp-3 text-gray-700 dark:text-gray-300">
+              Expedientes y documentos antiguos de Ciria, transcritos para que puedas leerlos:
+              Catastro de Ensenada (1752) y otros archivos del Simancas.
+            </p>
+            <div className="text-center">
+              <Link
+                to="/historia"
+                className="mx-auto flex items-center justify-center whitespace-nowrap font-medium text-primary hover:text-blue-700"
+              >
+                Explorar archivos
+                <span className="ml-1 flex h-5 w-5 items-center justify-center">
+                  <i className="ri-arrow-right-line" />
+                </span>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
 

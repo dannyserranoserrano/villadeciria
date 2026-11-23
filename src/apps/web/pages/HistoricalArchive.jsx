@@ -1,0 +1,267 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import BackButton from "@/components/layout/BackButton";
+import { historicalDocuments } from "@/data/historicalDocuments";
+
+// Renderizador mínimo de Markdown (negrita, cursiva, listas, encabezados, notas).
+function SimpleMarkdown({ text, highlight = "" }) {
+  const blocks = useMemo(() => {
+    const lines = (text || "").split("\n");
+    const out = [];
+    let list = [];
+    const flushList = () => {
+      if (list.length) {
+        out.push({ type: "ul", items: list });
+        list = [];
+      }
+    };
+    for (const raw of lines) {
+      const line = raw.trimEnd();
+      if (!line.trim()) {
+        flushList();
+        continue;
+      }
+      if (line.startsWith("### ")) {
+        flushList();
+        out.push({ type: "h3", text: line.slice(4) });
+        continue;
+      }
+      if (line.startsWith("## ")) {
+        flushList();
+        out.push({ type: "h2", text: line.slice(3) });
+        continue;
+      }
+      if (line.startsWith("# ")) {
+        flushList();
+        out.push({ type: "h1", text: line.slice(2) });
+        continue;
+      }
+      if (/^[-*]\s+/.test(line)) {
+        list.push(line.replace(/^[-*]\s+/, ""));
+        continue;
+      }
+      flushList();
+      out.push({ type: "p", text: line });
+    }
+    flushList();
+    return out;
+  }, [text]);
+
+  const renderInline = (s) => {
+    // Split by **bold** and *italic* / *[note]*
+    const parts = s.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    return parts.map((p, i) => {
+      if (p.startsWith("**") && p.endsWith("**")) {
+        return <strong key={i}>{p.slice(2, -2)}</strong>;
+      }
+      if (p.startsWith("*") && p.endsWith("*")) {
+        const inner = p.slice(1, -1);
+        const isNote = inner.startsWith("[") && inner.endsWith("]");
+        return (
+          <em key={i} className={isNote ? "text-gray-500 dark:text-gray-400 not-italic" : ""}>
+            {inner}
+          </em>
+        );
+      }
+      // highlight search
+      if (highlight) {
+        const idx = p.toLowerCase().indexOf(highlight.toLowerCase());
+        if (idx !== -1) {
+          return (
+            <span key={i}>
+              {p.slice(0, idx)}
+              <mark className="bg-yellow-200 dark:bg-yellow-700">{p.slice(idx, idx + highlight.length)}</mark>
+              {p.slice(idx + highlight.length)}
+            </span>
+          );
+        }
+      }
+      return <span key={i}>{p}</span>;
+    });
+  };
+
+  return (
+    <div className="space-y-3 leading-relaxed">
+      {blocks.map((b, i) => {
+        if (b.type === "h1") return <h1 key={i} className="font-pacifico text-3xl mt-6 mb-2">{renderInline(b.text)}</h1>;
+        if (b.type === "h2") return <h2 key={i} className="text-2xl font-bold mt-5 mb-2">{renderInline(b.text)}</h2>;
+        if (b.type === "h3") return <h3 key={i} className="text-xl font-semibold mt-4 mb-1">{renderInline(b.text)}</h3>;
+        if (b.type === "ul") return (
+          <ul key={i} className="list-disc pl-6 space-y-1">
+            {b.items.map((it, j) => <li key={j}>{renderInline(it)}</li>)}
+          </ul>
+        );
+        return <p key={i} className="whitespace-pre-line">{renderInline(b.text)}</p>;
+      })}
+    </div>
+  );
+}
+
+export default function HistoricalArchive() {
+  const [selectedDoc, setSelectedDoc] = useState(null);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [mode, setMode] = useState("diplomatic"); // 'diplomatic' | 'modern'
+  const [query, setQuery] = useState("");
+  const [zoom, setZoom] = useState(1);
+
+  const doc = selectedDoc;
+
+  const filteredPages = useMemo(() => {
+    if (!doc) return [];
+    if (!query.trim()) return doc.pages;
+    const q = query.toLowerCase();
+    return doc.pages.filter((p) => (p.text || "").toLowerCase().includes(q));
+  }, [doc, query]);
+
+  // When searching, jump to first matching page
+  const displayPage = useMemo(() => {
+    if (!doc) return null;
+    if (query.trim() && filteredPages.length) {
+      const first = filteredPages[0].fotograma;
+      const idx = doc.pages.findIndex((p) => p.fotograma === first);
+      return doc.pages[idx] || doc.pages[pageIndex];
+    }
+    return doc.pages[pageIndex] || doc.pages[0];
+  }, [doc, query, filteredPages, pageIndex]);
+
+  const goPrev = () => setPageIndex((i) => Math.max(0, i - 1));
+  const goNext = () => setPageIndex((i) => Math.min((doc?.pages.length || 1) - 1, i + 1));
+
+  // Gallery view
+  if (!doc) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <BackButton fallback="/" />
+        <h1 className="font-pacifico text-4xl mb-2">Archivos históricos de Ciria</h1>
+        <p className="text-gray-600 dark:text-gray-400 mb-8">
+          Documentos históricos transcritos para que puedas leerlos y disfrutarlos. Pulsa sobre un
+          documento para abrirlo.
+        </p>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {historicalDocuments.map((d) => (
+            <button
+              key={d.id}
+              onClick={() => { setSelectedDoc(d); setPageIndex(0); setQuery(""); setMode("diplomatic"); }}
+              className="card text-left p-4 transition-shadow hover:shadow-xl"
+            >
+              <img src={d.cover} alt={d.title} className="w-full h-48 object-cover rounded-md mb-3" loading="lazy" />
+              <h2 className="text-xl font-bold">{d.title}</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{d.subtitle}</p>
+              <p className="mt-2 text-sm line-clamp-3">{d.description}</p>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <BackButton onClick={() => setSelectedDoc(null)} />
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <h1 className="font-pacifico text-3xl md:text-4xl">{doc.title}</h1>
+          <p className="text-gray-600 dark:text-gray-400">{doc.subtitle}</p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setMode("diplomatic")}
+            className={`btn btn-sm ${mode === "diplomatic" ? "btn-primary" : "btn-outline"}`}
+          >
+            Transcripción semidiplomática
+          </button>
+          <button
+            onClick={() => setMode("modern")}
+            className={`btn btn-sm ${mode === "modern" ? "btn-primary" : "btn-outline"}`}
+          >
+            Lectura moderna
+          </button>
+        </div>
+      </div>
+
+      {/* Datos destacados */}
+      <details className="card mb-4 p-4">
+        <summary className="cursor-pointer font-semibold">Datos destacados del documento</summary>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+          {doc.destacados.map((d, i) => (
+            <div key={i} className="rounded bg-gray-50 p-2 dark:bg-gray-800">
+              <div className="text-xs uppercase text-gray-500">{d.label}</div>
+              <div className="text-sm font-medium">{d.value}</div>
+            </div>
+          ))}
+        </div>
+      </details>
+
+      {/* Búsqueda */}
+      <div className="mb-4">
+        <input
+          type="search"
+          placeholder="Buscar en el documento…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="input w-full md:w-1/2"
+        />
+        {query.trim() && (
+          <p className="mt-1 text-sm text-gray-500">
+            {filteredPages.length} página(s) con coincidencias.
+          </p>
+        )}
+      </div>
+
+      {mode === "diplomatic" ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {/* Imagen */}
+          <div className="card p-2">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium">Fotograma {displayPage.fotograma} — {displayPage.title}</span>
+              <div className="flex gap-1">
+                <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="btn btn-xs btn-outline">−</button>
+                <button onClick={() => setZoom(1)} className="btn btn-xs btn-outline">100%</button>
+                <button onClick={() => setZoom((z) => Math.min(3, z + 0.25))} className="btn btn-xs btn-outline">+</button>
+              </div>
+            </div>
+            <div className="overflow-auto max-h-[70vh] bg-gray-100 dark:bg-gray-900 rounded">
+              <img
+                src={displayPage.image}
+                alt={`Fotograma ${displayPage.fotograma}`}
+                style={{ transform: `scale(${zoom})`, transformOrigin: "top left" }}
+                className="block"
+              />
+            </div>
+            <div className="flex items-center justify-between mt-2">
+              <button onClick={goPrev} disabled={pageIndex === 0} className="btn btn-sm btn-outline">‹ Anterior</button>
+              <span className="text-sm">{pageIndex + 1} / {doc.pages.length}</span>
+              <button onClick={goNext} disabled={pageIndex === doc.pages.length - 1} className="btn btn-sm btn-outline">Siguiente ›</button>
+            </div>
+            {/* Miniaturas */}
+            <div className="mt-2 flex gap-1 overflow-x-auto pb-1">
+              {doc.pages.map((p, i) => (
+                <button
+                  key={p.fotograma}
+                  onClick={() => setPageIndex(i)}
+                  className={`shrink-0 border-2 rounded ${i === pageIndex ? "border-primary" : "border-transparent"}`}
+                >
+                  <img src={p.image} alt={`Fotograma ${p.fotograma}`} className="h-16 w-auto" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* Texto */}
+          <div className="card p-4 overflow-auto max-h-[80vh] bg-amber-50/40 dark:bg-gray-800">
+            <h3 className="font-semibold mb-2">{displayPage.title}</h3>
+            <SimpleMarkdown text={displayPage.text} highlight={query} />
+          </div>
+        </div>
+      ) : (
+        <div className="card p-6 overflow-auto max-h-[80vh] bg-amber-50/40 dark:bg-gray-800">
+          <SimpleMarkdown text={doc.modernText} highlight={query} />
+        </div>
+      )}
+
+      <p className="mt-6 text-xs text-gray-500 dark:text-gray-400">
+        Transcripción semidiplomática: conserva la ortografía y abreviaturas originales; [?] marca lecturas
+        dudosas y [...] los pasajes ilegibles. El documento original está incompleto (termina en la pregunta 33.ª).
+      </p>
+    </div>
+  );
+}
