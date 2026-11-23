@@ -141,5 +141,6 @@ export const historicalDocuments = [{
       "value": "9 vacas, 93 mulas, 84 asnos, 43 cabras, 12 cerdos, 4.535 ovejas"
     }
   ],
-  "pdfUrl": null
+  "pdfUrl": "/historical/ciria-1752/transcripcion.pdf",
+  "pdfModernUrl": "/historical/ciria-1752/lectura-moderna.pdf"
 }];

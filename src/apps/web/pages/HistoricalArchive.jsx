@@ -163,7 +163,7 @@ export default function HistoricalArchive() {
           <h1 className="font-pacifico text-3xl md:text-4xl">{doc.title}</h1>
           <p className="text-gray-600 dark:text-gray-400">{doc.subtitle}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setMode("diplomatic")}
             className={`btn btn-sm ${mode === "diplomatic" ? "btn-primary" : "btn-outline"}`}
@@ -175,6 +175,19 @@ export default function HistoricalArchive() {
             className={`btn btn-sm ${mode === "modern" ? "btn-primary" : "btn-outline"}`}
           >
             Lectura moderna
+          </button>
+          {doc.pdfUrl && (
+            <a href={doc.pdfUrl} download className="btn btn-sm btn-outline">
+              <i className="ri-download-line" /> PDF (original)
+            </a>
+          )}
+          {doc.pdfModernUrl && (
+            <a href={doc.pdfModernUrl} download className="btn btn-sm btn-outline">
+              <i className="ri-download-line" /> PDF (lectura moderna)
+            </a>
+          )}
+          <button onClick={() => window.print()} className="btn btn-sm btn-outline">
+            <i className="ri-printer-line" /> Imprimir
           </button>
         </div>
       </div>

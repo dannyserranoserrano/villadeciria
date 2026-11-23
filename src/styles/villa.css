@@ -167,3 +167,11 @@ p {
 .old-serif {
   font-family: "EB Garamond", "Merriweather", "Georgia", serif;
 }
+
+/* Impresión de archivos históricos */
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+  img { max-width: 100% !important; }
+  body { background: #fff !important; color: #000 !important; }
+}
