@@ -24,46 +24,50 @@ export default function InformacionVilla({ info }) {
         <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Información de la Villa</h2>
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           {sections.map((s) => (
-            <div key={s.key} className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-xl dark:bg-gray-800">
-              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-                <i className={`${ICONS[s.key] || "ri-information-line"} ri-2x text-primary`} />
+            <div key={s.key} className="contents">
+              <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-xl dark:bg-gray-800">
+                <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                  <i className={`${ICONS[s.key] || "ri-information-line"} ri-2x text-primary`} />
+                </div>
+                <h3 className="mb-4 text-center text-2xl font-bold md:text-3xl">{s.title}</h3>
+                <p className="mb-6 line-clamp-3 text-gray-700 dark:text-gray-300">{s.description}</p>
+                <div className="text-center">
+                  <button
+                    onClick={() => gate(() => setSelected(s))}
+                    className="mx-auto flex items-center justify-center whitespace-nowrap font-medium text-primary hover:text-blue-700"
+                  >
+                    Leer más
+                    <span className="ml-1 flex h-5 w-5 items-center justify-center">
+                      <i className="ri-arrow-right-line" />
+                    </span>
+                  </button>
+                </div>
               </div>
-              <h3 className="mb-4 text-center text-2xl font-bold md:text-3xl">{s.title}</h3>
-              <p className="mb-6 line-clamp-3 text-gray-700 dark:text-gray-300">{s.description}</p>
-              <div className="text-center">
-                <button
-                  onClick={() => gate(() => setSelected(s))}
-                  className="mx-auto flex items-center justify-center whitespace-nowrap font-medium text-primary hover:text-blue-700"
-                >
-                  Leer más
-                  <span className="ml-1 flex h-5 w-5 items-center justify-center">
-                    <i className="ri-arrow-right-line" />
-                  </span>
-                </button>
-              </div>
+              {s.key === "historia" && (
+                <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-xl dark:bg-gray-800">
+                  <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                    <i className={`${ICONS.archivos} ri-2x text-primary`} />
+                  </div>
+                  <h3 className="mb-4 text-center text-2xl font-bold md:text-3xl">Archivos históricos</h3>
+                  <p className="mb-6 line-clamp-3 text-gray-700 dark:text-gray-300">
+                    Expedientes y documentos antiguos de Ciria, transcritos para que puedas leerlos:
+                    Catastro de Ensenada (1752) y otros archivos del Simancas.
+                  </p>
+                  <div className="text-center">
+                    <Link
+                      to="/historia"
+                      className="mx-auto flex items-center justify-center whitespace-nowrap font-medium text-primary hover:text-blue-700"
+                    >
+                      Explorar archivos
+                      <span className="ml-1 flex h-5 w-5 items-center justify-center">
+                        <i className="ri-arrow-right-line" />
+                      </span>
+                    </Link>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
-          <div className="rounded-lg bg-white p-8 shadow-md transition-shadow hover:shadow-xl dark:bg-gray-800">
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-              <i className={`${ICONS.archivos} ri-2x text-primary`} />
-            </div>
-            <h3 className="mb-4 text-center text-2xl font-bold md:text-3xl">Archivos históricos</h3>
-            <p className="mb-6 line-clamp-3 text-gray-700 dark:text-gray-300">
-              Expedientes y documentos antiguos de Ciria, transcritos para que puedas leerlos:
-              Catastro de Ensenada (1752) y otros archivos del Simancas.
-            </p>
-            <div className="text-center">
-              <Link
-                to="/historia"
-                className="mx-auto flex items-center justify-center whitespace-nowrap font-medium text-primary hover:text-blue-700"
-              >
-                Explorar archivos
-                <span className="ml-1 flex h-5 w-5 items-center justify-center">
-                  <i className="ri-arrow-right-line" />
-                </span>
-              </Link>
-            </div>
-          </div>
         </div>
       </div>
 

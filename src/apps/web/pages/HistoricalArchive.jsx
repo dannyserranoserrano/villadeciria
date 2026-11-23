@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/layout/BackButton";
 import { historicalDocuments } from "@/data/historicalDocuments";
@@ -103,6 +103,13 @@ export default function HistoricalArchive() {
   const [mode, setMode] = useState("diplomatic"); // 'diplomatic' | 'modern'
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
+  const imgContainerRef = useRef(null);
+  const [isFs, setIsFs] = useState(false);
+  useEffect(() => {
+    const handler = () => setIsFs(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", handler);
+    return () => document.removeEventListener("fullscreenchange", handler);
+  }, []);
 
   const doc = selectedDoc;
 
@@ -158,10 +165,10 @@ export default function HistoricalArchive() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <BackButton onClick={() => setSelectedDoc(null)} />
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
         <div>
-          <h1 className="font-pacifico text-3xl md:text-4xl">{doc.title}</h1>
-          <p className="text-gray-600 dark:text-gray-400">{doc.subtitle}</p>
+          <h1 className="font-pacifico text-3xl md:text-4xl mb-2">{doc.title}</h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">{doc.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -232,9 +239,18 @@ export default function HistoricalArchive() {
                 <span className="text-xs font-medium w-12 text-center">{Math.round(zoom * 100)}%</span>
                 <button onClick={() => setZoom(1)} className="btn btn-xs btn-outline">Reset</button>
                 <button onClick={() => setZoom((z) => Math.min(3, z + 0.25))} className="btn btn-xs btn-outline">+</button>
+                <button
+                  onClick={() => {
+                    if (!document.fullscreenElement) imgContainerRef.current?.requestFullscreen?.();
+                    else document.exitFullscreen?.();
+                  }}
+                  className="btn btn-xs btn-outline"
+                >
+                  {isFs ? "Salir pantalla completa" : "Pantalla completa"}
+                </button>
               </div>
             </div>
-            <div className="overflow-auto max-h-[70vh] bg-gray-100 dark:bg-gray-900 rounded">
+            <div ref={imgContainerRef} className="overflow-auto max-h-[70vh] bg-gray-100 dark:bg-gray-900 rounded">
               <img
                 src={displayPage.image}
                 alt={`Fotograma ${displayPage.fotograma}`}

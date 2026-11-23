@@ -11,6 +11,7 @@ const MOBILE_NAV = [
   { to: "/#galeria", label: "Galería" },
   { to: "/#mapa", label: "Mapa" },
   { to: "/#informacion", label: "Información" },
+  { to: "/historia", label: "Archivos históricos" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Qué hacer" },
   { to: "/comunidad", label: "Comunidad" },
@@ -23,6 +24,8 @@ const PUEBLO = [
   { to: "/#destacados", label: "Destacados" },
   { to: "/calendario", label: "Calendario" },
   { to: "/#informacion", label: "Información" },
+  { to: "/historia", label: "Archivos históricos" },
+  { to: "/historia", label: "Archivos históricos" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Qué hacer" },
 ];
