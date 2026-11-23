@@ -106,6 +106,8 @@ export default function HistoricalArchive() {
   const [zoom, setZoom] = useState(1);
   const imgContainerRef = useRef(null);
   const fsOverlayRef = useRef(null);
+  const fsScrollRef = useRef(null);
+  const dragRef = useRef({ dragging: false, startX: 0, startY: 0, scrollLeft: 0, scrollTop: 0 });
   const [isFs, setIsFs] = useState(false);
   // Al abrir el visor, intentar fullscreen nativo (si el navegador lo permite).
   // Si el navegador sale del fullscreen, el overlay CSS sigue visible.
@@ -157,6 +159,32 @@ export default function HistoricalArchive() {
       document.removeEventListener("keydown", keyHandler, true);
     };
   }, [isFs, visiblePages.length]);
+
+  // Arrastrar para desplazar el documento en pantalla completa (ratón o dedo).
+  const onFsPointerDown = (e) => {
+    const el = fsScrollRef.current;
+    if (!el) return;
+    dragRef.current = {
+      dragging: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: el.scrollLeft,
+      scrollTop: el.scrollTop,
+    };
+    el.setPointerCapture?.(e.pointerId);
+  };
+  const onFsPointerMove = (e) => {
+    const el = fsScrollRef.current;
+    if (!el || !dragRef.current.dragging) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    el.scrollLeft = dragRef.current.scrollLeft - dx;
+    el.scrollTop = dragRef.current.scrollTop - dy;
+  };
+  const onFsPointerUp = (e) => {
+    dragRef.current.dragging = false;
+    fsScrollRef.current?.releasePointerCapture?.(e.pointerId);
+  };
 
   // Gallery view
   if (!doc) {
@@ -345,16 +373,21 @@ export default function HistoricalArchive() {
         className="fixed inset-0 z-[9999] bg-black"
         style={{ overscrollBehavior: "contain" }}
       >
-        <div className="h-full w-full overflow-auto">
+        <div
+          ref={fsScrollRef}
+          className="h-full w-full overflow-auto cursor-grab select-none active:cursor-grabbing"
+          style={{ touchAction: "none" }}
+          onPointerDown={onFsPointerDown}
+          onPointerMove={onFsPointerMove}
+          onPointerUp={onFsPointerUp}
+          onPointerCancel={onFsPointerUp}
+        >
           <img
             src={displayPage.image}
             alt={`Fotograma ${displayPage.fotograma}`}
-            onClick={() => {
-              // Si el navegador ha salido del fullscreen nativo, un toque lo reactiva.
-              if (!document.fullscreenElement) fsOverlayRef.current?.requestFullscreen?.().catch(() => {});
-            }}
+            draggable={false}
             style={zoom !== 1 ? { width: `${zoom * 100}%`, maxWidth: "none", height: "auto" } : undefined}
-            className={`mx-auto block cursor-zoom-in ${zoom === 1 ? "max-w-full max-h-full object-contain" : ""}`}
+            className={`mx-auto block ${zoom === 1 ? "max-w-full max-h-full object-contain" : ""}`}
           />
         </div>
         <button
