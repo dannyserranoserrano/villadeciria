@@ -114,11 +114,19 @@ export default function HistoricalArchive() {
         e.stopPropagation();
       }
     };
+    const wheelHandler = (e) => {
+      if (document.fullscreenElement) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
     document.addEventListener("fullscreenchange", handler);
     document.addEventListener("keydown", keyHandler, true);
+    document.addEventListener("wheel", wheelHandler, { passive: false, capture: true });
     return () => {
       document.removeEventListener("fullscreenchange", handler);
       document.removeEventListener("keydown", keyHandler, true);
+      document.removeEventListener("wheel", wheelHandler, { capture: true });
     };
   }, []);
 

@@ -176,6 +176,9 @@ p {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+  touch-action: none;
 }
 #hist-img-container:fullscreen img {
   max-width: 100% !important;
