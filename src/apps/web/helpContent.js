@@ -59,25 +59,11 @@ export const HELP_SECTIONS = [
     howto: "Pulsa «Unirse» en el grupo o canal que quieras para abrirlo.",
   },
   {
-    icon: "ri-chat-3-line",
-    title: "Chat",
-    to: "/chat",
-    text: "Sala de la comunidad en tiempo real (requiere sesión). Cada uno puede editar y borrar sus mensajes; los administradores moderan los irrespetuosos.",
-    howto: "Inicia sesión para leer y escribir; escribe abajo y pulsa Enviar. Puedes editar o borrar tus propios mensajes.",
-  },
-  {
     icon: "ri-bar-chart-2-line",
     title: "Encuestas",
     to: "/",
     text: "Vota sobre las cosas del pueblo (requiere sesión) y cambia tu voto cuando quieras. Se abren con el botón «Ver encuestas» de la portada.",
     howto: "Inicia sesión, pulsa «Ver encuestas» en la portada y elige una opción; puedes cambiar tu voto.",
-  },
-  {
-    icon: "ri-earth-line",
-    title: "Vecinos por el mundo",
-    to: "/vecinos",
-    text: "Un muro de mensajes de cirianos y amigos repartidos por el mundo, agrupados por país.",
-    howto: "Inicia sesión, escribe tu ciudad/país y un saludo, y publícalo; se agrupa por país.",
   },
   {
     icon: "ri-gift-line",

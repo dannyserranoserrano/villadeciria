@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { logChatQuestion } from "@/lib/siteApi";
 import { useAuth } from "@/lib/authContext";
 import { supabase } from "@/lib/supabase";
@@ -18,6 +18,13 @@ export default function ChatWidget() {
   const [typing, setTyping] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
   const [captchaNonce, setCaptchaNonce] = useState(0);
+
+  // Permite abrir el asistente desde cualquier parte de la web (navbar, enlaces...).
+  useEffect(() => {
+    const handler = () => setOpen(true);
+    window.addEventListener("open-ai-assistant", handler);
+    return () => window.removeEventListener("open-ai-assistant", handler);
+  }, []);
 
   const addBot = (text) => setMessages((m) => [...m, { role: "bot", text }]);
 

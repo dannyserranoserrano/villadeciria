@@ -14,7 +14,7 @@ export const MANUAL = [
     images: [ayudaImg("1792336235331-f1ac7c659cd2.webp")],
     steps: [
       { t: "Entra en la web: la portada reúne el tiempo, los eventos, la galería, el mapa y más.", i: "ri-home-5-line" },
-      { t: "Para participar (eventos, lotería, chat…) necesitas cuenta: pulsa «Entrar» o «Registrarse».", i: "ri-login-box-line" },
+      { t: "Para participar (eventos, lotería…) necesitas cuenta: pulsa «Entrar» o «Registrarse».", i: "ri-login-box-line" },
       { t: "Puedes entrar con email y contraseña, con Google/GitHub o con un enlace mágico por correo.", i: "ri-google-fill" },
       { t: "Arriba tienes el menú: destaca AppKedamos (eventos) y, si eres admin, «Panel de control».", i: "ri-menu-line" },
     ],
@@ -37,8 +37,7 @@ export const MANUAL = [
     images: [ayudaImg("1792336236661-ec44cc879fb6.webp")],
     steps: [
       { t: "La portada reúne en cuadros lo esencial: el próximo evento con cuenta atrás, las fotos, los miembros y el calendario del mes.", i: "ri-calendar-event-line" },
-      { t: "Otros cuadros muestran el cartel de fiestas o consejos («¿Qué puedo hacer?») y los saludos de «Vecinos por el mundo».", i: "ri-lightbulb-line" },
-      { t: "A la derecha está el chat de la comunidad: escribe y habla con los vecinos en tiempo real (requiere sesión).", i: "ri-chat-3-line" },
+      { t: "Otros cuadros muestran el cartel de fiestas o consejos («¿Qué puedo hacer?»).", i: "ri-lightbulb-line" },
       { t: "Pulsa cualquier cuadro para ir a su sección.", i: "ri-external-link-line" },
     ],
   },
@@ -196,22 +195,11 @@ export const MANUAL = [
   {
     id: "comunidad",
     icon: "ri-whatsapp-line",
-    title: "Grupos de WhatsApp y chat",
+    title: "Grupos de WhatsApp",
     images: [ayudaImg("comunidad.jpg")],
     steps: [
       { t: "En «Comunidad» están los grupos y canales (WhatsApp) con botón «Unirse».", i: "ri-whatsapp-line" },
       { t: "También tienes los enlaces a las redes sociales (Facebook, Instagram, YouTube).", i: "ri-share-line" },
-      { t: "Y el chat de la comunidad: habla con los vecinos en tiempo real (requiere sesión).", i: "ri-chat-3-line" },
-    ],
-  },
-  {
-    id: "vecinos",
-    icon: "ri-earth-line",
-    title: "Vecinos por el mundo",
-    images: [ayudaImg("vecinos.jpg")],
-    steps: [
-      { t: "Un muro de saludos de cirianos y amigos por el mundo, agrupados por país.", i: "ri-earth-line" },
-      { t: "Inicia sesión, escribe tu país, ciudad y saludo, y «Clávalo en el muro».", i: "ri-pushpin-2-line" },
     ],
   },
   {

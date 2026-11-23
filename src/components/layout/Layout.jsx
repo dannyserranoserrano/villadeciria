@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import InstallPrompt from "@/components/InstallPrompt";
+import ChatWidget from "@/components/site/ChatWidget";
 import { SuggestionProvider } from "@/lib/suggestionContext";
 
 export default function Layout() {
@@ -17,6 +18,7 @@ export default function Layout() {
         </main>
         <Footer />
         <InstallPrompt />
+        <ChatWidget />
       </div>
     </SuggestionProvider>
   );

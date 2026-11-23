@@ -46,7 +46,6 @@ const GROUPS = [
     icon: "ri-shield-check-line",
     items: [
       { to: "/admin/reportes", icon: "ri-flag-line", title: "Reportes", text: "Imágenes reportadas", ownerOnly: true },
-      { to: "/admin/mensajes", icon: "ri-chat-delete-line", title: "Mensajes del chat", text: "Borrar mensajes irrespetuosos", ownerOnly: true },
       { to: "/admin/preguntas", icon: "ri-question-answer-line", title: "Preguntas del asistente", text: "Qué le pide la gente al chat", ownerOnly: true },
     ],
   },

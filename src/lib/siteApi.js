@@ -489,24 +489,6 @@ export async function votePoll(pollId, userId, optionIndex) {
   if (error) throw error;
 }
 
-// Vecinos por el mundo
-export async function getNeighbors() {
-  const { data, error } = await client().from("world_neighbors").select("*").order("country").order("city");
-  if (error) throw error;
-  return data || [];
-}
-
-export async function addNeighbor(row) {
-  const { error } = await client().from("world_neighbors").insert(row);
-  if (error) throw error;
-}
-
-export async function deleteNeighbor(id) {
-  const { error } = await client().from("world_neighbors").delete().eq("id", id);
-  if (error) throw error;
-}
-
-
 // Noticias/sugerencias de la portada
 export async function getHomeTips() {
   const { data, error } = await client().from("home_tips").select("*").eq("active", true).order("position");

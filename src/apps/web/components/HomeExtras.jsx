@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
-import { getNeighbors, getStats, getHomeTips } from "@/lib/siteApi";
+import { getStats, getHomeTips } from "@/lib/siteApi";
 import { getPoster } from "@/lib/media";
 import { formatDate } from "@/lib/format";
 import { spainParts } from "@/lib/dates";
-import { flagOf } from "../flags";
-import CommunityChat from "@/components/site/CommunityChat";
 import LotteryBox from "./LotteryBox";
 
 function Unit({ value, label }) {
@@ -30,47 +28,6 @@ function StatCard({ icon, value, label, to }) {
       <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{value}</div>
       <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-500">{label}</div>
     </Link>
-  );
-}
-
-function NeighborsWall() {
-  const [neighbors, setNeighbors] = useState([]);
-  const [idx, setIdx] = useState(0);
-
-  useEffect(() => {
-    getNeighbors().then(setNeighbors).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (neighbors.length <= 1) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % neighbors.length), 5000);
-    return () => clearInterval(t);
-  }, [neighbors.length]);
-
-  const n = neighbors[idx % Math.max(neighbors.length, 1)];
-
-  return (
-    <div className="card flex h-full flex-col p-4 lg:h-auto lg:aspect-square">
-      <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-        <i className="ri-earth-line mr-1" /> Vecinos por el mundo
-      </p>
-      {n ? (
-        <>
-          <p className="mt-2 text-sm font-semibold">
-            <span aria-hidden>{flagOf(n.country)}</span> {n.name}
-            {n.city ? <span className="font-normal text-gray-500 dark:text-gray-500"> · {n.city}</span> : null}
-          </p>
-          <p className="mt-1 flex-1 text-sm italic text-gray-600 dark:text-gray-300">
-            <i className="ri-double-quotes-l text-primary/60" /> {n.message || "Un saludo desde aquí."}
-          </p>
-        </>
-      ) : (
-        <p className="mt-2 flex-1 text-sm text-gray-500">Todavía no hay mensajes.</p>
-      )}
-      <Link to="/vecinos" className="btn btn-outline mt-3 self-start" title="Añadir tu saludo">
-        <i className="ri-add-line" /> Añadir saludo
-      </Link>
-    </div>
   );
 }
 
@@ -242,15 +199,9 @@ export default function HomeExtras() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
           <LotteryBox fallback={<StatCard icon="ri-image-2-line" value={stats?.photos ?? 0} label="Fotos" to="/#galeria" />} />
-          <StatCard icon="ri-group-line" value={stats?.users ?? 0} label="Miembros" to="/chat" />
 
           <MiniCalendar events={upcoming} />
           <PosterOrTips />
-          <NeighborsWall />
-
-          <div className="relative sm:col-span-2 lg:col-span-1 lg:col-start-4 lg:row-start-1 lg:row-span-2">
-            <CommunityChat heightClass="h-full max-h-[34rem] min-h-[24rem] lg:absolute lg:inset-0 lg:max-h-none" />
-          </div>
         </div>
       </div>
     </section>

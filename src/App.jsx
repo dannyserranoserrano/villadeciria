@@ -11,7 +11,6 @@ import { AuthProvider } from "@/lib/authContext";
 const WebHome = lazy(() => import("@/apps/web/pages/WebHome"));
 const Comunidad = lazy(() => import("@/apps/web/pages/Comunidad"));
 const Legal = lazy(() => import("@/apps/web/pages/Legal"));
-const Vecinos = lazy(() => import("@/apps/web/pages/Vecinos"));
 const Calendario = lazy(() => import("@/apps/web/pages/Calendario"));
 const Ayuda = lazy(() => import("@/apps/web/pages/Ayuda"));
 const HistoricalArchive = lazy(() => import("@/apps/web/pages/HistoricalArchive"));
@@ -29,14 +28,12 @@ const Profile = lazy(() => import("@/apps/kedamos/pages/Profile"));
 const Activities = lazy(() => import("@/apps/kedamos/pages/Activities"));
 const Users = lazy(() => import("@/apps/kedamos/pages/Users"));
 const Loteria = lazy(() => import("@/apps/kedamos/pages/Loteria"));
-const Chat = lazy(() => import("@/apps/kedamos/pages/Chat"));
 const AdminGallery = lazy(() => import("@/apps/kedamos/pages/AdminGallery"));
 const AdminCommunity = lazy(() => import("@/apps/kedamos/pages/AdminCommunity"));
 const AdminDashboard = lazy(() => import("@/apps/kedamos/pages/AdminDashboard"));
 const AdminReports = lazy(() => import("@/apps/kedamos/pages/AdminReports"));
 const AdminPayments = lazy(() => import("@/apps/kedamos/pages/AdminPayments"));
 const AdminChatLogs = lazy(() => import("@/apps/kedamos/pages/AdminChatLogs"));
-const AdminChatModeration = lazy(() => import("@/apps/kedamos/pages/AdminChatModeration"));
 const AdminPolls = lazy(() => import("@/apps/kedamos/pages/AdminPolls"));
 const AdminRedes = lazy(() => import("@/apps/kedamos/pages/AdminRedes"));
 const AdminInforme = lazy(() => import("@/apps/kedamos/pages/AdminInforme"));
@@ -60,8 +57,6 @@ const PAGE_TITLES = {
   "/eventos": "Eventos",
   "/calendario": "Calendario",
   "/comunidad": "Comunidad",
-  "/vecinos": "Vecinos por el mundo",
-  "/chat": "Chat de la comunidad",
   "/loteria": "Lotería",
   "/perfil": "Mi perfil",
   "/mis-reservas": "Mis reservas",
@@ -152,7 +147,6 @@ export default function App() {
             <Route path="servicios" element={<Navigate to="/#servicios" replace />} />
             <Route path="actividades" element={<Navigate to="/#actividades" replace />} />
             <Route path="comunidad" element={<Comunidad />} />
-            <Route path="vecinos" element={<Vecinos />} />
             <Route path="calendario" element={<Calendario />} />
             <Route path="ayuda" element={<Ayuda />} />
             <Route path="historia" element={<HistoricalArchive />} />
@@ -174,7 +168,6 @@ export default function App() {
               <Route path="mis-loterias" element={<MyLotteries />} />
               <Route path="perfil" element={<Profile />} />
               <Route path="loteria" element={<Loteria />} />
-              <Route path="chat" element={<Chat />} />
             </Route>
             <Route element={<ProtectedRoute admin />}>
               <Route path="admin" element={<AdminDashboard />} />
@@ -193,7 +186,6 @@ export default function App() {
               <Route path="admin/reportes" element={<AdminReports />} />
               <Route path="admin/pagos" element={<AdminPayments />} />
               <Route path="admin/preguntas" element={<AdminChatLogs />} />
-              <Route path="admin/mensajes" element={<AdminChatModeration />} />
               <Route path="admin/usuarios" element={<Users />} />
             </Route>
 

@@ -10,7 +10,6 @@ import {
 } from "@/lib/siteApi";
 import { listEvents } from "@/lib/api";
 import WeatherWidget from "@/components/site/WeatherWidget";
-import ChatWidget from "@/components/site/ChatWidget";
 import AppKedamosPromo from "../components/AppKedamosPromo";
 import HomeExtras from "../components/HomeExtras";
 import HomeFun from "../components/HomeFun";
@@ -105,7 +104,7 @@ export default function WebHome() {
         <Reveal><ActividadesGrid activities={activities} festivities={festivities} /></Reveal>
       </main>
 
-      <ChatWidget />
+
       <ImageLightbox
         src={lightbox?.src}
         alt={lightbox?.alt}
