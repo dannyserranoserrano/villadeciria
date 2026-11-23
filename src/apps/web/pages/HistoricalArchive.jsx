@@ -108,29 +108,36 @@ export default function HistoricalArchive() {
   const fsOverlayRef = useRef(null);
   const [isFs, setIsFs] = useState(false);
   useEffect(() => {
-    const handler = () => setIsFs(!!document.fullscreenElement);
     const keyHandler = (e) => {
-      if (document.fullscreenElement && e.key !== "Escape") {
+      if (!isFs) return;
+      if (e.key === "Escape") {
+        setIsFs(false);
+        if (document.fullscreenElement) document.exitFullscreen?.();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
         e.preventDefault();
-        e.stopPropagation();
+        setPageIndex((i) => Math.max(0, i - 1));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setPageIndex((i) => Math.min((selectedDoc?.pages.length || 1) - 1, i + 1));
       }
     };
     const wheelHandler = (e) => {
-      if (document.fullscreenElement) {
+      if (isFs) {
         e.preventDefault();
         e.stopPropagation();
       }
     };
-    document.addEventListener("fullscreenchange", handler);
     document.addEventListener("keydown", keyHandler, true);
     document.addEventListener("wheel", wheelHandler, { passive: false, capture: true });
     return () => {
-      document.removeEventListener("fullscreenchange", handler);
       document.removeEventListener("keydown", keyHandler, true);
       document.removeEventListener("wheel", wheelHandler, { capture: true });
     };
-  }, []);
-  // Al activar el modo fullscreen, pedir fullscreen sobre el overlay.
+  }, [isFs, selectedDoc]);
+  // Al abrir el visor, intentar fullscreen nativo (si el navegador lo permite).
+  // Si el navegador sale del fullscreen, el overlay CSS sigue visible.
   useEffect(() => {
     if (isFs && fsOverlayRef.current && !document.fullscreenElement) {
       fsOverlayRef.current.requestFullscreen?.().catch(() => {});
@@ -346,17 +353,46 @@ export default function HistoricalArchive() {
         <img
           src={displayPage.image}
           alt={`Fotograma ${displayPage.fotograma}`}
-          className="max-w-full max-h-full object-contain"
+          onClick={() => {
+            // Si el navegador ha salido del fullscreen nativo, un toque lo reactiva.
+            if (!document.fullscreenElement) fsOverlayRef.current?.requestFullscreen?.().catch(() => {});
+          }}
+          className="max-w-full max-h-full object-contain cursor-zoom-in"
         />
         <button
           type="button"
-          onClick={() => document.exitFullscreen?.()}
+          onClick={() => {
+            setIsFs(false);
+            if (document.fullscreenElement) document.exitFullscreen?.();
+          }}
           className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40"
           aria-label="Salir de pantalla completa"
           title="Salir de pantalla completa"
         >
           <i className="ri-fullscreen-exit-line text-xl" />
         </button>
+        {/* Navegación entre páginas en pantalla completa */}
+        <button
+          type="button"
+          onClick={goPrev}
+          disabled={pageIndex === 0}
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40 disabled:opacity-30"
+          aria-label="Página anterior"
+        >
+          <i className="ri-arrow-left-s-line text-2xl" />
+        </button>
+        <button
+          type="button"
+          onClick={goNext}
+          disabled={pageIndex === doc.pages.length - 1}
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40 disabled:opacity-30"
+          aria-label="Página siguiente"
+        >
+          <i className="ri-arrow-right-s-line text-2xl" />
+        </button>
+        <span className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 rounded-full bg-black/60 px-3 py-1 text-sm text-white">
+          Fotograma {displayPage.fotograma} · {pageIndex + 1} / {doc.pages.length}
+        </span>
       </div>,
       document.body
     )}
