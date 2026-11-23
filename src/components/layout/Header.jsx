@@ -25,7 +25,6 @@ const PUEBLO = [
   { to: "/calendario", label: "Calendario" },
   { to: "/#informacion", label: "Información" },
   { to: "/historia", label: "Archivos históricos" },
-  { to: "/historia", label: "Archivos históricos" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Qué hacer" },
 ];
