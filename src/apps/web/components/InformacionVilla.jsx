@@ -50,8 +50,8 @@ export default function InformacionVilla({ info }) {
                   </div>
                   <h3 className="mb-4 text-center text-2xl font-bold md:text-3xl">Archivos históricos</h3>
                   <p className="mb-6 line-clamp-3 text-gray-700 dark:text-gray-300">
-                    Expedientes y documentos antiguos de Ciria, transcritos para que puedas leerlos:
-                    Catastro de Ensenada (1752) y otros archivos del Simancas.
+                    Expedientes, cartografía histórica y documentos antiguos de Ciria: Catastro de
+                    Ensenada (1752), vuelo fotogramétrico y otros archivos del Simancas.
                   </p>
                   <div className="text-center">
                     <Link

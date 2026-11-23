@@ -116,6 +116,7 @@ export default function HistoricalArchive() {
   }, [isFs]);
 
   const doc = selectedDoc;
+  const hasText = useMemo(() => Boolean(doc?.pages?.some((p) => (p.text || "").trim())), [doc]);
 
   const filteredPages = useMemo(() => {
     if (!doc) return [];
@@ -195,18 +196,22 @@ export default function HistoricalArchive() {
           <p className="text-gray-600 dark:text-gray-400 mt-1">{doc.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setMode("diplomatic")}
-            className={`btn btn-sm ${mode === "diplomatic" ? "btn-primary" : "btn-outline"}`}
-          >
-            Transcripción semidiplomática
-          </button>
-          <button
-            onClick={() => setMode("modern")}
-            className={`btn btn-sm ${mode === "modern" ? "btn-primary" : "btn-outline"}`}
-          >
-            Lectura moderna
-          </button>
+          {hasText && (
+            <>
+              <button
+                onClick={() => setMode("diplomatic")}
+                className={`btn btn-sm ${mode === "diplomatic" ? "btn-primary" : "btn-outline"}`}
+              >
+                Transcripción semidiplomática
+              </button>
+              <button
+                onClick={() => setMode("modern")}
+                className={`btn btn-sm ${mode === "modern" ? "btn-primary" : "btn-outline"}`}
+              >
+                Lectura moderna
+              </button>
+            </>
+          )}
           {doc.pdfUrl && (
             <a href={doc.pdfUrl} download className="btn btn-sm btn-outline">
               <i className="ri-download-line" /> PDF (original)
@@ -236,33 +241,40 @@ export default function HistoricalArchive() {
         </div>
       </details>
 
-      {/* Búsqueda */}
-      <div className="mb-4">
-        <input
-          type="search"
-          placeholder="Buscar en el documento…"
-          value={query}
-          onChange={(e) => { setQuery(e.target.value); setPageIndex(0); }}
-          className="input w-full md:w-1/2"
-        />
-        {query.trim() && (
-          <p className="mt-1 text-sm text-gray-500">
-            {filteredPages.length} página(s) con coincidencias.
-          </p>
-        )}
-      </div>
+      {/* Búsqueda (solo documentos con texto) */}
+      {hasText && (
+        <div className="mb-4">
+          <input
+            type="search"
+            placeholder="Buscar en el documento…"
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); setPageIndex(0); }}
+            className="input w-full md:w-1/2"
+          />
+          {query.trim() && (
+            <p className="mt-1 text-sm text-gray-500">
+              {filteredPages.length} página(s) con coincidencias.
+            </p>
+          )}
+        </div>
+      )}
 
-      {mode === "diplomatic" ? (
-        <div className="grid gap-4 md:grid-cols-2">
+      {mode === "diplomatic" || !hasText ? (
+        <div className={hasText ? "grid gap-4 md:grid-cols-2" : ""}>
           {/* Imagen */}
           <div className="card p-2">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium">Fotograma {displayPage.fotograma} — {displayPage.title}</span>
+              <span className="text-sm font-medium">{displayPage.label || `Fotograma ${displayPage.fotograma} — ${displayPage.title}`}</span>
               <div className="flex items-center gap-1">
                 <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="btn btn-xs btn-outline">−</button>
                 <span className="text-xs font-medium w-12 text-center">{Math.round(zoom * 100)}%</span>
                 <button onClick={() => setZoom(1)} className="btn btn-xs btn-outline">Reset</button>
                 <button onClick={() => setZoom((z) => Math.min(3, z + 0.25))} className="btn btn-xs btn-outline">+</button>
+                {displayPage.pdf && (
+                  <a href={displayPage.pdf} download className="btn btn-xs btn-outline" title="Descargar PDF de esta hoja">
+                    <i className="ri-download-line" /> PDF
+                  </a>
+                )}
               </div>
             </div>
             <div
@@ -306,11 +318,13 @@ export default function HistoricalArchive() {
               ))}
             </div>
           </div>
-          {/* Texto */}
-          <div className="card p-4 overflow-auto max-h-[80vh] bg-amber-50/40 dark:bg-gray-800">
-            <h3 className="font-semibold mb-2">{displayPage.title}</h3>
-            <SimpleMarkdown text={displayPage.text} highlight={query} />
-          </div>
+          {/* Texto (solo documentos transcritos) */}
+          {hasText && (
+            <div className="card p-4 overflow-auto max-h-[80vh] bg-amber-50/40 dark:bg-gray-800">
+              <h3 className="font-semibold mb-2">{displayPage.title}</h3>
+              <SimpleMarkdown text={displayPage.text} highlight={query} />
+            </div>
+          )}
         </div>
       ) : (
         <div className="card p-6 overflow-auto max-h-[80vh] bg-amber-50/40 dark:bg-gray-800">
@@ -318,10 +332,12 @@ export default function HistoricalArchive() {
         </div>
       )}
 
-      <p className="mt-6 text-xs text-gray-500 dark:text-gray-400">
-        Transcripción semidiplomática: conserva la ortografía y abreviaturas originales; [?] marca lecturas
-        dudosas y [...] los pasajes ilegibles. El documento original está incompleto (termina en la pregunta 33.ª).
-      </p>
+      {hasText && (
+        <p className="mt-6 text-xs text-gray-500 dark:text-gray-400">
+          Transcripción semidiplomática: conserva la ortografía y abreviaturas originales; [?] marca lecturas
+          dudosas y [...] los pasajes ilegibles. El documento original está incompleto (termina en la pregunta 33.ª).
+        </p>
+      )}
     </div>
     {isFs && createPortal(
       <div
@@ -380,7 +396,7 @@ export default function HistoricalArchive() {
           <button type="button" onClick={() => setZoom((z) => Math.min(3, z + 0.25))} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/20">+</button>
         </div>
         <span className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm text-white">
-          Fotograma {displayPage.fotograma} · {pageIndex + 1} / {visiblePages.length}
+          {displayPage.label || `Fotograma ${displayPage.fotograma}`} · {pageIndex + 1} / {visiblePages.length}
         </span>
       </div>,
       document.body
