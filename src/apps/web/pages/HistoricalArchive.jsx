@@ -263,7 +263,8 @@ export default function HistoricalArchive() {
             </div>
             <div
               ref={imgContainerRef}
-              className={`relative overflow-auto bg-gray-100 dark:bg-gray-900 rounded ${isFs ? "max-h-screen" : "max-h-[70vh]"}`}
+              id="hist-img-container"
+              className="relative overflow-auto max-h-[70vh] bg-gray-100 dark:bg-gray-900 rounded"
             >
               <img
                 src={displayPage.image}
@@ -271,8 +272,8 @@ export default function HistoricalArchive() {
                 onClick={() => {
                   if (!document.fullscreenElement) imgContainerRef.current?.requestFullscreen?.();
                 }}
-                style={isFs ? { maxWidth: "100%", maxHeight: "100%", objectFit: "contain" } : { transform: `scale(${zoom})`, transformOrigin: "top left" }}
-                className={`block ${isFs ? "mx-auto" : ""} cursor-zoom-in`}
+                style={{ transform: `scale(${zoom})`, transformOrigin: "top left" }}
+                className="block cursor-zoom-in"
               />
               {/* Icono de pantalla completa en la esquina superior derecha */}
               <button

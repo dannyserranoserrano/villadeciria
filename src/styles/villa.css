@@ -168,6 +168,23 @@ p {
   font-family: "EB Garamond", "Merriweather", "Georgia", serif;
 }
 
+/* Pantalla completa del visor de archivos históricos */
+#hist-img-container:fullscreen {
+  max-height: 100vh !important;
+  width: 100% !important;
+  background: #000 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#hist-img-container:fullscreen img {
+  max-width: 100% !important;
+  max-height: 100vh !important;
+  object-fit: contain !important;
+  transform: none !important;
+  margin: auto;
+}
+
 /* Impresión de archivos históricos */
 @media print {
   header, footer, nav, .no-print { display: none !important; }
