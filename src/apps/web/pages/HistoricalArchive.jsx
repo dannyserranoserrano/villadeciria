@@ -107,8 +107,19 @@ export default function HistoricalArchive() {
   const [isFs, setIsFs] = useState(false);
   useEffect(() => {
     const handler = () => setIsFs(!!document.fullscreenElement);
+    const keyHandler = (e) => {
+      // En pantalla completa, solo Escape puede salir; el resto no hace nada.
+      if (document.fullscreenElement && e.key !== "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
     document.addEventListener("fullscreenchange", handler);
-    return () => document.removeEventListener("fullscreenchange", handler);
+    document.addEventListener("keydown", keyHandler, true);
+    return () => {
+      document.removeEventListener("fullscreenchange", handler);
+      document.removeEventListener("keydown", keyHandler, true);
+    };
   }, []);
 
   const doc = selectedDoc;
@@ -250,13 +261,33 @@ export default function HistoricalArchive() {
                 </button>
               </div>
             </div>
-            <div ref={imgContainerRef} className="overflow-auto max-h-[70vh] bg-gray-100 dark:bg-gray-900 rounded">
+            <div
+              ref={imgContainerRef}
+              className={`relative overflow-auto bg-gray-100 dark:bg-gray-900 rounded ${isFs ? "max-h-screen" : "max-h-[70vh]"}`}
+            >
               <img
                 src={displayPage.image}
                 alt={`Fotograma ${displayPage.fotograma}`}
-                style={{ transform: `scale(${zoom})`, transformOrigin: "top left" }}
-                className="block"
+                onClick={() => {
+                  if (!document.fullscreenElement) imgContainerRef.current?.requestFullscreen?.();
+                }}
+                style={isFs ? { maxWidth: "100%", maxHeight: "100%", objectFit: "contain" } : { transform: `scale(${zoom})`, transformOrigin: "top left" }}
+                className={`block ${isFs ? "mx-auto" : ""} cursor-zoom-in`}
               />
+              {/* Icono de pantalla completa en la esquina superior derecha */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!document.fullscreenElement) imgContainerRef.current?.requestFullscreen?.();
+                  else document.exitFullscreen?.();
+                }}
+                className="absolute top-2 right-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                aria-label={isFs ? "Salir de pantalla completa" : "Pantalla completa"}
+                title={isFs ? "Salir de pantalla completa" : "Pantalla completa"}
+              >
+                <i className={isFs ? "ri-fullscreen-exit-line" : "ri-fullscreen-line"} />
+              </button>
             </div>
             <div className="flex items-center justify-between mt-2">
               <button onClick={goPrev} disabled={pageIndex === 0} className="btn btn-sm btn-outline">‹ Anterior</button>
