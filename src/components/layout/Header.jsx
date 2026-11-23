@@ -16,7 +16,7 @@ const MOBILE_NAV = [
   { to: "/#actividades", label: "Qué hacer" },
   { to: "/comunidad", label: "Comunidad" },
   { to: "/loteria", label: "Lotería" },
-  { to: "/chat", label: "Chat" },
+  { to: "/chat", label: "Asistente" },
   { to: "/vecinos", label: "Vecinos por el mundo" },
 ];
 
@@ -79,6 +79,9 @@ export default function Header() {
 
           <Link to="/#galeria" className={linkCls}>Galería</Link>
           <Link to="/#mapa" className={linkCls}>Mapa</Link>
+          <Link to="/chat" className={`${linkCls} inline-flex items-center gap-1`}>
+            <i className="ri-chat-3-line" /> Asistente
+          </Link>
 
           <div className="group relative">
             <button className={`${linkCls} inline-flex items-center gap-1`}>

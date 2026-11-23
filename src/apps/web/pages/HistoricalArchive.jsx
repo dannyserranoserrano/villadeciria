@@ -256,6 +256,13 @@ export default function HistoricalArchive() {
         </div>
       </div>
 
+      {/* Acceso al asistente */}
+      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm">
+        <i className="ri-chat-3-line text-primary" />
+        <span>¿Quieres saber más sobre este documento? Pregúntale al</span>
+        <Link to="/chat" className="font-semibold text-primary hover:underline">asistente de Ciria</Link>.
+      </div>
+
       {/* Datos destacados */}
       <details className="card mb-4 p-4">
         <summary className="cursor-pointer font-semibold">Datos destacados del documento</summary>
