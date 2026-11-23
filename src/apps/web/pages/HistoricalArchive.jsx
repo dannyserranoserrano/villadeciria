@@ -107,35 +107,6 @@ export default function HistoricalArchive() {
   const imgContainerRef = useRef(null);
   const fsOverlayRef = useRef(null);
   const [isFs, setIsFs] = useState(false);
-  useEffect(() => {
-    const keyHandler = (e) => {
-      if (!isFs) return;
-      if (e.key === "Escape") {
-        setIsFs(false);
-        if (document.fullscreenElement) document.exitFullscreen?.();
-        return;
-      }
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        setPageIndex((i) => Math.max(0, i - 1));
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        setPageIndex((i) => Math.min((selectedDoc?.pages.length || 1) - 1, i + 1));
-      }
-    };
-    const wheelHandler = (e) => {
-      if (isFs) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    document.addEventListener("keydown", keyHandler, true);
-    document.addEventListener("wheel", wheelHandler, { passive: false, capture: true });
-    return () => {
-      document.removeEventListener("keydown", keyHandler, true);
-      document.removeEventListener("wheel", wheelHandler, { capture: true });
-    };
-  }, [isFs, selectedDoc]);
   // Al abrir el visor, intentar fullscreen nativo (si el navegador lo permite).
   // Si el navegador sale del fullscreen, el overlay CSS sigue visible.
   useEffect(() => {
@@ -153,19 +124,38 @@ export default function HistoricalArchive() {
     return doc.pages.filter((p) => (p.text || "").toLowerCase().includes(q));
   }, [doc, query]);
 
-  // When searching, jump to first matching page
-  const displayPage = useMemo(() => {
-    if (!doc) return null;
-    if (query.trim() && filteredPages.length) {
-      const first = filteredPages[0].fotograma;
-      const idx = doc.pages.findIndex((p) => p.fotograma === first);
-      return doc.pages[idx] || doc.pages[pageIndex];
-    }
-    return doc.pages[pageIndex] || doc.pages[0];
-  }, [doc, query, filteredPages, pageIndex]);
+  // Al buscar, solo se muestran/navegan las páginas con coincidencias.
+  const visiblePages = useMemo(() => {
+    if (!doc) return [];
+    return query.trim() ? filteredPages : doc.pages;
+  }, [doc, query, filteredPages]);
+
+  const displayPage = visiblePages[pageIndex] || visiblePages[0] || doc?.pages?.[0] || null;
 
   const goPrev = () => setPageIndex((i) => Math.max(0, i - 1));
-  const goNext = () => setPageIndex((i) => Math.min((doc?.pages.length || 1) - 1, i + 1));
+  const goNext = () => setPageIndex((i) => Math.min((visiblePages.length || 1) - 1, i + 1));
+
+  useEffect(() => {
+    const keyHandler = (e) => {
+      if (!isFs) return;
+      if (e.key === "Escape") {
+        setIsFs(false);
+        if (document.fullscreenElement) document.exitFullscreen?.();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setPageIndex((i) => Math.max(0, i - 1));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setPageIndex((i) => Math.min((visiblePages.length || 1) - 1, i + 1));
+      }
+    };
+    document.addEventListener("keydown", keyHandler, true);
+    return () => {
+      document.removeEventListener("keydown", keyHandler, true);
+    };
+  }, [isFs, visiblePages.length]);
 
   // Gallery view
   if (!doc) {
@@ -252,7 +242,7 @@ export default function HistoricalArchive() {
           type="search"
           placeholder="Buscar en el documento…"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => { setQuery(e.target.value); setPageIndex(0); }}
           className="input w-full md:w-1/2"
         />
         {query.trim() && (
@@ -273,15 +263,6 @@ export default function HistoricalArchive() {
                 <span className="text-xs font-medium w-12 text-center">{Math.round(zoom * 100)}%</span>
                 <button onClick={() => setZoom(1)} className="btn btn-xs btn-outline">Reset</button>
                 <button onClick={() => setZoom((z) => Math.min(3, z + 0.25))} className="btn btn-xs btn-outline">+</button>
-                <button
-                  onClick={() => {
-                    if (!document.fullscreenElement) imgContainerRef.current?.requestFullscreen?.();
-                    else document.exitFullscreen?.();
-                  }}
-                  className="btn btn-xs btn-outline"
-                >
-                  {isFs ? "Salir pantalla completa" : "Pantalla completa"}
-                </button>
               </div>
             </div>
             <div
@@ -292,9 +273,7 @@ export default function HistoricalArchive() {
               <img
                 src={displayPage.image}
                 alt={`Fotograma ${displayPage.fotograma}`}
-                onClick={() => {
-                  if (!document.fullscreenElement) imgContainerRef.current?.requestFullscreen?.();
-                }}
+                onClick={() => setIsFs(true)}
                 style={{ transform: `scale(${zoom})`, transformOrigin: "top left" }}
                 className="block cursor-zoom-in"
               />
@@ -311,12 +290,12 @@ export default function HistoricalArchive() {
             </div>
             <div className="flex items-center justify-between mt-2">
               <button onClick={goPrev} disabled={pageIndex === 0} className="btn btn-sm btn-outline">‹ Anterior</button>
-              <span className="text-sm">{pageIndex + 1} / {doc.pages.length}</span>
-              <button onClick={goNext} disabled={pageIndex === doc.pages.length - 1} className="btn btn-sm btn-outline">Siguiente ›</button>
+              <span className="text-sm">{pageIndex + 1} / {visiblePages.length}</span>
+              <button onClick={goNext} disabled={pageIndex >= visiblePages.length - 1} className="btn btn-sm btn-outline">Siguiente ›</button>
             </div>
             {/* Miniaturas */}
             <div className="mt-2 flex gap-1 overflow-x-auto pb-1">
-              {doc.pages.map((p, i) => (
+              {visiblePages.map((p, i) => (
                 <button
                   key={p.fotograma}
                   onClick={() => setPageIndex(i)}
@@ -347,36 +326,39 @@ export default function HistoricalArchive() {
     {isFs && createPortal(
       <div
         ref={fsOverlayRef}
-        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black"
-        style={{ overscrollBehavior: "contain", touchAction: "none" }}
+        className="fixed inset-0 z-[9999] bg-black"
+        style={{ overscrollBehavior: "contain" }}
       >
-        <img
-          src={displayPage.image}
-          alt={`Fotograma ${displayPage.fotograma}`}
-          onClick={() => {
-            // Si el navegador ha salido del fullscreen nativo, un toque lo reactiva.
-            if (!document.fullscreenElement) fsOverlayRef.current?.requestFullscreen?.().catch(() => {});
-          }}
-          className="max-w-full max-h-full object-contain cursor-zoom-in"
-        />
+        <div className="h-full w-full overflow-auto">
+          <img
+            src={displayPage.image}
+            alt={`Fotograma ${displayPage.fotograma}`}
+            onClick={() => {
+              // Si el navegador ha salido del fullscreen nativo, un toque lo reactiva.
+              if (!document.fullscreenElement) fsOverlayRef.current?.requestFullscreen?.().catch(() => {});
+            }}
+            style={zoom !== 1 ? { width: `${zoom * 100}%`, maxWidth: "none", height: "auto" } : undefined}
+            className={`mx-auto block cursor-zoom-in ${zoom === 1 ? "max-w-full max-h-full object-contain" : ""}`}
+          />
+        </div>
         <button
           type="button"
           onClick={() => {
             setIsFs(false);
             if (document.fullscreenElement) document.exitFullscreen?.();
           }}
-          className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40"
+          className="absolute top-4 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/30 text-white shadow-lg hover:bg-white/50"
           aria-label="Salir de pantalla completa"
           title="Salir de pantalla completa"
         >
-          <i className="ri-fullscreen-exit-line text-xl" />
+          <i className="ri-fullscreen-exit-line text-2xl" />
         </button>
         {/* Navegación entre páginas en pantalla completa */}
         <button
           type="button"
           onClick={goPrev}
           disabled={pageIndex === 0}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40 disabled:opacity-30"
+          className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/30 text-white shadow-lg hover:bg-white/50 disabled:opacity-30"
           aria-label="Página anterior"
         >
           <i className="ri-arrow-left-s-line text-2xl" />
@@ -384,14 +366,21 @@ export default function HistoricalArchive() {
         <button
           type="button"
           onClick={goNext}
-          disabled={pageIndex === doc.pages.length - 1}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40 disabled:opacity-30"
+          disabled={pageIndex >= visiblePages.length - 1}
+          className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/30 text-white shadow-lg hover:bg-white/50 disabled:opacity-30"
           aria-label="Página siguiente"
         >
           <i className="ri-arrow-right-s-line text-2xl" />
         </button>
-        <span className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 rounded-full bg-black/60 px-3 py-1 text-sm text-white">
-          Fotograma {displayPage.fotograma} · {pageIndex + 1} / {doc.pages.length}
+        {/* Controles de zoom en pantalla completa */}
+        <div className="absolute bottom-16 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-white">
+          <button type="button" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/20">−</button>
+          <span className="w-12 text-center text-xs font-medium">{Math.round(zoom * 100)}%</span>
+          <button type="button" onClick={() => setZoom(1)} className="rounded-full px-2 py-1 text-xs hover:bg-white/20">Reset</button>
+          <button type="button" onClick={() => setZoom((z) => Math.min(3, z + 0.25))} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/20">+</button>
+        </div>
+        <span className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm text-white">
+          Fotograma {displayPage.fotograma} · {pageIndex + 1} / {visiblePages.length}
         </span>
       </div>,
       document.body
