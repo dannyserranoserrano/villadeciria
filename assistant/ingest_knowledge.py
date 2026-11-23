@@ -228,8 +228,14 @@ def ingest_supabase():
                            "metadata": {"name": poi.get("name")}})
 
         for s in _sb("site_info", "select=*"):
-            for sc in chunk_text(clean_text(s.get("description") or ""), s.get("key") or "info"):
-                sc["metadata"] = {"section": s.get("key"), "title": s.get("title")}
+            key = s.get("key") or "info"
+            desc = s.get("description") or ""
+            # Marca la sección de Historia como información actual para no
+            # confundirla con los datos históricos (Catastro, Madoz, etc.).
+            if key == "historia":
+                desc = "Información actual de la villa de Ciria: " + desc
+            for sc in chunk_text(clean_text(desc), key):
+                sc["metadata"] = {"section": key, "title": s.get("title")}
                 chunks.append(sc)
 
         for a in _sb("site_activities", "select=*&order=position"):
@@ -359,16 +365,25 @@ def ingest_historical_documents():
         facts = "; ".join(
             f"{x.get('label')}: {x.get('value')}" for x in (d.get("destacados") or []) if x.get("label")
         )
-        text = f"Archivo histórico de Ciria — {title}. {subtitle}. {description} {facts}"
+        year = d.get("year")
+        year_note = f" (datos del año {year}, no actuales)" if year else " (datos históricos, no actuales)"
+        text = (
+            f"Archivo histórico de Ciria — {title}. {subtitle}. "
+            f"Estos datos son históricos{year_note}. {description} {facts}"
+        )
         chunks.append({
             "text": clean_text(text),
             "source": "archivo_historico",
-            "metadata": {"id": d.get("id"), "title": title},
+            "metadata": {"id": d.get("id"), "title": title, "year": year},
         })
         # Texto completo de los documentos transcritos (Catastro, Madoz...).
         body = d.get("modernText") or d.get("diplomaticText") or ""
         if body:
-            chunks.extend(chunk_text(clean_text(body), "archivo_historico"))
+            prefix = f"[Archivo histórico de Ciria — {title}, {year}] " if year else f"[Archivo histórico de Ciria — {title}] "
+            for sc in chunk_text(clean_text(body), "archivo_historico"):
+                sc["text"] = prefix + sc["text"]
+                sc["metadata"] = {"id": d.get("id"), "title": title, "year": year}
+                chunks.append(sc)
     return [c for c in chunks if is_usable(c["text"])]
 
 
