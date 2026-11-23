@@ -604,5 +604,69 @@ export const historicalDocuments = [
     ],
     "pdfUrl": null,
     "pdfModernUrl": null
+  },
+  {
+    "id": "madoz-ciria-1847",
+    "title": "Diccionario de Pascual Madoz — voz «Ciria»",
+    "subtitle": "Madrid, 1847 · tomo VI, pp. 415-416",
+    "year": 1847,
+    "description": "Entrada «CIRIA» del Diccionario geográfico-estadístico-histórico de España y sus posesiones de Ultramar de Pascual Madoz (tomo VI, Madrid, 1847). Describe la villa, su término, población, agricultura, ganadería, montes, caminos, correo, industria y comercio a mediados del siglo XIX.",
+    "cover": "https://villadeciria.com/media-img/historical/madoz-ciria-1847/415.webp",
+    "pages": [
+      {
+        "fotograma": "415",
+        "title": "Página 415 — voz «CIRIA»",
+        "label": "Página 415 — voz «CIRIA»",
+        "image": "https://villadeciria.com/media-img/historical/madoz-ciria-1847/415.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/madoz-ciria-1847/madoz-ciria-1847.pdf",
+        "text": "**CIRIA**: v. con ayunt. en la prov. de Sória (7 leg.), part. jud. de Agreda (8), aud. terr. y c. g. de Burgos (22), dióc. de Osma (20): sit. en la marg. der. del r. Manubles y combatida principalmente del viento N.: su clima es frio y las enfermedades mas comunes, gota y asma; tiene 150 casas; la de ayunt. con cárcel; escuela de instruccion primaria; contribucion por 45 alumnos, a cargo de un maestro dotado con 1,100 rs.; una fuente de buenas aguas, de que se surte el vecindario, y una igl. parr. (La Asuncion de Ntra. Sra.) servida por un cura de 2.º ascenso y provision real y ordinaria; y dominando á la v. hay un ant. cast. del que no se conservan mas que las murallas y en su recinto algunos alfolles.\n\nConfina el térm. N. Noviercas; E. Torrelapaja; S. Reznos, y O. Malanquilla; dentro de él se encuentran varias fuentes, 2 ermitas (la Virgen de la Serna y la del Espino) y 2 ventas, conocidas ambas con el nombre de ventas de Ciria: el terreno es escabroso y de buena calidad, le fertiliza en parte el r. Manubles, sobre el que hay un puente; tiene el térm. 3 montes, llamados el Nuevo, la Mata y la Vigorina, poblados de encina y roble: caminos: los locales y los que dirigen á Calatayud y Sória, en mal estado; correo: se recibe martes y viernes de la adm. de Agreda, por un balijero: prod.: trigo, cebada, avena, yeros y garbanzos; cria ganado lanar y mular, caza de perdices: ind.: la agricultura, la arrieria y 1 molino harinero: comercio: esportacion de frutos sobrantes é importacion de pescados frescos, bacalao, canela, azúcares y cacaos: pobl.: 144 vec., 592 alm. cap. imp.: 96.476 rs. 16 mrs. presupuesto municipal: 4.000 rs. se cubre con los productos de propios y el déficit por reparto vecinal."
+      }
+    ],
+    "modernText": "CIRIA: villa con ayuntamiento en la provincia de Soria (7 leguas), partido judicial de Ágreda (8), audiencia territorial y capitanía general de Burgos (22), diócesis de Osma (20): situada en la margen derecha del río Manubles y combatida principalmente del viento norte; su clima es frío y las enfermedades más comunes, gota y asma; tiene 150 casas; la de ayuntamiento con cárcel; escuela de instrucción primaria, concurrida por 45 alumnos, a cargo de un maestro dotado con 1.100 reales; una fuente de buenas aguas, de que se surte el vecindario, y una iglesia parroquial (La Asunción de Nuestra Señora) servida por un cura de 2.º ascenso y de provisión real y ordinaria; dominando a la villa hay un antiguo castillo del que no se conservan más que las murallas y en su recinto algunos aljibes.\n\nConfina el término: norte, Noviercas; este, Torrelapaja; sur, Reznos; oeste, Malanquilla. Dentro de él se encuentran varias fuentes, 2 ermitas (la Virgen de la Serna y la del Espino) y 2 ventas, conocidas ambas con el nombre de ventas de Ciria. El terreno es escabroso y de buena calidad; le fertiliza en parte el río Manubles, sobre el que hay un puente; tiene el término 3 montes, llamados el Nuevo, la Mata y la Vigornia, poblados de encina y roble. Caminos: los locales y los que dirigen a Calatayud y Soria, en mal estado. Correo: se recibe martes y viernes de la administración de Ágreda, por un balijero. Producción: trigo, cebada, avena, yeros y garbanzos; cría ganado lanar y mular, caza de perdices. Industria: la agrícola, la arriería y 1 molino harinero. Comercio: exportación de frutos sobrantes e importación de pescados frescos, bacalao, canela, azúcares y cacaos. Población: 144 vecinos, 592 almas. Capital imponible: 96.476 reales 16 maravedís. Presupuesto municipal: 4.000 reales, se cubre con los productos de propios y el déficit por reparto vecinal.",
+    "diplomaticText": "### Página 415 — voz «CIRIA»\n\n**CIRIA**: v. con ayunt. en la prov. de Sória (7 leg.), part. jud. de Agreda (8), aud. terr. y c. g. de Burgos (22), dióc. de Osma (20): sit. en la marg. der. del r. Manubles y combatida principalmente del viento N.: su clima es frio y las enfermedades mas comunes, gota y asma; tiene 150 casas; la de ayunt. con cárcel; escuela de instruccion primaria; contribucion por 45 alumnos, a cargo de un maestro dotado con 1,100 rs.; una fuente de buenas aguas, de que se surte el vecindario, y una igl. parr. (La Asuncion de Ntra. Sra.) servida por un cura de 2.º ascenso y provision real y ordinaria; y dominando á la v. hay un ant. cast. del que no se conservan mas que las murallas y en su recinto algunos alfolles.\n\nConfina el térm. N. Noviercas; E. Torrelapaja; S. Reznos, y O. Malanquilla; dentro de él se encuentran varias fuentes, 2 ermitas (la Virgen de la Serna y la del Espino) y 2 ventas, conocidas ambas con el nombre de ventas de Ciria: el terreno es escabroso y de buena calidad, le fertiliza en parte el r. Manubles, sobre el que hay un puente; tiene el térm. 3 montes, llamados el Nuevo, la Mata y la Vigorina, poblados de encina y roble: caminos: los locales y los que dirigen á Calatayud y Sória, en mal estado; correo: se recibe martes y viernes de la adm. de Agreda, por un balijero: prod.: trigo, cebada, avena, yeros y garbanzos; cria ganado lanar y mular, caza de perdices: ind.: la agricultura, la arrieria y 1 molino harinero: comercio: esportacion de frutos sobrantes é importacion de pescados frescos, bacalao, canela, azúcares y cacaos: pobl.: 144 vec., 592 alm. cap. imp.: 96.476 rs. 16 mrs. presupuesto municipal: 4.000 rs. se cubre con los productos de propios y el déficit por reparto vecinal.",
+    "destacados": [
+      {
+        "label": "Obra",
+        "value": "Pascual Madoz, Diccionario geográfico-estadístico-histórico de España y sus posesiones de Ultramar"
+      },
+      {
+        "label": "Tomo y año",
+        "value": "Tomo VI, Madrid, 1847"
+      },
+      {
+        "label": "Páginas",
+        "value": "415-416"
+      },
+      {
+        "label": "Población",
+        "value": "144 vecinos, 592 almas"
+      },
+      {
+        "label": "Casas",
+        "value": "150"
+      },
+      {
+        "label": "Término",
+        "value": "Confronta con Noviercas, Torrelapaja, Reznos y Malanquilla"
+      },
+      {
+        "label": "Producciones",
+        "value": "Trigo, cebada, avena, yeros y garbanzos"
+      },
+      {
+        "label": "Ganado",
+        "value": "Lanar y mular; caza de perdices"
+      },
+      {
+        "label": "Industria",
+        "value": "Agricultura, arriería y molino harinero"
+      },
+      {
+        "label": "Comercio",
+        "value": "Exportación de frutos e importación de pescados, bacalao, canela, azúcares y cacaos"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/madoz-ciria-1847/madoz-ciria-1847.pdf",
+    "pdfModernUrl": null
   }
 ];
