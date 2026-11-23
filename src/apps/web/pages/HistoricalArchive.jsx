@@ -348,9 +348,11 @@ export default function HistoricalArchive() {
           </div>
           {/* Texto (solo documentos transcritos) */}
           {hasText && (
-            <div className="card p-4 overflow-auto max-h-[80vh] bg-amber-50/40 dark:bg-gray-800">
-              <h3 className="font-semibold mb-2">{displayPage.title}</h3>
-              <SimpleMarkdown text={displayPage.text} highlight={query} />
+            <div className="card relative min-h-0 bg-amber-50/40 dark:bg-gray-800">
+              <div className="overflow-auto p-4 md:absolute md:inset-0">
+                <h3 className="font-semibold mb-2">{displayPage.title}</h3>
+                <SimpleMarkdown text={displayPage.text} highlight={query} />
+              </div>
             </div>
           )}
         </div>
