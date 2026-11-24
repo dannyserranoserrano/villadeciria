@@ -330,7 +330,7 @@ export default function HomeExtras() {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
-              className="card flex w-full items-center gap-4 p-4 text-left transition-shadow hover:shadow-md"
+              className="card flex h-[126px] w-full items-center gap-4 overflow-hidden p-4 text-left transition-shadow hover:shadow-md"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <i className="ri-chat-3-line text-2xl" />
@@ -344,7 +344,7 @@ export default function HomeExtras() {
             <button
               type="button"
               onClick={openSuggestion}
-              className="card flex w-full items-center gap-4 p-4 text-left transition-shadow hover:shadow-md"
+              className="card flex h-[126px] w-full items-center gap-4 overflow-hidden p-4 text-left transition-shadow hover:shadow-md"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <i className="ri-lightbulb-line text-2xl" />
