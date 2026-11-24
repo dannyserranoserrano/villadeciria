@@ -105,6 +105,7 @@ export default function HistoricalArchive() {
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
   const [catFilter, setCatFilter] = useState("all");
+  const [periodFilter, setPeriodFilter] = useState("all");
   const imgContainerRef = useRef(null);
   const fsOverlayRef = useRef(null);
   const fsScrollRef = useRef(null);
@@ -204,7 +205,18 @@ export default function HistoricalArchive() {
       { key: "cartografia", label: "Cartografía" },
       { key: "estudio", label: "Estudios e índices" },
     ];
-    const visibleDocs = historicalDocuments.filter((d) => catFilter === "all" || d.category === catFilter);
+    const periods = [
+      { key: "all", label: "Todos" },
+      { key: "siglo XV", label: "Siglo XV" },
+      { key: "siglo XVI", label: "Siglo XVI" },
+      { key: "siglo XVII", label: "Siglo XVII" },
+      { key: "siglo XVIII", label: "Siglo XVIII" },
+    ];
+    const visibleDocs = historicalDocuments.filter((d) => {
+      if (catFilter !== "all" && d.category !== catFilter) return false;
+      if (catFilter === "manuscrito" && periodFilter !== "all" && d.period !== periodFilter) return false;
+      return true;
+    });
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
         <BackButton fallback="/" />
@@ -216,13 +228,26 @@ export default function HistoricalArchive() {
           {categories.map((c) => (
             <button
               key={c.key}
-              onClick={() => setCatFilter(c.key)}
+              onClick={() => { setCatFilter(c.key); setPeriodFilter("all"); }}
               className={`btn btn-sm ${catFilter === c.key ? "btn-primary" : "btn-outline"}`}
             >
               {c.label}
             </button>
           ))}
         </div>
+        {catFilter === "manuscrito" && (
+          <div className="mb-6 flex flex-wrap gap-2">
+            {periods.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => setPeriodFilter(p.key)}
+                className={`btn btn-xs ${periodFilter === p.key ? "btn-primary" : "btn-outline"}`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visibleDocs.map((d) => (
             <button
