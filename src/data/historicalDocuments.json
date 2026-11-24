@@ -4912,5 +4912,403 @@
     "pdfUrl": null,
     "pdfModernUrl": null,
     "sourceUrl": "https://pares.mcu.es/ParesBusquedas20/catalogo/description/544939"
+  },
+  {
+    "id": "impreso-loperraez-1788-vol1",
+    "title": "Loperráez, Descripción histórica del Obispado de Osma (vol. I)",
+    "subtitle": "Tomás de Loperráez Corvalán, 1788",
+    "year": 1788,
+    "category": "impreso",
+    "description": "Descripción histórica del Obispado de Osma, tomo I, por Tomás de Loperráez Corvalán (1788). Contiene referencias a Ciria y su entorno.",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/loperraez-vol1.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "Loperráez, Descripción histórica del Obispado de Osma (vol. I)",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/loperraez-vol1.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/Loperraez_Descripcion_Obispado_Osma_vol1.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Autor",
+        "value": "Tomás de Loperráez Corvalán"
+      },
+      {
+        "label": "Año",
+        "value": "1788"
+      },
+      {
+        "label": "Volumen",
+        "value": "I"
+      },
+      {
+        "label": "Fuente",
+        "value": "Biblioteca Nacional de España"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/Loperraez_Descripcion_Obispado_Osma_vol1.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "impreso-loperraez-1788-vol2",
+    "title": "Loperráez, Descripción histórica del Obispado de Osma (vol. II)",
+    "subtitle": "Tomás de Loperráez Corvalán, 1788",
+    "year": 1788,
+    "category": "impreso",
+    "description": "Descripción histórica del Obispado de Osma, tomo II, por Tomás de Loperráez Corvalán (1788).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/loperraez-vol2.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "Loperráez, Descripción histórica del Obispado de Osma (vol. II)",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/loperraez-vol2.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/Loperraez_Descripcion_Obispado_Osma_vol2.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Autor",
+        "value": "Tomás de Loperráez Corvalán"
+      },
+      {
+        "label": "Año",
+        "value": "1788"
+      },
+      {
+        "label": "Volumen",
+        "value": "II"
+      },
+      {
+        "label": "Fuente",
+        "value": "Biblioteca Nacional de España"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/Loperraez_Descripcion_Obispado_Osma_vol2.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "impreso-minano-1829",
+    "title": "Miñano, Diccionario geográfico-estadístico — voz «Ciria»",
+    "subtitle": "Sebastián de Miñano, 1829, t. III, p. 115",
+    "year": 1829,
+    "category": "impreso",
+    "description": "Voz «CIRIA» del Diccionario geográfico-estadístico de España y Portugal de Sebastián de Miñano (Madrid, 1829).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/minano-1829.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "Miñano, Diccionario geográfico-estadístico — voz «Ciria»",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/minano-1829.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/Minano_1829_Ciria_p115.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "Sebastián de Miñano, Diccionario geográfico-estadístico de España y Portugal (Madrid, 1829), t. III, p. 115.\nVoz «CIRIA».\n\nCIRIA, V. S. de Esp., provincia de Soria. Exenta. Obispado de Osma. A. O., 162 vec., 516 hab., 1 parroquia, 1 pósito. Sit. en los confines de esta provincia con la de Aragón, cercado por N. y S. del río Manubles, que nace en las montañas de Tablado, término de la villa de Borovia, distante una legua. Tiene alrededor cerros muy escarpados, entre los cuales hay algunas cañadas, y al pie de uno de ellos está el pueblo con exposición al S. Produce gan. lanar churro, granos, pocas legumbres, matas de carrasca y roble. Indust. arriería para Bilbao, Santander y San Sebastián, a donde llevan aceite, jabón, cáñamo y vino, y de donde traen pescados frescos y salados, y algún cacao y azúcar. Dista 7 leguas de la capital. Contr. 3.635 rs. 28 mrs.\n",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Autor",
+        "value": "Sebastián de Miñano"
+      },
+      {
+        "label": "Año",
+        "value": "1829"
+      },
+      {
+        "label": "Página",
+        "value": "115 (tomo III)"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/Minano_1829_Ciria_p115.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "gaceta-1777-marquesado",
+    "title": "Gaceta de Madrid, 1777 — concesión del marquesado de Ciria",
+    "subtitle": "1777",
+    "year": 1777,
+    "category": "impreso",
+    "description": "Concesión del marquesado de Ciria (Gaceta de Madrid, 1777).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1777-marquesado.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "Gaceta de Madrid, 1777 — concesión del marquesado de Ciria",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1777-marquesado.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/1777_Gaceta_Marques_de_Ciria_A00509-00510.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Fuente",
+        "value": "Gaceta de Madrid / BOE"
+      },
+      {
+        "label": "Año",
+        "value": "1777"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/1777_Gaceta_Marques_de_Ciria_A00509-00510.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "gaceta-1875-supresion",
+    "title": "Gaceta de Madrid, 1875 — supresión del marquesado de Ciria",
+    "subtitle": "1875",
+    "year": 1875,
+    "category": "impreso",
+    "description": "Supresión del marquesado de Ciria (Gaceta de Madrid, 1875).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1875-supresion.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "Gaceta de Madrid, 1875 — supresión del marquesado de Ciria",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1875-supresion.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/1875_Gaceta_Supresion_Marquesado_A00530.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Fuente",
+        "value": "Gaceta de Madrid / BOE"
+      },
+      {
+        "label": "Año",
+        "value": "1875"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/1875_Gaceta_Supresion_Marquesado_A00530.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "gaceta-1926-rehabilitacion",
+    "title": "Gaceta de Madrid, 1926 — rehabilitación del marquesado de Ciria",
+    "subtitle": "1926",
+    "year": 1926,
+    "category": "impreso",
+    "description": "Rehabilitación del marquesado de Ciria (Gaceta de Madrid, 1926).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1926-rehabilitacion.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "Gaceta de Madrid, 1926 — rehabilitación del marquesado de Ciria",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1926-rehabilitacion.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/1926_Gaceta_Rehabilitacion_A00035.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Fuente",
+        "value": "Gaceta de Madrid / BOE"
+      },
+      {
+        "label": "Año",
+        "value": "1926"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/1926_Gaceta_Rehabilitacion_A00035.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "gaceta-1949-bic-castillo",
+    "title": "BOE, 1949 — declaración BIC del castillo de Ciria",
+    "subtitle": "1949",
+    "year": 1949,
+    "category": "impreso",
+    "description": "Declaración del castillo de Ciria como Bien de Interés Cultural (1949).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1949-bic-castillo.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "BOE, 1949 — declaración BIC del castillo de Ciria",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1949-bic-castillo.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/BIC_Castillo_Ciria_doc69349.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Fuente",
+        "value": "Gaceta de Madrid / BOE"
+      },
+      {
+        "label": "Año",
+        "value": "1949"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/BIC_Castillo_Ciria_doc69349.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "gaceta-1949-bic-castillo-2",
+    "title": "BOE, 1949 — expediente BIC del castillo de Ciria (doc. 2)",
+    "subtitle": "1949",
+    "year": 1949,
+    "category": "impreso",
+    "description": "Expediente complementario de declaración BIC del castillo de Ciria (1949).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1949-bic-castillo-2.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "BOE, 1949 — expediente BIC del castillo de Ciria (doc. 2)",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1949-bic-castillo-2.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/BIC_Castillo_Ciria_doc89613.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Fuente",
+        "value": "Gaceta de Madrid / BOE"
+      },
+      {
+        "label": "Año",
+        "value": "1949"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/BIC_Castillo_Ciria_doc89613.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "gaceta-1969-sucesion",
+    "title": "BOE, 1969 — sucesión del marquesado de Ciria",
+    "subtitle": "1969",
+    "year": 1969,
+    "category": "impreso",
+    "description": "Sucesión del marquesado de Ciria (BOE, 1969).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1969-sucesion.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "BOE, 1969 — sucesión del marquesado de Ciria",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-1969-sucesion.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/1969_BOE_Sucesion_A19855.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Fuente",
+        "value": "Gaceta de Madrid / BOE"
+      },
+      {
+        "label": "Año",
+        "value": "1969"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/1969_BOE_Sucesion_A19855.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "gaceta-2019-sucesion",
+    "title": "BOE, 2019 — sucesión del marquesado de Ciria",
+    "subtitle": "2019",
+    "year": 2019,
+    "category": "impreso",
+    "description": "Sucesión del marquesado de Ciria (BOE, 2019).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-2019-sucesion.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "BOE, 2019 — sucesión del marquesado de Ciria",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/gaceta-2019-sucesion.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/2019_BOE_Sucesion_Ines_Marichalar.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Fuente",
+        "value": "Gaceta de Madrid / BOE"
+      },
+      {
+        "label": "Año",
+        "value": "2019"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/2019_BOE_Sucesion_Ines_Marichalar.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "revista-soria-2020-marquesado",
+    "title": "Revista de Soria, 2020 — «El Marquesado de Ciria»",
+    "subtitle": "Carles de Escalada, Revista de Soria nº 111",
+    "year": 2020,
+    "category": "impreso",
+    "description": "Artículo de Carles de Escalada sobre el marquesado de Ciria (Revista de Soria, 2020).",
+    "cover": "https://villadeciria.com/media-img/historical/biblioteca/impresos/revista-soria-2020.webp",
+    "pages": [
+      {
+        "fotograma": "1",
+        "title": "Portada",
+        "label": "Revista de Soria, 2020 — «El Marquesado de Ciria»",
+        "image": "https://villadeciria.com/media-img/historical/biblioteca/impresos/revista-soria-2020.webp",
+        "pdf": "https://villadeciria.com/media-img/historical/biblioteca/impresos/Escalada_2020_El_Marquesado_de_Ciria_pp97-109.pdf",
+        "text": ""
+      }
+    ],
+    "modernText": "",
+    "diplomaticText": "",
+    "destacados": [
+      {
+        "label": "Autor",
+        "value": "Carles de Escalada"
+      },
+      {
+        "label": "Publicación",
+        "value": "Revista de Soria nº 111 (2020)"
+      },
+      {
+        "label": "Páginas",
+        "value": "97-109"
+      }
+    ],
+    "pdfUrl": "https://villadeciria.com/media-img/historical/biblioteca/impresos/Escalada_2020_El_Marquesado_de_Ciria_pp97-109.pdf",
+    "pdfModernUrl": null,
+    "sourceUrl": null
   }
 ]
