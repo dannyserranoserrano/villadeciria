@@ -347,6 +347,7 @@ export default function HomeExtras() {
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-4">
+            <PushCard />
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
