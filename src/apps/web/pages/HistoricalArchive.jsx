@@ -104,6 +104,7 @@ export default function HistoricalArchive() {
   const [mode, setMode] = useState("diplomatic"); // 'diplomatic' | 'modern'
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState(1);
+  const [catFilter, setCatFilter] = useState("all");
   const imgContainerRef = useRef(null);
   const fsOverlayRef = useRef(null);
   const fsScrollRef = useRef(null);
@@ -118,7 +119,15 @@ export default function HistoricalArchive() {
   }, [isFs]);
 
   const doc = selectedDoc;
-  const hasText = useMemo(() => Boolean(doc?.pages?.some((p) => (p.text || "").trim())), [doc]);
+  const hasText = useMemo(
+    () =>
+      Boolean(
+        doc?.pages?.some((p) => (p.text || "").trim()) ||
+          (doc?.modernText || "").trim() ||
+          (doc?.diplomaticText || "").trim(),
+      ),
+    [doc],
+  );
 
   const filteredPages = useMemo(() => {
     if (!doc) return [];
@@ -188,27 +197,52 @@ export default function HistoricalArchive() {
 
   // Gallery view
   if (!doc) {
+    const categories = [
+      { key: "all", label: "Todos" },
+      { key: "manuscrito", label: "Manuscritos" },
+      { key: "impreso", label: "Impresos" },
+      { key: "cartografia", label: "Cartografía" },
+      { key: "estudio", label: "Estudios e índices" },
+    ];
+    const visibleDocs = historicalDocuments.filter((d) => catFilter === "all" || d.category === catFilter);
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
         <BackButton fallback="/" />
         <h1 className="font-pacifico text-4xl mb-2">Archivos históricos de Ciria</h1>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">
-          Documentos históricos transcritos para que puedas leerlos y disfrutarlos. Pulsa sobre un
-          documento para abrirlo.
+        <p className="text-gray-600 dark:text-gray-400 mb-4">
+          Documentos históricos para que puedas leerlos y disfrutarlos. Pulsa sobre un documento para abrirlo.
         </p>
+        <div className="mb-6 flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <button
+              key={c.key}
+              onClick={() => setCatFilter(c.key)}
+              className={`btn btn-sm ${catFilter === c.key ? "btn-primary" : "btn-outline"}`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {historicalDocuments.map((d) => (
+          {visibleDocs.map((d) => (
             <button
               key={d.id}
               onClick={() => { setSelectedDoc(d); setPageIndex(0); setQuery(""); setMode("diplomatic"); }}
               className="card text-left p-4 transition-shadow hover:shadow-xl"
             >
               <img src={d.cover} alt={d.title} className="w-full h-48 object-cover rounded-md mb-3" loading="lazy" />
+              <div className="mb-1 flex items-center gap-2">
+                <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                  {d.category === "manuscrito" ? "Manuscrito" : d.category === "impreso" ? "Impreso" : d.category === "cartografia" ? "Cartografía" : d.category === "estudio" ? "Estudio" : "Documento"}
+                </span>
+                {d.year && <span className="text-xs text-gray-500">{d.year}</span>}
+              </div>
               <h2 className="text-xl font-bold">{d.title}</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">{d.subtitle}</p>
               <p className="mt-2 text-sm line-clamp-3">{d.description}</p>
             </button>
           ))}
+          {visibleDocs.length === 0 && <p className="text-gray-500">No hay documentos en esta categoría.</p>}
         </div>
       </div>
     );
@@ -295,7 +329,7 @@ export default function HistoricalArchive() {
       )}
 
       {mode === "diplomatic" || !hasText ? (
-        <div className={hasText ? "grid gap-4 md:grid-cols-2" : ""}>
+        <div className={hasText && (displayPage.text || doc.modernText) ? "grid gap-4 md:grid-cols-2" : ""}>
           {/* Imagen */}
           <div className="card p-2">
             <div className="flex items-center justify-between mb-2">
@@ -354,11 +388,11 @@ export default function HistoricalArchive() {
             </div>
           </div>
           {/* Texto (solo documentos transcritos) */}
-          {hasText && (
+          {hasText && (displayPage.text || doc.modernText) && (
             <div className="card relative min-h-0 bg-amber-50/40 dark:bg-gray-800">
               <div className="overflow-auto p-4 md:absolute md:inset-0">
                 <h3 className="font-semibold mb-2">{displayPage.title}</h3>
-                <SimpleMarkdown text={displayPage.text} highlight={query} />
+                <SimpleMarkdown text={displayPage.text || doc.modernText} highlight={query} />
               </div>
             </div>
           )}
@@ -369,6 +403,13 @@ export default function HistoricalArchive() {
         </div>
       )}
 
+      {doc.sourceUrl && (
+        <p className="mt-4 text-sm">
+          <a href={doc.sourceUrl} target="_blank" rel="noopener" className="text-primary hover:underline">
+            <i className="ri-external-link-line" /> Ver fuente original
+          </a>
+        </p>
+      )}
       {hasText && (
         <p className="mt-6 text-xs text-gray-500 dark:text-gray-400">
           Transcripción semidiplomática: conserva la ortografía y abreviaturas originales; [?] marca lecturas
