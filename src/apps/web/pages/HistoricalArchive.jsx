@@ -202,6 +202,7 @@ export default function HistoricalArchive() {
       { key: "all", label: "Todos" },
       { key: "manuscrito", label: "Manuscritos" },
       { key: "impreso", label: "Impresos" },
+      { key: "transcripcion", label: "Transcripciones" },
       { key: "cartografia", label: "Cartografía" },
       { key: "estudio", label: "Estudios e índices" },
     ];
@@ -258,7 +259,7 @@ export default function HistoricalArchive() {
               <img src={d.cover} alt={d.title} className="w-full h-48 object-cover rounded-md mb-3" loading="lazy" />
               <div className="mb-1 flex items-center gap-2">
                 <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                  {d.category === "manuscrito" ? "Manuscrito" : d.category === "impreso" ? "Impreso" : d.category === "cartografia" ? "Cartografía" : d.category === "estudio" ? "Estudio" : "Documento"}
+                  {d.category === "manuscrito" ? "Manuscrito" : d.category === "impreso" ? "Impreso" : d.category === "transcripcion" ? "Transcripción" : d.category === "cartografia" ? "Cartografía" : d.category === "estudio" ? "Estudio" : "Documento"}
                 </span>
                 {d.year && <span className="text-xs text-gray-500">{d.year}</span>}
               </div>
