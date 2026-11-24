@@ -259,10 +259,15 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   }, []);
 
   useEffect(() => {
-    const handler = () => setOpenQuiz(true);
-    window.addEventListener("open-quiz", handler);
-    return () => window.removeEventListener("open-quiz", handler);
-  }, []);
+    const quizHandler = () => setOpenQuiz(true);
+    const pollsHandler = () => gate(() => setOpenPolls(true));
+    window.addEventListener("open-quiz", quizHandler);
+    window.addEventListener("open-polls", pollsHandler);
+    return () => {
+      window.removeEventListener("open-quiz", quizHandler);
+      window.removeEventListener("open-polls", pollsHandler);
+    };
+  }, [gate]);
 
   const handleVote = async (pollId, optionIndex) => {
     if (!user) return;

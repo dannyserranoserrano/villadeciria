@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
 import { useSuggestion } from "@/lib/suggestionContext";
-import { getStats, getHomeTips, getPolls, getPollVotes, votePoll, getQuizLeaderboard } from "@/lib/siteApi";
-import { useAuth } from "@/lib/authContext";
+import { getStats, getHomeTips, getPolls, getPollVotes, getQuizLeaderboard } from "@/lib/siteApi";
+import { useAuthGate } from "@/lib/useAuthGate";
 import { getPoster } from "@/lib/media";
 import { formatDate } from "@/lib/format";
 import { spainParts } from "@/lib/dates";
@@ -205,10 +205,9 @@ function LeaderboardCard() {
 }
 
 function EncuestasCard() {
-  const { user } = useAuth();
+  const gate = useAuthGate();
   const [polls, setPolls] = useState([]);
   const [votes, setVotes] = useState({});
-  const [idx, setIdx] = useState(0);
 
   useEffect(() => {
     getPolls().then(setPolls).catch(() => {});
@@ -224,65 +223,50 @@ function EncuestasCard() {
 
   if (polls.length === 0) return null;
 
-  const total = polls.length;
-  const current = ((idx % total) + total) % total;
-  const poll = polls[current];
-  const pollVotes = votes[poll.id] || [];
-  const hasVoted = user && pollVotes.some((v) => v.user_id === user.id);
-
-  const handleVote = async (i) => {
-    if (!user) return;
-    try {
-      await votePoll(poll.id, user.id, i);
-      const v = await getPollVotes(poll.id);
-      setVotes((pv) => ({ ...pv, [poll.id]: v }));
-    } catch {}
-  };
-
-  const go = (dir) => setIdx((i) => i + dir);
+  const openPolls = () => gate(() => window.dispatchEvent(new Event("open-polls")));
 
   return (
     <div className="card flex h-full flex-col overflow-auto p-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-bar-chart-2-line mr-1" /> Encuestas
       </p>
-      <div className="mt-2 flex-1">
-        <p className="text-sm font-medium">{poll.question}</p>
-        <div className="mt-2 space-y-1">
-          {poll.options.map((opt, i) => {
-            const count = pollVotes.filter((v) => v.option_index === i).length;
-            const totalVotes = pollVotes.length || 1;
-            const pct = Math.round((count / totalVotes) * 100);
-            const isMine = hasVoted && pollVotes.find((v) => v.user_id === user.id)?.option_index === i;
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => handleVote(i)}
-                disabled={!user || hasVoted}
-                className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                  isMine ? "border-primary bg-primary/10" : "border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
-                }`}
-              >
-                <span>{opt}</span>
-                <span className="text-xs text-gray-500">{count} ({pct}%)</span>
-              </button>
-            );
-          })}
-        </div>
-        {!user && <p className="mt-2 text-xs text-gray-500">Inicia sesión para votar.</p>}
+      <div className="mt-2 flex-1 space-y-3">
+        {polls.map((poll) => {
+          const pv = votes[poll.id] || [];
+          const totalVotes = pv.length || 1;
+          return (
+            <button
+              key={poll.id}
+              type="button"
+              onClick={openPolls}
+              className="w-full rounded-lg border border-gray-200 p-2 text-left transition-colors hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            >
+              <p className="text-sm font-medium">{poll.question}</p>
+              <div className="mt-1 space-y-0.5">
+                {poll.options.map((opt, i) => {
+                  const count = pv.filter((v) => v.option_index === i).length;
+                  const pct = Math.round((count / totalVotes) * 100);
+                  return (
+                    <div key={i} className="flex items-center justify-between text-xs">
+                      <span className="truncate pr-2">{opt}</span>
+                      <span className="shrink-0 text-gray-500">{count} ({pct}%)</span>
+                    </div>
+                  );
+                })}
+              </div>
+              {poll.ends_at && (
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  <i className="ri-calendar-line mr-1" />
+                  Finaliza: {new Date(poll.ends_at).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}
+                </p>
+              )}
+            </button>
+          );
+        })}
       </div>
-      {total > 1 && (
-        <div className="mt-3 flex items-center justify-between">
-          <button type="button" onClick={() => go(-1)} className="btn btn-xs btn-outline" disabled={current === 0}>
-            ‹ Anterior
-          </button>
-          <span className="text-xs text-gray-500">{current + 1} / {total}</span>
-          <button type="button" onClick={() => go(1)} className="btn btn-xs btn-outline" disabled={current === total - 1}>
-            Siguiente ›
-          </button>
-        </div>
-      )}
+      <button type="button" onClick={openPolls} className="btn btn-primary mt-3 w-full">
+        Ver y votar
+      </button>
     </div>
   );
 }
