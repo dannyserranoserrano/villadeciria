@@ -84,40 +84,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
           )}
           <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">{sub || title}</h3>
 
-          <div className="relative mb-4">
-            <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-            <input className="input pl-9" placeholder="Buscar por subcategoría…" value={q} onChange={(e) => setQ(e.target.value)} />
-          </div>
-
-          {/* Búsqueda: imágenes de subcategorías que coincidan */}
-          {q.trim() ? (
-            <div className="flex flex-wrap gap-4">
-              {list
-                .map((it, origIdx) => ({ ...it, origIdx }))
-                .filter((it) => (it.group_title || "").toLowerCase().includes(q.trim().toLowerCase()))
-                .map((it) => (
-                  <div key={it.origIdx} className="relative">
-                    <button
-                      className="gallery-modal-img-wrapper"
-                      onClick={() => onImage({ src: it.image, alt: title, title: sub || title, images: all, index: it.origIdx })}
-                    >
-                      <img src={it.image} alt="" className="gallery-modal-img" loading="lazy" />
-                    </button>
-                    {it.id && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleLike(it.id); }}
-                        disabled={likeBusy[it.id]}
-                        className="absolute bottom-1 right-1 z-10 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs shadow dark:bg-gray-800/80"
-                      >
-                        <i className={liked[it.id] ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
-                        {likes[it.id] || 0}
-                      </button>
-                    )}
-                  </div>
-                ))}
-            </div>
-          ) : hasSubs && sub === null ? (
+          {hasSubs && sub === null ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {subKeys.map((k) => (
                 <button

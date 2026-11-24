@@ -285,6 +285,16 @@ export default function HistoricalArchive() {
           </div>
         )}
 
+        <div className="mb-6 rounded-lg bg-primary/10 p-4 text-sm">
+          <i className="ri-list-check mr-1 text-primary" />
+          <Link to="/historia/indice" className="font-semibold text-primary hover:underline">
+            Índice onomástico y toponímico de Ciria (101 entradas)
+          </Link>
+          <span className="ml-1 text-gray-600 dark:text-gray-400">
+            — busca personas, lugares, instituciones y cargos mencionados en los documentos.
+          </span>
+        </div>
+
         {viewMode === "cards" ? (
           <div className="space-y-8">
             {grouped.map((g) => (
@@ -344,15 +354,6 @@ export default function HistoricalArchive() {
           </div>
         )}
 
-        <div className="mt-8 rounded-lg bg-primary/10 p-4 text-sm">
-          <i className="ri-list-check mr-1 text-primary" />
-          <Link to="/historia/indice" className="font-semibold text-primary hover:underline">
-            Índice onomástico y toponímico de Ciria (101 entradas)
-          </Link>
-          <span className="ml-1 text-gray-600 dark:text-gray-400">
-            — busca personas, lugares, instituciones y cargos mencionados en los documentos.
-          </span>
-        </div>
       </div>
     );
   }

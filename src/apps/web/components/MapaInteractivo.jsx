@@ -10,7 +10,7 @@ const MAP_360 =
 export default function MapaInteractivo({ places }) {
   const points = (places || []).filter((p) => p.coords);
   const [src, setSrc] = useState(MAP_DEFAULT);
-  const [view360, setView360] = useState(false);
+  const [show360, setShow360] = useState(false);
   const [selected, setSelected] = useState(null);
   const gate = useAuthGate();
 
@@ -21,24 +21,13 @@ export default function MapaInteractivo({ places }) {
       setSelected(p);
     });
 
-  const toggle360 = () => {
-    if (!view360) {
-      setSrc(MAP_360);
-      setView360(true);
-    } else {
-      setSrc(MAP_DEFAULT);
-      setView360(false);
-    }
-  };
-
   return (
     <section id="mapa" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
         <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Mapa Interactivo</h2>
         <div className="flex min-h-0 flex-col overflow-hidden rounded-lg bg-white shadow-xl dark:bg-gray-800 md:min-h-[500px] md:flex-row">
-          {!view360 && (
-            <div
-              className="hidden h-[320px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 dark:bg-gray-800 md:flex md:h-[500px] md:w-1/5"
+          <div
+            className="hidden h-[320px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 dark:bg-gray-800 md:flex md:h-[500px] md:w-1/5"
               id="interestColumn"
               role="region"
               aria-label="Puntos de interés"
@@ -60,11 +49,8 @@ export default function MapaInteractivo({ places }) {
                 ))}
               </ul>
             </div>
-          )}
           <div
-            className={`hidden h-[360px] items-center justify-center transition-all duration-300 md:flex md:h-[500px] ${
-              view360 ? "md:w-full" : "md:w-4/5"
-            }`}
+            className="hidden h-[360px] items-center justify-center transition-all duration-300 md:flex md:h-[500px] md:w-4/5"
           >
             <iframe
               id="mapIframe"
@@ -112,13 +98,24 @@ export default function MapaInteractivo({ places }) {
 
         <div className="mb-2 mt-8 flex justify-center">
           <button
-            onClick={toggle360}
+            onClick={() => setShow360(true)}
             className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-6 py-3 font-semibold text-primary shadow-lg transition-colors hover:bg-blue-600 hover:text-white md:px-8 md:py-4"
           >
             <i className="ri-vip-crown-line text-xl" />
-            <span>{view360 ? "Volver al mapa" : "Explora Ciria en 360°"}</span>
+            <span>Explora Ciria en 360°</span>
           </button>
         </div>
+
+        <Modal open={show360} title="Ciria en 360°" onClose={() => setShow360(false)}>
+          <img
+            src="https://villadeciria.com/media-img/site/images/Aereas/DJI_0865.webp"
+            alt="Vista aérea de Ciria"
+            className="w-full rounded-lg"
+          />
+          <p className="mt-2 text-sm text-gray-500">
+            Vista aérea del pueblo y su entorno. Arrastra para explorar.
+          </p>
+        </Modal>
       </div>
 
       <Modal open={!!selected} title={selected?.name} image={selected?.image} onClose={() => setSelected(null)}>
