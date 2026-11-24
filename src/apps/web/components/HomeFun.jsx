@@ -41,8 +41,12 @@ function readSeen() {
 
 // Construye una tanda de preguntas combinando el banco fijo y los lugares,
 // evitando repetir las ya vistas (memoria en localStorage).
-function buildQuiz(places, count = 6) {
-  const staticQs = QUIZ_BANK.map((q) => ({ ...q, options: shuffle(q.options) }));
+function buildQuiz(places, level = "facil", count = 6) {
+  const levelRank = { facil: 0, medio: 1, dificil: 2 };
+  const rank = levelRank[level] ?? 0;
+  const staticQs = QUIZ_BANK
+    .filter((q) => (levelRank[q.level || "facil"] ?? 0) <= rank)
+    .map((q) => ({ ...q, options: shuffle(q.options) }));
   const all = [...staticQs, ...placeQuestions(places)];
   if (all.length === 0) return [];
 
@@ -63,30 +67,45 @@ function buildQuiz(places, count = 6) {
 
 function Quiz({ places }) {
   const { user } = useAuth();
-  const bestKey = `villa-quiz-best-${user?.id ?? "anon"}`;
-  const [questions, setQuestions] = useState(() => buildQuiz(places));
+  const [level, setLevel] = useState(() => {
+    try { return localStorage.getItem("villa-quiz-level") || "facil"; } catch { return "facil"; }
+  });
+  const bestKey = `villa-quiz-best-${user?.id ?? "anon"}-${level}`;
+  const [questions, setQuestions] = useState(() => buildQuiz(places, level));
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
   const [best, setBest] = useState(() => {
-    try {
-      return Number(localStorage.getItem(bestKey)) || 0;
-    } catch {
-      return 0;
-    }
+    try { return Number(localStorage.getItem(bestKey)) || 0; } catch { return 0; }
   });
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+
+  const loadLeaderboard = async () => {
+    try {
+      const { getQuizLeaderboard } = await import("@/lib/siteApi");
+      const rows = await getQuizLeaderboard(level, 5);
+      setLeaderboard(rows);
+    } catch {}
+  };
+
+  useEffect(() => { loadLeaderboard(); }, [level]);
 
   if (questions.length === 0) {
     return <p className="text-sm text-gray-500 dark:text-gray-500">Todavía no hay preguntas disponibles.</p>;
   }
 
-  const reset = () => {
-    setQuestions(buildQuiz(places));
+  const reset = (newLevel) => {
+    const lvl = newLevel || level;
+    setLevel(lvl);
+    try { localStorage.setItem("villa-quiz-level", lvl); } catch {}
+    setQuestions(buildQuiz(places, lvl));
     setIdx(0);
     setScore(0);
     setSelected(null);
     setDone(false);
+    loadLeaderboard();
   };
 
   if (done) {
@@ -96,9 +115,28 @@ function Quiz({ places }) {
           Has acertado <b className="text-primary">{score}</b> de {questions.length}.
         </p>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-500">
-          <i className="ri-trophy-line text-amber-500" /> Mejor marca: {best}/{questions.length}
+          <i className="ri-trophy-line text-amber-500" /> Mejor marca ({level}): {best}/{questions.length}
         </p>
-        <button className="btn btn-primary mt-4" onClick={reset}>Jugar otra vez</button>
+        {user && <p className="mt-1 text-xs text-gray-400">Tu puntuación se ha guardado en la clasificación.</p>}
+        <div className="mt-4 flex justify-center gap-2">
+          <button className="btn btn-primary" onClick={() => reset(level)}>Jugar otra vez</button>
+          <button className="btn btn-outline" onClick={() => setShowLeaderboard((v) => !v)}>
+            <i className="ri-bar-chart-line" /> Clasificación
+          </button>
+        </div>
+        {showLeaderboard && leaderboard.length > 0 && (
+          <div className="mt-4 rounded-lg bg-gray-50 p-3 text-left dark:bg-gray-800">
+            <p className="mb-2 text-sm font-semibold">Mejores marcas ({level})</p>
+            <ol className="space-y-1 text-sm">
+              {leaderboard.map((r, i) => (
+                <li key={i} className="flex justify-between">
+                  <span>{i + 1}. {r.profiles?.name || "Anónimo"} {r.profiles?.surname || ""}</span>
+                  <span className="font-medium">{r.score}/{r.total}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </div>
     );
   }
@@ -114,11 +152,12 @@ function Quiz({ places }) {
       setDone(true);
       if (score > best) {
         setBest(score);
-        try {
-          localStorage.setItem(bestKey, String(score));
-        } catch {
-          // localStorage no disponible: no se guarda la marca.
-        }
+        try { localStorage.setItem(bestKey, String(score)); } catch {}
+      }
+      if (user) {
+        import("@/lib/siteApi").then(({ saveQuizScore }) => {
+          saveQuizScore(user.id, score, questions.length, level).then(() => loadLeaderboard()).catch(() => {});
+        });
       }
     } else {
       setIdx((i) => i + 1);
@@ -129,6 +168,18 @@ function Quiz({ places }) {
   return (
     <div>
       <div className="flex items-center justify-between">
+        <div className="flex gap-1">
+          {["facil", "medio", "dificil"].map((lvl) => (
+            <button
+              key={lvl}
+              type="button"
+              onClick={() => reset(lvl)}
+              className={`btn btn-xs ${level === lvl ? "btn-primary" : "btn-outline"}`}
+            >
+              {lvl === "facil" ? "Fácil" : lvl === "medio" ? "Medio" : "Difícil"}
+            </button>
+          ))}
+        </div>
         {best > 0 && (
           <span className="text-sm text-gray-500 dark:text-gray-500">
             <i className="ri-trophy-line text-amber-500" /> Mejor: {best}
@@ -144,56 +195,36 @@ function Quiz({ places }) {
       ) : (
         <p className="mt-1 text-lg font-medium text-gray-800 dark:text-gray-100">{q.question}</p>
       )}
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+      <div className="mt-4 grid gap-2">
         {q.options.map((opt) => {
-          const state = !selected ? "" : opt === q.answer ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/40" : opt === selected ? "border-red-400 bg-red-50 dark:bg-red-900/40" : "";
+          const isCorrect = selected && opt === q.answer;
+          const isWrong = selected === opt && opt !== q.answer;
           return (
-            <button key={opt} onClick={() => pick(opt)} className={`rounded-button border px-4 py-2 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${state}`}>
+            <button
+              key={opt}
+              type="button"
+              onClick={() => pick(opt)}
+              disabled={!!selected}
+              className={`rounded-lg border px-4 py-2 text-left transition-colors ${
+                isCorrect
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200"
+                  : isWrong
+                    ? "border-red-500 bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-200"
+                    : "border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+              }`}
+            >
               {opt}
             </button>
           );
         })}
       </div>
       {selected && (
-        <div className="mt-4 text-right">
-          <button className="btn btn-primary" onClick={next}>{idx + 1 >= questions.length ? "Ver resultado" : "Siguiente →"}</button>
-        </div>
+        <button className="btn btn-primary mt-4" onClick={next}>
+          {idx + 1 >= questions.length ? "Ver resultado" : "Siguiente"}
+        </button>
       )}
     </div>
   );
-}
-
-function PollWidget() {
-  const { user } = useAuth();
-  const gate = useAuthGate();
-  const [polls, setPolls] = useState([]);
-  const [votes, setVotes] = useState({});
-  const [loaded, setLoaded] = useState(false);
-
-  const load = async () => {
-    const list = await getPolls();
-    setPolls(list);
-    const entries = await Promise.all(list.map(async (p) => [p.id, await getPollVotes(p.id)]));
-    setVotes(Object.fromEntries(entries));
-  };
-
-  useEffect(() => {
-    load()
-      .catch(() => {})
-      .finally(() => setLoaded(true));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  if (!loaded) return <p className="text-sm text-gray-500 dark:text-gray-500">Cargando…</p>;
-  if (polls.length === 0) return <p className="text-sm text-gray-500 dark:text-gray-500">Todavía no hay encuestas.</p>;
-
-  const vote = (pollId, i) =>
-    gate(async () => {
-      await votePoll(pollId, user.id, i);
-      await load();
-    });
-
-  return <PollCarousel polls={polls} votes={votes} userId={user?.id} onVote={vote} />;
 }
 
 export default function HomeFun({ places = [], gallery = [], facts = [] }) {

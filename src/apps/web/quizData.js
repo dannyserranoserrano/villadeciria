@@ -2,6 +2,55 @@
 // Respuestas basadas en el contenido real del sitio (site_info, site_places,
 // site_festivities). Las opciones se barajan en tiempo de ejecución.
 export const QUIZ_BANK = [
+  // Nivel medio/difícil: datos históricos
+  {
+    level: "medio",
+    question: "¿En qué año se realizó el Catastro de Ensenada en Ciria?",
+    answer: "1752",
+    options: ["1752", "1492", "1788", "1847"],
+  },
+  {
+    level: "medio",
+    question: "¿Cuántas ovejas tenía Ciria según el Catastro de Ensenada (1752)?",
+    answer: "4.535",
+    options: ["4.535", "1.000", "500", "10.000"],
+  },
+  {
+    level: "medio",
+    question: "¿Qué río discurre por Ciria?",
+    answer: "El Manubles",
+    options: ["El Manubles", "El Duero", "El Ebro", "El Jalón"],
+  },
+  {
+    level: "medio",
+    question: "¿Qué población tenía Ciria según Madoz (1847)?",
+    answer: "144 vecinos, 592 almas",
+    options: ["144 vecinos, 592 almas", "200 vecinos, 800 almas", "50 vecinos, 200 almas", "300 vecinos, 1.200 almas"],
+  },
+  {
+    level: "dificil",
+    question: "¿Quién fue el juez subdelegado del Catastro de Ensenada en Ciria?",
+    answer: "D. José Celada",
+    options: ["D. José Celada", "D. Francisco Gómez", "Miguel Caballero", "Juan Caballero"],
+  },
+  {
+    level: "dificil",
+    question: "¿Cuántas fanegas de tierra tenía el término de Ciria según el Catastro?",
+    answer: "30.800",
+    options: ["30.800", "10.000", "50.000", "100.000"],
+  },
+  {
+    level: "dificil",
+    question: "¿Qué montes propios tenía Ciria según el Catastro de 1752?",
+    answer: "Carascal, Nebollas, Sabinas y la Mata",
+    options: ["Carascal, Nebollas, Sabinas y la Mata", "El Nuevo, la Mata y la Vigorina", "Carascal y Nebollas", "Sabinas y la Mata"],
+  },
+  {
+    level: "dificil",
+    question: "¿En qué año fue declarado Bien de Interés Cultural el castillo de Ciria?",
+    answer: "1949",
+    options: ["1949", "1752", "1847", "2020"],
+  },
   {
     question: "¿Qué noble está ligado al castillo que corona Ciria?",
     answer: "Don Álvaro de Luna",

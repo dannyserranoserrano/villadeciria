@@ -484,6 +484,23 @@ export async function deleteModerationFlag(id) {
 }
 
 // Encuestas
+export async function saveQuizScore(userId, score, total, level) {
+  const { error } = await client().from("quiz_scores").insert({ user_id: userId, score, total, level });
+  if (error) throw error;
+}
+
+export async function getQuizLeaderboard(level, limit = 5) {
+  const { data, error } = await client()
+    .from("quiz_scores")
+    .select("score, total, level, created_at, profiles(name, surname)")
+    .eq("level", level)
+    .order("score", { ascending: false })
+    .order("created_at", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
 export async function getPolls({ includeInactive = false } = {}) {
   let q = client().from("polls").select("id,question,options,active,created_at,ends_at").order("created_at", { ascending: false });
   if (!includeInactive) q = q.eq("active", true);
