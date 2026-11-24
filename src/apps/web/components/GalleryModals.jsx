@@ -58,7 +58,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
   const groups = {};
   list.forEach((it, idx) => {
     const key = it.group_title || "";
-    (groups[key] ||= []).push({ image: it.image, index: idx });
+    (groups[key] ||= []).push({ image: it.image, index: idx, id: it.id });
   });
   const subKeys = Object.keys(groups).filter((k) => k !== "");
   const hasSubs = subKeys.length > 0;
