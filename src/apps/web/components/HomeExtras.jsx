@@ -21,7 +21,7 @@ function StatCard({ icon, value, label, to }) {
     <Link
       to={to}
       aria-label={`Ver ${label.toLowerCase()}`}
-      className="card flex h-full flex-col items-center justify-center p-4 text-center transition-shadow hover:shadow-md lg:h-auto lg:aspect-square"
+      className="card flex flex-col items-center justify-center overflow-hidden p-4 text-center transition-shadow hover:shadow-md aspect-square"
       title={`Ir a ${label.toLowerCase()}`}
     >
       <i className={`${icon} text-2xl text-primary`} />
@@ -49,7 +49,7 @@ function PosterOrTips() {
 
   if (poster) {
     return (
-      <Link to="/calendario" className="card flex h-full flex-col overflow-hidden p-0 transition-shadow hover:shadow-md lg:h-auto lg:aspect-square" title="Ver el calendario">
+      <Link to="/calendario" className="card flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-md aspect-square" title="Ver el calendario">
         <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-primary">
           <i className="ri-megaphone-line mr-1" /> {poster.title || "Fiestas"}
         </p>
@@ -60,12 +60,12 @@ function PosterOrTips() {
 
   const t = tips[idx % Math.max(tips.length, 1)];
   return (
-    <div className="card flex h-full flex-col justify-center p-4 lg:h-auto lg:aspect-square">
+    <div className="card flex flex-col justify-center overflow-hidden p-4 aspect-square">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-lightbulb-line mr-1" /> ¿Qué puedo hacer?
       </p>
       {t ? (
-        <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
+        <p className="mt-2 line-clamp-3 text-sm text-gray-700 dark:text-gray-300">
           <i className={`${t.icon || "ri-lightbulb-line"} mr-1 text-primary`} /> {t.text}
         </p>
       ) : (
@@ -78,7 +78,7 @@ function PosterOrTips() {
 
 function EventsBox({ count, nextEvent, cd }) {
   return (
-    <div className="card flex h-full flex-col p-4 lg:h-auto lg:aspect-square">
+    <div className="card flex flex-col overflow-hidden p-4 aspect-square">
       <Link to="/eventos" title="Ir a eventos" className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">
           <i className="ri-calendar-event-line mr-1" /> Eventos
@@ -86,20 +86,20 @@ function EventsBox({ count, nextEvent, cd }) {
         <span className="text-2xl font-bold text-primary">{count ?? 0}</span>
       </Link>
       {nextEvent ? (
-        <Link to="/eventos" className="mt-2 flex-1 transition-colors hover:text-primary" title="Ver todos los eventos">
+        <Link to="/eventos" className="mt-2 flex flex-1 flex-col transition-colors hover:text-primary" title="Ver todos los eventos">
           <p className="flex items-center justify-between text-xs uppercase tracking-wide text-gray-500">
             Próximo evento <i className="ri-arrow-right-line text-primary" />
           </p>
-          <h3 className="mt-0.5 text-base">{nextEvent.name}</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-500">{formatDate(nextEvent.date_activity)}</p>
+          <h3 className="mt-0.5 line-clamp-1 text-sm font-semibold">{nextEvent.name}</h3>
+          <p className="text-xs text-gray-500 dark:text-gray-500">{formatDate(nextEvent.date_activity)}</p>
           {cd ? (
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-2 grid grid-cols-3 gap-1">
               <Unit value={cd.d} label="Días" />
               <Unit value={cd.h} label="Horas" />
               <Unit value={cd.m} label="Min" />
             </div>
           ) : (
-            <p className="mt-3 text-sm text-gray-500 dark:text-gray-500">¡Ya casi es hoy!</p>
+            <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">¡Ya casi es hoy!</p>
           )}
         </Link>
       ) : (
@@ -130,7 +130,7 @@ function MiniCalendar({ events }) {
   const WD = ["L", "M", "X", "J", "V", "S", "D"];
 
   return (
-    <Link to="/calendario" className="card flex h-full flex-col p-4 transition-shadow hover:shadow-md lg:h-auto lg:aspect-square" title="Ver el calendario">
+    <Link to="/calendario" className="card flex flex-col p-4 transition-shadow hover:shadow-md aspect-square" title="Ver el calendario">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-calendar-2-line mr-1" /> Calendario
       </p>

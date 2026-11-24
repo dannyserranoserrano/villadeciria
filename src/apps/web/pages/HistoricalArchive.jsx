@@ -106,6 +106,7 @@ export default function HistoricalArchive() {
   const [zoom, setZoom] = useState(1);
   const [catFilter, setCatFilter] = useState("all");
   const [periodFilter, setPeriodFilter] = useState("all");
+  const [viewMode, setViewMode] = useState("cards"); // 'cards' | 'rows'
   const imgContainerRef = useRef(null);
   const fsOverlayRef = useRef(null);
   const fsScrollRef = useRef(null);
@@ -213,11 +214,24 @@ export default function HistoricalArchive() {
       { key: "siglo XVII", label: "Siglo XVII" },
       { key: "siglo XVIII", label: "Siglo XVIII" },
     ];
+    const catLabel = (c) =>
+      c === "manuscrito" ? "Manuscrito" : c === "impreso" ? "Impreso" : c === "transcripcion" ? "Transcripción" : c === "cartografia" ? "Cartografía" : c === "estudio" ? "Estudio" : "Documento";
+
     const visibleDocs = historicalDocuments.filter((d) => {
       if (catFilter !== "all" && d.category !== catFilter) return false;
       if (catFilter === "manuscrito" && periodFilter !== "all" && d.period !== periodFilter) return false;
       return true;
     });
+
+    // Cuando se muestra "Todos", agrupar por categoría para que no queden mezclados.
+    const grouped = catFilter === "all"
+      ? categories.filter((c) => c.key !== "all").map((c) => ({
+          key: c.key,
+          label: c.label,
+          docs: visibleDocs.filter((d) => d.category === c.key),
+        })).filter((g) => g.docs.length)
+      : [{ key: catFilter, label: categories.find((c) => c.key === catFilter)?.label || "Documentos", docs: visibleDocs }];
+
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
         <BackButton fallback="/" />
@@ -225,7 +239,9 @@ export default function HistoricalArchive() {
         <p className="text-gray-600 dark:text-gray-400 mb-4">
           Documentos históricos para que puedas leerlos y disfrutarlos. Pulsa sobre un documento para abrirlo.
         </p>
-        <div className="mb-6 flex flex-wrap gap-2">
+
+        {/* Filtros de categoría */}
+        <div className="mb-4 flex flex-wrap items-center gap-2">
           {categories.map((c) => (
             <button
               key={c.key}
@@ -235,7 +251,26 @@ export default function HistoricalArchive() {
               {c.label}
             </button>
           ))}
+          {/* Selector de vista */}
+          <div className="ml-auto flex gap-1">
+            <button
+              onClick={() => setViewMode("cards")}
+              className={`btn btn-xs ${viewMode === "cards" ? "btn-primary" : "btn-outline"}`}
+              title="Vista de tarjetas"
+            >
+              <i className="ri-grid-fill" />
+            </button>
+            <button
+              onClick={() => setViewMode("rows")}
+              className={`btn btn-xs ${viewMode === "rows" ? "btn-primary" : "btn-outline"}`}
+              title="Vista compacta en filas"
+            >
+              <i className="ri-list-check" />
+            </button>
+          </div>
         </div>
+
+        {/* Filtro por periodo (solo manuscritos) */}
         {catFilter === "manuscrito" && (
           <div className="mb-6 flex flex-wrap gap-2">
             {periods.map((p) => (
@@ -249,27 +284,65 @@ export default function HistoricalArchive() {
             ))}
           </div>
         )}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleDocs.map((d) => (
-            <button
-              key={d.id}
-              onClick={() => { setSelectedDoc(d); setPageIndex(0); setQuery(""); setMode("diplomatic"); }}
-              className="card text-left p-4 transition-shadow hover:shadow-xl"
-            >
-              <img src={d.cover} alt={d.title} className="w-full h-48 object-cover rounded-md mb-3" loading="lazy" />
-              <div className="mb-1 flex items-center gap-2">
-                <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                  {d.category === "manuscrito" ? "Manuscrito" : d.category === "impreso" ? "Impreso" : d.category === "transcripcion" ? "Transcripción" : d.category === "cartografia" ? "Cartografía" : d.category === "estudio" ? "Estudio" : "Documento"}
-                </span>
-                {d.year && <span className="text-xs text-gray-500">{d.year}</span>}
+
+        {viewMode === "cards" ? (
+          <div className="space-y-8">
+            {grouped.map((g) => (
+              <div key={g.key}>
+                {catFilter === "all" && (
+                  <h2 className="mb-3 text-lg font-semibold text-primary">{g.label}</h2>
+                )}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {g.docs.map((d) => (
+                    <button
+                      key={d.id}
+                      onClick={() => { setSelectedDoc(d); setPageIndex(0); setQuery(""); setMode("diplomatic"); }}
+                      className="card flex flex-col overflow-hidden text-left transition-shadow hover:shadow-xl aspect-square"
+                      style={{ maxHeight: 410 }}
+                    >
+                      <img src={d.cover} alt={d.title} className="h-40 w-full object-cover" loading="lazy" />
+                      <div className="flex flex-1 flex-col p-3">
+                        <div className="mb-1 flex items-center gap-2">
+                          <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                            {catLabel(d.category)}
+                          </span>
+                          {d.year && <span className="text-xs text-gray-500">{d.year}</span>}
+                        </div>
+                        <h3 className="line-clamp-2 text-base font-bold leading-tight">{d.title}</h3>
+                        <p className="mt-1 line-clamp-1 text-xs text-gray-500 dark:text-gray-400">{d.subtitle}</p>
+                        <p className="mt-1 line-clamp-2 text-xs text-gray-600 dark:text-gray-300">{d.description}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <h2 className="text-xl font-bold">{d.title}</h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{d.subtitle}</p>
-              <p className="mt-2 text-sm line-clamp-3">{d.description}</p>
-            </button>
-          ))}
-          {visibleDocs.length === 0 && <p className="text-gray-500">No hay documentos en esta categoría.</p>}
-        </div>
+            ))}
+            {visibleDocs.length === 0 && <p className="text-gray-500">No hay documentos en esta categoría.</p>}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {visibleDocs.map((d) => (
+              <button
+                key={d.id}
+                onClick={() => { setSelectedDoc(d); setPageIndex(0); setQuery(""); setMode("diplomatic"); }}
+                className="card flex w-full items-center gap-3 p-2 text-left transition-shadow hover:shadow-md"
+              >
+                <img src={d.cover} alt={d.title} className="h-12 w-12 shrink-0 rounded object-cover" loading="lazy" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                      {catLabel(d.category)}
+                    </span>
+                    {d.year && <span className="text-xs text-gray-500">{d.year}</span>}
+                  </div>
+                  <h3 className="truncate text-sm font-semibold">{d.title}</h3>
+                </div>
+                <i className="ri-arrow-right-line shrink-0 text-gray-400" />
+              </button>
+            ))}
+            {visibleDocs.length === 0 && <p className="text-gray-500">No hay documentos en esta categoría.</p>}
+          </div>
+        )}
 
         <div className="mt-8 rounded-lg bg-primary/10 p-4 text-sm">
           <i className="ri-list-check mr-1 text-primary" />
