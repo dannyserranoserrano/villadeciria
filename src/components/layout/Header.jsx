@@ -15,7 +15,7 @@ const MOBILE_PRIMARY = [
 ];
 const MOBILE_SECONDARY = [
   { to: "/galeria", label: "Galería" },
-  { to: "/#mapa", label: "Mapa" },
+  { to: "/mapa", label: "Mapa" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Qué hacer" },
@@ -83,7 +83,7 @@ export default function Header() {
           </div>
 
           <Link to="/galeria" className={linkCls}>Galería</Link>
-          <Link to="/#mapa" className={linkCls}>Mapa</Link>
+          <Link to="/mapa" className={linkCls}>Mapa</Link>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}

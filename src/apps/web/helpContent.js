@@ -19,9 +19,9 @@ export const HELP_SECTIONS = [
   {
     icon: "ri-map-2-line",
     title: "Mapa",
-    to: "/#mapa",
-    text: "Mapa con los puntos de interés (castillo, iglesia, fuentes, parajes…) y un botón para explorar Ciria en 360°.",
-    howto: "Pulsa un punto de interés para ver su información y «Explorar en 360°» para el recorrido virtual.",
+    to: "/mapa",
+    text: "Página Mapa con todos los puntos de interés (castillo, iglesia, fuentes, parajes…) y un botón para explorar Ciria en 360°.",
+    howto: "Pulsa un punto de interés para ver su información y «Explora Ciria en 360°» para cambiar entre el mapa y la vista 360.",
   },
   {
     icon: "ri-book-open-line",

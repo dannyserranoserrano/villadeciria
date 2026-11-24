@@ -16,6 +16,7 @@ const Ayuda = lazy(() => import("@/apps/web/pages/Ayuda"));
 const HistoricalArchive = lazy(() => import("@/apps/web/pages/HistoricalArchive"));
 const IndiceOnomastico = lazy(() => import("@/apps/web/pages/IndiceOnomastico"));
 const Galeria = lazy(() => import("@/apps/web/pages/Galeria"));
+const Mapa = lazy(() => import("@/apps/web/pages/Mapa"));
 
 // Kedamos
 const Login = lazy(() => import("@/apps/kedamos/pages/Login"));
@@ -59,6 +60,7 @@ const PAGE_TITLES = {
   "/eventos": "Eventos",
   "/calendario": "Calendario",
   "/galeria": "Galería",
+  "/mapa": "Mapa",
   "/comunidad": "Comunidad",
   "/loteria": "Lotería",
   "/perfil": "Mi perfil",
@@ -145,7 +147,7 @@ export default function App() {
             {/* Web */}
             <Route index element={<WebHome />} />
             <Route path="galeria" element={<Galeria />} />
-            <Route path="mapa" element={<Navigate to="/#mapa" replace />} />
+            <Route path="mapa" element={<Mapa />} />
             <Route path="informacion" element={<Navigate to="/#informacion" replace />} />
             <Route path="servicios" element={<Navigate to="/#servicios" replace />} />
             <Route path="actividades" element={<Navigate to="/#actividades" replace />} />

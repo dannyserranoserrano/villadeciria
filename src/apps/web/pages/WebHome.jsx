@@ -16,7 +16,6 @@ import HomeFun from "../components/HomeFun";
 import Reveal from "@/components/site/Reveal";
 import DestacadosCarousel from "../components/DestacadosCarousel";
 import GaleriaMultimedia from "../components/GaleriaMultimedia";
-import MapaInteractivo from "../components/MapaInteractivo";
 import InformacionVilla from "../components/InformacionVilla";
 import ActividadesGrid from "../components/ActividadesGrid";
 import ImageLightbox from "@/components/site/ImageLightbox";
@@ -94,7 +93,6 @@ export default function WebHome() {
         <Reveal><HomeFun places={places} gallery={gallery} facts={facts} /></Reveal>
         <Reveal><DestacadosCarousel places={places} onImage={setLightbox} /></Reveal>
         <Reveal><GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} /></Reveal>
-        <Reveal><MapaInteractivo places={places} /></Reveal>
         <Reveal><InformacionVilla info={info} /></Reveal>
 
         <Reveal><ActividadesGrid activities={activities} festivities={festivities} /></Reveal>

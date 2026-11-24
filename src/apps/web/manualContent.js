@@ -92,9 +92,9 @@ export const MANUAL = [
     title: "Mapa y puntos de interés",
     images: [ayudaImg("1792337883007-237c98448f86.webp")],
     steps: [
-      { t: "El «Mapa» lista los puntos de interés (castillo, iglesia, fuentes, parajes…).", i: "ri-map-pin-line" },
+      { t: "La página «Mapa» muestra todos los puntos de interés (castillo, iglesia, fuentes, parajes…).", i: "ri-map-pin-line" },
       { t: "Pulsa un punto para centrarlo y ver su información.", i: "ri-information-line" },
-      { t: "Con el botón «Explora Ciria en 360°» recorres las calles virtualmente.", i: "ri-road-map-line" },
+      { t: "Con el botón «Explora Ciria en 360°» cambias entre el mapa y la vista 360; el botón pasa a «Mapa interactivo» para volver.", i: "ri-road-map-line" },
     ],
   },
   {
