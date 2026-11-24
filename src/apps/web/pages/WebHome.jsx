@@ -81,11 +81,18 @@ export default function WebHome() {
       {/* CONTENIDO con degradado original */}
       <main className="bg-gradient-to-b from-white to-gray-500 dark:from-gray-900 dark:to-gray-950">
         <Reveal><AppKedamosPromo eventsCount={eventsCount} /></Reveal>
-        <Reveal><HomeExtras /></Reveal>
-
-        <Reveal><HomeFun places={places} gallery={gallery} facts={facts} /></Reveal>
         <Reveal><DestacadosCarousel places={places} onImage={setLightbox} /></Reveal>
         <Reveal><InformacionVilla info={info} /></Reveal>
+
+        <Reveal>
+          <section className="pt-10">
+            <div className="mx-auto max-w-6xl px-4">
+              <h2 className="font-pacifico mb-6 text-center text-4xl">El pueblo en un vistazo</h2>
+            </div>
+            <HomeExtras embedded />
+            <HomeFun places={places} gallery={gallery} facts={facts} embedded />
+          </section>
+        </Reveal>
 
         <Reveal><ActividadesGrid activities={activities} festivities={festivities} /></Reveal>
       </main>

@@ -243,7 +243,7 @@ function Quiz({ places }) {
   );
 }
 
-export default function HomeFun({ places = [], gallery = [], facts = [] }) {
+export default function HomeFun({ places = [], gallery = [], facts = [], embedded = false }) {
   const { user } = useAuth();
   const gate = useAuthGate();
   const [refran] = useState(() => refranDelDia());
@@ -333,9 +333,9 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   };
 
   return (
-    <section className="py-10">
+    <section className={embedded ? "pb-10" : "py-10"}>
       <div className="mx-auto max-w-6xl px-4">
-        <h2 className="font-pacifico mb-5 text-center text-4xl">Juegos y curiosidades</h2>
+        {!embedded && <h2 className="font-pacifico mb-5 text-center text-4xl">Juegos y curiosidades</h2>}
         <div className="grid gap-4 md:grid-cols-3">
           {foto && (
             <div className="card hidden flex-col overflow-hidden md:flex">

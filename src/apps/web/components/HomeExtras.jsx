@@ -271,7 +271,7 @@ function EncuestasCard() {
   );
 }
 
-export default function HomeExtras() {
+export default function HomeExtras({ embedded = false }) {
   const { openSuggestion } = useSuggestion();
   const [stats, setStats] = useState(null);
   const [nextEvent, setNextEvent] = useState(null);
@@ -303,7 +303,7 @@ export default function HomeExtras() {
   }
 
   return (
-    <section className="py-10">
+    <section className={embedded ? "" : "py-10"}>
       <div className="mx-auto max-w-6xl px-4">
         {/* Tarjetas en 4 columnas; el chat ocupa la última columna y toda la altura */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
