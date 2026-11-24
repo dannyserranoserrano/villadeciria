@@ -75,7 +75,7 @@ export default function Header() {
         </Link>
 
         {/* Navegación de escritorio */}
-        <nav className="hidden items-center space-x-1 min-[1220px]:flex">
+        <nav className="hidden items-center space-x-1 min-[1360px]:flex">
           <div className="group relative">
             <button className={`${linkCls} inline-flex items-center gap-1`}>
               El pueblo <i className="ri-arrow-down-s-line" />
@@ -124,7 +124,7 @@ export default function Header() {
         </nav>
 
         {/* Cuenta */}
-        <div className="hidden items-center gap-2 min-[1220px]:flex">
+        <div className="hidden items-center gap-2 min-[1360px]:flex">
           <ThemeToggle />
           {user ? (
             <div className="group relative">
@@ -168,14 +168,14 @@ export default function Header() {
           </Link>
         </div>
 
-        <button className="text-2xl text-white min-[1220px]:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menú">
+        <button className="text-2xl text-white min-[1360px]:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menú">
           <i className={open ? "ri-close-line" : "ri-menu-line"} />
         </button>
       </div>
 
       {/* Menú móvil */}
       {open && (
-        <div data-testid="mobile-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain bg-gray-900/95 backdrop-blur min-[1220px]:hidden">
+        <div data-testid="mobile-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain bg-gray-900/95 backdrop-blur min-[1360px]:hidden">
           <nav className="flex flex-col px-6 py-2">
             <div className="flex items-center justify-between border-b border-white/10 py-2">
               <span className="text-sm text-white/60">Modo oscuro</span>
