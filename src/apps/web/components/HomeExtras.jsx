@@ -95,13 +95,13 @@ function EventsBox({ count, nextEvent, cd }) {
           <h3 className="mt-0.5 line-clamp-1 text-sm font-semibold">{nextEvent.name}</h3>
           <p className="text-xs text-gray-500 dark:text-gray-500">{formatDate(nextEvent.date_activity)}</p>
           {cd ? (
-            <div className="mt-2 grid grid-cols-3 gap-1">
+            <div className="mt-auto grid grid-cols-3 gap-1 pt-2">
               <Unit value={cd.d} label="Días" />
               <Unit value={cd.h} label="Horas" />
               <Unit value={cd.m} label="Min" />
             </div>
           ) : (
-            <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">¡Ya casi es hoy!</p>
+            <p className="mt-auto pt-2 text-xs text-gray-500 dark:text-gray-500">¡Ya casi es hoy!</p>
           )}
         </Link>
       ) : (
