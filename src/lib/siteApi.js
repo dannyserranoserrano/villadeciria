@@ -490,10 +490,9 @@ export async function saveQuizScore(userId, score, total, level) {
 }
 
 export async function getQuizLeaderboard(level = null, limit = 5) {
-  const { data, error } = await client().rpc("quiz_leaderboard", { p_limit: limit });
+  const { data, error } = await client().rpc("quiz_leaderboard", { p_limit: limit, p_level: level });
   if (error) throw error;
-  const rows = data || [];
-  return level ? rows.filter((r) => r.level === level) : rows;
+  return data || [];
 }
 
 export async function getPolls({ includeInactive = false } = {}) {

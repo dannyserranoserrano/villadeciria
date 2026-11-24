@@ -142,7 +142,7 @@ function Quiz({ places }) {
               {leaderboard.map((r, i) => (
                 <li key={i} className="flex justify-between">
                   <span>{i + 1}. {r.name || "Anónimo"} {r.surname || ""}</span>
-                  <span className="font-medium">{r.score}/{r.total}</span>
+                  <span className="font-medium">{r.score} pts</span>
                 </li>
               ))}
             </ol>
@@ -156,7 +156,12 @@ function Quiz({ places }) {
   const pick = (opt) => {
     if (selected) return;
     setSelected(opt);
-    if (opt === q.answer) { setScore((s) => s + (q.points || 1)); setCorrect((c) => c + 1); }
+    if (opt === q.answer) {
+      setScore((s) => s + (q.points || 1));
+      setCorrect((c) => c + 1);
+    } else {
+      setScore((s) => s - 1);
+    }
   };
   const next = () => {
     if (idx + 1 >= questions.length) {

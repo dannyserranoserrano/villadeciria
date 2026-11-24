@@ -187,7 +187,7 @@ function LeaderboardCard() {
                   <b className="mr-1 text-primary">{i + 1}.</b>
                   {r.name || "Anónimo"} {r.surname || ""}
                 </span>
-                <span className="shrink-0 font-semibold">{r.score}/{r.total}</span>
+                <span className="shrink-0 font-semibold">{r.score} pts</span>
               </li>
             ))}
           </ol>
