@@ -44,7 +44,7 @@ export default function ActividadesGrid({ activities, festivities }) {
         </div>
 
         {filter === null ? (
-          <p className="text-center text-gray-500 dark:text-gray-400">
+          <p className="text-center text-gray-800 dark:text-gray-200">
             Elige una categoría para ver el contenido.
           </p>
         ) : (
