@@ -5,7 +5,7 @@ import { useSuggestion } from "@/lib/suggestionContext";
 import { useAuth } from "@/lib/authContext";
 import { enablePush, disablePush, pushSupported } from "@/lib/push";
 import { getMyPushSubscription } from "@/lib/siteApi";
-import { getStats, getHomeTips } from "@/lib/siteApi";
+import { getStats, getHomeTips, getPolls, getPollVotes, votePoll } from "@/lib/siteApi";
 import { getPoster } from "@/lib/media";
 import { formatDate } from "@/lib/format";
 import { spainParts } from "@/lib/dates";
@@ -220,6 +220,89 @@ function PushCard() {
   );
 }
 
+function EncuestasCard() {
+  const { user } = useAuth();
+  const [polls, setPolls] = useState([]);
+  const [votes, setVotes] = useState({});
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    getPolls().then(setPolls).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (polls.length) {
+      polls.forEach((p) => {
+        getPollVotes(p.id).then((v) => setVotes((pv) => ({ ...pv, [p.id]: v }))).catch(() => {});
+      });
+    }
+  }, [polls]);
+
+  if (polls.length === 0) return null;
+
+  const total = polls.length;
+  const current = ((idx % total) + total) % total;
+  const poll = polls[current];
+  const pollVotes = votes[poll.id] || [];
+  const hasVoted = user && pollVotes.some((v) => v.user_id === user.id);
+
+  const handleVote = async (i) => {
+    if (!user) return;
+    try {
+      await votePoll(poll.id, user.id, i);
+      const v = await getPollVotes(poll.id);
+      setVotes((pv) => ({ ...pv, [poll.id]: v }));
+    } catch {}
+  };
+
+  const go = (dir) => setIdx((i) => i + dir);
+
+  return (
+    <div className="card flex flex-col p-4">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+        <i className="ri-bar-chart-2-line mr-1" /> Encuestas
+      </p>
+      <div className="mt-2 flex-1">
+        <p className="text-sm font-medium">{poll.question}</p>
+        <div className="mt-2 space-y-1">
+          {poll.options.map((opt, i) => {
+            const count = pollVotes.filter((v) => v.option_index === i).length;
+            const totalVotes = pollVotes.length || 1;
+            const pct = Math.round((count / totalVotes) * 100);
+            const isMine = hasVoted && pollVotes.find((v) => v.user_id === user.id)?.option_index === i;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => handleVote(i)}
+                disabled={!user || hasVoted}
+                className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                  isMine ? "border-primary bg-primary/10" : "border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                }`}
+              >
+                <span>{opt}</span>
+                <span className="text-xs text-gray-500">{count} ({pct}%)</span>
+              </button>
+            );
+          })}
+        </div>
+        {!user && <p className="mt-2 text-xs text-gray-500">Inicia sesión para votar.</p>}
+      </div>
+      {total > 1 && (
+        <div className="mt-3 flex items-center justify-between">
+          <button type="button" onClick={() => go(-1)} className="btn btn-xs btn-outline" disabled={current === 0}>
+            ‹ Anterior
+          </button>
+          <span className="text-xs text-gray-500">{current + 1} / {total}</span>
+          <button type="button" onClick={() => go(1)} className="btn btn-xs btn-outline" disabled={current === total - 1}>
+            Siguiente ›
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function HomeExtras() {
   const { openSuggestion } = useSuggestion();
   const { user } = useAuth();
@@ -263,35 +346,37 @@ export default function HomeExtras() {
           <PosterOrTips />
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <PushCard />
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
-            className="card flex w-full items-center gap-4 p-4 text-left transition-shadow hover:shadow-md"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <i className="ri-chat-3-line text-2xl" />
-            </span>
-            <div className="flex-1">
-              <p className="font-semibold">¿Tienes dudas sobre el pueblo?</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Pregúntale al asistente de Ciria: historia, rutas, gastronomía, monumentos…</p>
-            </div>
-            <i className="ri-arrow-right-line text-xl text-primary" />
-          </button>
-          <button
-            type="button"
-            onClick={openSuggestion}
-            className="card flex w-full items-center gap-4 p-4 text-left transition-shadow hover:shadow-md"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <i className="ri-lightbulb-line text-2xl" />
-            </span>
-            <div className="flex-1">
-              <p className="font-semibold">¿Tienes una idea o sugerencia?</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Envíanos tus comentarios, propuestas o dudas. También puedes solicitar encuestas personalizadas o añadir información.</p>
-            </div>
-            <i className="ri-arrow-right-line text-xl text-primary" />
-          </button>
+          <div className="flex flex-col gap-4">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
+              className="card flex w-full items-center gap-4 p-4 text-left transition-shadow hover:shadow-md"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <i className="ri-chat-3-line text-2xl" />
+              </span>
+              <div className="flex-1">
+                <p className="font-semibold">¿Tienes dudas sobre el pueblo?</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Pregúntale al asistente de Ciria: historia, rutas, gastronomía, monumentos…</p>
+              </div>
+              <i className="ri-arrow-right-line text-xl text-primary" />
+            </button>
+            <button
+              type="button"
+              onClick={openSuggestion}
+              className="card flex w-full items-center gap-4 p-4 text-left transition-shadow hover:shadow-md"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <i className="ri-lightbulb-line text-2xl" />
+              </span>
+              <div className="flex-1">
+                <p className="font-semibold">¿Tienes una idea o sugerencia?</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Envíanos tus comentarios, propuestas o dudas. También puedes solicitar encuestas personalizadas o añadir información.</p>
+              </div>
+              <i className="ri-arrow-right-line text-xl text-primary" />
+            </button>
+          </div>
+          <EncuestasCard />
         </div>
       </div>
     </section>
