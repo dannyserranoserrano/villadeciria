@@ -138,6 +138,12 @@ p {
   }
 }
 
+/* Evita el scroll horizontal accidental en móvil */
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 /* Modo oscuro: fondo del cuerpo */
 .dark body {
   background-color: #111827;
