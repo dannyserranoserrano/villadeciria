@@ -6,7 +6,7 @@ export const HELP_SECTIONS = [
     icon: "ri-home-5-line",
     title: "Portada",
     to: "/",
-    text: "Resumen del pueblo: tiempo, estadísticas (eventos, fotos y miembros), cuenta atrás del próximo evento, destacados, galería, mapa, información, servicios, actividades y juegos y curiosidades. Cuando hay números de lotería publicados, ese recuadro muestra los números con su botón «Solicitar».",
+    text: "Resumen del pueblo: tiempo, estadísticas (eventos, fotos y miembros), cuenta atrás del próximo evento, destacados, galería, mapa, información, actividades y juegos y curiosidades. Cuando hay números de lotería publicados, ese recuadro muestra los números con su botón «Solicitar».",
     howto: "Es la página de inicio. Baja para recorrer las secciones o usa el menú superior; las tarjetas de estadísticas llevan a cada sección, y «Solicitar» bajo un número de lotería pide participaciones.",
   },
   {

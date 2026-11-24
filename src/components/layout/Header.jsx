@@ -17,7 +17,6 @@ const MOBILE_SECONDARY = [
   { to: "/galeria", label: "Galería" },
   { to: "/mapa", label: "Mapa" },
   { to: "/#informacion", label: "Información" },
-  { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Qué hacer" },
   { to: "/comunidad", label: "Comunidad" },
   { to: "/loteria", label: "Lotería" },
@@ -30,7 +29,6 @@ const PUEBLO = [
   { to: "/calendario", label: "Calendario" },
   { to: "/#informacion", label: "Información" },
   { to: "/historia", label: "Archivos históricos" },
-  { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Qué hacer" },
 ];
 

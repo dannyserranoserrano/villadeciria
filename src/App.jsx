@@ -149,7 +149,7 @@ export default function App() {
             <Route path="galeria" element={<Galeria />} />
             <Route path="mapa" element={<Mapa />} />
             <Route path="informacion" element={<Navigate to="/#informacion" replace />} />
-            <Route path="servicios" element={<Navigate to="/#servicios" replace />} />
+            <Route path="servicios" element={<Navigate to="/" replace />} />
             <Route path="actividades" element={<Navigate to="/#actividades" replace />} />
             <Route path="comunidad" element={<Comunidad />} />
             <Route path="calendario" element={<Calendario />} />
