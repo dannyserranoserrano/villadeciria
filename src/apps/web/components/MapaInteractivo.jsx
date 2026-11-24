@@ -108,7 +108,7 @@ export default function MapaInteractivo({ places }) {
 
         <Modal open={show360} title="Ciria en 360°" onClose={() => setShow360(false)}>
           <iframe
-            src="https://www.google.com/maps/embed?pb=!4v1749812740793!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDAyLXIyRlE.!2m2!1d41.61888117397476!2d-1.965886231627183!3f304.0992493883874!4f-24.811994254561228!5f0.4000000000000002"
+            src="https://www.google.com/maps/embed?pb=!4v1749812740793!6m8!1m7!1sCIHM0ogKEICAgID02-r2FQ!2m2!1d41.6188812!2d-1.9658862!3f284.68!4f85.61!5f0.4000000000000002"
             title="Ciria en 360°"
             className="h-[60vh] w-full rounded-lg"
             style={{ border: 0 }}
