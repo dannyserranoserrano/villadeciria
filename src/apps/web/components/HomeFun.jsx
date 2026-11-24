@@ -46,8 +46,12 @@ function buildQuiz(places, level = "facil", count = 6) {
   const rank = levelRank[level] ?? 0;
   const staticQs = QUIZ_BANK
     .filter((q) => (levelRank[q.level || "facil"] ?? 0) <= rank)
-    .map((q) => ({ ...q, options: shuffle(q.options) }));
-  const all = [...staticQs, ...placeQuestions(places)];
+    .map((q) => ({
+      ...q,
+      points: q.points || (q.level === "dificil" ? 3 : q.level === "medio" ? 2 : 1),
+      options: shuffle(q.options),
+    }));
+  const all = [...staticQs];
   if (all.length === 0) return [];
 
   const seen = new Set(readSeen());
@@ -75,6 +79,7 @@ function Quiz({ places }) {
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
   const [score, setScore] = useState(0);
+  const [correct, setCorrect] = useState(0);
   const [done, setDone] = useState(false);
   const [best, setBest] = useState(() => {
     try { return Number(localStorage.getItem(bestKey)) || 0; } catch { return 0; }
@@ -103,19 +108,25 @@ function Quiz({ places }) {
     setQuestions(buildQuiz(places, lvl));
     setIdx(0);
     setScore(0);
+    setCorrect(0);
     setSelected(null);
     setDone(false);
     loadLeaderboard();
   };
 
+  const totalPoints = questions.reduce((s, q) => s + (q.points || 1), 0);
+
   if (done) {
     return (
       <div className="text-center">
         <p className="text-lg">
-          Has acertado <b className="text-primary">{score}</b> de {questions.length}.
+          Has obtenido <b className="text-primary">{score}</b> puntos de {totalPoints}.
         </p>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-500">
-          <i className="ri-trophy-line text-amber-500" /> Mejor marca ({level}): {best}/{questions.length}
+          Has acertado {correct} de {questions.length} preguntas.
+        </p>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-500">
+          <i className="ri-trophy-line text-amber-500" /> Mejor marca ({level}): {best}/{totalPoints}
         </p>
         {user && <p className="mt-1 text-xs text-gray-400">Tu puntuación se ha guardado en la clasificación.</p>}
         <div className="mt-4 flex justify-center gap-2">
@@ -145,7 +156,7 @@ function Quiz({ places }) {
   const pick = (opt) => {
     if (selected) return;
     setSelected(opt);
-    if (opt === q.answer) setScore((s) => s + 1);
+    if (opt === q.answer) { setScore((s) => s + (q.points || 1)); setCorrect((c) => c + 1); }
   };
   const next = () => {
     if (idx + 1 >= questions.length) {
@@ -156,7 +167,7 @@ function Quiz({ places }) {
       }
       if (user) {
         import("@/lib/siteApi").then(({ saveQuizScore }) => {
-          saveQuizScore(user.id, score, questions.length, level).then(() => loadLeaderboard()).catch(() => {});
+          saveQuizScore(user.id, score, totalPoints, level).then(() => loadLeaderboard()).catch(() => {});
         });
       }
     } else {

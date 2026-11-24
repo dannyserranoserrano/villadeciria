@@ -5,6 +5,7 @@ export const QUIZ_BANK = [
   // Nivel medio/difícil: datos históricos
   {
     level: "medio",
+    points: 2,
     question: "¿En qué año se realizó el Catastro de Ensenada en Ciria?",
     answer: "1752",
     options: ["1752", "1492", "1788", "1847"],
