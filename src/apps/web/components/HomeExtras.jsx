@@ -346,21 +346,21 @@ export default function HomeExtras() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <PosterOrTips />
-            <Link
-              to="/galeria"
-              className="card flex h-[76px] w-full items-center justify-center gap-2 text-base font-semibold text-primary transition-shadow hover:shadow-md"
-            >
-              <i className="ri-image-line text-xl" /> Galería multimedia
-            </Link>
-          </div>
-          <div className="flex flex-col gap-4">
             <LeaderboardCard />
             <Link
               to="/mapa"
               className="card flex h-[76px] w-full items-center justify-center gap-2 text-base font-semibold text-primary transition-shadow hover:shadow-md"
             >
               <i className="ri-map-2-line text-xl" /> Mapa interactivo
+            </Link>
+          </div>
+          <div className="flex flex-col gap-4">
+            <PosterOrTips />
+            <Link
+              to="/galeria"
+              className="card flex h-[76px] w-full items-center justify-center gap-2 text-base font-semibold text-primary transition-shadow hover:shadow-md"
+            >
+              <i className="ri-image-line text-xl" /> Galería multimedia
             </Link>
           </div>
         </div>
