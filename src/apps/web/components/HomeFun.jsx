@@ -228,12 +228,36 @@ function Quiz({ places }) {
 }
 
 export default function HomeFun({ places = [], gallery = [], facts = [] }) {
+  const { user } = useAuth();
   const gate = useAuthGate();
   const [refran] = useState(() => refranDelDia());
   const [factIdx, setFactIdx] = useState(0);
   const [openQuiz, setOpenQuiz] = useState(false);
   const [openPolls, setOpenPolls] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [polls, setPolls] = useState([]);
+  const [pollVotes, setPollVotes] = useState({});
+
+  useEffect(() => {
+    getPolls().then(setPolls).catch(() => {});
+  }, []);
+
+  const handleVote = async (pollId, optionIndex) => {
+    if (!user) return;
+    try {
+      await votePoll(pollId, user.id, optionIndex);
+      const v = await getPollVotes(pollId);
+      setPollVotes((pv) => ({ ...pv, [pollId]: v }));
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (openPolls && polls.length) {
+      polls.forEach((p) => {
+        getPollVotes(p.id).then((v) => setPollVotes((pv) => ({ ...pv, [p.id]: v }))).catch(() => {});
+      });
+    }
+  }, [openPolls, polls]);
 
   useEffect(() => {
     const f = setInterval(() => setFactIdx((i) => i + 1), 9000);
@@ -343,7 +367,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
         <Quiz places={places} />
       </Modal>
       <Modal open={openPolls} title="Encuestas del pueblo" onClose={() => setOpenPolls(false)}>
-        <PollWidget />
+        <PollCarousel polls={polls} votes={pollVotes} userId={user?.id} onVote={handleVote} />
       </Modal>
 
       {photoOpen && (
