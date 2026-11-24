@@ -325,11 +325,8 @@ export default function HomeExtras() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
           <MiniCalendar events={upcoming} />
-          <PosterOrTips />
-          <LeaderboardCard />
-        </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 md:h-[360px]">
-          <div className="flex min-h-0 flex-col gap-4">
+
+          <div className="flex flex-col gap-4 sm:col-span-2">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
@@ -359,7 +356,13 @@ export default function HomeExtras() {
               <i className="ri-arrow-right-line text-xl text-primary" />
             </button>
           </div>
-          <EncuestasCard />
+
+          <div className="sm:col-span-2 lg:col-span-2 md:h-[360px]">
+            <EncuestasCard />
+          </div>
+
+          <div className="self-start"><PosterOrTips /></div>
+          <div className="self-start"><LeaderboardCard /></div>
         </div>
       </div>
     </section>
