@@ -306,7 +306,7 @@ export default function HomeExtras({ embedded = false }) {
     <section className={embedded ? "mt-4" : "py-10"}>
       <div className="mx-auto max-w-6xl px-4">
         {/* Tarjetas en 4 columnas; el chat ocupa la última columna y toda la altura */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
           <MiniCalendar events={upcoming} />
 
