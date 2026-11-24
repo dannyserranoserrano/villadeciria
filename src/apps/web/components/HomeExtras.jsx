@@ -325,33 +325,39 @@ export default function HomeExtras() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
           <MiniCalendar events={upcoming} />
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
-            className="card flex flex-col items-center justify-center gap-1 p-4 text-center transition-shadow hover:shadow-md aspect-square"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <i className="ri-chat-3-line text-2xl" />
-            </span>
-            <p className="mt-1 text-sm font-semibold">¿Tienes dudas sobre el pueblo?</p>
-            <p className="line-clamp-2 text-xs text-gray-500 dark:text-gray-400">Pregúntale al asistente de Ciria</p>
-          </button>
-          <button
-            type="button"
-            onClick={openSuggestion}
-            className="card flex flex-col items-center justify-center gap-1 p-4 text-center transition-shadow hover:shadow-md aspect-square"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <i className="ri-lightbulb-line text-2xl" />
-            </span>
-            <p className="mt-1 text-sm font-semibold">¿Tienes una idea o sugerencia?</p>
-            <p className="line-clamp-2 text-xs text-gray-500 dark:text-gray-400">Envíanos tus comentarios o propuestas</p>
-          </button>
+          <PosterOrTips />
+          <LeaderboardCard />
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 md:h-[360px]">
-          <div className="flex min-h-0 flex-col gap-4 [&>*]:!aspect-auto">
-            <PosterOrTips />
-            <LeaderboardCard />
+          <div className="flex min-h-0 flex-col gap-4">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
+              className="card flex w-full items-center gap-4 p-4 text-left transition-shadow hover:shadow-md"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <i className="ri-chat-3-line text-2xl" />
+              </span>
+              <div className="flex-1">
+                <p className="font-semibold">¿Tienes dudas sobre el pueblo?</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Pregúntale al asistente de Ciria: historia, rutas, gastronomía, monumentos…</p>
+              </div>
+              <i className="ri-arrow-right-line text-xl text-primary" />
+            </button>
+            <button
+              type="button"
+              onClick={openSuggestion}
+              className="card flex w-full items-center gap-4 p-4 text-left transition-shadow hover:shadow-md"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <i className="ri-lightbulb-line text-2xl" />
+              </span>
+              <div className="flex-1">
+                <p className="font-semibold">¿Tienes una idea o sugerencia?</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Envíanos tus comentarios, propuestas o dudas. También puedes solicitar encuestas personalizadas o añadir información.</p>
+              </div>
+              <i className="ri-arrow-right-line text-xl text-primary" />
+            </button>
           </div>
           <EncuestasCard />
         </div>
