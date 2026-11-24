@@ -23,7 +23,7 @@ function StatCard({ icon, value, label, to }) {
     <Link
       to={to}
       aria-label={`Ver ${label.toLowerCase()}`}
-      className="card flex flex-col items-center justify-center overflow-hidden p-4 text-center transition-shadow hover:shadow-md aspect-square"
+      className="card flex flex-col items-center justify-center overflow-hidden p-4 text-center transition-shadow hover:shadow-md sm:aspect-square"
       title={`Ir a ${label.toLowerCase()}`}
     >
       <i className={`${icon} text-2xl text-primary`} />
@@ -51,7 +51,7 @@ function PosterOrTips() {
 
   if (poster) {
     return (
-      <Link to="/calendario" className="card flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-md aspect-square" title="Ver el calendario">
+      <Link to="/calendario" className="card flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-md sm:aspect-square" title="Ver el calendario">
         <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-primary">
           <i className="ri-megaphone-line mr-1" /> {poster.title || "Fiestas"}
         </p>
@@ -62,7 +62,7 @@ function PosterOrTips() {
 
   const t = tips[idx % Math.max(tips.length, 1)];
   return (
-    <div className="card flex flex-col justify-center overflow-hidden p-4 aspect-square">
+    <div className="card flex flex-col justify-center overflow-hidden p-4 sm:aspect-square">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-lightbulb-line mr-1" /> ¿Qué puedo hacer?
       </p>
@@ -80,7 +80,7 @@ function PosterOrTips() {
 
 function EventsBox({ count, nextEvent, cd }) {
   return (
-    <div className="card flex flex-col overflow-hidden p-4 aspect-square">
+    <div className="card flex flex-col overflow-hidden p-4 sm:aspect-square">
       <Link to="/eventos" title="Ir a eventos" className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">
           <i className="ri-calendar-event-line mr-1" /> Eventos
@@ -132,7 +132,7 @@ function MiniCalendar({ events }) {
   const WD = ["L", "M", "X", "J", "V", "S", "D"];
 
   return (
-    <Link to="/calendario" className="card flex flex-col p-4 transition-shadow hover:shadow-md aspect-square" title="Ver el calendario">
+    <Link to="/calendario" className="card flex flex-col p-4 transition-shadow hover:shadow-md sm:aspect-square" title="Ver el calendario">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-calendar-2-line mr-1" /> Calendario
       </p>
@@ -172,7 +172,7 @@ function LeaderboardCard() {
   }, []);
 
   return (
-    <div className="card flex flex-col overflow-hidden p-4 aspect-square">
+    <div className="card flex flex-col overflow-hidden p-4 sm:aspect-square">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         <i className="ri-trophy-line mr-1" /> Clasificación del quiz
       </p>
