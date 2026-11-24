@@ -119,6 +119,14 @@ export default function MapaInteractivo({ places }) {
           <p className="mt-2 text-sm text-gray-500">
             Arrastra para explorar la vista 360° del pueblo.
           </p>
+          <a
+            href="https://www.google.com/maps/@41.6188812,-1.9658862,3a,87.4y,284.68h,85.61t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgID02-r2FQ!2e10!3e11!6shttps:%2F%2Flh3.googleusercontent.com%2Fgpms-cs-s%2FAM4Q-U82OieowXTCOPaz7S6FqQrHaMf6_AuNjJEDYiBcK4U18Xcdg8JOQBuGRBYdnOOt-ixG7kFOtqP3tNXYt6dwlXfobZwONg7jVopWL-otG6ID5cLRbLqN5E4G42d1bOJLm35OgNQ%3Dw900-h600-k-no-pi4.390000000000001-ya284.68-ro0-fo100!7i8192!8i4096?entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          >
+            <i className="ri-external-link-line" /> Abrir en Google Maps
+          </a>
         </Modal>
       </div>
 
