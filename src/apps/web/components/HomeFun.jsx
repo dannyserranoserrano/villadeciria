@@ -333,7 +333,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [], embedde
   };
 
   return (
-    <section className={embedded ? "pb-10" : "py-10"}>
+    <section className={embedded ? "" : "py-10"}>
       <div className="mx-auto max-w-6xl px-4">
         {!embedded && <h2 className="font-pacifico mb-5 text-center text-4xl">Juegos y curiosidades</h2>}
         <div className="grid gap-4 md:grid-cols-3">

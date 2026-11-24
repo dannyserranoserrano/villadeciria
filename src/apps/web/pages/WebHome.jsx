@@ -87,10 +87,10 @@ export default function WebHome() {
         <Reveal>
           <section className="pt-10">
             <div className="mx-auto max-w-6xl px-4">
-              <h2 className="font-pacifico mb-6 text-center text-4xl">El pueblo en un vistazo</h2>
+              <h2 className="font-pacifico mb-4 text-center text-4xl">El pueblo en un vistazo</h2>
             </div>
-            <HomeExtras embedded />
             <HomeFun places={places} gallery={gallery} facts={facts} embedded />
+            <HomeExtras embedded />
           </section>
         </Reveal>
 
