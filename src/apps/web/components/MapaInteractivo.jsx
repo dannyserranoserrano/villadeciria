@@ -5,7 +5,7 @@ import { useAuthGate } from "@/lib/useAuthGate";
 const MAP_DEFAULT =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3000.0!2d-2.0000!3d41.5800!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd441f0000000000%3A0x0!2sCiria%2C%20Soria!5e0!3m2!1ses!2ses!4v1678901234567!5m2!1ses!2ses";
 const MAP_360 =
-  "https://www.google.com/maps/embed?pb=!4v1749812740793!6m8!1m7!1sCIHM0ogKEICAgID02-r2FQ!2m2!1d41.6188812!2d-1.9658862!3f284.68!4f85.61!5f0.4000000000000002";
+  "https://www.google.com/maps/embed?pb=!4v1749812740793!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDAyLXIyRlE.!2m2!1d41.61888117397476!2d-1.965886231627183!3f304.0992493883874!4f-24.811994254561228!5f0.4000000000000002";
 
 export default function MapaInteractivo({ places }) {
   const points = (places || []).filter((p) => p.coords);
@@ -38,27 +38,27 @@ export default function MapaInteractivo({ places }) {
         <div className="flex min-h-0 flex-col overflow-hidden rounded-lg bg-white shadow-xl dark:bg-gray-800 md:min-h-[500px] md:flex-row">
           <div
             className={`${view360 ? "hidden" : "hidden md:flex"} h-[320px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 dark:bg-gray-800 md:h-[500px] md:w-1/5`}
-              id="interestColumn"
-              role="region"
-              aria-label="Puntos de interés"
-              tabIndex={0}
-            >
-              <h3 className="mb-2 text-center text-base font-bold">Puntos de Interés</h3>
-              <ul className="grid grid-cols-2 gap-1 md:block">
-                {points.map((p) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      onClick={() => selectPoint(p)}
-                      className="flex w-full cursor-pointer items-center gap-1 rounded bg-white px-1 py-1 text-left text-xs shadow-sm dark:bg-gray-700 transition-colors hover:bg-primary hover:text-white md:px-2 md:py-2 md:text-sm"
-                    >
-                      <i className={`${p.icon || "ri-map-pin-line"} mr-1 text-base md:text-lg`} />
-                      <span>{p.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            id="interestColumn"
+            role="region"
+            aria-label="Puntos de interés"
+            tabIndex={0}
+          >
+            <h3 className="mb-2 text-center text-base font-bold">Puntos de Interés</h3>
+            <ul className="grid grid-cols-2 gap-1 md:block">
+              {points.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => selectPoint(p)}
+                    className="flex w-full cursor-pointer items-center gap-1 rounded bg-white px-1 py-1 text-left text-xs shadow-sm dark:bg-gray-700 transition-colors hover:bg-primary hover:text-white md:px-2 md:py-2 md:text-sm"
+                  >
+                    <i className={`${p.icon || "ri-map-pin-line"} mr-1 text-base md:text-lg`} />
+                    <span>{p.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div
             className={`${view360 ? "flex w-full" : "hidden md:flex md:w-4/5"} h-[360px] items-center justify-center transition-all duration-300 md:h-[500px]`}
           >
