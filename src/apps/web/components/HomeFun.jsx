@@ -391,14 +391,6 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <button className="btn btn-primary" onClick={() => gate(() => setOpenQuiz(true))}>
-                <i className="ri-question-line" /> Jugar al quiz
-              </button>
-              <button className="btn btn-outline" onClick={() => gate(() => setOpenPolls(true))}>
-                <i className="ri-bar-chart-2-line" /> Ver encuestas
-              </button>
-            </div>
           </div>
 
           {fact && (
