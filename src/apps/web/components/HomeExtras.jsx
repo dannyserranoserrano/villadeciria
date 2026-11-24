@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
 import { useSuggestion } from "@/lib/suggestionContext";
-import { getStats, getHomeTips, getPolls, getPollVotes, votePoll } from "@/lib/siteApi";
+import { getStats, getHomeTips, getPolls, getPollVotes, votePoll, getQuizLeaderboard } from "@/lib/siteApi";
 import { useAuth } from "@/lib/authContext";
 import { getPoster } from "@/lib/media";
 import { formatDate } from "@/lib/format";
@@ -164,6 +164,46 @@ function MiniCalendar({ events }) {
   );
 }
 
+function LeaderboardCard() {
+  const [rows, setRows] = useState([]);
+
+  useEffect(() => {
+    getQuizLeaderboard(null, 5).then(setRows).catch(() => {});
+  }, []);
+
+  return (
+    <div className="card flex flex-col overflow-hidden p-4 aspect-square">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+        <i className="ri-trophy-line mr-1" /> Clasificación del quiz
+      </p>
+      <div className="mt-2 flex-1 overflow-auto">
+        {rows.length === 0 ? (
+          <p className="text-sm text-gray-500">Aún no hay puntuaciones. ¡Sé el primero!</p>
+        ) : (
+          <ol className="space-y-1">
+            {rows.map((r, i) => (
+              <li key={i} className="flex items-center justify-between gap-2 text-sm">
+                <span className="truncate">
+                  <b className="mr-1 text-primary">{i + 1}.</b>
+                  {r.name || "Anónimo"} {r.surname || ""}
+                </span>
+                <span className="shrink-0 font-semibold">{r.score}/{r.total}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("open-quiz"))}
+        className="btn btn-primary mt-3 w-full"
+      >
+        <i className="ri-question-line" /> Jugar al Quiz
+      </button>
+    </div>
+  );
+}
+
 function EncuestasCard() {
   const { user } = useAuth();
   const [polls, setPolls] = useState([]);
@@ -284,15 +324,9 @@ export default function HomeExtras() {
         {/* Tarjetas en 4 columnas; el chat ocupa la última columna y toda la altura */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
-          <LotteryBox fallback={
-            <Link to="/historia" className="card flex min-w-0 flex-col items-center justify-center p-4 text-center transition-shadow hover:shadow-md aspect-square" title="Ver archivos históricos">
-              <i className="ri-archive-2-line text-2xl text-primary" />
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">→</div>
-              <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-500">Archivos históricos</div>
-            </Link>
-          } />
           <MiniCalendar events={upcoming} />
           <PosterOrTips />
+          <LeaderboardCard />
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-4">

@@ -1,19 +1,54 @@
 import { useEffect, useState } from "react";
-import { reportContent } from "@/lib/siteApi";
+import { reportContent, getGalleryLikes, hasGalleryLike, toggleGalleryLike } from "@/lib/siteApi";
+import { useAuth } from "@/lib/authContext";
 import ShareButtons from "@/components/site/ShareButtons";
 
 /**
  * Visor de imágenes a pantalla completa con navegación (flechas + teclado)
  * cuando se le pasa una lista `images`.
  */
-export default function ImageLightbox({ src, alt, title, images, index = 0, onClose }) {
+export default function ImageLightbox({ src, alt, title, images, imageIds, index = 0, onClose }) {
+  const { user } = useAuth();
   const list = Array.isArray(images) && images.length ? images : src ? [src] : [];
   const [i, setI] = useState(index);
   const [reported, setReported] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [liked, setLiked] = useState(false);
+  const [likeBusy, setLikeBusy] = useState(false);
 
   useEffect(() => {
     setI(index || 0);
   }, [index, src]);
+
+  const currentId = imageIds?.[i] ?? null;
+
+  useEffect(() => {
+    if (!currentId) {
+      setLikeCount(0);
+      setLiked(false);
+      return;
+    }
+    getGalleryLikes(currentId).then(setLikeCount).catch(() => {});
+    if (user) {
+      hasGalleryLike(user.id, currentId).then(setLiked).catch(() => {});
+    } else {
+      setLiked(false);
+    }
+  }, [currentId, user]);
+
+  const handleLike = async (e) => {
+    e.stopPropagation();
+    if (!user || !currentId) return;
+    setLikeBusy(true);
+    try {
+      const nowLiked = await toggleGalleryLike(user.id, currentId);
+      setLiked(nowLiked);
+      setLikeCount((c) => Math.max(0, c + (nowLiked ? 1 : -1)));
+    } catch {}
+    finally {
+      setLikeBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!list.length) return;
@@ -66,6 +101,18 @@ export default function ImageLightbox({ src, alt, title, images, index = 0, onCl
         className="absolute bottom-4 left-4 rounded-xl bg-white/95 p-2 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
+        {currentId && (
+          <button
+            type="button"
+            onClick={handleLike}
+            disabled={!user || likeBusy}
+            className="mb-2 flex w-full items-center justify-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            title={user ? "Me gusta" : "Inicia sesión para dar Me gusta"}
+          >
+            <i className={liked ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
+            {likeCount}
+          </button>
+        )}
         <ShareButtons
           url={current}
           text={title ? `Foto de Villa de Ciria: ${title}` : "Foto de Villa de Ciria"}

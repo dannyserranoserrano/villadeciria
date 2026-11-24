@@ -38,13 +38,6 @@ export const HELP_SECTIONS = [
     howto: "Filtra por categoría o periodo, pulsa una tarjeta para abrir el visor (imagen + transcripción), usa el buscador para encontrar páginas con un texto, y el icono de pantalla completa para ver a tamaño completo con zoom y navegación por flechas.",
   },
   {
-    icon: "ri-service-line",
-    title: "Servicios Cercanos",
-    to: "/#servicios",
-    text: "Centro de salud, farmacias y comercios de los pueblos cercanos (Ólvega, Noviercas, Ágreda…).",
-    howto: "Consulta teléfonos y direcciones; en el móvil puedes pulsar para llamar.",
-  },
-  {
     icon: "ri-calendar-event-line",
     title: "Qué hacer en Ciria",
     to: "/#actividades",

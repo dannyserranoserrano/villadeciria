@@ -18,7 +18,6 @@ import DestacadosCarousel from "../components/DestacadosCarousel";
 import GaleriaMultimedia from "../components/GaleriaMultimedia";
 import MapaInteractivo from "../components/MapaInteractivo";
 import InformacionVilla from "../components/InformacionVilla";
-import Servicios from "../components/Servicios";
 import ActividadesGrid from "../components/ActividadesGrid";
 import ImageLightbox from "@/components/site/ImageLightbox";
 import { useSuggestion } from "@/lib/suggestionContext";
@@ -91,19 +90,13 @@ export default function WebHome() {
       <main className="bg-gradient-to-b from-white to-gray-500 dark:from-gray-900 dark:to-gray-950">
         <Reveal><AppKedamosPromo eventsCount={eventsCount} /></Reveal>
         <Reveal><HomeExtras /></Reveal>
-        <Reveal>
-          <div className="py-4 text-center">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              ¿Tienes una idea o sugerencia? Usa la tarjeta de arriba.
-            </p>
-          </div>
-        </Reveal>
+
         <Reveal><HomeFun places={places} gallery={gallery} facts={facts} /></Reveal>
         <Reveal><DestacadosCarousel places={places} onImage={setLightbox} /></Reveal>
         <Reveal><GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} /></Reveal>
         <Reveal><MapaInteractivo places={places} /></Reveal>
         <Reveal><InformacionVilla info={info} /></Reveal>
-        <Reveal><Servicios /></Reveal>
+
         <Reveal><ActividadesGrid activities={activities} festivities={festivities} /></Reveal>
       </main>
 

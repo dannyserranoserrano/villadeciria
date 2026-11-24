@@ -120,16 +120,6 @@ export const MANUAL = [
     ],
   },
   {
-    id: "servicios",
-    icon: "ri-service-line",
-    title: "Servicios Cercanos",
-    images: [ayudaImg("1792337881687-d4bf9793c5fd.webp")],
-    steps: [
-      { t: "Centro de salud, farmacias y comercios de los pueblos cercanos.", i: "ri-hospital-line" },
-      { t: "En el móvil puedes pulsar el teléfono para llamar directamente.", i: "ri-phone-line" },
-    ],
-  },
-  {
     id: "actividades",
     icon: "ri-walk-line",
     title: "Qué hacer en Ciria",

@@ -489,16 +489,11 @@ export async function saveQuizScore(userId, score, total, level) {
   if (error) throw error;
 }
 
-export async function getQuizLeaderboard(level, limit = 5) {
-  const { data, error } = await client()
-    .from("quiz_scores")
-    .select("score, total, level, created_at, profiles(name, surname)")
-    .eq("level", level)
-    .order("score", { ascending: false })
-    .order("created_at", { ascending: true })
-    .limit(limit);
+export async function getQuizLeaderboard(level = null, limit = 5) {
+  const { data, error } = await client().rpc("quiz_leaderboard", { p_limit: limit });
   if (error) throw error;
-  return data || [];
+  const rows = data || [];
+  return level ? rows.filter((r) => r.level === level) : rows;
 }
 
 export async function getPolls({ includeInactive = false } = {}) {

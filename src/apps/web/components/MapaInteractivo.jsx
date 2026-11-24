@@ -107,13 +107,17 @@ export default function MapaInteractivo({ places }) {
         </div>
 
         <Modal open={show360} title="Ciria en 360°" onClose={() => setShow360(false)}>
-          <img
-            src="https://villadeciria.com/media-img/site/images/Aereas/DJI_0865.webp"
-            alt="Vista aérea de Ciria"
-            className="w-full rounded-lg"
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!4v1749812740793!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDAyLXIyRlE.!2m2!1d41.61888117397476!2d-1.965886231627183!3f304.0992493883874!4f-24.811994254561228!5f0.4000000000000002"
+            title="Ciria en 360°"
+            className="h-[60vh] w-full rounded-lg"
+            style={{ border: 0 }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
           />
           <p className="mt-2 text-sm text-gray-500">
-            Vista aérea del pueblo y su entorno. Arrastra para explorar.
+            Arrastra para explorar la vista 360° del pueblo.
           </p>
         </Modal>
       </div>

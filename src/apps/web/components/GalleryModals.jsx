@@ -54,6 +54,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
   if (!open) return null;
   const list = items || [];
   const all = list.map((it) => it.image);
+  const allIds = list.map((it) => it.id);
   const groups = {};
   list.forEach((it, idx) => {
     const key = it.group_title || "";
@@ -111,7 +112,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
                   <div key={index} className="relative">
                     <button
                       className="gallery-modal-img-wrapper"
-                      onClick={() => onImage({ src: image, alt: title, title: sub || title, images: all, index })}
+                      onClick={() => onImage({ src: image, alt: title, title: sub || title, images: all, imageIds: allIds, index })}
                     >
                       <img src={image} alt="" className="gallery-modal-img" loading="lazy" />
                     </button>

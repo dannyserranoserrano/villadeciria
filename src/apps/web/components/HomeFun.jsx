@@ -141,7 +141,7 @@ function Quiz({ places }) {
             <ol className="space-y-1 text-sm">
               {leaderboard.map((r, i) => (
                 <li key={i} className="flex justify-between">
-                  <span>{i + 1}. {r.profiles?.name || "Anónimo"} {r.profiles?.surname || ""}</span>
+                  <span>{i + 1}. {r.name || "Anónimo"} {r.surname || ""}</span>
                   <span className="font-medium">{r.score}/{r.total}</span>
                 </li>
               ))}
@@ -251,6 +251,12 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
 
   useEffect(() => {
     getPolls().then(setPolls).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const handler = () => setOpenQuiz(true);
+    window.addEventListener("open-quiz", handler);
+    return () => window.removeEventListener("open-quiz", handler);
   }, []);
 
   const handleVote = async (pollId, optionIndex) => {

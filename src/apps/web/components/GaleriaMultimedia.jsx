@@ -167,7 +167,9 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
       <ImageLightbox
         src={lightbox?.src}
         alt={lightbox?.alt}
+        title={lightbox?.title}
         images={lightbox?.images}
+        imageIds={lightbox?.imageIds}
         index={lightbox?.index}
         onClose={() => setLightbox(null)}
       />
