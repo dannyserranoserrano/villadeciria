@@ -13,8 +13,8 @@ export const HELP_SECTIONS = [
     icon: "ri-image-2-line",
     title: "Galería",
     to: "/#galeria",
-    text: "Fotos del pueblo organizadas por categorías y subcategorías, vídeos de YouTube y recuerdos de los eventos realizados. En la portada se recorren en carrusel.",
-    howto: "Desliza el carrusel o pulsa una foto para verla a pantalla completa (con flechas y botón de compartir).",
+    text: "Fotos del pueblo organizadas por categorías y subcategorías, vídeos de YouTube y recuerdos de los eventos realizados. En la portada se recorren en carrusel. Puedes dar «Me gusta» a las fotos que te gusten (requiere sesión).",
+    howto: "Desliza el carrusel o pulsa una foto para verla a pantalla completa (con flechas y botón de compartir). En el modal de la galería, pulsa el corazón para dar «Me gusta».",
   },
   {
     icon: "ri-map-2-line",

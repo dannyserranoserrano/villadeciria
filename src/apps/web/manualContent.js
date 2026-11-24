@@ -61,7 +61,7 @@ export const MANUAL = [
       { t: "En la portada, «Juegos y curiosidades» reúne el entretenimiento diario del pueblo.", i: "ri-gamepad-line" },
       { t: "«Imagen del día» muestra cada día una foto distinta de Ciria.", i: "ri-image-line" },
       { t: "«Refrán del día» trae un dicho popular y «¿Sabías que…?» una curiosidad del pueblo.", i: "ri-book-2-line" },
-      { t: "Con «Jugar al quiz» pones a prueba lo que sabes y con «Ver encuestas» votas.", i: "ri-questionnaire-line" },
+      { t: "Con «Jugar al quiz» pones a prueba lo que sabes (tres niveles: Fácil, Medio, Difícil) y con «Ver encuestas» votas.", i: "ri-questionnaire-line" },
     ],
   },
   {
