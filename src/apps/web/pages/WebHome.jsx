@@ -93,15 +93,8 @@ export default function WebHome() {
         <Reveal><HomeExtras /></Reveal>
         <Reveal>
           <div className="py-4 text-center">
-            <button
-              type="button"
-              onClick={openSuggestion}
-              className="btn btn-primary px-8 py-4 text-lg"
-            >
-              <i className="ri-lightbulb-line mr-2" /> Sugerencias
-            </button>
-            <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-              Envía tus comentarios o sugerencias.
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              ¿Tienes una idea o sugerencia? Usa la tarjeta de arriba.
             </p>
           </div>
         </Reveal>
