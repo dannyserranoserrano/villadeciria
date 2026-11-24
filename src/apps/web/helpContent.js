@@ -112,7 +112,7 @@ export const CHANGELOG = [
       "Eventos: nuevo check «Gratis» en crear/modificar; si no hay precio se muestra «Sin definir».",
       "Portada: cajas cuadradas y uniformes; eliminado el chat de la comunidad y Vecinos por el mundo.",
       "Galería: botón «Me gusta» en las fotos (requiere sesión).",
-      "Quiz: tres niveles de dificultad (Fácil, Medio, Difícil), nuevas preguntas históricas y clasificación de puntos.",
+      "Quiz: tres niveles de dificultad (Fácil, Medio, Difícil), nuevas preguntas históricas y clasificación de puntos. Cada acierto vale 1, 2 o 3 puntos según el nivel; cada fallo resta 1 punto. La clasificación suma los puntos de cada usuario y muestra una sola fila por jugador.",
       "Sabías que…: nuevos datos históricos curiosos (Catastro, Madoz) con botones «Escuchar» y «Siguiente».",
       "Portada: reorganizada con encuestas en columna derecha, asistente y sugerencias en columna izquierda.",
       "Husos horarios: las horas de los eventos se muestran siempre en horario de España.",
