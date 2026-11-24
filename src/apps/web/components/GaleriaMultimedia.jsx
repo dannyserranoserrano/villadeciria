@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { GALLERY_CARDS, VIDEO_CARD } from "../config";
 import { EventsGalleryModal, GalleryModal, VideoModal } from "./GalleryModals";
 import ImageLightbox from "@/components/site/ImageLightbox";
@@ -201,11 +200,6 @@ export default function GaleriaMultimedia({ gallery, videos, categories, grid = 
               />
             ))}
           </div>
-        </div>
-        <div className="mt-6 text-center">
-          <Link to="/galeria" className="btn btn-primary">
-            <i className="ri-grid-fill" /> Ver todas las categorías
-          </Link>
         </div>
       </div>
       {modals}

@@ -3,10 +3,8 @@ import {
   getActivities,
   getFestivities,
   getGallery,
-  getGalleryCategories,
   getInfo,
   getPlaces,
-  getVideos,
 } from "@/lib/siteApi";
 import { listEvents } from "@/lib/api";
 import WeatherWidget from "@/components/site/WeatherWidget";
@@ -15,7 +13,6 @@ import HomeExtras from "../components/HomeExtras";
 import HomeFun from "../components/HomeFun";
 import Reveal from "@/components/site/Reveal";
 import DestacadosCarousel from "../components/DestacadosCarousel";
-import GaleriaMultimedia from "../components/GaleriaMultimedia";
 import InformacionVilla from "../components/InformacionVilla";
 import ActividadesGrid from "../components/ActividadesGrid";
 import ImageLightbox from "@/components/site/ImageLightbox";
@@ -24,8 +21,6 @@ import { useSuggestion } from "@/lib/suggestionContext";
 export default function WebHome() {
   const [places, setPlaces] = useState([]);
   const [gallery, setGallery] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [videos, setVideos] = useState([]);
   const [info, setInfo] = useState([]);
   const [activities, setActivities] = useState([]);
   const [festivities, setFestivities] = useState([]);
@@ -36,8 +31,6 @@ export default function WebHome() {
   useEffect(() => {
     getPlaces().then(setPlaces).catch(() => {});
     getGallery().then(setGallery).catch(() => {});
-    getGalleryCategories(true).then(setCategories).catch(() => {});
-    getVideos().then(setVideos).catch(() => {});
     getInfo().then(setInfo).catch(() => {});
     getActivities().then(setActivities).catch(() => {});
     getFestivities().then(setFestivities).catch(() => {});
@@ -92,7 +85,6 @@ export default function WebHome() {
 
         <Reveal><HomeFun places={places} gallery={gallery} facts={facts} /></Reveal>
         <Reveal><DestacadosCarousel places={places} onImage={setLightbox} /></Reveal>
-        <Reveal><GaleriaMultimedia gallery={gallery} videos={videos} categories={categories} /></Reveal>
         <Reveal><InformacionVilla info={info} /></Reveal>
 
         <Reveal><ActividadesGrid activities={activities} festivities={festivities} /></Reveal>
