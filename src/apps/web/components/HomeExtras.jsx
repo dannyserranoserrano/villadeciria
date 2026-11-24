@@ -320,8 +320,11 @@ export default function HomeExtras({ embedded = false }) {
                 <i className="ri-chat-3-line text-2xl" />
               </span>
               <div className="flex-1">
-                <p className="font-semibold">¿Tienes dudas sobre el pueblo?</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Pregúntale al asistente de Ciria: historia, rutas, gastronomía, monumentos…</p>
+                <p className="font-semibold">
+                  <span className="sm:hidden">Asistente de Ciria</span>
+                  <span className="hidden sm:inline">¿Tienes dudas sobre el pueblo?</span>
+                </p>
+                <p className="hidden text-sm text-gray-500 dark:text-gray-400 sm:block">Pregúntale al asistente de Ciria: historia, rutas, gastronomía, monumentos…</p>
               </div>
               <i className="ri-arrow-right-line text-xl text-primary" />
             </button>
@@ -334,8 +337,11 @@ export default function HomeExtras({ embedded = false }) {
                 <i className="ri-lightbulb-line text-2xl" />
               </span>
               <div className="flex-1">
-                <p className="font-semibold">¿Tienes una idea o sugerencia?</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Envíanos tus comentarios, propuestas o dudas. También puedes solicitar encuestas personalizadas o añadir información.</p>
+                <p className="font-semibold">
+                  <span className="sm:hidden">Buzón de sugerencias</span>
+                  <span className="hidden sm:inline">¿Tienes una idea o sugerencia?</span>
+                </p>
+                <p className="hidden text-sm text-gray-500 dark:text-gray-400 sm:block">Envíanos tus comentarios, propuestas o dudas. También puedes solicitar encuestas personalizadas o añadir información.</p>
               </div>
               <i className="ri-arrow-right-line text-xl text-primary" />
             </button>
