@@ -39,6 +39,13 @@ export default function Header() {
   const { openSuggestion } = useSuggestion();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [easyMode, setEasyMode] = useState(() => {
+    try {
+      return localStorage.getItem("easyMode") === "1";
+    } catch {
+      return false;
+    }
+  });
 
   // Bloquea el scroll del body mientras el menú móvil está abierto, para que
   // no se desplace la página de debajo (el propio menú tiene su scroll).
@@ -179,13 +186,14 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => {
-                  const html = document.documentElement;
-                  const on = html.classList.toggle("easy-mode");
+                  const on = !easyMode;
+                  setEasyMode(on);
+                  document.documentElement.classList.toggle("easy-mode", on);
                   try { localStorage.setItem("easyMode", on ? "1" : "0"); } catch {}
                 }}
                 className="rounded-full bg-white/10 px-3 py-1 text-xs text-white"
               >
-                {(() => { try { return localStorage.getItem("easyMode") === "1" ? "Activado" : "Desactivado"; } catch { return "Desactivado"; } })()}
+                {easyMode ? "Activado" : "Desactivado"}
               </button>
             </div>
             {MOBILE_PRIMARY.map((n) => (
