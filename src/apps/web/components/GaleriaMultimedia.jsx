@@ -139,7 +139,7 @@ export default function GaleriaMultimedia({ gallery, videos, categories }) {
                 type="button"
                 aria-label={`Ir a la tarjeta ${i + 1}`}
                 onClick={() => go(i)}
-                className={`h-2.5 w-2.5 rounded-full transition-colors ${i === index ? "bg-white" : "bg-white/50"}`}
+                className={`h-2.5 w-2.5 shrink-0 rounded-full transition-colors ${i === index ? "bg-white" : "bg-white/50"}`}
               />
             ))}
           </div>

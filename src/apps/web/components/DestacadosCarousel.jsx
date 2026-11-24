@@ -85,7 +85,7 @@ export default function DestacadosCarousel({ places, onImage }) {
                 key={i}
                 onClick={() => go(i)}
                 aria-label={`Ir al slide ${i + 1}`}
-                className={`h-3 w-3 rounded-full ${i === index ? "bg-white" : "bg-white/50"}`}
+                className={`h-3 w-3 shrink-0 rounded-full ${i === index ? "bg-white" : "bg-white/50"}`}
               />
             ))}
           </div>
