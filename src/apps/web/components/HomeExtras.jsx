@@ -341,7 +341,13 @@ export default function HomeExtras() {
         {/* Tarjetas en 4 columnas; el chat ocupa la última columna y toda la altura */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <EventsBox count={stats?.events} nextEvent={nextEvent} cd={cd} />
-          <LotteryBox fallback={<StatCard icon="ri-image-2-line" value={stats?.photos ?? 0} label="Fotos" to="/#galeria" />} />
+          <LotteryBox fallback={
+            <Link to="/historia" className="card flex h-full flex-col items-center justify-center p-4 text-center transition-shadow hover:shadow-md aspect-square" title="Ver archivos históricos">
+              <i className="ri-archive-2-line text-2xl text-primary" />
+              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">→</div>
+              <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-500">Archivos históricos</div>
+            </Link>
+          } />
           <MiniCalendar events={upcoming} />
           <PosterOrTips />
         </div>
