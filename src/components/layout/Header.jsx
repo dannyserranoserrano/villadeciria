@@ -14,7 +14,7 @@ const MOBILE_PRIMARY = [
   { to: "/ayuda", label: "Ayuda" },
 ];
 const MOBILE_SECONDARY = [
-  { to: "/#galeria", label: "Galería" },
+  { to: "/galeria", label: "Galería" },
   { to: "/#mapa", label: "Mapa" },
   { to: "/#informacion", label: "Información" },
   { to: "/#servicios", label: "Servicios" },
@@ -82,7 +82,7 @@ export default function Header() {
             </div>
           </div>
 
-          <Link to="/#galeria" className={linkCls}>Galería</Link>
+          <Link to="/galeria" className={linkCls}>Galería</Link>
           <Link to="/#mapa" className={linkCls}>Mapa</Link>
           <button
             type="button"

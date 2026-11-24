@@ -6,6 +6,7 @@ export const BASE_URLS = [
   { loc: "/", changefreq: "daily", priority: "1.0" },
   { loc: "/calendario", changefreq: "daily", priority: "0.9" },
   { loc: "/eventos", changefreq: "daily", priority: "0.8" },
+  { loc: "/galeria", changefreq: "weekly", priority: "0.8" },
   { loc: "/comunidad", changefreq: "weekly", priority: "0.7" },
   { loc: "/loteria", changefreq: "weekly", priority: "0.6" },
   { loc: "/ayuda", changefreq: "monthly", priority: "0.5" },

@@ -4,7 +4,7 @@ import { useSuggestion } from "@/lib/suggestionContext";
 
 const QUICK = [
   { to: "/#destacados", label: "Destacados" },
-  { to: "/#galeria", label: "Galería" },
+  { to: "/galeria", label: "Galería" },
   { to: "/#mapa", label: "Mapa" },
   { to: "/calendario", label: "Calendario" },
   { to: "/ayuda", label: "Ayuda" },

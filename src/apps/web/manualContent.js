@@ -81,8 +81,8 @@ export const MANUAL = [
     title: "Galería de fotos y vídeos",
     images: [ayudaImg("galeria.jpg")],
     steps: [
-      { t: "En «Galería» las fotos van por categorías y subcategorías, y hay vídeos de YouTube.", i: "ri-image-2-line" },
-      { t: "Pulsa una foto para verla a pantalla completa, con flechas, zoom y botón de compartir.", i: "ri-zoom-in-line" },
+      { t: "En «Galería» se muestran todas las categorías a la vez (fotos, vídeos y eventos realizados).", i: "ri-image-2-line" },
+      { t: "Pulsa una categoría para ver sus fotos y luego una foto para verla a pantalla completa, con flechas, zoom, «Me gusta» y botón de compartir.", i: "ri-zoom-in-line" },
       { t: "Sobre una foto puedes «Reportar» para avisar al administrador.", i: "ri-flag-line" },
     ],
   },
