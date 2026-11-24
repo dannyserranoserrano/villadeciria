@@ -85,7 +85,7 @@ export default function WebHome() {
         <Reveal><InformacionVilla info={info} /></Reveal>
 
         <Reveal>
-          <section className="pt-10">
+          <section className="pt-8">
             <div className="mx-auto max-w-6xl px-4">
               <h2 className="font-pacifico my-4 text-center text-4xl">El pueblo en un vistazo</h2>
             </div>

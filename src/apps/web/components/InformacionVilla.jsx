@@ -19,7 +19,7 @@ export default function InformacionVilla({ info }) {
     .filter(Boolean);
 
   return (
-    <section id="informacion" className="py-12 md:py-10">
+    <section id="informacion" className="py-8 md:py-10">
       <div className="container mx-auto px-4">
         <h2 className="font-pacifico my-4 text-center text-4xl">Información de la Villa</h2>
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4">

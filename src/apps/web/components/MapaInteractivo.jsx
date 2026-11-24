@@ -32,7 +32,7 @@ export default function MapaInteractivo({ places }) {
   };
 
   return (
-    <section id="mapa" className="py-12 md:py-10">
+    <section id="mapa" className="py-8 md:py-10">
       <div className="container mx-auto px-4">
         <h2 className="font-pacifico my-4 text-center text-4xl">Mapa Interactivo</h2>
         <div className="flex min-h-0 flex-col overflow-hidden rounded-lg bg-white shadow-xl dark:bg-gray-800 md:min-h-[500px] md:flex-row">
