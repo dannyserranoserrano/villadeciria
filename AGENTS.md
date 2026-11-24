@@ -173,7 +173,10 @@ login (Google/GitHub/mágico), gating por login, responsive, avisos por email,
 galería (categorías/subcategorías/eventos), comunidad, moderación (reportes +
 consentimiento menores), mejoras amenas (stats, cuenta atrás, modo oscuro,
 PWA, confeti, quiz/refrán/foto de la semana, encuestas y vecinos por el mundo),
-avisos por **email y push (PWA)** y asistente IA. Pendientes en
+avisos por **email y push (PWA)** y asistente IA. Sección de **Archivos
+históricos** (`/historia`) con Catastro de Ensenada (1752), Madoz (1847),
+cartografía, manuscritos de PARES (1492-1791), impresos, índice onomástico
+buscable. Pendientes en
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## 9. Enlaces

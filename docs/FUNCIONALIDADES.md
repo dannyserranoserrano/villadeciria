@@ -10,12 +10,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **Banner AppKedamos** con contador de eventos y CTAs.
   - Rejilla de **4 columnas**: **eventos** (número + próximo evento con cuenta
     atrás en el mismo recuadro), **fotos** (o los **números de lotería** vigentes
-    con botón **«Solicitar»**), **miembros**, **calendario** (mes real
-    con los días con eventos marcados; al pulsar va al calendario),
-    **cartel/noticias** (el cartel de fiestas vigente o notas/sugerencias) y
-    **vecinos por el mundo** (con botón **«Añadir saludo»**), con el **chat de la
-    comunidad** en la última columna ocupando **toda la altura** (se puede escribir
-    desde la portada).
+    con botón **«Solicitar»**), **calendario** (mes real
+    con los días con eventos marcados; al pulsar va al calendario) y
+    **cartel/noticias** (el cartel de fiestas vigente o notas/sugerencias).
   - **Destacados** (carrusel con flechas e indicadores).
   - **Galería Multimedia** en **carrusel** (tarjetas por categoría + Vídeos +
     Eventos realizados). El **título se ve siempre**; al pasar el ratón
@@ -37,6 +34,13 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Comunidad (`/comunidad`)**: grupos/canales (WhatsApp) con botón "Unirse".
   El menú de **Comunidad** de la cabecera incluye además las **redes sociales**
   (Facebook, Instagram y YouTube) con sus iconos.
+- **Archivos históricos (`/historia`)**: biblioteca digital de documentos
+  antiguos de Ciria, con filtros por categoría y periodo, visor de páginas
+  (imagen + transcripción), búsqueda, zoom, pantalla completa, impresión y
+  descarga PDF. Incluye el Catastro de Ensenada (1752), el Diccionario de
+  Madoz (1847), cartografía histórica (53 hojas), 22 manuscritos de PARES
+  (1492-1791), impresos (Loperráez, Miñano, gacetas, Revista de Soria) y un
+  índice onomástico buscable (`/historia/indice`).
 - **Calendario (`/calendario`)**: vista mensual de los próximos eventos (marca
   los días con eventos y muestra el detalle al pulsar), **buscador de eventos**
   por nombre y, debajo, la **agenda del mes** con la hora de cada evento.

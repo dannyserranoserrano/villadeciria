@@ -27,8 +27,15 @@ export const HELP_SECTIONS = [
     icon: "ri-book-open-line",
     title: "Información",
     to: "/#informacion",
-    text: "Historia, arquitectura tradicional y gastronomía de la villa, con detalle al pulsar «Leer más».",
-    howto: "Pulsa «Leer más» en cada bloque para ver el detalle completo.",
+    text: "Historia, arquitectura tradicional y gastronomía de la villa, con detalle al pulsar «Leer más». Incluye un enlace a los Archivos históricos.",
+    howto: "Pulsa «Leer más» en cada bloque para ver el detalle completo y «Explorar archivos» para los documentos históricos.",
+  },
+  {
+    icon: "ri-archive-2-line",
+    title: "Archivos históricos",
+    to: "/historia",
+    text: "Biblioteca digital de documentos antiguos de Ciria: Catastro de Ensenada (1752), Diccionario de Madoz (1847), cartografía histórica (53 hojas), 22 manuscritos de PARES (1492-1791), impresos (Loperráez, Miñano, gacetas) y un índice onomástico buscable.",
+    howto: "Filtra por categoría o periodo, pulsa una tarjeta para abrir el visor (imagen + transcripción), usa el buscador para encontrar páginas con un texto, y el icono de pantalla completa para ver a tamaño completo con zoom y navegación por flechas.",
   },
   {
     icon: "ri-service-line",
@@ -103,6 +110,17 @@ export const HELP_SECTIONS = [
 ];
 
 export const CHANGELOG = [
+  {
+    date: "2026-11-24",
+    items: [
+      "Archivos históricos: nueva sección con el Catastro de Ensenada (1752), el Diccionario de Madoz (1847), la cartografía histórica (53 hojas), 22 manuscritos de PARES (1492-1791), impresos (Loperráez, Miñano, gacetas) y un índice onomástico buscable.",
+      "Visor de documentos: imagen original + transcripción con toggle semidiplomática/moderna, búsqueda por texto, zoom, pantalla completa con arrastre, impresión y descarga PDF.",
+      "Asistente de Ciria: ahora aparece en todas las páginas (burbuja flotante) y tiene enlace directo en la navbar.",
+      "Eventos: nuevo check «Gratis» en crear/modificar; si no hay precio se muestra «Sin definir».",
+      "Portada: cajas cuadradas y uniformes; eliminado el chat de la comunidad y Vecinos por el mundo.",
+      "Husos horarios: las horas de los eventos se muestran siempre en horario de España.",
+    ],
+  },
   {
     date: "2026-10-20",
     items: [

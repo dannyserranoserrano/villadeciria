@@ -108,6 +108,18 @@ export const MANUAL = [
     ],
   },
   {
+    id: "archivos-historicos",
+    icon: "ri-archive-2-line",
+    title: "Archivos históricos",
+    images: [ayudaImg("1792337881687-d4bf9793c5fd.webp")],
+    steps: [
+      { t: "Biblioteca digital: Catastro de Ensenada (1752), Madoz (1847), cartografía (53 hojas), manuscritos de PARES (1492-1791), impresos y un índice onomástico buscable.", i: "ri-archive-2-line" },
+      { t: "Filtra por categoría o periodo, pulsa una tarjeta para abrir el visor (imagen + transcripción).", i: "ri-filter-line" },
+      { t: "Usa el buscador para encontrar páginas con un texto; en pantalla completa, arrastra para desplazarte y usa el zoom.", i: "ri-search-line" },
+      { t: "Descarga el PDF original o imprime desde el visor.", i: "ri-download-line" },
+    ],
+  },
+  {
     id: "servicios",
     icon: "ri-service-line",
     title: "Servicios Cercanos",
