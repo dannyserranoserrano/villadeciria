@@ -22,15 +22,15 @@ export default function InformacionVilla({ info }) {
     <section id="informacion" className="py-12 md:py-20">
       <div className="container mx-auto px-4">
         <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Información de la Villa</h2>
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4">
           {sections.map((s) => (
             <div key={s.key} className="contents">
               <div className="rounded-lg bg-white p-6 shadow-md transition-shadow hover:shadow-xl dark:bg-gray-800 md:p-8">
                 <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 md:h-20 md:w-20">
                   <i className={`${ICONS[s.key] || "ri-information-line"} ri-2x text-primary`} />
                 </div>
-                <h3 className="mb-4 text-center text-xl font-bold md:text-2xl">{s.title}</h3>
-                <p className="mb-6 line-clamp-3 text-sm text-gray-700 dark:text-gray-300 md:text-base">{s.description}</p>
+                <h3 className="mb-4 text-center text-lg font-bold md:text-xl">{s.title}</h3>
+                <p className="mb-6 line-clamp-3 text-sm text-gray-700 dark:text-gray-300">{s.description}</p>
                 <div className="text-center">
                   <button
                     onClick={() => gate(() => setSelected(s))}
@@ -48,8 +48,8 @@ export default function InformacionVilla({ info }) {
                   <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 md:h-20 md:w-20">
                     <i className={`${ICONS.archivos} ri-2x text-primary`} />
                   </div>
-                  <h3 className="mb-4 text-center text-xl font-bold md:text-2xl">Archivos históricos</h3>
-                  <p className="mb-6 line-clamp-3 text-sm text-gray-700 dark:text-gray-300 md:text-base">
+                  <h3 className="mb-4 text-center text-lg font-bold md:text-xl">Archivos históricos</h3>
+                  <p className="mb-6 line-clamp-3 text-sm text-gray-700 dark:text-gray-300">
                     Expedientes, cartografía histórica y documentos antiguos de Ciria: Catastro de
                     Ensenada (1752), vuelo fotogramétrico y otros archivos del Simancas.
                   </p>
