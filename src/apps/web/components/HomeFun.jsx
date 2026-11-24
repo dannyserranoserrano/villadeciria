@@ -253,7 +253,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
         <h2 className="font-pacifico mb-5 text-center text-4xl">Juegos y curiosidades</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {foto && (
-            <div className="card flex flex-col overflow-hidden">
+            <div className="card hidden flex-col overflow-hidden md:flex">
               <div className="relative flex-1">
                 <button
                   type="button"
