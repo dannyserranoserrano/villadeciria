@@ -112,9 +112,9 @@ export default function GaleriaMultimedia({ gallery, videos, categories, grid = 
 
   if (grid) {
     return (
-      <section id="galeria" className="py-12 md:py-20">
+      <section id="galeria" className="py-12 md:py-10">
         <div className="container mx-auto px-4">
-          <h2 className="font-pacifico mb-8 md:mb-12 text-center text-4xl">Galería Multimedia</h2>
+          <h2 className="font-pacifico my-4 text-center text-4xl">Galería Multimedia</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {allCards.map((c, i) => (
               <CategoryCard
@@ -138,9 +138,9 @@ export default function GaleriaMultimedia({ gallery, videos, categories, grid = 
   }
 
   return (
-    <section id="galeria" className="py-12 md:py-20">
+    <section id="galeria" className="py-12 md:py-10">
       <div className="container mx-auto px-4">
-        <h2 className="font-pacifico mb-8 md:mb-16 text-center text-4xl">Galería Multimedia</h2>
+        <h2 className="font-pacifico my-4 text-center text-4xl">Galería Multimedia</h2>
 
         <div
           className="relative mx-auto max-w-2xl overflow-hidden rounded-lg outline-none focus:ring-2 focus:ring-primary/40"
