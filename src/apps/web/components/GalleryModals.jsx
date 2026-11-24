@@ -1,15 +1,55 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/authContext";
+import { toggleGalleryLike, getGalleryLikes, hasGalleryLike } from "@/lib/siteApi";
 import BackButton from "@/components/layout/BackButton";
 
 export function GalleryModal({ open, title, items, subcovers, onClose, onImage }) {
+  const { user } = useAuth();
   const [sub, setSub] = useState(null);
   const [q, setQ] = useState("");
+  const [likes, setLikes] = useState({}); // imageId -> count
+  const [liked, setLiked] = useState({}); // imageId -> boolean
+  const [likeBusy, setLikeBusy] = useState({});
+
   useEffect(() => {
     if (open) {
       setSub(null);
       setQ("");
+      // Cargar likes para las imágenes del modal
+      const ids = [...new Set((items || []).map((it) => it.id).filter(Boolean))];
+      if (ids.length) {
+        Promise.all(
+          ids.map(async (id) => {
+            const count = await getGalleryLikes(id).catch(() => 0);
+            const isLiked = user ? await hasGalleryLike(user.id, id).catch(() => false) : false;
+            return { id, count, isLiked };
+          })
+        ).then((res) => {
+          const l = {};
+          const lk = {};
+          for (const r of res) {
+            l[r.id] = r.count;
+            lk[r.id] = r.isLiked;
+          }
+          setLikes(l);
+          setLiked(lk);
+        });
+      }
     }
-  }, [open, title]);
+  }, [open, title, items, user]);
+
+  const handleLike = async (imageId) => {
+    if (!user) return;
+    setLikeBusy((b) => ({ ...b, [imageId]: true }));
+    try {
+      const nowLiked = await toggleGalleryLike(user.id, imageId);
+      setLiked((lk) => ({ ...lk, [imageId]: nowLiked }));
+      setLikes((l) => ({ ...l, [imageId]: (l[imageId] || 0) + (nowLiked ? 1 : -1) }));
+    } catch {}
+    finally {
+      setLikeBusy((b) => ({ ...b, [imageId]: false }));
+    }
+  };
 
   if (!open) return null;
   const list = items || [];
@@ -56,13 +96,25 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
                 .map((it, origIdx) => ({ ...it, origIdx }))
                 .filter((it) => (it.group_title || "").toLowerCase().includes(q.trim().toLowerCase()))
                 .map((it) => (
-                  <button
-                    key={it.origIdx}
-                    className="gallery-modal-img-wrapper"
-                    onClick={() => onImage({ src: it.image, alt: title, title: sub || title, images: all, index: it.origIdx })}
-                  >
-                    <img src={it.image} alt="" className="gallery-modal-img" loading="lazy" />
-                  </button>
+                  <div key={it.origIdx} className="relative">
+                    <button
+                      className="gallery-modal-img-wrapper"
+                      onClick={() => onImage({ src: it.image, alt: title, title: sub || title, images: all, index: it.origIdx })}
+                    >
+                      <img src={it.image} alt="" className="gallery-modal-img" loading="lazy" />
+                    </button>
+                    {it.id && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); handleLike(it.id); }}
+                        disabled={likeBusy[it.id]}
+                        className="absolute bottom-1 right-1 z-10 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs shadow dark:bg-gray-800/80"
+                      >
+                        <i className={liked[it.id] ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
+                        {likes[it.id] || 0}
+                      </button>
+                    )}
+                  </div>
                 ))}
             </div>
           ) : hasSubs && sub === null ? (
@@ -87,15 +139,27 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
           ) : (
             /* Nivel 2: imágenes (de una subcategoría o todas) */
             <div className="flex flex-wrap gap-4">
-              {(sub ? groups[sub] : list.map((it, idx) => ({ image: it.image, index: idx }))).map(
-                ({ image, index }) => (
-                  <button
-                    key={index}
-                    className="gallery-modal-img-wrapper"
-                    onClick={() => onImage({ src: image, alt: title, title: sub || title, images: all, index })}
-                  >
-                    <img src={image} alt="" className="gallery-modal-img" loading="lazy" />
-                  </button>
+              {(sub ? groups[sub] : list.map((it, idx) => ({ image: it.image, index: idx, id: it.id }))).map(
+                ({ image, index, id }) => (
+                  <div key={index} className="relative">
+                    <button
+                      className="gallery-modal-img-wrapper"
+                      onClick={() => onImage({ src: image, alt: title, title: sub || title, images: all, index })}
+                    >
+                      <img src={image} alt="" className="gallery-modal-img" loading="lazy" />
+                    </button>
+                    {id && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); handleLike(id); }}
+                        disabled={likeBusy[id]}
+                        className="absolute bottom-1 right-1 z-10 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs shadow dark:bg-gray-800/80"
+                      >
+                        <i className={liked[id] ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
+                        {likes[id] || 0}
+                      </button>
+                    )}
+                  </div>
                 ),
               )}
             </div>

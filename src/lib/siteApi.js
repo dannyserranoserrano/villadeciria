@@ -35,6 +35,32 @@ export async function getVideos() {
   return data ?? [];
 }
 
+export async function getGalleryLikes(imageId) {
+  const { data, error } = await client().rpc("gallery_like_count", { p_image_id: imageId });
+  if (error) throw error;
+  return data ?? 0;
+}
+
+export async function hasGalleryLike(userId, imageId) {
+  const { data, error } = await client().rpc("gallery_user_liked", { p_user_id: userId, p_image_id: imageId });
+  if (error) throw error;
+  return !!data;
+}
+
+export async function toggleGalleryLike(userId, imageId) {
+  // Check if already liked
+  const liked = await hasGalleryLike(userId, imageId);
+  if (liked) {
+    const { error } = await client().from("gallery_likes").delete().eq("user_id", userId).eq("image_id", imageId);
+    if (error) throw error;
+    return false;
+  } else {
+    const { error } = await client().from("gallery_likes").insert({ user_id: userId, image_id: imageId });
+    if (error) throw error;
+    return true;
+  }
+}
+
 export async function getGallery(category) {
   let q = client().from("site_gallery").select("*").order("position");
   if (category) q = q.eq("category", category);
