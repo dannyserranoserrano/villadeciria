@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { listEvents } from "@/lib/api";
 import { useSuggestion } from "@/lib/suggestionContext";
-import { useAuth } from "@/lib/authContext";
-import { enablePush, disablePush, pushSupported } from "@/lib/push";
-import { getMyPushSubscription } from "@/lib/siteApi";
 import { getStats, getHomeTips, getPolls, getPollVotes, votePoll } from "@/lib/siteApi";
+import { useAuth } from "@/lib/authContext";
 import { getPoster } from "@/lib/media";
 import { formatDate } from "@/lib/format";
 import { spainParts } from "@/lib/dates";
@@ -166,60 +164,6 @@ function MiniCalendar({ events }) {
   );
 }
 
-function PushCard() {
-  const { user } = useAuth();
-  const [on, setOn] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!user) return;
-    getMyPushSubscription(user.id).then((s) => setOn(!!s)).catch(() => {});
-  }, [user]);
-
-  if (!pushSupported()) return null;
-
-  const toggle = async () => {
-    setBusy(true);
-    setMsg("");
-    try {
-      if (on) {
-        await disablePush(user.id);
-        setOn(false);
-        setMsg("Notificaciones desactivadas.");
-      } else {
-        await enablePush(user.id);
-        setOn(true);
-        setMsg("Notificaciones activadas.");
-      }
-    } catch (e) {
-      setMsg(e.message || "Error");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="card flex items-center gap-4 p-4">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <i className="ri-notification-3-line text-2xl" />
-      </span>
-      <div className="flex-1">
-        <p className="font-semibold">Notificaciones push</p>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          {user ? (on ? "Activadas: te avisaremos de nuevos eventos." : "Actívalas para no perderte eventos.") : "Inicia sesión para activarlas."}
-        </p>
-        {msg && <p className="text-xs text-emerald-600">{msg}</p>}
-      </div>
-      {user && (
-        <button type="button" onClick={toggle} disabled={busy} className={on ? "btn btn-outline btn-sm" : "btn btn-primary btn-sm"}>
-          {busy ? "…" : on ? "Desactivar" : "Activar"}
-        </button>
-      )}
-    </div>
-  );
-}
-
 function EncuestasCard() {
   const { user } = useAuth();
   const [polls, setPolls] = useState([]);
@@ -305,7 +249,6 @@ function EncuestasCard() {
 
 export default function HomeExtras() {
   const { openSuggestion } = useSuggestion();
-  const { user } = useAuth();
   const [stats, setStats] = useState(null);
   const [nextEvent, setNextEvent] = useState(null);
   const [upcoming, setUpcoming] = useState([]);
@@ -353,7 +296,6 @@ export default function HomeExtras() {
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-4">
-            <PushCard />
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
