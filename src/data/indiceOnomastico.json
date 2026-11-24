@@ -1,0 +1,709 @@
+[
+  {
+    "name": "Álvaro de Luna",
+    "category": "Personas",
+    "variantes": "Condestable de Castilla; I conde de San Esteban de Gormaz; señor del Infantado",
+    "documentos": "1492-03-13 (OSUNA,C.1734,D.3); 1443 (donación original)",
+    "notas": "Otorga la donación de Ciria y Borobia a su sobrina Aldara"
+  },
+  {
+    "name": "Aldara de Luna",
+    "category": "Personas",
+    "variantes": "Sobrina de Álvaro de Luna",
+    "documentos": "1492-03-13 (OSUNA,C.1734,D.3)",
+    "notas": "Recibe Ciria y Borobia como dote por su matrimonio con Carlos de Arellano"
+  },
+  {
+    "name": "Carlos de Arellano",
+    "category": "Personas",
+    "variantes": "Mariscal de Castilla; señor de los Cameros; señor de Ciria y Borobia",
+    "documentos": "1492-03-13; 1494-1500 (AGS); 1542-1545 (ARChV)",
+    "notas": "Esposo de Aldara de Luna; protagonista del conflicto con el concejo de Ciria"
+  },
+  {
+    "name": "Juan Ramírez de Arellano",
+    "category": "Personas",
+    "variantes": "Señor de los Cameros",
+    "documentos": "1492-03-13",
+    "notas": "Hermano de Carlos de Arellano"
+  },
+  {
+    "name": "Alonso González de Osorio",
+    "category": "Personas",
+    "variantes": "Escribano/autorizante del traslado",
+    "documentos": "1492-03-13",
+    "notas": "Autoriza el traslado de la donación"
+  },
+  {
+    "name": "Juan Sánchez de Yanguas",
+    "category": "Personas",
+    "variantes": "Clérigo beneficiado de Santa María de Ciria",
+    "documentos": "1494-07-04 (RGS,LEG,149407,399)",
+    "notas": "Solicita carta de seguro por temor a los concejos de Ciria y Borobia"
+  },
+  {
+    "name": "Juan de Villodas",
+    "category": "Personas",
+    "variantes": "Guarda de los diezmos y aduanas de los puertos de Aragón",
+    "documentos": "1494-09-24 (RGS,LEG,149409,212)",
+    "notas": "Interviene en el incidente aduanero de Ciria y Borobia"
+  },
+  {
+    "name": "Diego de Romaní",
+    "category": "Personas",
+    "variantes": "Licenciado; procurador fiscal",
+    "documentos": "1496-09-06 (RGS,LEG,149609,51)",
+    "notas": "Pide el emplazamiento por la muerte de Diego Gómez"
+  },
+  {
+    "name": "Pierres de Arellano",
+    "category": "Personas",
+    "variantes": "Hijo del mariscal Carlos de Arellano",
+    "documentos": "1496-09-06",
+    "notas": "Implicado en el conflicto con el concejo de Ciria"
+  },
+  {
+    "name": "Juan de Aguilera",
+    "category": "Personas",
+    "variantes": "Implicado en el conflicto",
+    "documentos": "1496-09-06",
+    "notas": "Emplazado junto al mariscal"
+  },
+  {
+    "name": "Monterrey",
+    "category": "Personas",
+    "variantes": "Implicado en el conflicto",
+    "documentos": "1496-09-06",
+    "notas": "Emplazado junto al mariscal"
+  },
+  {
+    "name": "Martín el moro",
+    "category": "Personas",
+    "variantes": "Esclavo del mariscal Carlos de Arellano",
+    "documentos": "1496-09-06",
+    "notas": "Implicado en la muerte de Diego Gómez"
+  },
+  {
+    "name": "Diego Gómez",
+    "category": "Personas",
+    "variantes": "Procurador del concejo de Ciria",
+    "documentos": "1496-09-06",
+    "notas": "Muere ahogado con grillos en la fortaleza de Ciria"
+  },
+  {
+    "name": "Jerónimo de Bricianos",
+    "category": "Personas",
+    "variantes": "Bachiller pesquisidor",
+    "documentos": "1496-11-08 (RGS,LEG,149611,316)",
+    "notas": "Investiga los perjuicios del mariscal a los vecinos de Ciria"
+  },
+  {
+    "name": "Bachiller de Barreda",
+    "category": "Personas",
+    "variantes": "Juez pesquisidor",
+    "documentos": "1496-05-03 (RGS,LEG,149605,80)",
+    "notas": "Realiza pesquisa y restitución de bienes en Ciria"
+  },
+  {
+    "name": "Francisco de Paredes",
+    "category": "Personas",
+    "variantes": "Escribano real",
+    "documentos": "1498-03-18 (RGS,LEG,149803,224)",
+    "notas": "Debe entregar al concejo la sentencia de los alcaldes de Corte"
+  },
+  {
+    "name": "Martín Muñoz",
+    "category": "Personas",
+    "variantes": "Vecino de la villa de Ciria",
+    "documentos": "1498-10-25 (RGS,LEG,149810,97)",
+    "notas": "Hiere alevosamente a Bernardino de Arellano"
+  },
+  {
+    "name": "Bernardino de Arellano",
+    "category": "Personas",
+    "variantes": "Hijo del mariscal Carlos de Arellano",
+    "documentos": "1498-10-25",
+    "notas": "Víctima de las heridas de Martín Muñoz"
+  },
+  {
+    "name": "Francisco Abarca",
+    "category": "Personas",
+    "variantes": "Alcalde de la Hermandad de Ágreda",
+    "documentos": "1500-01-30 (RGS,LEG,150001,430)",
+    "notas": "Interviene en la queja por los diezmos del puerto de Ciria"
+  },
+  {
+    "name": "Diego Álvarez",
+    "category": "Personas",
+    "variantes": "Cogedor de los diezmos del puerto de Ciria",
+    "documentos": "1500-01-30",
+    "notas": "Demandado por cierto ganado"
+  },
+  {
+    "name": "Fernando II de Aragón",
+    "category": "Personas",
+    "variantes": "Rey de Castilla y Aragón",
+    "documentos": "1494-1500",
+    "notas": "Figura en la intitulación de las cartas"
+  },
+  {
+    "name": "Isabel I de Castilla",
+    "category": "Personas",
+    "variantes": "Reina de Castilla",
+    "documentos": "1494-1500",
+    "notas": "Figura en la intitulación de las cartas"
+  },
+  {
+    "name": "Carlos de Luna y Arellano",
+    "category": "Personas",
+    "variantes": "Mariscal de Castilla; señor de Ciria y Borobia",
+    "documentos": "1542-1545 (ARChV, PL CIVILES,CAJA 1176,1); 1612 (ARChV)",
+    "notas": "Litiga con María de Cisneros y con el concejo de Borobia"
+  },
+  {
+    "name": "María de Cisneros",
+    "category": "Personas",
+    "variantes": "Mujer de Juan Ramírez de Arellano",
+    "documentos": "1542-1545",
+    "notas": "Pleito con Carlos de Luna y Arellano por la dehesa El Tablado"
+  },
+  {
+    "name": "Juan de Cisneros",
+    "category": "Personas",
+    "variantes": "Vecino de Noviercas; padre de María de Cisneros",
+    "documentos": "1542-1545",
+    "notas": "Parte del pleito anterior"
+  },
+  {
+    "name": "Francisca Manrique",
+    "category": "Personas",
+    "variantes": "Viuda de Carlos de Luna y Arellano; monja en Calabazanos",
+    "documentos": "1558-07-09 (ARChV); 1574-09-25",
+    "notas": "Pleitos por deudas y por el gobierno de Ciria y Borobia"
+  },
+  {
+    "name": "Pedro de Luna y Arellano",
+    "category": "Personas",
+    "variantes": "Mariscal de Castilla; señor de Ciria y Borobia",
+    "documentos": "1558-07-09",
+    "notas": "Deudor de Francisca Manrique por 300 medidas de trigo"
+  },
+  {
+    "name": "Jorge de Beteta",
+    "category": "Personas",
+    "variantes": "Vecino y regidor de Soria",
+    "documentos": "1573-04-15 (ARChV)",
+    "notas": "Pleito con los concejos de Ciria y Borobia por el portazgo"
+  },
+  {
+    "name": "Juan de Arellano",
+    "category": "Personas",
+    "variantes": "Gobernador de Ciria y Borobia",
+    "documentos": "1574-09-25 (ARChV)",
+    "notas": "Litiga con el monasterio de Calabazanos y Francisca Manrique"
+  },
+  {
+    "name": "Francisco Pacheco de Córdoba y Bocanegra",
+    "category": "Personas",
+    "variantes": "Adelantado de Nueva Galicia; yerno de Carlos de Luna",
+    "documentos": "1612 (ARChV)",
+    "notas": "Actúa en nombre del señor de Ciria y Borobia"
+  },
+  {
+    "name": "Baltasar de Funes",
+    "category": "Personas",
+    "variantes": "Vecino de Tarazona (Zaragoza)",
+    "documentos": "1620-07-18 (ARChV)",
+    "notas": "Pleito con el concejo de Ciria sobre un censo"
+  },
+  {
+    "name": "Manuel Caballero",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1782-1784 (ARChV)",
+    "notas": "Pleito sobre la legítima paterna"
+  },
+  {
+    "name": "Manuel Tejedor",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1782-1784",
+    "notas": "Segundo marido de Ana María Martínez"
+  },
+  {
+    "name": "Ana María Martínez",
+    "category": "Personas",
+    "variantes": "Vecina de Ciria",
+    "documentos": "1782-1784",
+    "notas": "Madre de Manuel Caballero"
+  },
+  {
+    "name": "León Fraguas",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1791 (ARChV, CAUSAS SECRETAS,CAJA 27,6)",
+    "notas": "Causa contra Bernardo Muñoz y Hermenegildo Caballero"
+  },
+  {
+    "name": "Antonia Muñoz",
+    "category": "Personas",
+    "variantes": "Mujer de León Fraguas",
+    "documentos": "1791",
+    "notas": "Víctima de intento de violencia"
+  },
+  {
+    "name": "Bernardo Muñoz",
+    "category": "Personas",
+    "variantes": "Curador de Inocencio Serrano",
+    "documentos": "1791",
+    "notas": "Demandado"
+  },
+  {
+    "name": "Hermenegildo Caballero",
+    "category": "Personas",
+    "variantes": "Curador de Inocencio Serrano",
+    "documentos": "1791",
+    "notas": "Demandado"
+  },
+  {
+    "name": "Inocencio Serrano",
+    "category": "Personas",
+    "variantes": "Persona bajo curatela",
+    "documentos": "1791",
+    "notas": "Autor del intento de violencia"
+  },
+  {
+    "name": "Juan de Fraguas",
+    "category": "Personas",
+    "variantes": "Alcalde ordinario de Ciria",
+    "documentos": "1806-1808 (ARChV, SALAS DE LO CRIMINAL,CAJA 387,6)",
+    "notas": "Demandante en el pleito por la muerte de Estanislao Romero"
+  },
+  {
+    "name": "Francisco Muñoz",
+    "category": "Personas",
+    "variantes": "Alcalde ordinario de Ciria",
+    "documentos": "1806-1808",
+    "notas": "Demandante en el mismo pleito"
+  },
+  {
+    "name": "Pedro García",
+    "category": "Personas",
+    "variantes": "Pastor, vecino de Ciria",
+    "documentos": "1806-1808",
+    "notas": "Acusado de las heridas mortales a Estanislao Romero"
+  },
+  {
+    "name": "Estanislao Romero",
+    "category": "Personas",
+    "variantes": "Pastor, vecino de Ciria",
+    "documentos": "1806-1808",
+    "notas": "Víctima mortal en el paraje de Zamora"
+  },
+  {
+    "name": "Andrés Romero",
+    "category": "Personas",
+    "variantes": "Vecino de Borobia",
+    "documentos": "1833-1834 (ARChV, SALAS DE LO CRIMINAL,CAJA 2530,14)",
+    "notas": "Acusado de herir a Nicolás Rodríguez"
+  },
+  {
+    "name": "Vicente Álvarez",
+    "category": "Personas",
+    "variantes": "Vecino de Borobia",
+    "documentos": "1833-1834",
+    "notas": "Acusado junto a Andrés Romero"
+  },
+  {
+    "name": "Nicolás Rodríguez",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1833-1834",
+    "notas": "Víctima de las heridas"
+  },
+  {
+    "name": "Donato García",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1824-1825 (ARChV, SALAS DE LO CRIMINAL,CAJA 2340,2)",
+    "notas": "Acusado de herir a José Tejedor"
+  },
+  {
+    "name": "José Tejedor",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1824-1825",
+    "notas": "Víctima de heridas por arma de fuego"
+  },
+  {
+    "name": "Antonio Abad",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1828 (ARChV, SALAS DE LO CRIMINAL,CAJA 2516,8)",
+    "notas": "Acusado de herir con navaja a Nicolás García"
+  },
+  {
+    "name": "Nicolás García",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1828; 1831",
+    "notas": "Víctima de heridas"
+  },
+  {
+    "name": "Manuel Muñoz",
+    "category": "Personas",
+    "variantes": "Vecino de Ciria",
+    "documentos": "1831 (ARChV, SALAS DE LO CRIMINAL,CAJA 2163,11)",
+    "notas": "Acusado de herir a Nicolás García"
+  },
+  {
+    "name": "José Pedro de Luna Gorráez-Beaumont",
+    "category": "Personas",
+    "variantes": "XII señor de Ciria y Borobia; mariscal de Castilla",
+    "documentos": "1771 (merced del marquesado)",
+    "notas": "Carlos III le concede la merced; fallece antes de elegir la denominación"
+  },
+  {
+    "name": "José Antonio de Luna Gorráez",
+    "category": "Personas",
+    "variantes": "I marqués de Ciria; XIII mariscal de Castilla",
+    "documentos": "1777-12-18 (AGI, TITULOS_DE_CASTILLA,3,R.20)",
+    "notas": "Elige la denominación «Marqués de Ciria»"
+  },
+  {
+    "name": "Luis de Marichalar y Monreal",
+    "category": "Personas",
+    "variantes": "Vizconde de Eza; IV marqués de Ciria",
+    "documentos": "1925 (rehabilitación)",
+    "notas": "Rehabilita el título"
+  },
+  {
+    "name": "Inés de Marichalar y Vigier",
+    "category": "Personas",
+    "variantes": "VII marquesa de Ciria",
+    "documentos": "2019-07-15 (BOE 1-8-2019)",
+    "notas": "Actual titular"
+  },
+  {
+    "name": "Mateo Pascual Arche",
+    "category": "Personas",
+    "variantes": "Maestro de Ciria",
+    "documentos": "1889 (AGA,62,02877,0018)",
+    "notas": "Su viuda solicita pensión"
+  },
+  {
+    "name": "Julia Gallego Pascual",
+    "category": "Personas",
+    "variantes": "Viuda de Mateo Pascual Arche",
+    "documentos": "1889",
+    "notas": "Solicitante de la pensión"
+  },
+  {
+    "name": "Juan Pedro de Ciria",
+    "category": "Personas",
+    "variantes": "Ciria, Juan Pedro de",
+    "documentos": "ca. 1670 (BNE, PORCONES/674(17))",
+    "notas": "Litiga el mayorazgo de los Betetas de Soria en la Real Chancillería de Valladolid"
+  },
+  {
+    "name": "Juan de Ciria Beteta",
+    "category": "Personas",
+    "variantes": "Ciria Beteta, Juan de",
+    "documentos": "1610-1665 (BNE, PORCONES/495<2>(15))",
+    "notas": "Caballero de la Orden de Calatrava, alférez mayor del Señorío de Molina, señor de la Torrecilla y Valdecabriel"
+  },
+  {
+    "name": "Jorge de Beteta",
+    "category": "Personas",
+    "variantes": "Beteta, Jorge de",
+    "documentos": "1530 (fundación del mayorazgo); ca. 1670",
+    "notas": "Comendador de la Orden de Santiago, alcaide de los alcázares de Soria, fundador del mayorazgo"
+  },
+  {
+    "name": "Alonso de Ciria Beteta",
+    "category": "Personas",
+    "variantes": "Ciria Beteta, Alonso de",
+    "documentos": "ca. 1670 (BNE, PORCONES/674(17))",
+    "notas": "Mencionado en el pleito por el mayorazgo de los Beteta"
+  },
+  {
+    "name": "Juan Alonso de Vinuessa Torres y Beteta",
+    "category": "Personas",
+    "variantes": "Vinuessa Torres y Beteta, Juan Alonso de",
+    "documentos": "1650-1700 (BNE, PORCONES/380(13))",
+    "notas": "Litigante por la tenencia y posesión del mayorazgo de los Beteta"
+  },
+  {
+    "name": "Isabel de Mendoza y Aragón",
+    "category": "Personas",
+    "variantes": "Mendoza y Aragón, Isabel de",
+    "documentos": "1610-1665 (BNE, PORCONES/495<2>(15))",
+    "notas": "Viuda de Hernando de Vega y Acuña; litigante por el mayorazgo"
+  },
+  {
+    "name": "Juan Francisco Zapata Beltrán",
+    "category": "Personas",
+    "variantes": "Zapata Beltrán, Juan Francisco",
+    "documentos": "1610-1700",
+    "notas": "Litigante por el mayorazgo de los Beteta"
+  },
+  {
+    "name": "Ciria",
+    "category": "Lugares",
+    "variantes": "Villa de la provincia de Soria; diócesis de Osma",
+    "documentos": "Toda la serie",
+    "notas": "Centro de la documentación"
+  },
+  {
+    "name": "Borobia",
+    "category": "Lugares",
+    "variantes": "Villa del señorío de Ciria y Borobia",
+    "documentos": "1492-1500; 1545; 1573; 1612; 1833-1834",
+    "notas": "Vinculada al mismo señorío"
+  },
+  {
+    "name": "Ágreda",
+    "category": "Lugares",
+    "variantes": "Villa de Soria; cabecera de corregimiento y Hermandad",
+    "documentos": "1494-1500; 1500",
+    "notas": "Corregidor y alcalde de la Hermandad"
+  },
+  {
+    "name": "Soria",
+    "category": "Lugares",
+    "variantes": "Ciudad; corregimiento",
+    "documentos": "1494-1500; 1573",
+    "notas": "Corregidor y portazgo"
+  },
+  {
+    "name": "Osma / Burgo de Osma",
+    "category": "Lugares",
+    "variantes": "Ciudad episcopal; diócesis de Osma",
+    "documentos": "1492-1500; 1788",
+    "notas": "Diócesis y término"
+  },
+  {
+    "name": "Torrelapaja",
+    "category": "Lugares",
+    "variantes": "Villa de Aragón, fronteriza",
+    "documentos": "Madoz; límites de Ciria",
+    "notas": "Confrontación del término"
+  },
+  {
+    "name": "Noviercas",
+    "category": "Lugares",
+    "variantes": "Villa de Soria",
+    "documentos": "1542-1545",
+    "notas": "Vecindad de Juan de Cisneros"
+  },
+  {
+    "name": "Reznos",
+    "category": "Lugares",
+    "variantes": "Villa de Soria",
+    "documentos": "Madoz; límites",
+    "notas": "Confrontación del término"
+  },
+  {
+    "name": "Malanquilla",
+    "category": "Lugares",
+    "variantes": "Villa de Aragón",
+    "documentos": "Madoz; límites",
+    "notas": "Confrontación del término"
+  },
+  {
+    "name": "Tarazona",
+    "category": "Lugares",
+    "variantes": "Ciudad de Aragón",
+    "documentos": "1494-1500; 1620",
+    "notas": "Vecindad de Baltasar de Funes"
+  },
+  {
+    "name": "Calatayud",
+    "category": "Lugares",
+    "variantes": "Ciudad de Aragón; ruta Bilbilis-Numancia",
+    "documentos": "Historia local",
+    "notas": "Paso comercial"
+  },
+  {
+    "name": "Aragón",
+    "category": "Lugares",
+    "variantes": "Reino fronterizo",
+    "documentos": "1494-1500",
+    "notas": "Destino del comercio y de las acémilas"
+  },
+  {
+    "name": "Cameros",
+    "category": "Lugares",
+    "variantes": "Señorío de los Arellano",
+    "documentos": "1492-1500",
+    "notas": "Título de Carlos de Arellano"
+  },
+  {
+    "name": "Infantado",
+    "category": "Lugares",
+    "variantes": "Señorío del duque del Infantado",
+    "documentos": "1492-03-13",
+    "notas": "Villa donde se fecha el traslado"
+  },
+  {
+    "name": "Calabazanos",
+    "category": "Lugares",
+    "variantes": "Monasterio de Santa Clara (Palencia)",
+    "documentos": "1558; 1574",
+    "notas": "Monjas y patronato"
+  },
+  {
+    "name": "Río Manubles",
+    "category": "Lugares",
+    "variantes": "Río de Ciria",
+    "documentos": "Madoz; Loperráez; historia local",
+    "notas": "Nace en Ciria y riega el término"
+  },
+  {
+    "name": "Hoz del Manubles",
+    "category": "Lugares",
+    "variantes": "Cañón del río",
+    "documentos": "Patrimonio natural",
+    "notas": "Entorno del castillo"
+  },
+  {
+    "name": "Puerto de Ciria",
+    "category": "Lugares",
+    "variantes": "Paso aduanero",
+    "documentos": "1494-1500",
+    "notas": "Diezmos y aduanas"
+  },
+  {
+    "name": "Dehesa El Tablado",
+    "category": "Lugares",
+    "variantes": "Dehesa en Borobia",
+    "documentos": "1542-1545",
+    "notas": "Objeto de pleito"
+  },
+  {
+    "name": "Paraje de Zamora",
+    "category": "Lugares",
+    "variantes": "Término de Ciria",
+    "documentos": "1806-1808",
+    "notas": "Lugar de la muerte de Estanislao Romero"
+  },
+  {
+    "name": "Concejo de Ciria",
+    "category": "Instituciones",
+    "variantes": "Gobierno municipal",
+    "documentos": "1494-1500; 1620; 1782-1834",
+    "notas": "Parte principal en los pleitos"
+  },
+  {
+    "name": "Iglesia de Santa María de Ciria",
+    "category": "Instituciones",
+    "variantes": "Parroquia",
+    "documentos": "1494-07-04",
+    "notas": "Beneficio de Juan Sánchez de Yanguas"
+  },
+  {
+    "name": "Consejo Real",
+    "category": "Instituciones",
+    "variantes": "Tribunal de la monarquía",
+    "documentos": "1496-1498",
+    "notas": "Ante él se sustancia el pleito"
+  },
+  {
+    "name": "Alcaldes de Corte",
+    "category": "Instituciones",
+    "variantes": "Tribunal real",
+    "documentos": "1498",
+    "notas": "Dictan sentencia"
+  },
+  {
+    "name": "Real Chancillería de Valladolid",
+    "category": "Instituciones",
+    "variantes": "Tribunal superior",
+    "documentos": "1542-1834",
+    "notas": "Pleitos civiles y criminales"
+  },
+  {
+    "name": "Mariscal de Castilla",
+    "category": "Instituciones",
+    "variantes": "Cargo militar y señorial",
+    "documentos": "1492-1612",
+    "notas": "Título de los Arellano y Luna"
+  },
+  {
+    "name": "Señorío de Ciria y Borobia",
+    "category": "Instituciones",
+    "variantes": "Señorío jurisdiccional",
+    "documentos": "1443-1777",
+    "notas": "Base del poder señorial"
+  },
+  {
+    "name": "Hermandad de Ágreda",
+    "category": "Instituciones",
+    "variantes": "Hermandad municipal",
+    "documentos": "1500",
+    "notas": "Alcalde Francisco Abarca"
+  },
+  {
+    "name": "Monasterio de Santa Clara de Calabazanos",
+    "category": "Instituciones",
+    "variantes": "Monasterio",
+    "documentos": "1558; 1574",
+    "notas": "Patronato y pleitos"
+  },
+  {
+    "name": "Marquesado de Ciria",
+    "category": "Instituciones",
+    "variantes": "Título nobiliario",
+    "documentos": "1771-1777; 1925; 2019",
+    "notas": "Título concedido por Carlos III"
+  },
+  {
+    "name": "Condestable de Castilla",
+    "category": "Cargos",
+    "variantes": "Oficio",
+    "documentos": "1492",
+    "notas": "Álvaro de Luna"
+  },
+  {
+    "name": "Mariscal de Castilla",
+    "category": "Cargos",
+    "variantes": "Oficio",
+    "documentos": "1492-1612",
+    "notas": "Carlos de Arellano y sucesores"
+  },
+  {
+    "name": "Corregidor",
+    "category": "Cargos",
+    "variantes": "Oficio real",
+    "documentos": "1494-1498",
+    "notas": "Soria y Ágreda"
+  },
+  {
+    "name": "Alcalde ordinario",
+    "category": "Cargos",
+    "variantes": "Oficio municipal",
+    "documentos": "1806-1808",
+    "notas": "Juan de Fraguas y Francisco Muñoz"
+  },
+  {
+    "name": "Procurador fiscal",
+    "category": "Cargos",
+    "variantes": "Oficio real",
+    "documentos": "1496",
+    "notas": "Diego de Romaní"
+  },
+  {
+    "name": "Escribano",
+    "category": "Cargos",
+    "variantes": "Oficio",
+    "documentos": "1492-1498",
+    "notas": "Alonso González de Osorio; Francisco de Paredes"
+  },
+  {
+    "name": "Cogedor de diezmos",
+    "category": "Cargos",
+    "variantes": "Oficio",
+    "documentos": "1500",
+    "notas": "Diego Álvarez"
+  }
+]

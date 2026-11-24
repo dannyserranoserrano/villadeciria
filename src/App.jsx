@@ -14,6 +14,7 @@ const Legal = lazy(() => import("@/apps/web/pages/Legal"));
 const Calendario = lazy(() => import("@/apps/web/pages/Calendario"));
 const Ayuda = lazy(() => import("@/apps/web/pages/Ayuda"));
 const HistoricalArchive = lazy(() => import("@/apps/web/pages/HistoricalArchive"));
+const IndiceOnomastico = lazy(() => import("@/apps/web/pages/IndiceOnomastico"));
 
 // Kedamos
 const Login = lazy(() => import("@/apps/kedamos/pages/Login"));
@@ -150,6 +151,7 @@ export default function App() {
             <Route path="calendario" element={<Calendario />} />
             <Route path="ayuda" element={<Ayuda />} />
             <Route path="historia" element={<HistoricalArchive />} />
+            <Route path="historia/indice" element={<IndiceOnomastico />} />
             <Route path="legal/:slug" element={<Legal />} />
 
             {/* Kedamos público (solo lectura): ver eventos sin sesión */}

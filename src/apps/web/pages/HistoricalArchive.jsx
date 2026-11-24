@@ -270,6 +270,16 @@ export default function HistoricalArchive() {
           ))}
           {visibleDocs.length === 0 && <p className="text-gray-500">No hay documentos en esta categoría.</p>}
         </div>
+
+        <div className="mt-8 rounded-lg bg-primary/10 p-4 text-sm">
+          <i className="ri-list-check mr-1 text-primary" />
+          <Link to="/historia/indice" className="font-semibold text-primary hover:underline">
+            Índice onomástico y toponímico de Ciria (101 entradas)
+          </Link>
+          <span className="ml-1 text-gray-600 dark:text-gray-400">
+            — busca personas, lugares, instituciones y cargos mencionados en los documentos.
+          </span>
+        </div>
       </div>
     );
   }
