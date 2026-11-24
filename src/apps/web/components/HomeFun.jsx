@@ -369,7 +369,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [], embedde
           )}
 
           <div className="flex flex-col gap-4">
-            <div className="card flex flex-1 flex-col justify-center bg-[#91B7DB] p-5">
+            <div className="card flex flex-1 flex-col justify-center bg-[#C6C8CB] p-5">
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                 <i className="ri-quill-pen-line mr-1" /> Refrán del día
               </p>
@@ -394,7 +394,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [], embedde
           </div>
 
           {fact && (
-            <div className="card flex flex-col justify-center bg-[#91B7DB] p-5">
+            <div className="card flex flex-col justify-center bg-[#C6C8CB] p-5">
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                 <i className="ri-lightbulb-flash-line mr-1" /> ¿Sabías que…?
               </p>
