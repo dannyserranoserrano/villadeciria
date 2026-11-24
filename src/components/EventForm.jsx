@@ -41,6 +41,8 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
     [activities, form.activity_id],
   );
   const isFree = selected?.pay === "Gratis";
+  const hasPrice = form.price !== "" && form.price !== null && Number(form.price) > 0;
+  const isFreeChecked = isFree || form.price === 0 || form.price === "0";
 
   const onChange = (e) => {
     const { name, value } = e.target;
@@ -122,6 +124,23 @@ export default function EventForm({ initial, onSubmit, submitLabel = "Guardar" }
             onChange={onChange}
           />
           <p className="mt-1 text-xs text-gray-400">Déjalo vacío si no lo sabes: se mostrará «Sin definir».</p>
+          {!hasPrice && (
+            <label className="mt-2 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+              <input
+                type="checkbox"
+                checked={isFreeChecked}
+                disabled={isFree}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setForm((f) => ({ ...f, price: "0" }));
+                  } else {
+                    setForm((f) => ({ ...f, price: "" }));
+                  }
+                }}
+              />
+              Gratis
+            </label>
+          )}
         </div>
         <div>
           <label className="label" htmlFor="date_activity">Fecha y hora</label>
