@@ -64,7 +64,7 @@ export default function PollCarousel({ polls = [], votes = {}, userId, onVote, o
             type="button"
             aria-label={`Ir a la encuesta ${i + 1}`}
             onClick={() => go(i)}
-            className={`h-2.5 w-2.5 rounded-full transition-colors ${i === current ? "bg-primary" : "bg-gray-300 dark:bg-gray-600"}`}
+            className={`h-2.5 w-2.5 shrink-0 min-h-0 aspect-square rounded-full transition-colors ${i === current ? "bg-primary" : "bg-gray-300 dark:bg-gray-600"}`}
           />
         ))}
       </div>
