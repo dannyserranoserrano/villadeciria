@@ -54,6 +54,14 @@ export default function WebHome() {
   const facts = [
     ...places.filter((p) => p.description).map((p) => p.description),
     ...festivities.filter((f) => f.description).map((f) => f.description),
+    "En 1752, según el Catastro de Ensenada, Ciria tenía 4.535 ovejas, 93 mulas y 84 asnos.",
+    "El término de Ciria ocupaba 33.800 varas de circunferencia, equivalentes a 6 leguas y 3/4.",
+    "En 1752 había 110 casas habitables y 4 arruinadas en Ciria.",
+    "Según Madoz (1847), Ciria tenía 144 vecinos y 592 almas a mediados del siglo XIX.",
+    "El castillo de Ciria, de Don Álvaro de Luna, fue declarado Bien de Interés Cultural en 1949.",
+    "Ciria fue un punto clave en las rutas de comercio entre Castilla y Aragón.",
+    "¿Sabías que puedes ver el Catastro de Ensenada original (1752) en la sección Archivos históricos?",
+    "¿Sabías que puedes preguntar al asistente de Ciria sobre historia, rutas o gastronomía?",
   ];
 
   return (

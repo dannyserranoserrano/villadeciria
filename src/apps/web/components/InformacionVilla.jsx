@@ -78,7 +78,23 @@ export default function InformacionVilla({ info }) {
       </div>
 
       <Modal open={!!selected} title={selected?.title} image={selected?.image} onClose={() => setSelected(null)}>
-        <p className="whitespace-pre-line">{selected?.description}</p>
+        <p className="whitespace-pre-line text-base leading-relaxed">{selected?.description}</p>
+        <button
+          type="button"
+          onClick={() => {
+            if (!selected?.description) return;
+            try {
+              window.speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(selected.description);
+              u.lang = "es-ES";
+              u.rate = 0.95;
+              window.speechSynthesis.speak(u);
+            } catch {}
+          }}
+          className="btn btn-outline mt-3"
+        >
+          <i className="ri-volume-up-line" /> Leer en voz alta
+        </button>
       </Modal>
     </section>
   );

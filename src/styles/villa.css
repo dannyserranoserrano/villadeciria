@@ -148,6 +148,37 @@ p {
 html.easy-mode {
   font-size: 18px;
 }
+
+/* Mejoras de accesibilidad: contraste alto y espaciado */
+@media (max-width: 640px) {
+  body {
+    line-height: 1.6;
+  }
+  .card {
+    margin-bottom: 0.75rem;
+  }
+  button, .btn {
+    min-height: 44px;
+  }
+  .input, .select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+/* Contraste alto para textos secundarios */
+.text-gray-500 {
+  color: #4b5563;
+}
+.dark .text-gray-500 {
+  color: #9ca3af;
+}
+.text-gray-400 {
+  color: #6b7280;
+}
+.dark .text-gray-400 {
+  color: #9ca3af;
+}
 html.easy-mode .btn {
   min-height: 48px;
   font-size: 1rem;

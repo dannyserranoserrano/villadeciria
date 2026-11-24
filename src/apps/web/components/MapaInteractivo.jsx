@@ -38,7 +38,7 @@ export default function MapaInteractivo({ places }) {
         <div className="flex min-h-0 flex-col overflow-hidden rounded-lg bg-white shadow-xl dark:bg-gray-800 md:min-h-[500px] md:flex-row">
           {!view360 && (
             <div
-              className="flex h-[320px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 dark:bg-gray-800 md:h-[500px] md:w-1/5"
+              className="hidden h-[320px] flex-col justify-start overflow-y-auto bg-gray-100 p-2 dark:bg-gray-800 md:flex md:h-[500px] md:w-1/5"
               id="interestColumn"
               role="region"
               aria-label="Puntos de interés"
@@ -62,7 +62,7 @@ export default function MapaInteractivo({ places }) {
             </div>
           )}
           <div
-            className={`flex h-[360px] items-center justify-center transition-all duration-300 md:h-[500px] ${
+            className={`hidden h-[360px] items-center justify-center transition-all duration-300 md:flex md:h-[500px] ${
               view360 ? "md:w-full" : "md:w-4/5"
             }`}
           >
@@ -77,6 +77,37 @@ export default function MapaInteractivo({ places }) {
               referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
+        </div>
+
+        {/* Lista de puntos en móvil (sin mapa interactivo) */}
+        <div className="md:hidden">
+          <ul className="space-y-2">
+            {points.map((p) => {
+              const [lat, lng] = (p.coords || "").split(",");
+              return (
+                <li key={p.id} className="card flex items-center justify-between p-3">
+                  <div className="min-w-0">
+                    <p className="font-medium">{p.name}</p>
+                    {p.service_contact && (
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <i className="ri-phone-line" /> {p.service_contact}
+                      </p>
+                    )}
+                  </div>
+                  {lat && lng && (
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
+                      target="_blank"
+                      rel="noopener"
+                      className="btn btn-sm btn-outline shrink-0"
+                    >
+                      <i className="ri-navigation-line" /> Cómo llegar
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         <div className="mb-2 mt-8 flex justify-center">

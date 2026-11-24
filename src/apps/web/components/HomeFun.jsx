@@ -246,6 +246,21 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
                 <i className="ri-quill-pen-line mr-1" /> Refrán del día
               </p>
               <p className="mt-2 text-base italic text-gray-700 dark:text-gray-200">{REFRANES[refran]}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(REFRANES[refran]);
+                    u.lang = "es-ES";
+                    u.rate = 0.9;
+                    window.speechSynthesis.speak(u);
+                  } catch {}
+                }}
+                className="btn btn-xs btn-outline mt-2 self-start"
+              >
+                <i className="ri-volume-up-line" /> Escuchar
+              </button>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -264,6 +279,30 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
                 <i className="ri-lightbulb-flash-line mr-1" /> ¿Sabías que…?
               </p>
               <p className="mt-2 text-base text-gray-700 dark:text-gray-200">{fact}</p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      window.speechSynthesis.cancel();
+                      const u = new SpeechSynthesisUtterance(fact);
+                      u.lang = "es-ES";
+                      u.rate = 0.95;
+                      window.speechSynthesis.speak(u);
+                    } catch {}
+                  }}
+                  className="btn btn-xs btn-outline"
+                >
+                  <i className="ri-volume-up-line" /> Escuchar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFactIdx((i) => i + 1)}
+                  className="btn btn-xs btn-outline"
+                >
+                  <i className="ri-arrow-right-line" /> Siguiente
+                </button>
+              </div>
             </div>
           )}
         </div>
