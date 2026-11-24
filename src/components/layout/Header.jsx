@@ -6,16 +6,23 @@ import AppKedamos from "@/components/AppKedamos";
 import ThemeToggle from "@/components/ThemeToggle";
 import { SOCIAL } from "@/lib/social";
 
-const MOBILE_NAV = [
-  { to: "/#destacados", label: "Destacados" },
+const MOBILE_PRIMARY = [
+  { to: "/", label: "Inicio" },
+  { to: "/eventos", label: "Eventos" },
+  { to: "/calendario", label: "Calendario" },
+  { to: "/historia", label: "Historia" },
+  { to: "/ayuda", label: "Ayuda" },
+];
+const MOBILE_SECONDARY = [
   { to: "/#galeria", label: "Galería" },
   { to: "/#mapa", label: "Mapa" },
   { to: "/#informacion", label: "Información" },
-  { to: "/historia", label: "Archivos históricos" },
   { to: "/#servicios", label: "Servicios" },
   { to: "/#actividades", label: "Qué hacer" },
   { to: "/comunidad", label: "Comunidad" },
   { to: "/loteria", label: "Lotería" },
+  { to: "/historia", label: "Archivos históricos" },
+  { to: "/historia/indice", label: "Índice histórico" },
 ];
 
 const PUEBLO = [
@@ -169,11 +176,42 @@ export default function Header() {
               <span className="text-sm text-white/60">Modo oscuro</span>
               <ThemeToggle />
             </div>
-            {MOBILE_NAV.map((n) => (
-              <Link key={n.to} to={n.to} className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
+            <div className="flex items-center justify-between border-b border-white/10 py-2">
+              <span className="text-sm text-white/60">Modo fácil (letra grande)</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const html = document.documentElement;
+                  const on = html.classList.toggle("easy-mode");
+                  try { localStorage.setItem("easyMode", on ? "1" : "0"); } catch {}
+                }}
+                className="rounded-full bg-white/10 px-3 py-1 text-xs text-white"
+              >
+                {(() => { try { return localStorage.getItem("easyMode") === "1" ? "Activado" : "Desactivado"; } catch { return "Desactivado"; } })()}
+              </button>
+            </div>
+            {MOBILE_PRIMARY.map((n) => (
+              <Link key={n.to} to={n.to} className="border-b border-white/10 py-4 text-lg font-medium text-white" onClick={() => setOpen(false)}>
                 {n.label}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={() => { window.dispatchEvent(new Event("open-ai-assistant")); setOpen(false); }}
+              className="border-b border-white/10 py-4 text-lg font-medium text-white text-left"
+            >
+              <i className="ri-chat-3-line mr-2" /> Asistente
+            </button>
+            <details className="border-b border-white/10 py-2">
+              <summary className="cursor-pointer py-2 text-sm font-semibold text-white/70">Más opciones</summary>
+              <div className="flex flex-col pl-4">
+                {MOBILE_SECONDARY.map((n) => (
+                  <Link key={n.to} to={n.to} className="py-2 text-white/90" onClick={() => setOpen(false)}>
+                    {n.label}
+                  </Link>
+                ))}
+              </div>
+            </details>
             <Link to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
               <AppKedamos className="text-xl" />
             </Link>
