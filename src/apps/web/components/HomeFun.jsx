@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
 import { useAuthGate } from "@/lib/useAuthGate";
-import { getPollVotes, getPolls, votePoll } from "@/lib/siteApi";
+import { getPollVotes, getPolls, votePoll, getGalleryLikes, hasGalleryLike, toggleGalleryLike } from "@/lib/siteApi";
 import PollCarousel from "@/apps/web/components/PollCarousel";
 import Modal from "@/components/site/Modal";
 import ImageLightbox from "@/components/site/ImageLightbox";
@@ -291,7 +291,41 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
   // con índice estable según el día para que no cambie en cada render.
   const fotoItems = gallery.filter((g) => g.image && g.category !== "servicios" && g.category !== "ayuda");
   const fotoIdx = fotoItems.length ? refran % fotoItems.length : 0;
-  const foto = fotoItems.length ? fotoItems[fotoIdx].image : null;
+  const fotoItem = fotoItems.length ? fotoItems[fotoIdx] : null;
+  const foto = fotoItem?.image || null;
+  const fotoId = fotoItem?.id || null;
+  const [fotoLikes, setFotoLikes] = useState(0);
+  const [fotoLiked, setFotoLiked] = useState(false);
+  const [fotoLikeBusy, setFotoLikeBusy] = useState(false);
+
+  useEffect(() => {
+    if (!fotoId) {
+      setFotoLikes(0);
+      setFotoLiked(false);
+      return;
+    }
+    getGalleryLikes(fotoId).then(setFotoLikes).catch(() => {});
+    if (user) {
+      hasGalleryLike(user.id, fotoId).then(setFotoLiked).catch(() => {});
+    } else {
+      setFotoLiked(false);
+    }
+  }, [fotoId, user]);
+
+  const handleFotoLike = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user || !fotoId) return;
+    setFotoLikeBusy(true);
+    try {
+      const nowLiked = await toggleGalleryLike(user.id, fotoId);
+      setFotoLiked(nowLiked);
+      setFotoLikes((c) => Math.max(0, c + (nowLiked ? 1 : -1)));
+    } catch {}
+    finally {
+      setFotoLikeBusy(false);
+    }
+  };
 
   return (
     <section className="py-10">
@@ -313,6 +347,18 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
                 <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur">
                   <i className="ri-camera-lens-line mr-1" /> Imagen del Día
                 </span>
+                {fotoId && (
+                  <button
+                    type="button"
+                    onClick={handleFotoLike}
+                    disabled={!user || fotoLikeBusy}
+                    className="absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-xs text-gray-800 shadow disabled:opacity-60"
+                    title={user ? "Me gusta" : "Inicia sesión para dar Me gusta"}
+                  >
+                    <i className={fotoLiked ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
+                    {fotoLikes}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -396,6 +442,7 @@ export default function HomeFun({ places = [], gallery = [], facts = [] }) {
         <ImageLightbox
           src={foto}
           images={fotoItems.map((g) => g.image)}
+          imageIds={fotoItems.map((g) => g.id)}
           index={fotoIdx}
           title="Un rincón de Ciria"
           alt="Imagen del día"
