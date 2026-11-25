@@ -17,7 +17,7 @@
         var last = Number(sessionStorage.getItem(KEY) || 0);
         if (Date.now() - last < WINDOW_MS) return false;
         sessionStorage.setItem(KEY, String(Date.now()));
-      } catch (error) {
+      } catch {
         /* sessionStorage no disponible */
       }
     }
@@ -26,7 +26,7 @@
       var url = new URL(window.location.href);
       url.searchParams.set("_v", String(Date.now()));
       window.location.replace(url.toString());
-    } catch (error) {
+    } catch {
       window.location.reload();
     }
     return true;
@@ -79,7 +79,7 @@
       current.searchParams.delete("_v");
       window.history.replaceState({}, "", current.pathname + current.search + current.hash);
     }
-  } catch (error) {
+  } catch {
     /* ignore */
   }
 
