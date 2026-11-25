@@ -50,8 +50,8 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **SEO**: tarjeta **Open Graph por evento** (para redes).
 - [x] **2FA (TOTP)** opcional del propietario.
 - [x] **Automatizaciones**: «Ejecutar ahora», historial y anti-repetición.
-- [x] **Ayuda**: manual reordenado por uso, apartados nuevos y varias capturas
-      por apartado (22/22).
+- [x] **Ayuda**: manual, guía y capturas actualizadas (2026-11-25) con la
+      interfaz actual.
 - [x] **Iconos**: catálogo ampliado (~109) y selector plegable; iconos en tipos
       de actividad, notas, grupos y automatizaciones.
 - [x] **Comunidad**: mostrar/ocultar cada grupo en la web y URL de invitación
