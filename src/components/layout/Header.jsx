@@ -11,7 +11,7 @@ const MOBILE_PRIMARY = [
   { to: "/galeria", label: "Galería" },
   { to: "/eventos", label: "Eventos" },
   { to: "/calendario", label: "Calendario" },
-  { to: "/historia", label: "Historia" },
+  { to: "/historia", label: "Archivos históricos" },
   { to: "/mapa", label: "Enlaces de interés" },
   { to: "/ayuda", label: "Ayuda" },
 ];
@@ -20,7 +20,6 @@ const MOBILE_SECONDARY = [
   { to: "/#actividades", label: "Qué hacer" },
   { to: "/comunidad", label: "Comunidad" },
   { to: "/loteria", label: "Lotería" },
-  { to: "/historia", label: "Archivos históricos" },
   { to: "/historia/indice", label: "Índice histórico" },
 ];
 
