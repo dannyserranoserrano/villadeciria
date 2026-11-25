@@ -75,7 +75,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
         >
           <i className="ri-close-line text-2xl" />
         </button>
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto p-6">
           {sub && (
             <BackButton
               onClick={() => setSub(null)}
@@ -106,7 +106,7 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
             </div>
           ) : (
             /* Nivel 2: imágenes (de una subcategoría o todas) */
-            <div className="flex flex-wrap gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {(sub ? groups[sub] : list.map((it, idx) => ({ image: it.image, index: idx, id: it.id }))).map(
                 ({ image, index, id }) => (
                   <div key={index} className="relative">

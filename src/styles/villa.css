@@ -67,11 +67,11 @@ p {
 
 /* Miniaturas del modal de galería */
 .gallery-modal-img-wrapper {
-  width: 180px;
-  height: 135px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 0.5rem;
-  flex-shrink: 0;
 }
 .gallery-modal-img {
   width: 100%;
@@ -113,10 +113,6 @@ p {
   body,
   p {
     font-size: 16px;
-  }
-  .gallery-modal-img-wrapper {
-    width: 140px;
-    height: 105px;
   }
 }
 
