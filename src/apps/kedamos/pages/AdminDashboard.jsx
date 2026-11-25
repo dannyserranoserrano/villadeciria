@@ -88,9 +88,9 @@ export default function AdminDashboard() {
           <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
             <i className={`${g.icon} text-base text-primary`} /> {g.title}
           </h2>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
             {g.items.map((i) => {
-              const cls = "card flex items-center gap-3 p-3 transition-colors hover:border-primary";
+              const cls = "card flex min-w-0 items-center gap-3 overflow-hidden p-3 transition-colors hover:border-primary";
               const inner = (
                 <>
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-dark">

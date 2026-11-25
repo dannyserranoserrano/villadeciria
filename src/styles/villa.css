@@ -236,3 +236,12 @@ html, body {
   img { max-width: 100% !important; }
   body { background: #fff !important; color: #000 !important; }
 }
+
+/* Evita que las tarjetas y los hijos de grids desborden en móvil */
+.card {
+  min-width: 0;
+  max-width: 100%;
+}
+.grid > * {
+  min-width: 0;
+}
