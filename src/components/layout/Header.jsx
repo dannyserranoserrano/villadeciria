@@ -8,14 +8,14 @@ import { SOCIAL } from "@/lib/social";
 
 const MOBILE_PRIMARY = [
   { to: "/", label: "Inicio" },
+  { to: "/galeria", label: "Galería" },
   { to: "/eventos", label: "Eventos" },
   { to: "/calendario", label: "Calendario" },
   { to: "/historia", label: "Historia" },
+  { to: "/mapa", label: "Enlaces de interés" },
   { to: "/ayuda", label: "Ayuda" },
 ];
 const MOBILE_SECONDARY = [
-  { to: "/galeria", label: "Galería" },
-  { to: "/mapa", label: "Mapa" },
   { to: "/#informacion", label: "Información" },
   { to: "/#actividades", label: "Qué hacer" },
   { to: "/comunidad", label: "Comunidad" },

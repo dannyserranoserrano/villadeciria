@@ -60,7 +60,7 @@ export default function MapaInteractivo({ places }) {
             </ul>
           </div>
           <div
-            className={`${view360 ? "flex w-full" : "hidden md:flex md:w-4/5"} h-[360px] items-center justify-center transition-all duration-300 md:h-[500px]`}
+            className={`${view360 ? "flex w-full" : "flex w-full md:w-4/5"} h-[320px] items-center justify-center transition-all duration-300 md:h-[500px]`}
           >
             <iframe
               id="mapIframe"
@@ -75,8 +75,8 @@ export default function MapaInteractivo({ places }) {
           </div>
         </div>
 
-        {/* Lista de puntos en móvil (sin mapa interactivo) */}
-        <div className={view360 ? "hidden" : "md:hidden"}>
+        {/* Lista de puntos en móvil, debajo del mapa interactivo */}
+        <div className={view360 ? "hidden" : "mt-4 md:hidden"}>
           <ul className="space-y-2">
             {points.map((p) => {
               const [lat, lng] = (p.coords || "").split(",");
