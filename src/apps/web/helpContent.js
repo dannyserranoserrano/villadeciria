@@ -111,6 +111,7 @@ export const CHANGELOG = [
       "Archivos históricos: nuevo botón «Escuchar» para reproducir transcripciones y lecturas modernas. Los botones de voz pausan la lectura al pulsarlos de nuevo y la continúan en la siguiente pulsación.",
       "Menú móvil: los enlaces a redes sociales están ahora dentro de «Más opciones».",
       "Estabilidad: si una página abierta intenta cargar archivos de una versión anterior de la web, se recarga automáticamente en lugar de quedarse en blanco.",
+      "Galería: al abrir una subcategoría, el visor recorre solo las fotos de esa subcategoría.",
     ],
   },
   {

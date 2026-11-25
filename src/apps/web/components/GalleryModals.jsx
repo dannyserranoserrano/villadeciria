@@ -53,8 +53,6 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
 
   if (!open) return null;
   const list = items || [];
-  const all = list.map((it) => it.image);
-  const allIds = list.map((it) => it.id);
   const groups = {};
   list.forEach((it, idx) => {
     const key = it.group_title || "";
@@ -62,6 +60,13 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
   });
   const subKeys = Object.keys(groups).filter((k) => k !== "");
   const hasSubs = subKeys.length > 0;
+
+  // En una subcategoría, el visor debe recorrer solo sus imágenes.
+  const visibleItems = sub
+    ? groups[sub]
+    : list.map((it, idx) => ({ image: it.image, index: idx, id: it.id }));
+  const visibleImages = visibleItems.map((it) => it.image);
+  const visibleIds = visibleItems.map((it) => it.id);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
@@ -107,29 +112,39 @@ export function GalleryModal({ open, title, items, subcovers, onClose, onImage }
           ) : (
             /* Nivel 2: imágenes (de una subcategoría o todas) */
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {(sub ? groups[sub] : list.map((it, idx) => ({ image: it.image, index: idx, id: it.id }))).map(
-                ({ image, index, id }) => (
-                  <div key={index} className="relative">
+              {visibleItems.map(({ image, id }, visibleIndex) => (
+                <div key={id || `${sub || "todas"}-${visibleIndex}`} className="relative">
+                  <button
+                    className="gallery-modal-img-wrapper"
+                    onClick={() =>
+                      onImage({
+                        src: image,
+                        alt: title,
+                        title: sub || title,
+                        images: visibleImages,
+                        imageIds: visibleIds,
+                        index: visibleIndex,
+                      })
+                    }
+                  >
+                    <img src={image} alt="" className="gallery-modal-img" loading="lazy" />
+                  </button>
+                  {id && (
                     <button
-                      className="gallery-modal-img-wrapper"
-                      onClick={() => onImage({ src: image, alt: title, title: sub || title, images: all, imageIds: allIds, index })}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleLike(id);
+                      }}
+                      disabled={likeBusy[id]}
+                      className="absolute bottom-1 right-1 z-10 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs shadow dark:bg-gray-800/80"
                     >
-                      <img src={image} alt="" className="gallery-modal-img" loading="lazy" />
+                      <i className={liked[id] ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
+                      {likes[id] || 0}
                     </button>
-                    {id && (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleLike(id); }}
-                        disabled={likeBusy[id]}
-                        className="absolute bottom-1 right-1 z-10 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs shadow dark:bg-gray-800/80"
-                      >
-                        <i className={liked[id] ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
-                        {likes[id] || 0}
-                      </button>
-                    )}
-                  </div>
-                ),
-              )}
+                  )}
+                </div>
+              ))}
             </div>
           )}
         </div>
