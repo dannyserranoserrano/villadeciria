@@ -108,6 +108,7 @@ export const CHANGELOG = [
     items: [
       "Usuarios (panel): contador total, lista plegable, búsqueda y filtros por rol y ciudad, y ordenación por nombre, correo, ciudad o rol.",
       "Textos: revisadas las tildes y diéresis de Historia, Arquitectura, Gastronomía, lugares, actividades, fiestas y avisos legales para que la lectura en voz alta se pronuncie correctamente.",
+      "Archivos históricos: nuevo botón «Escuchar» para reproducir transcripciones y lecturas modernas. Los botones de voz pausan la lectura al pulsarlos de nuevo y la continúan en la siguiente pulsación.",
     ],
   },
   {

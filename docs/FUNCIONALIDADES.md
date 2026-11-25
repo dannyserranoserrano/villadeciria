@@ -36,8 +36,9 @@ Todas las características de la web y de AppKedamos, por módulo.
   (Facebook, Instagram y YouTube) con sus iconos.
 - **Archivos históricos (`/historia`)**: biblioteca digital de documentos
   antiguos de Ciria, con filtros por categoría y periodo, visor de páginas
-  (imagen + transcripción), búsqueda, zoom, pantalla completa, impresión y
-  descarga PDF. Incluye el Catastro de Ensenada (1752), el Diccionario de
+  (imagen + transcripción), búsqueda, zoom, pantalla completa, impresión,
+  descarga PDF y **lectura en voz alta** con botón «Escuchar» que pausa y
+  continúa. Incluye el Catastro de Ensenada (1752), el Diccionario de
   Madoz (1847), cartografía histórica (53 hojas), 22 manuscritos de PARES
   (1492-1791), impresos (Loperráez, Miñano, gacetas, Revista de Soria) y un
   índice onomástico buscable (`/historia/indice`).

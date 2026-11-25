@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Modal from "@/components/site/Modal";
+import SpeechButton from "@/components/site/SpeechButton";
 import { useAuthGate } from "@/lib/useAuthGate";
 
 import { Link } from "react-router-dom";
@@ -73,22 +74,12 @@ export default function InformacionVilla({ info }) {
 
       <Modal open={!!selected} title={selected?.title} image={selected?.image} onClose={() => setSelected(null)}>
         <p className="whitespace-pre-line text-base leading-relaxed">{selected?.description}</p>
-        <button
-          type="button"
-          onClick={() => {
-            if (!selected?.description) return;
-            try {
-              window.speechSynthesis.cancel();
-              const u = new SpeechSynthesisUtterance(selected.description);
-              u.lang = "es-ES";
-              u.rate = 0.95;
-              window.speechSynthesis.speak(u);
-            } catch {}
-          }}
+        <SpeechButton
+          id={`info-${selected?.key || "seleccion"}`}
+          text={selected?.description}
+          label="Leer en voz alta"
           className="btn btn-outline mt-3"
-        >
-          <i className="ri-volume-up-line" /> Leer en voz alta
-        </button>
+        />
       </Modal>
     </section>
   );

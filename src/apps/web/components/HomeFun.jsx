@@ -5,6 +5,7 @@ import { getPollVotes, getPolls, votePoll, getGalleryLikes, hasGalleryLike, togg
 import PollCarousel from "@/apps/web/components/PollCarousel";
 import Modal from "@/components/site/Modal";
 import ImageLightbox from "@/components/site/ImageLightbox";
+import SpeechButton from "@/components/site/SpeechButton";
 import { QUIZ_BANK } from "../quizData";
 import { REFRANES, refranDelDia } from "../refranes";
 
@@ -374,21 +375,12 @@ export default function HomeFun({ places = [], gallery = [], facts = [], embedde
                 <i className="ri-quill-pen-line mr-1" /> Refrán del día
               </p>
               <p className="mt-2 text-base italic text-gray-800">{REFRANES[refran]}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  try {
-                    window.speechSynthesis.cancel();
-                    const u = new SpeechSynthesisUtterance(REFRANES[refran]);
-                    u.lang = "es-ES";
-                    u.rate = 0.9;
-                    window.speechSynthesis.speak(u);
-                  } catch {}
-                }}
+              <SpeechButton
+                id={`refran-${refran}`}
+                text={REFRANES[refran]}
                 className="btn btn-xs btn-outline mt-2 self-start"
-              >
-                <i className="ri-volume-up-line" /> Escuchar
-              </button>
+                rate={0.9}
+              />
             </div>
 
           </div>
@@ -400,21 +392,11 @@ export default function HomeFun({ places = [], gallery = [], facts = [], embedde
               </p>
               <p className="mt-2 text-base text-gray-800">{fact}</p>
               <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    try {
-                      window.speechSynthesis.cancel();
-                      const u = new SpeechSynthesisUtterance(fact);
-                      u.lang = "es-ES";
-                      u.rate = 0.95;
-                      window.speechSynthesis.speak(u);
-                    } catch {}
-                  }}
+                <SpeechButton
+                  id={`fact-${factIdx}`}
+                  text={fact}
                   className="btn btn-xs btn-outline"
-                >
-                  <i className="ri-volume-up-line" /> Escuchar
-                </button>
+                />
                 <button
                   type="button"
                   onClick={() => setFactIdx((i) => i + 1)}

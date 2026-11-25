@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/layout/BackButton";
+import SpeechButton from "@/components/site/SpeechButton";
 import { historicalDocuments } from "@/data/historicalDocuments";
 
 // Renderizador mínimo de Markdown (negrita, cursiva, listas, encabezados, notas).
@@ -145,6 +146,13 @@ export default function HistoricalArchive() {
   }, [doc, query, filteredPages]);
 
   const displayPage = visiblePages[pageIndex] || visiblePages[0] || doc?.pages?.[0] || null;
+
+  // Texto que se lee en voz alta según la vista: transcripción de la página
+  // actual o lectura moderna completa.
+  const speechText =
+    mode === "modern"
+      ? doc?.modernText || ""
+      : displayPage?.text || doc?.modernText || "";
 
   const goPrev = () => setPageIndex((i) => Math.max(0, i - 1));
   const goNext = () => setPageIndex((i) => Math.min((visiblePages.length || 1) - 1, i + 1));
@@ -383,6 +391,13 @@ export default function HistoricalArchive() {
                 Lectura moderna
               </button>
             </>
+          )}
+          {hasText && speechText.trim() && (
+            <SpeechButton
+              id={`hist-${doc.id}-${mode}-${mode === "modern" ? "modern" : displayPage?.fotograma || pageIndex}`}
+              text={speechText}
+              className="btn btn-sm btn-outline"
+            />
           )}
           {doc.pdfUrl && (
             <a href={doc.pdfUrl} download className="btn btn-sm btn-outline">
