@@ -150,11 +150,6 @@ html, body {
   color: #e5e7eb;
 }
 
-/* Modo fácil para personas mayores */
-html.easy-mode {
-  font-size: 18px;
-}
-
 /* Mejoras de accesibilidad: contraste alto y espaciado */
 @media (max-width: 640px) {
   body {
@@ -185,19 +180,6 @@ html.easy-mode {
 .dark .text-gray-400 {
   color: #9ca3af;
 }
-html.easy-mode .btn {
-  min-height: 48px;
-  font-size: 1rem;
-  padding: 0.6rem 1rem;
-}
-html.easy-mode .input,
-html.easy-mode .card {
-  font-size: 1rem;
-}
-html.easy-mode h1 { font-size: 2rem; }
-html.easy-mode h2 { font-size: 1.5rem; }
-html.easy-mode h3 { font-size: 1.25rem; }
-
 /* Fuente base más grande en móvil para personas mayores */
 @media (max-width: 640px) {
   html { font-size: 18px; }

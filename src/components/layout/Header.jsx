@@ -39,13 +39,6 @@ export default function Header() {
   const { openSuggestion } = useSuggestion();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [easyMode, setEasyMode] = useState(() => {
-    try {
-      return localStorage.getItem("easyMode") === "1";
-    } catch {
-      return false;
-    }
-  });
 
   // Bloquea el scroll del body mientras el menú móvil está abierto, para que
   // no se desplace la página de debajo (el propio menú tiene su scroll).
@@ -180,21 +173,6 @@ export default function Header() {
             <div className="flex items-center justify-between border-b border-white/10 py-2">
               <span className="text-sm text-white/60">Modo oscuro</span>
               <ThemeToggle />
-            </div>
-            <div className="flex items-center justify-between border-b border-white/10 py-2">
-              <span className="text-sm text-white/60">Modo fácil (letra grande)</span>
-              <button
-                type="button"
-                onClick={() => {
-                  const on = !easyMode;
-                  setEasyMode(on);
-                  document.documentElement.classList.toggle("easy-mode", on);
-                  try { localStorage.setItem("easyMode", on ? "1" : "0"); } catch {}
-                }}
-                className="rounded-full bg-white/10 px-3 py-1 text-xs text-white"
-              >
-                {easyMode ? "Activado" : "Desactivado"}
-              </button>
             </div>
             {MOBILE_PRIMARY.map((n) => (
               <Link key={n.to} to={n.to} className="border-b border-white/10 py-4 text-lg font-medium text-white" onClick={() => setOpen(false)}>

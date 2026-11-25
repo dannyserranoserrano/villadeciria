@@ -5,11 +5,6 @@ import "./styles/villa.css";
 import App from "./App.jsx";
 import { initErrorLogging } from "./lib/logger";
 
-// Aplica el modo fácil (letra grande) guardado.
-try {
-  if (localStorage.getItem("easyMode") === "1") document.documentElement.classList.add("easy-mode");
-} catch {}
-
 initErrorLogging();
 
 // El navegador no debe restaurar la posición al volver atrás/adelante: de eso
