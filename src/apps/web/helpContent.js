@@ -110,6 +110,7 @@ export const CHANGELOG = [
       "Textos: revisadas las tildes y diéresis de Historia, Arquitectura, Gastronomía, lugares, actividades, fiestas y avisos legales para que la lectura en voz alta se pronuncie correctamente.",
       "Archivos históricos: nuevo botón «Escuchar» para reproducir transcripciones y lecturas modernas. Los botones de voz pausan la lectura al pulsarlos de nuevo y la continúan en la siguiente pulsación.",
       "Menú móvil: los enlaces a redes sociales están ahora dentro de «Más opciones».",
+      "Estabilidad: si una página abierta intenta cargar archivos de una versión anterior de la web, se recarga automáticamente en lugar de quedarse en blanco.",
     ],
   },
   {

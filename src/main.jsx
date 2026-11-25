@@ -3,9 +3,12 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./styles/villa.css";
 import App from "./App.jsx";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { initErrorLogging } from "./lib/logger";
+import { initChunkRecovery } from "./lib/chunkRecovery";
 
 initErrorLogging();
+initChunkRecovery();
 
 // El navegador no debe restaurar la posición al volver atrás/adelante: de eso
 // se encarga ScrollToHash (arriba, o a la sección si hay #ancla).
@@ -20,6 +23,8 @@ if ("serviceWorker" in navigator) {
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );
