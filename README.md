@@ -10,28 +10,30 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
 
 ## Características
 
-- **Web informativa**: portada con hero, destacados (carrusel), galería
-  multimedia, mapa interactivo (con vista 360°), información, servicios y
-  actividades.
+- **Web informativa**: portada con hero, banner de AppKedamos, lugares
+  destacados, información de la villa, «El pueblo en un vistazo» y «Qué hacer en
+  Ciria». Galería y mapa son páginas propias (`/galeria`, `/mapa`).
 - **AppKedamos**: crear/apuntarse a eventos, actividades, reservas, perfil.
 - **Autenticación** (Supabase): email/contraseña, **Google**, **GitHub**,
   enlace mágico y recuperación de contraseña.
 - **Galería** con categorías y **subcategorías** gestionables, imágenes en R2 y
-  vídeos de YouTube; sección **"Eventos realizados"**.
+  vídeos de YouTube; sección **"Eventos realizados"**. El visor de fotos recorre
+  solo la subcategoría abierta.
 - **Panel de control (admin)**: tipos de actividad, usuarios, galería, avisos,
   comunidad, WhatsApp, reportes, métodos de pago y **encuestas**.
 - **Avisos automáticos** por email y **notificaciones push (PWA)**, con
   **preferencias por usuario**, y publicación opcional en el **grupo de
   WhatsApp** del pueblo (gateway autoalojado **OpenWA**).
-- **Comunidad**: grupos de WhatsApp, **chat interno** en tiempo real (Realtime),
-  **encuestas** y **"Vecinos por el mundo"**.
+- **Comunidad**: grupos de WhatsApp, **encuestas**, **quiz** con clasificación y
+  **redes sociales** (en el menú móvil y en el pie).
 - **Buzón de sugerencias** (ventana emergente): los vecinos proponen mejoras o
   avisan de errores sin registrarse; llega por correo al pueblo.
 - **Lotería** (ofertas y apuntes), **métodos de pago** y **roles**
   (usuario/admin/propietario).
 - **Asistente IA** (RAG: Ollama + Qdrant + LLM) con respaldo Python y n8n.
-- **Modo oscuro**, animaciones, PWA instalable, **confeti** y **juegos y
-  curiosidades** (quiz, refrán y foto de la semana).
+- **Modo oscuro**, animaciones, PWA instalable, **confeti**, **lectura en voz
+  alta** (con pausa/continuación) y **juegos y curiosidades** (quiz, refrán,
+  «¿Sabías que…?» e imagen del día).
 
 ## Stack
 
@@ -71,14 +73,16 @@ docs/               documentación
 | Ruta | Contenido |
 |---|---|
 | `/` | Portada |
-| `/galeria`, `/mapa`, `/informacion`, `/servicios`, `/actividades`, `/comunidad` | Secciones |
-| `/calendario` | Calendario de eventos y fiestas |
-| `/ayuda` | Ayuda: manual paso a paso con capturas, guía de secciones y novedades |
-| `/chat`, `/vecinos` | Comunidad (chat, vecinos por el mundo) |
-| `/eventos`, `/eventos/:id` | AppKedamos (requiere sesión) |
-| `/mis-reservas`, `/perfil`, `/eventos/nuevo`, `/loteria` | Usuario |
-| `/admin`, `/admin/*` | Panel de control (admin) |
+| `/` | Portada |
+| `/galeria`, `/mapa` | Galería multimedia y mapa interactivo |
+| `/comunidad`, `/calendario` | Grupos de WhatsApp y calendario de eventos |
+| `/historia`, `/historia/indice` | Archivos históricos e índice onomástico |
+| `/ayuda` | Ayuda: manual con capturas, guía y novedades |
+| `/eventos`, `/eventos/:id` | AppKedamos (consulta pública; inscribirse requiere sesión) |
+| `/mis-reservas`, `/perfil`, `/eventos/nuevo`, `/loteria` | Usuario (sesión) |
+| `/admin`, `/admin/*` | Panel de control (admin/propietario) |
 | `/login`, `/registro`, `/legal/:slug` | Auth y legal |
+| `/informacion`, `/actividades` | Redirigen a sus secciones de la portada; `/servicios` a `/` |
 
 ## Puesta en marcha
 

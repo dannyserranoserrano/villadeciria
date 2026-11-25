@@ -32,10 +32,10 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **CSP sin `unsafe-inline`** en `script-src` (tema a fichero externo).
 - [x] **Perfiles** solo para autenticados + `public_stats()`; **CORS** acotado.
 - [x] **Code-splitting** (rutas con `lazy()`, chunk principal ~495 kB).
-- [x] **Más ideas amenas**: quiz "¿Cuánto sabes de Ciria?", refrán del día y
-      "foto de la semana".
+- [x] **Más ideas amenas**: quiz «¿Cuánto sabes de Ciria?», refrán del día e
+      imagen del día.
 - [x] **Notificaciones push** (PWA): service worker + VAPID + `push_subscriptions`.
-- [x] **Chat interno** de la comunidad (Supabase Realtime, `/chat`).
+- [x] **Chat interno** de la comunidad (retirado de la web; tablas conservadas).
 - [x] **Grupo de WhatsApp**: avisos automáticos y recepción de mensajes con el
   gateway autoalojado **OpenWA** (`deploy/openwa/`, panel `/admin/whatsapp`).
 - [x] **Asistente IA** unificado en `assistant/` (mismo repo; ya no es un repo aparte).
@@ -69,6 +69,15 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
       adjuntarlos a los emails de avisos.
 - [x] **Gestión de Archivos**: elegir varios grupos para recibir fotos/vídeos y
       aviso cuando falta el id de WhatsApp.
+- [x] **Galería y Mapa** como páginas propias (`/galeria`, `/mapa`), con el
+      visor de fotos limitado a la subcategoría abierta.
+- [x] **Menú móvil** reorganizado: Galería, Archivos históricos, Enlaces de
+      interés y redes sociales dentro de «Más opciones».
+- [x] **Usuarios (panel)**: contador, filtros por rol/ciudad y ordenación.
+- [x] **Lectura en voz alta** con pausa/continuación en archivos históricos,
+      información, refrán y «¿Sabías que…?».
+- [x] **Recuperación automática** ante chunks antiguos y pantalla de error.
+- [x] **Ayuda**: manual, guía y capturas actualizadas a la interfaz actual.
 
 ## Pendiente
 
@@ -103,13 +112,13 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
 - [x] **Moderación con IA de visión** (Gemini): al subir una imagen se analiza
       en segundo plano y, si parece sensible, se marca (`moderation_flags`) y se
       avisa por correo al admin (ver `FUNCIONALIDADES.md` §7).
-- [ ] Mejorar calidad del modelo IA (créditos OpenCode Zen o GPU local).
-- [x] **Chat interno** de la comunidad (Supabase Realtime).
+- [ ] Mejorar la calidad del modelo IA (proveedor con más cuota o GPU local).
+- [x] **Chat interno** de la comunidad (retirado de la web; tablas conservadas).
 - [x] **Notificaciones push** (PWA) además de email.
-- [x] Más ideas amenas: quiz "¿Cuánto sabes de Ciria?", refrán del día y
-      "foto de la semana".
-- [x] Otras ideas amenas: **encuestas** (modal en la portada) y **"Vecinos por el
-      mundo"** (`/vecinos`).
+- [x] Más ideas amenas: quiz «¿Cuánto sabes de Ciria?», refrán del día e
+      imagen del día.
+- [x] Otras ideas amenas: **encuestas** (modal en la portada). «Vecinos por el
+      mundo» se retiró de la web.
 - [ ] Ampliar/organizar fotos antiguas.
 
 ### Redes sociales y community manager (n8n)

@@ -316,6 +316,18 @@ Cambiar las claves que hayan podido exponerse. Orden sugerido:
    runner de migraciones.
 3. **Cloudflare R2**: R2 → *Manage API tokens* → crear uno nuevo y borrar el
    viejo; actualiza `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`.
+
+### Capturas de la Ayuda
+
+```bash
+node --env-file=media-service/.env scripts/capturas-ayuda.mjs
+# y, para subirlas a R2:
+UPLOAD=1 node --env-file=media-service/.env scripts/capturas-ayuda.mjs
+```
+
+Genera `public/help/*.webp` (ignorado por git) y las sube a
+`uploads/ayuda/`, que es de donde las sirve el manual. La sesión de las páginas
+de usuario se crea con la clave de servicio de Supabase, sin CAPTCHA.
 4. **Gmail**: cuenta → *Contraseñas de aplicación* → crear una nueva; actualiza
    `MAIL_PSSWD`.
 5. **IA (Google AI Studio)**: crear clave nueva; actualiza `VISION_API_KEY` (y el

@@ -73,7 +73,7 @@ Grupo WhatsApp ──▶ OpenWA ──▶ media-service (webhook)
 - Publicar lo aprobado, **atribución** («Enviado por…») y **consentimiento** de
   imagen/menores.
 - Vídeos: formato, límites y poster.
-- **«Foto de la semana»** desde lo enviado por vecinos.
+- **«Imagen del día»** desde lo enviado por vecinos.
 
 ### C. n8n «Community Manager»
 - Flujos: ingesta, cola, **calendario**, redacción con LLM, publicación,

@@ -87,3 +87,14 @@ Estado interno a mano: panel `/admin/estado` o bot `/estado`.
 | --- | --- |
 | `HEALTHCHECK_URL` | Ping URL de healthchecks.io (vacío = desactivado). |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Avisos propios por Telegram. |
+
+---
+
+## 5. Errores en el navegador
+
+- `src/lib/logger.js` guarda los errores en `window.__appErrors` y los muestra
+  en consola con el prefijo `[app-error]` (útil para soporte y pruebas E2E).
+- `src/lib/chunkRecovery.js` y `public/chunk-recovery.js` detectan fallos al
+  cargar un chunk de una versión anterior. La web se recarga una vez con un
+  parámetro anticaché y, si el fallo persiste, `ErrorBoundary` muestra un aviso
+  con botón **Recargar** en lugar de una pantalla en blanco.

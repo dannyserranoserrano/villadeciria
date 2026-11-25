@@ -37,10 +37,12 @@ más abajo).
 | `lottery_removals` | id, `offer_id`, offer_title, buyer_user_id, buyer_email, buyer_name, quantity, amount, reason, sent, created_at | Retiradas pendientes de avisar |
 | `email_queue` | id, to_email, subject, html, sent, created_at | Cola de correos de confirmación |
 | `push_subscriptions` | id, user_id (UNIQUE), subscription (jsonb), created_at | Suscripciones push (PWA) |
-| `messages` | id, user_id, content, `edited_at`, created_at | Chat de la comunidad (Realtime) |
+| `messages` | id, user_id, content, `edited_at`, created_at | Chat de la comunidad (tabla heredada; sin ruta activa) |
 | `polls` | id, question, options (jsonb), active, `ends_at`, created_by, created_at | Encuestas |
 | `poll_votes` | id, poll_id, user_id, option_index, UNIQUE(poll_id,user_id) | Votos de encuestas |
-| `world_neighbors` | id, user_id, name, city, country, message, created_at | Vecinos por el mundo |
+| `quiz_scores` | id, user_id, score, total, level, created_at | Puntuaciones del quiz y clasificación |
+| `gallery_likes` | id, user_id, image_id, created_at | «Me gusta» de las fotos de la galería |
+| `world_neighbors` | id, user_id, name, city, country, message, created_at | Vecinos por el mundo (tabla heredada; sin ruta activa) |
 | `chat_logs` | id, question, created_at | Preguntas al asistente (anónimo puede insertar; solo admin lee) |
 | `moderation_flags` | id, image, reason, resolved, created_at | Avisos de moderación con IA de visión |
 | `whatsapp_messages` | id, wa_message_id (UNIQUE), session_id, chat_id, chat_name, is_group, author, author_name, body, media_type, direction, created_at | Mensajes del grupo de WhatsApp (OpenWA) |

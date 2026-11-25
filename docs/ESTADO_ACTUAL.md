@@ -1,6 +1,6 @@
 # Estado actual y traspaso (handoff)
 
-Resumen del proyecto y de lo hecho hasta hoy (**2026-10-19**), para tener toda
+Resumen del proyecto y de lo hecho hasta hoy (**2026-11-25**), para tener toda
 la información en un sitio y poder retomarlo sin perder contexto.
 
 ## 1. Repositorios
@@ -36,12 +36,12 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
 
 ## 3. Funcionalidades (resumen)
 
-- **Web**: portada (tiempo, stats, cuenta atrás, calendario, cartel/notas,
-  vecinos, chat), galería, mapa, información, servicios cercanos, qué hacer en
-  Ciria, calendario, comunidad, encuestas, vecinos, lotería, ayuda, sugerencias,
-  legal.
-- **AppKedamos**: crear eventos/quedadas, apuntarse, reservas, lotería, chat,
-  perfil; eventos informativos vs con inscripción; `.ics`; push.
+- **Web**: portada (tiempo, AppKedamos, destacados, información, «El pueblo en
+  un vistazo» y «Qué hacer en Ciria»), **Galería** (`/galeria`), **Mapa**
+  (`/mapa`), calendario, comunidad, archivos históricos, lotería, ayuda,
+  sugerencias y legal. El chat y «Vecinos por el mundo» están retirados.
+- **AppKedamos**: crear eventos/quedadas, apuntarse, reservas, lotería y perfil;
+  eventos informativos vs con inscripción; `.ics`; push.
 - **media-service**: subida a R2 (WebP), correo, WhatsApp (OpenWA), redes
   (Facebook/Instagram), OCR de carteles, automatizaciones, backups.
 - **Redes**: compartir, publicaciones en redes (con publicar programado y
@@ -71,7 +71,7 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
   `DATABASE_URL`, `PGPASSWORD`.
 - `assistant/.env` (gitignored): `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL`,
   `CHAT_HOST`/`CHAT_PORT`, `TURNSTILE_SECRET_KEY`, `SUPABASE_*`.
-- Migraciones aplicadas: `0020`–`0035` (`0035_social_posts_target`).
+- Migraciones aplicadas: `0020`–`0061` (última: `0061_quiz_leaderboard_aggregate`).
 
 ## 5. Monitorización
 
@@ -102,6 +102,23 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   pulsar «Verificar» y enviar el sitemap.
 - Bing: importar desde Search Console (pendiente).
 
+## 7.bis. Actualización 2026-11-25
+
+- **Galería y Mapa** pasan a páginas propias (`/galeria`, `/mapa`); la portada
+  enlaza a ellas.
+- **Menú móvil**: Inicio, Galería, Eventos, Calendario, Archivos históricos,
+  Enlaces de interés y Ayuda; «Más opciones» incluye Información, Qué hacer,
+  Comunidad, Lotería, Índice histórico y redes sociales.
+- **Portada**: nuevo orden y botones «Explorar Ahora» / «Galería Multimedia»;
+  el visor de galería recorre solo la subcategoría abierta.
+- **Usuarios (panel)**: contador, filtros, ordenación y lista plegable.
+- **Lectura en voz alta**: botones Escuchar con pausa/continuación en archivos
+  históricos, información, refrán y «¿Sabías que…?».
+- **Ortografía**: revisadas tildes y diéresis de los textos de la web.
+- **Estabilidad**: recuperación automática ante chunks antiguos y pantalla de
+  error con recarga.
+- **Ayuda**: manual y capturas actualizadas a la interfaz actual.
+
 ## 8. Pendiente (depende del usuario / paneles externos)
 
 - **Search Console**: verificar + enviar `sitemap.xml`; Bing.
@@ -113,15 +130,14 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 
 ## 9. Lo hecho (2026-10-18/20)
 
-- **Ayuda**: manual reordenado según el uso real de la web, con apartados nuevos
-  (panel informativo, lugares destacados, cerrar cuenta y mis reservas), fusión
-  de eventos/lotería y **varias capturas por apartado** (22/22 con imagen).
-  Todas las capturas se sirven desde la categoría oculta **«Ayuda»** de R2.
+- **Ayuda**: manual reordenado según el uso real de la web, con **varias
+  capturas por apartado** actualizadas (2026-11-25) y servidas desde R2
+  (`uploads/ayuda/`). Incluye Guía y Novedades con buscador.
 - **Panel**:
   - «Actividades» → **«Tipos de Actividades»**, con **icono** por tipo
     (`activities.icon`, visible también en los eventos).
-  - **Usuarios**: lista plegable que muestra solo correo + rol y despliega la
-    configuración al pulsar.
+  - **Usuarios**: contador total, lista plegable, búsqueda y filtros por rol y
+    ciudad, ordenación por nombre/correo/ciudad/rol y edición al desplegar.
   - **Iconos**: catálogo compartido ampliado a ~109 (`SITE_ICONS`,
     `AUTOMATION_ICONS`), corregidos dos que no se dibujaban y **selector
     plegable** por defecto en eventos, tipos de actividad, notas, grupos y
@@ -179,7 +195,7 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   la lista de compradores y el estado solo los ve el organizador; ofertas
   caducadas se **cierran** (no se borran) para conservar el historial.
 - **Eventos**: al apuntarte puedes añadir **acompañantes** (cuentan para el aforo).
-- **Chat**: se pueden **editar** los mensajes propios (además de borrarlos).
+- **Chat de la comunidad**: función **retirada** de la web (las tablas se conservan).
 - **Encuestas**: gestión (crear/borrar) desde el panel; se votan en la portada
   (modal); se eliminó la página `/encuestas`. «Inicio» fuera del menú.
 
@@ -189,8 +205,7 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   publicar en **WhatsApp** con **grupo** y **imagen**.
 - **Carteles**: extrae título + precio; nombre `Título / Acto`.
 - **Botón «Volver»** unificado (sección superior o home).
-- **Portada**: botón AppKedamos fuera del hero; chat con scroll propio;
-  cajas **cuadradas**; «Imagen del día» abre el visor (compartir/reportar);
+- **Portada**: botón AppKedamos fuera del hero; cajas **cuadradas**; «Imagen del día» abre el visor (compartir/reportar);
   corregido el salto de scroll al cargar.
 - **Menú de usuario**: «Panel de control» primero.
 - **Ayuda**: manual paso a paso en apartados plegables con capturas reales de la

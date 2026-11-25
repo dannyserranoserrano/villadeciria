@@ -5,35 +5,31 @@ Todas las características de la web y de AppKedamos, por módulo.
 ## 1. Web pública (villadeciria.com)
 
 - **Portada (`/`)**:
-  - **Hero** a pantalla completa con imagen del castillo (R2) y **widget del
-    tiempo** (Open-Meteo).
-  - **Banner AppKedamos** con contador de eventos y CTAs.
-  - Rejilla de **4 columnas**: **eventos** (número + próximo evento con cuenta
-    atrás en el mismo recuadro), **fotos** (o los **números de lotería** vigentes
-    con botón **«Solicitar»**), **calendario** (mes real
-    con los días con eventos marcados; al pulsar va al calendario) y
-    **cartel/noticias** (el cartel de fiestas vigente o notas/sugerencias).
-  - **Destacados** (carrusel con flechas e indicadores).
-  - **Galería Multimedia** en **carrusel** (tarjetas por categoría + Vídeos +
-    Eventos realizados). El **título se ve siempre**; al pasar el ratón
-    aparecen la descripción y «Ver más» (en móvil se ve todo siempre).
-  - **Mapa interactivo** (lista de puntos con scroll + botón **360°**).
-  - **Información** (historia, arquitectura, gastronomía), **Servicios Cercanos**
-    y **Qué hacer en Ciria** (se muestran al elegir un filtro: Todos,
-    Senderismo, Festividades…; al volver a pulsar el filtro se ocultan).
-  - **"Juegos y curiosidades"**: **imagen del día** (con rótulo sobre la foto),
-    **refrán del día**
-    (cambia cada día; refranes del campo, el tiempo y el trabajo) y
-    **"¿Sabías que…?"** rotativo, con botones
-    (requieren sesión) que abren en **modal** el **quiz "¿Cuánto sabes de
-    Ciria?"** (banco de preguntas + descripciones de lugares, sin repetir las
-    últimas vistas) y las **encuestas**.
-- **Galería/Mapa/Información/Servicios/Actividades**: antiguas páginas
-  independientes, ahora **redirigen** a las secciones de la portada
-  (`/#galeria`, `/#mapa`, `/#informacion`, `/#servicios`, `/#actividades`).
-- **Comunidad (`/comunidad`)**: grupos/canales (WhatsApp) con botón "Unirse".
-  El menú de **Comunidad** de la cabecera incluye además las **redes sociales**
-  (Facebook, Instagram y YouTube) con sus iconos.
+  - **Hero** a pantalla completa con imagen del castillo (R2), **widget del
+    tiempo** (Open-Meteo) y botones **«Explorar Ahora»** y **«Galería
+    Multimedia»**.
+  - **Banner de AppKedamos** con contador de eventos y accesos.
+  - **Lugares Destacados**: carrusel con los rincones del pueblo, flechas,
+    indicadores y apertura de la foto a pantalla completa.
+  - **Información de la Villa**: historia, arquitectura y gastronomía, con
+    «Leer más», **lectura en voz alta** y tarjeta de Archivos históricos.
+  - **«El pueblo en un vistazo»**: cajas con el próximo evento y cuenta atrás,
+    calendario del mes, encuestas (resultados y fecha de fin), clasificación del
+    quiz, cartel/notas, asistente, sugerencias y botones de Mapa y Galería.
+  - **Juegos y curiosidades**: imagen del día (visible en escritorio), refrán,
+    «¿Sabías que…?» y quiz con clasificación; los botones **Escuchar** pausan y
+    continúan la lectura.
+  - **Qué hacer en Ciria**: actividades y fiestas con filtros (Todos,
+    Senderismo, Festividades, Cultura…) y detalle en modal.
+- **Galería (`/galeria`)** y **Mapa (`/mapa`)**: páginas propias. Galería
+  muestra todas las categorías, subcategorías, vídeos y eventos realizados; el
+  visor de fotos recorre solo la subcategoría abierta. Mapa integra Google Maps,
+  la lista de puntos con «Cómo llegar» en móvil y la vista 360°.
+- **Información y Actividades**: `/informacion` y `/actividades` redirigen a sus
+  secciones de la portada; `/servicios` redirige a `/`.
+- **Comunidad (`/comunidad`)**: grupos/canales (WhatsApp) con botón «Unirse».
+  En móvil, las **redes sociales** (Facebook, Instagram y YouTube) están dentro
+  de **Más opciones**; en escritorio, en el menú Comunidad y en el pie.
 - **Archivos históricos (`/historia`)**: biblioteca digital de documentos
   antiguos de Ciria, con filtros por categoría y periodo, visor de páginas
   (imagen + transcripción), búsqueda, zoom, pantalla completa, impresión,
@@ -130,8 +126,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   **visible**; una categoría oculta tampoco se avisa en el grupo de WhatsApp).
 - Al abrir una categoría con subcategorías → **tarjetas de subcategoría** (con
   miniatura) → dentro, solo las imágenes de esa subcategoría.
-- **Visor** con flechas (prev/next), teclado, contador y botón **Reportar**;
-  incluye **buscador por subcategoría**.
+- **Visor** con flechas (prev/next), teclado, contador, **Me gusta**, compartir
+  y **Reportar**. Las flechas recorren solo las fotos de la subcategoría abierta.
 - **Vídeos** de YouTube (añadir por URL desde el admin).
 - **Eventos realizados**: imágenes subidas por el creador del evento
   (convertidas a **WebP**), agrupadas por evento. Si se **borra el evento**, sus
@@ -320,6 +316,13 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   y de página (estilo rústico) y **Montserrat** para el texto y los títulos de
   tarjeta. AppKedamos conserva una tipografía moderna (Poppins en la marca).
 - **Modo oscuro** persistente.
+- **Lectura en voz alta** con `SpeechButton`: escuchar, pausar y continuar, con
+  limpieza de Markdown y control único (solo suena un texto a la vez).
+- **Recuperación ante versiones antiguas**: si falta un chunk tras un despliegue,
+  la app recarga una vez con un parámetro anticaché; si persiste, muestra un
+  aviso con «Recargar» (nunca una pantalla en blanco).
+- **Menú móvil** con Galería, Archivos históricos, Enlaces de interés y «Más
+  opciones» (redes sociales dentro).
 - **PWA** instalable (manifest, iconos, aviso de instalación, **service worker**
   con **notificaciones push**).
 - **SEO**: título, descripción, JSON-LD básico, iconos.
@@ -397,21 +400,18 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   y **Gestión de encuestas**; el **usuario** participa y gestiona lo suyo.
 - Los eventos muestran **quién los creó** y cada foto de evento **quién la subió**.
 
-## 13. Chat de la comunidad
+## 13. Funciones retiradas
 
-- Página **`/chat`** (requiere sesión) y **chat en la portada**: sala única para
-  vecinos y amigos. Si no has iniciado sesión, los mensajes se muestran
-  **encriptados** con el aviso «No estás logueado».
-- Mensajes en **tiempo real** (Supabase Realtime): aparecen sin recargar.
-- Cada uno puede **editar y borrar sus** mensajes (al editar se marca «editado»);
-  el **administrador** y el **propietario** pueden borrar cualquiera (moderación
-  de mensajes irrespetuosos). Las altas y bajas se reflejan en **tiempo real**.
-- El autor se muestra por su **nombre** (perfil); límite de 1000 caracteres.
+- **Chat de la comunidad** (`/chat`) y **Vecinos por el mundo** (`/vecinos`) se
+  retiraron de la web. Las tablas `messages` y `world_neighbors` se conservan en
+  la base de datos, pero ya no tienen rutas ni accesos activos.
+- La **foto de la semana** se sustituyó por la **imagen del día** y el bloque de
+  juegos y curiosidades actual.
 
 ## 14. Encuestas
 
-- Se abre como **modal** desde el botón **«Ver encuestas»** de la portada
-  (requiere sesión).
+- Se abre como **modal** desde el botón **«Ver y votar»** de la portada
+  (requiere sesión). En la portada solo se muestran resultados y fecha de fin.
 - Si hay **varias encuestas**, se muestran en **carrusel** (una a la vez, con
   flechas e indicadores); con una sola, se muestra directamente.
 - El **administrador** crea las encuestas desde el panel (**Gestión de encuestas**,
@@ -420,36 +420,22 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
 - Se puede fijar una **fecha de fin**: pasada esa fecha se **cierra la votación**
   y se muestran **solo los resultados** (bloqueado también en la base de datos).
 
-## 15. Vecinos por el mundo
-
-- Página **`/vecinos`**: un **muro de mensajes** de cirianos y amigos
-  repartidos por el mundo.
-- Cualquiera puede **clavar su mensaje** (nombre, país, ciudad y saludo;
-  requiere sesión). Sin coordenadas.
-- El muro se agrupa por **país** (con bandera) y muestra contadores de vecinos y
-  países; los mensajes se ven como postales.
-- Cada uno puede borrar su mensaje; el **admin** puede borrar cualquiera.
-
-## 16. Ayuda y novedades
+## 15. Ayuda y novedades
 
 - Página **`/ayuda`** con **tres pestañas** y **buscador**:
   - **Manual de uso**: apartados **plegables** (se abren al pulsarlos) con los
     pasos, ordenados según el uso de la web y con una o varias **capturas
     reales** cuando existen (los apartados sin captura se muestran sin imagen).
-    Orden: primeros
-    pasos, asistente IA, **panel informativo**, calendario, juegos y
-    curiosidades, **lugares destacados**, galería, mapa, información, servicios
-    cercanos, qué hacer en Ciria, entrar, mi perfil, **cerrar cuenta**, eventos
-    (verlos, apuntarse con acompañantes y **crear** uno), loterías (pedir y
-    **ofrecer** números), grupos de WhatsApp y chat, vecinos por el mundo,
-    sugerencias, **mis reservas**, mis loterías y ayuda.
+    Orden: primeros pasos, asistente IA, panel informativo, calendario, juegos y
+    curiosidades, lugares destacados, galería, mapa, información, archivos
+    históricos, qué hacer en Ciria, entrar, mi perfil, cerrar cuenta, eventos,
+    loterías, grupos de WhatsApp, sugerencias, mis reservas, mis loterías y
+    ayuda.
   - **Guía**: descripción de cada sección, con enlaces directos.
   - **Novedades**: registro de cambios con fecha (lo más reciente primero).
-- Las **capturas** del manual viven en la categoría **«Ayuda»** de la galería
-  (R2; **no visible** en la galería pública) y se referencian en
-  `src/apps/web/manualContent.js` (`ayudaImg(<fichero>)`). Se suben desde
-  **Panel → Gestión de Archivos**, eligiendo la categoría «Ayuda».
-- `scripts/capturas-ayuda.mjs` genera capturas de la web (con y sin sesión) como
-  ayuda para subirlas después a la categoría «Ayuda».
+- Las **capturas** del manual viven en R2 (`uploads/ayuda/`) y se referencian en
+  `src/apps/web/manualContent.js` (`ayudaImg(<fichero>)`). Se actualizan con
+  `scripts/capturas-ayuda.mjs` y se suben a R2 (categoría oculta «Ayuda» de la
+  galería).
 - Las capturas también se pueden usar como **imagen** en las automatizaciones de
   WhatsApp (p. ej. `https://villadeciria.com/media-img/uploads/ayuda/…`).

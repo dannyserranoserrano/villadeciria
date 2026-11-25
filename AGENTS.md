@@ -103,7 +103,14 @@ E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npx playwright test
   `components/admin/Flash`.
 - **Componentes compartidos**: `components/layout/Header|Footer|Layout`,
   `components/ProtectedRoute`, `components/EventForm`, `components/ThemeToggle`,
-  `components/InstallPrompt`, `components/AppKedamos` (marca).
+  `components/InstallPrompt`, `components/AppKedamos` (marca),
+  `components/site/SpeechButton` (voz), `components/ErrorBoundary` (fallback) y
+  `components/site/Collapsible` (ayuda/perfil).
+- **Voz**: `src/lib/speech.js` centraliza la lectura en voz alta (play, pausa y
+  continuación) y limpia Markdown antes de hablar.
+- **Recuperación**: `src/lib/chunkRecovery.js` + `public/chunk-recovery.js`
+  recargan una vez si el navegador conserva un index antiguo y pide un chunk que
+  ya no existe; `ErrorBoundary` evita la pantalla en blanco.
 - **Web**: `apps/web/pages/*` y `apps/web/components/*`. **Kedamos**:
   `apps/kedamos/pages/*`.
 - Estilo: clases utilitarias de Tailwind + clases propias `.btn`, `.card`,
@@ -121,11 +128,12 @@ Tablas del sitio (`site_*`): `site_places`, `site_info`, `site_activities`,
 Tablas de la app: `profiles`, `activities`, `events` (columnas `icon`,
 `notified`, `reminded`, `payment_method_id`), `reserves`, `event_images`.
 Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
-`lottery_entries` (lotería), `push_subscriptions` (push PWA), `messages`
-(chat de la comunidad, Realtime), `polls`/`poll_votes` (encuestas),
-`world_neighbors` (vecinos por el mundo), `community_links`,
+`lottery_entries` (lotería), `push_subscriptions` (push PWA),
+`polls`/`poll_votes` (encuestas y clasificación del quiz), `community_links`,
 `newsletter_subscriptions`, `content_reports`, `moderation_flags` y
-`whatsapp_messages` (grupo de WhatsApp vía OpenWA).
+`whatsapp_messages` (grupo de WhatsApp vía OpenWA). Las tablas `messages` y
+`world_neighbors` son herencia del antiguo chat/vecinos y ya no tienen rutas
+activas en la web.
 
 - **RLS en todas**. Escritura de `site_*`/`community_links` solo admin
   (`public.is_admin()`). `events`/`reserves`/`event_images` por dueño/creador.
@@ -169,14 +177,16 @@ Otras: `payment_methods` (Bizum/transferencia/en mano), `lottery_offers` y
 ## 8. Estado actual
 
 Completadas las fases de unificación, contenido a Supabase, R2, UI React,
-login (Google/GitHub/mágico), gating por login, responsive, avisos por email,
-galería (categorías/subcategorías/eventos), comunidad, moderación (reportes +
-consentimiento menores), mejoras amenas (stats, cuenta atrás, modo oscuro,
-PWA, confeti, quiz/refrán/foto de la semana, encuestas y vecinos por el mundo),
-avisos por **email y push (PWA)** y asistente IA. Sección de **Archivos
-históricos** (`/historia`) con Catastro de Ensenada (1752), Madoz (1847),
-cartografía, manuscritos de PARES (1492-1791), impresos, índice onomástico
-buscable. Pendientes en
+login (Google/GitHub/mágico), gating por login, responsive, avisos por email y
+push (PWA), galería (categorías/subcategorías/eventos), comunidad, moderación,
+modo oscuro, confeti, quiz por niveles con clasificación, encuestas, refranes y
+«¿Sabías que…?». **Galería** (`/galeria`) y **Mapa** (`/mapa`) son páginas
+propias; el menú móvil incluye **Archivos históricos**, **Enlaces de interés** y
+**Más opciones** (con redes sociales). **Usuarios** (panel) tiene contador,
+lista plegable, filtros y ordenación. Sección de **Archivos históricos**
+(`/historia`) con Catastro de Ensenada (1752), Madoz (1847), cartografía,
+manuscritos de PARES (1492-1791), impresos, índice onomástico y lectura en voz
+alta. La app se recupera sola ante chunks antiguos. Pendientes en
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## 9. Enlaces

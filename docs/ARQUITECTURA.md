@@ -41,6 +41,14 @@
   `ProtectedRoute` (sesión y rol admin).
 - Estructura por "apps": `apps/web` (web pública) y `apps/kedamos` (app),
   con `components/layout` compartido.
+- **Galería (`/galeria`)** y **Mapa (`/mapa`)** son páginas propias; la portada
+  enlaza a ellas. El visor de la galería limita las flechas a la subcategoría
+  abierta.
+- **Lectura en voz alta**: `lib/speech.js` + `components/site/SpeechButton`
+  centralizan el control (escuchar/pausar/continuar) y limpian Markdown.
+- **Recuperación de despliegues**: `lib/chunkRecovery.js`,
+  `public/chunk-recovery.js` y `components/ErrorBoundary` recargan una vez si
+  falta un chunk antiguo y evitan la pantalla en blanco.
 
 ## Servicios
 
@@ -80,7 +88,8 @@
 ### Asistente IA
 - `chat_api.py` (Python, `127.0.0.1:8099` vía `CHAT_HOST`, systemd `chat-api`):
   embebe la pregunta, busca en Qdrant (umbral de similitud), construye contexto
-  y llama al LLM (OpenCode Zen, modelo `space-bunny-free`). Reintento +
+  y llama al LLM configurado con `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL`
+  (por defecto Google AI Studio, `gemini-flash-lite-latest`). Reintento +
   post-proceso (texto plano). Rate limit 20/60s.
 - `ingest_knowledge.py`: ingesta a Qdrant desde **Supabase** (contenido vivo) +
   servicios + fuentes externas (solo texto limpio; descarta PDF/binarios).
@@ -103,7 +112,9 @@
 
 ## Despliegue
 
-- Apache sirve la SPA y hace de proxy a los servicios locales.
+- Apache sirve la SPA y hace de proxy a los servicios locales. Los assets con
+  hash se sirven con caché `immutable`; `index.html` y `sw.js` se revalidan. En
+  el vhost, `/assets` no usa `FallbackResource` (un chunk antiguo devuelve 404).
 - `systemd`: `villadeciria-media` (media-service), `villadeciria-notify.timer`
   (avisos), `chat-api` (Python).
 - **Docker**: contenedor `openwa` (gateway de WhatsApp, `deploy/openwa/`).
