@@ -154,7 +154,7 @@ export function VideoModal({ open, videos, onClose }) {
           <i className="ri-close-line text-2xl" />
         </button>
         <div className="flex-1 overflow-y-auto p-8">
-          <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">Videos</h3>
+          <h3 className="mb-4 text-2xl font-bold text-gray-900 dark:text-gray-100">Vídeos</h3>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {videos.map((v) => (
               <button

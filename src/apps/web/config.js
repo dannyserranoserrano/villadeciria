@@ -23,14 +23,14 @@ export const GALLERY_CARDS = [
   {
     key: "calles",
     title: "Calles Empinadas",
-    text: "Recorre las antiguas calles con sus características subidas",
+    text: "Recorre las antiguas calles con sus características subidas.",
     image: "https://villadeciria.com/media-img/site/images/Calles/IMG_1015.webp",
     objectTop: true,
   },
   {
     key: "paisajes",
     title: "Paisajes Naturales",
-    text: "Entornos naturales de extraordinaria belleza que rodean la villa",
+    text: "Entornos naturales de extraordinaria belleza que rodean la villa.",
     image: "https://villadeciria.com/media-img/site/images/Paisajes/DSC_0257.webp",
     objectTop: true,
   },
@@ -45,8 +45,8 @@ export const GALLERY_CARDS = [
 ];
 
 export const VIDEO_CARD = {
-  title: "Videos",
-  text: "Momentos y paisajes de Ciria en movimiento",
+  title: "Vídeos",
+  text: "Momentos y paisajes de Ciria en movimiento.",
   image: "https://villadeciria.com/media-img/site/images/Aereas/DJI_0864.webp",
 };
 

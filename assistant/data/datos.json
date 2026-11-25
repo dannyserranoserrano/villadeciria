@@ -3,7 +3,7 @@
     {
       "id": 1,
       "name": "Ayuntamiento",
-      "description": "Sede del ayuntamiento de Ciria, centro administrativo del pueblo.",
+      "description": "Sede del Ayuntamiento de Ciria, centro administrativo del pueblo.",
       "icon": "ri-government-line",
       "tags": [
         "historia",
@@ -22,7 +22,7 @@
       "icon": "ri-restaurant-line",
       "tags": [
         "servicio",
-        "restauracion"
+        "restauración"
       ],
       "coords": "41.617876,-1.966736",
       "image": "assets/images/Plaza Mayor/IMG_1018.webp",
@@ -51,7 +51,7 @@
       "tags": [
         "general",
         "servicio",
-        "religion"
+        "religión"
       ],
       "coords": "41.616093,-1.964938",
       "image": "assets/images/Cementerio/IMG_1123.webp",
@@ -64,7 +64,7 @@
       "description": "Ermita dedicada a la Virgen de la Serna, lugar de peregrinación local.",
       "icon": "ri-ancient-pavilion-line",
       "tags": [
-        "religion",
+        "religión",
         "historia"
       ],
       "coords": "41.62359,-1.99649",
@@ -75,10 +75,10 @@
     {
       "id": 7,
       "name": "Ermita Virgen del Espino",
-      "description": "Ermita dedicada a la Virgen del Espino, patrona de las fiestas de Septiembre.",
+      "description": "Ermita dedicada a la Virgen del Espino, patrona de las fiestas de septiembre.",
       "icon": "ri-ancient-pavilion-line",
       "tags": [
-        "religion"
+        "religión"
       ],
       "coords": "41.62177221909038, -1.9721491157247215",
       "image": "assets/images/VirgenDelEspino/IMG_1033.webp",
@@ -101,11 +101,11 @@
     },
     {
       "id": 12,
-      "name": "Iglesia de Santa María La Mayor",
+      "name": "Iglesia de Santa María la Mayor",
       "description": "Edificio religioso con elementos románicos y góticos, un tesoro arquitectónico.",
       "icon": "ri-ancient-pavilion-line",
       "tags": [
-        "religion",
+        "religión",
         "historia"
       ],
       "coords": "41.61878373876499,-1.965697190975157",
@@ -129,7 +129,7 @@
     {
       "id": 15,
       "name": "Paraje y manantial El Ojo",
-      "description": "Nacimiento de agua del cual el pueblo se abastece de agua. Un lugar maravilloso para pasear, que parece sacado de un cuento.",
+      "description": "Nacimiento del que el pueblo se abastece de agua. Un lugar maravilloso para pasear, que parece sacado de un cuento.",
       "icon": " ri-leaf-line",
       "tags": [
         "agua"
@@ -142,7 +142,7 @@
     {
       "id": 16,
       "name": "Plaza Mayor",
-      "description": "Plaza principal donde se celebran eventos y reuniones del pueblo. Aquí se encuentra el ayuntamiento y el bar local",
+      "description": "Plaza principal donde se celebran eventos y reuniones del pueblo. Aquí se encuentran el Ayuntamiento y el bar local.",
       "icon": "ri-building-2-line",
       "tags": [
         "general"
@@ -154,8 +154,8 @@
     },
     {
       "id": 17,
-      "name": "Puerto de La Bigornia",
-      "description": "Un hermoso paraje natural a 1100mts de altitud ideal para el senderismo y la observación de aves. Paso histórico fronterizo entre los reinos de Castilla y Aragón",
+      "name": "Puerto de la Bigornia",
+      "description": "Un hermoso paraje natural a 1.100 m de altitud, ideal para el senderismo y la observación de aves. Paso histórico fronterizo entre los reinos de Castilla y Aragón.",
       "icon": "ri-map-pin-line",
       "tags": [
         "historia",
@@ -169,7 +169,7 @@
     {
       "id": 18,
       "name": "Río Manubles",
-      "description": "Ideal para paseos y disfrutar de la naturaleza por el cañon en el cual discurre. ruta preciosa hasta Borobia por el norte y hacia Bijuesca por el sur",
+      "description": "Ideal para pasear y disfrutar de la naturaleza por el cañón por el que discurre. Ruta preciosa hasta Borobia por el norte y hacia Bijuesca por el sur.",
       "icon": "ri-water-flash-line",
       "tags": [
         "naturaleza",
@@ -182,8 +182,8 @@
     },
     {
       "id": 22,
-      "name": "Cascada de Los Chorros",
-      "description": "Paraje precioso en Bijuesca para disfrutar de su entorno natural y su fria agua.",
+      "name": "Cascada de los Chorros",
+      "description": "Paraje precioso en Bijuesca para disfrutar de su entorno natural y de su agua fría.",
       "icon": "ri-water-flash-line",
       "tags": [
         "agua",
@@ -248,7 +248,7 @@
     },
     {
       "id": 21,
-      "name": "Oficina Correos Ólvega",
+      "name": "Oficina de Correos de Ólvega",
       "description": "Oficina de correos en Ólvega.",
       "icon": "ri-mail-line",
       "tags": [
@@ -275,7 +275,7 @@
   ],
   "galleryData": {
     "videos": {
-      "title": "Videos",
+      "title": "Vídeos",
       "cover": "assets/images/Aereas/DJI_0864.webp",
       "list": [
         {
@@ -380,7 +380,7 @@
           ]
         },
         {
-          "title": "San Anton y Santa Lucía",
+          "title": "San Antón y Santa Lucía",
           "images": [
             "assets/images/Festividades/SanAnton/938b8f61-6c2e-49a4-a709-05b6c9d228dc.webp",
             "assets/images/Festividades/SanAnton/da2ff11b-8a43-4569-b42d-afd3bef668d7.webp",
@@ -411,24 +411,24 @@
     "historia": {
       "title": "Historia de Ciria",
       "image": "/assets/images/Castillo/DJI_0848.webp",
-      "description": "Ciria: Historia y encanto entre dos reinos. En lo alto de un cerro se alzan los restos del antiguo castillo de Don Alvaro de Luna, testigo de siglos de historia y disputas entre Castilla y Aragon. Sus muros, almenas y saeteras cuentan historias de reyes, nobles y viajeros que cruzaron estas tierras. El origen del nombre \"Ciria\" es de raiz vasca, lo que sugiere una antiguedad considerable.\n\nCiria fue un punto clave en rutas de comercio y peregrinacion entre Castilla y Aragon, con las historicas Ventas que acogian a arrieros y viajeros. El patrimonio religioso completa el encanto del pueblo: la iglesia tardogotica de Santa Maria la Mayor (siglo XII) y las ermitas de la Virgen de la Serna y del Espino mantienen viva la fe y las tradiciones de sus vecinos.\n\nHoy, Ciria conserva sus tradiciones como la Romeria de la Virgen de la Serna, los juegos de pelota mano, las hogueras de San Anton y Santa Lucia, y la tradicion de \"pagar la bota\" que ofrecen los recien casados a los mozos del pueblo.\n\n- Fundacion en el siglo XI, origen prehistorico y celtibero\n- Castillo medieval de Don Alvaro de Luna\n- Lugar de peregrinaje entre Castilla y Aragon\n- Poblacion: 67 habitantes (INE 2025)\n- Altitud: 1.034 m sobre el nivel del mar"
+      "description": "Ciria: Historia y encanto entre dos reinos. En lo alto de un cerro se alzan los restos del antiguo castillo de Don Álvaro de Luna, testigo de siglos de historia y disputas entre Castilla y Aragón. Sus muros, almenas y saeteras cuentan historias de reyes, nobles y viajeros que cruzaron estas tierras. El origen del nombre «Ciria» es de raíz vasca, lo que sugiere una antigüedad considerable.\n\nCiria fue un punto clave en rutas de comercio y peregrinación entre Castilla y Aragón, con las históricas Ventas que acogían a arrieros y viajeros. El patrimonio religioso completa el encanto del pueblo: la iglesia tardogótica de Santa María la Mayor (siglo XII) y las ermitas de la Virgen de la Serna y del Espino mantienen viva la fe y las tradiciones de sus vecinos.\n\nHoy, Ciria conserva sus tradiciones como la Romería de la Virgen de la Serna, los juegos de pelota a mano, las hogueras de San Antón y Santa Lucía, y la tradición de «pagar la bota» que ofrecen los recién casados a los mozos del pueblo.\n\n- Fundación en el siglo XI, origen prehistórico y celtíbero\n- Castillo medieval de Don Álvaro de Luna\n- Lugar de peregrinaje entre Castilla y Aragón\n- Población: 67 habitantes (INE 2025)\n- Altitud: 1.034 m sobre el nivel del mar"
     },
     "arquitectura": {
       "title": "Arquitectura Tradicional",
       "image": "assets/images/Calles/IMG_1026.webp",
-      "description": "La arquitectura de Ciria conserva todo el sabor de los pueblos sorianos, con calles estrechas y empinadas y casas que parecen abrazarse unas a otras. Antiguamente, las viviendas se levantaban con adobe y piedra, materiales sencillos pero muy efectivos frente al clima continental, con inviernos frios y veranos calurosos.\n\nLas casas se cubrian con un lucido de cal, que solia pintarse de blanco o en tonos ocres y rojizos, dando vida y luz a las fachadas. En los ultimos anos, muchas casas han renovado su aspecto recubriendo las fachadas con piedra plana recogida en el propio termino municipal, lo que anade un aire rustico y elegante sin perder la esencia tradicional.\n\nLos tejados de teja ceramica curva, con sus aleros de madera y chimeneas, completan una imagen que se mantiene fiel a la tradicion de la zona. El castillo de Ciria, en lo alto del cerro, y la iglesia de Santa Maria la Mayor son los exponentes mas destacados del patrimonio arquitectonico del municipio.\n\n- Edificios de adobe y piedra con fachadas de cal\n- Tejados de teja ceramica tradicional\n- Fachadas recubiertas de piedras planas de la zona\n- Calles empinadas caracteristicas"
+      "description": "La arquitectura de Ciria conserva todo el sabor de los pueblos sorianos, con calles estrechas y empinadas y casas que parecen abrazarse unas a otras. Antiguamente, las viviendas se levantaban con adobe y piedra, materiales sencillos pero muy efectivos frente al clima continental, con inviernos fríos y veranos calurosos.\n\nLas casas se cubrían con un lucido de cal, que solía pintarse de blanco o en tonos ocres y rojizos, dando vida y luz a las fachadas. En los últimos años, muchas casas han renovado su aspecto recubriendo las fachadas con piedra plana recogida en el propio término municipal, lo que añade un aire rústico y elegante sin perder la esencia tradicional.\n\nLos tejados de teja cerámica curva, con sus aleros de madera y chimeneas, completan una imagen que se mantiene fiel a la tradición de la zona. El castillo de Ciria, en lo alto del cerro, y la iglesia de Santa María la Mayor son los exponentes más destacados del patrimonio arquitectónico del municipio.\n\n- Edificios de adobe y piedra con fachadas de cal\n- Tejados de teja cerámica tradicional\n- Fachadas recubiertas de piedras planas de la zona\n- Calles empinadas características"
     },
     "gastronomia": {
       "title": "Gastronomía Local",
       "image": "assets/images/Gastronomia/Gastronomia.webp",
-      "description": "La gastronomia de Ciria es un fiel reflejo de su tierra castellana: sencilla, contundente y ligada a la tradicion. La caza ha sido siempre una parte fundamental en la mesa, con platos de conejo, liebre, perdiz, codorniz, jabali, corzo o ciervo, que se cocinan en guisos sabrosos, asados o estofados, transmitiendo el sabor autentico del monte soriano.\n\nEl cerdo ha ocupado un lugar central gracias a las antiguas matanzas, de las que se obtenian chorizos, morcillas, lomos y jamones que llenaban las despensas para todo el ano. Las huertas locales aportan frescura con verduras como tomates, borraja, acelgas, lechugas o pepinos.\n\nLas setas de cardo son uno de los tesoros de la gastronomia ciriana. Su recoleccion en otono es casi un ritual que une a vecinos y visitantes. El queso de cabra elaborado por familias locales y el torrezno soriano completan la oferta gastronomica. En las Ventas de Ciria y el bar-estanco del pueblo se puede degustar la cocina tradicional.\n\n- Platos de caza: jabali, corzo, perdiz, conejo\n- Setas de Cardo, recoleccion en otono\n- Embutidos artesanales y queso de cabra\n- Cordero asado y torrezno soriano"
+      "description": "La gastronomía de Ciria es un fiel reflejo de su tierra castellana: sencilla, contundente y ligada a la tradición. La caza ha sido siempre una parte fundamental en la mesa, con platos de conejo, liebre, perdiz, codorniz, jabalí, corzo o ciervo, que se cocinan en guisos sabrosos, asados o estofados, transmitiendo el sabor auténtico del monte soriano.\n\nEl cerdo ha ocupado un lugar central gracias a las antiguas matanzas, de las que se obtenían chorizos, morcillas, lomos y jamones que llenaban las despensas para todo el año. Las huertas locales aportan frescura con verduras como tomates, borraja, acelgas, lechugas o pepinos.\n\nLas setas de cardo son uno de los tesoros de la gastronomía ciriana. Su recolección en otoño es casi un ritual que une a vecinos y visitantes. El queso de cabra elaborado por familias locales y el torrezno soriano completan la oferta gastronómica. En las Ventas de Ciria y el bar-estanco del pueblo se puede degustar la cocina tradicional.\n\n- Platos de caza: jabalí, corzo, perdiz, conejo\n- Setas de cardo, recolección en otoño\n- Embutidos artesanales y queso de cabra\n- Cordero asado y torrezno soriano"
     }
   },
   "activityData": [
     {
       "id": 1,
       "name": "Puerto de la Bigornia",
-      "description": "Ruta de senderismo por el paso fronterizo histórico entre Castilla y Aragón. Sabinares centenarios, encinares y desde lo alto, vistas espectaculares de la provincia de Soria, el termino de Ciria, Reznos y Aragon. Ideal para observación de aves y fotografía de naturaleza.",
+      "description": "Ruta de senderismo por el paso fronterizo histórico entre Castilla y Aragón. Sabinares centenarios, encinares y, desde lo alto, vistas espectaculares de la provincia de Soria, el término de Ciria, Reznos y Aragón. Ideal para la observación de aves y la fotografía de naturaleza.",
       "type": "senderismo",
       "difficulty": "media",
       "season": "Todo el año",
@@ -455,7 +455,7 @@
     {
       "id": 4,
       "name": "Corrales de las Cabezadas y Covarrubias",
-      "description": "Ruta circular de senderismo subendo desde el Rio Pequeño y Cuesta Negra. Puedes visitar la cueva de Covarrubias, uno de los parajes mas escondidos y bonitos del pueblo. Visualiza el cañón del río Manubles con observación de aves rapaces y fauna autóctona. Flora mediterránea y de montaña.",
+      "description": "Ruta circular de senderismo subiendo desde el río Pequeño y Cuesta Negra. Puedes visitar la cueva de Covarrubias, uno de los parajes más escondidos y bonitos del pueblo. Contempla el cañón del río Manubles con observación de aves rapaces y fauna autóctona. Flora mediterránea y de montaña.",
       "type": "senderismo",
       "difficulty": "media",
       "season": "Todo el año",
@@ -472,11 +472,11 @@
     },
     {
       "id": 6,
-      "name": "Recogida de Setas de Cardo y otras especies de setas y hongos",
-      "description": "La gastronomía de Ciria destaca por sus setas de cardo y otras especies de setas y hongos silvestres. Teniendo gran auge en la temporada de otoño.",
+      "name": "Recogida de setas de cardo y otras especies",
+      "description": "La gastronomía de Ciria destaca por sus setas de cardo y otras especies de setas y hongos silvestres, con gran auge en la temporada de otoño.",
       "type": "senderismo",
       "difficulty": "baja",
-      "season": "Otoño / Primavera",
+      "season": "otoño / primavera",
       "image": "assets/images/Gastronomia/Gastronomia.webp"
     }
   ],
@@ -484,9 +484,9 @@
     {
       "id": 1,
       "name": "Fiestas Patronales",
-      "description": "Fiestas patronales de Agosto. Verbenas populares, juegos tradicionales, actividades lúdico festivas y celebración de la tradicional carrera de La Joya de Ciria",
+      "description": "Fiestas patronales de agosto. Verbenas populares, juegos tradicionales, actividades lúdico-festivas y celebración de la tradicional carrera de La Joya de Ciria.",
       "place": "Pueblo y alrededores",
-      "date": "Primer fin de semana tras el 15 de Agosto",
+      "date": "Primer fin de semana tras el 15 de agosto",
       "type": "festividades",
       "image": "assets/images/Festividades/Agosto/DSC_0350.webp"
     },
@@ -502,18 +502,18 @@
     {
       "id": 3,
       "name": "Milagros y Leyendas de la Virgen de la Serna",
-      "description": "La fama de la Virgen de Ciria proviene de una serie de milagros que adquirieron tanta repercusión que requirieron la intervención de la Iglesia: Reconocimiento oficial: El Prelado de Osma constituyó un tribunal eclesiástico para investigar los numerosos prodigios que el pueblo decía recibir. Tras su estudio, los documentos del tribunal dictaminaron que los milagros eran verdaderos.Protección y curaciones: La tradición oral atribuye a la Virgen de la Serna la protección de los vecinos durante epidemias, sequías y el auxilio a viajeros que se perdían en el monte.Celebración: Los habitantes de Ciria celebran su fiesta anualmente cada 22 de mayo, jornada en la que se realiza una romería y una comida de hermandad junto a su ermita.",
+      "description": "La fama de la Virgen de Ciria proviene de una serie de milagros que adquirieron tanta repercusión que requirieron la intervención de la Iglesia.\n\nReconocimiento oficial: el Prelado de Osma constituyó un tribunal eclesiástico para investigar los numerosos prodigios que el pueblo decía recibir. Tras su estudio, los documentos del tribunal dictaminaron que los milagros eran verdaderos.\n\nProtección y curaciones: la tradición oral atribuye a la Virgen de la Serna la protección de los vecinos durante epidemias, sequías y el auxilio a viajeros que se perdían en el monte.\n\nCelebración: los habitantes de Ciria celebran su fiesta anualmente cada 22 de mayo, jornada en la que se realiza una romería y una comida de hermandad junto a su ermita.",
       "place": "Ermita Virgen de la Serna",
-      "date": "En la antiguedad",
+      "date": "En la antigüedad",
       "type": "cultura",
       "image": "assets/images/VirgenDeLaSerna/IMG_1078.webp"
     },
     {
       "id": 4,
       "name": "Fiestas de la Virgen de la Serna",
-      "description": "Romería en honor a la Virgen de la Serna, patrona de Ciria. Peregrinación desde el pueblo hasta la ermita en el monte. Comida popular en el local publico de Las Escuelas y musica",
+      "description": "Romería en honor a la Virgen de la Serna, patrona de Ciria. Peregrinación desde el pueblo hasta la ermita en el monte. Comida popular en el local público de Las Escuelas y música.",
       "place": "Ermita Virgen de la Serna y Local Público de Las Escuelas",
-      "date": "A mediados de Mayo",
+      "date": "A mediados de mayo",
       "type": "festividades",
       "image": "assets/images/VirgenDeLaSerna/IMG_1068.webp"
     },
@@ -521,8 +521,8 @@
       "id": 5,
       "name": "Halloween en Ciria",
       "description": "Celebración del 1 de noviembre con fiesta de disfraces, juegos y actividades para los jóvenes del pueblo. Convivencia vecinal y tradición importada que se celebra con entusiasmo.",
-      "place": "Local Público de Las Escuelas y calles del Pueblo",
-      "date": "31 de Octubre y 1 de Noviembre",
+      "place": "Local Público de Las Escuelas y calles del pueblo",
+      "date": "31 de octubre y 1 de noviembre",
       "type": "festividades",
       "image": "assets/images/Festividades/Halloween/729a2d1c-7c47-494f-b267-96b27da79668.webp"
     }
@@ -538,7 +538,7 @@
     },
     "aviso": {
       "title": "Aviso Legal",
-      "description": "El dominio villadeciria.com así como los subdominios asociados son propiedad privada ajena al ayuntamiento de Ciria. Todos los derechos reservados. La información contenida en esta web ha sido elaborada con fines divulgativos. Para cualquier consulta o reclamación puede contactar en villadeciria@gmail.com. El acceso y uso de la web implica la aceptación de este aviso legal."
+      "description": "El dominio villadeciria.com, así como los subdominios asociados, son propiedad privada ajena al Ayuntamiento de Ciria. Todos los derechos reservados. La información contenida en esta web ha sido elaborada con fines divulgativos. Para cualquier consulta o reclamación, puede contactar escribiendo a villadeciria@gmail.com. El acceso y uso de la web implica la aceptación de este aviso legal."
     }
   }
 }

@@ -51,7 +51,7 @@ export default function InformacionVilla({ info }) {
                   <h3 className="mb-4 text-center text-lg font-bold md:text-xl">Archivos históricos</h3>
                   <p className="mb-6 line-clamp-3 text-sm text-gray-700 dark:text-gray-300">
                     Expedientes, cartografía histórica y documentos antiguos de Ciria: Catastro de
-                    Ensenada (1752), vuelo fotogramétrico y otros archivos del Simancas.
+                    Ensenada (1752), vuelo fotogramétrico y otros fondos del Archivo General de Simancas.
                   </p>
                   <div className="text-center">
                     <Link

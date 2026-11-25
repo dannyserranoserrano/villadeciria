@@ -107,6 +107,7 @@ export const CHANGELOG = [
     date: "2026-11-25",
     items: [
       "Usuarios (panel): contador total, lista plegable, búsqueda y filtros por rol y ciudad, y ordenación por nombre, correo, ciudad o rol.",
+      "Textos: revisadas las tildes y diéresis de Historia, Arquitectura, Gastronomía, lugares, actividades, fiestas y avisos legales para que la lectura en voz alta se pronuncie correctamente.",
     ],
   },
   {
