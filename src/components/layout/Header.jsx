@@ -193,29 +193,26 @@ export default function Header() {
                     {n.label}
                   </Link>
                 ))}
+                <div className="mt-2 border-t border-white/10 pt-2">
+                  <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-white/40">Redes sociales</p>
+                  {SOCIAL.map((s) => (
+                    <a
+                      key={s.href}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener"
+                      className="flex items-center gap-2 py-2 text-white/90"
+                      onClick={() => setOpen(false)}
+                    >
+                      <i className={`${s.icon} w-5 text-center`} aria-hidden="true" /> {s.label}
+                    </a>
+                  ))}
+                </div>
               </div>
             </details>
             <Link to="/eventos" className="border-b border-white/10 py-3 text-white" onClick={() => setOpen(false)}>
               <AppKedamos className="text-xl" />
             </Link>
-
-            <div className="border-b border-white/10 py-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/40">Redes sociales</p>
-              <div className="flex gap-3">
-                {SOCIAL.map((s) => (
-                  <a
-                    key={s.href}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener"
-                    aria-label={s.label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-lg text-white hover:bg-primary"
-                  >
-                    <i className={s.icon} />
-                  </a>
-                ))}
-              </div>
-            </div>
 
             <div className="pt-3">
               {user ? (
