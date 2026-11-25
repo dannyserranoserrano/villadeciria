@@ -114,6 +114,9 @@ pg_restore --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" backup.dum
 ## Apache (vhost principal)
 
 - DocumentRoot → `/var/www/villadeciria-web`, `FallbackResource /index.html` (SPA).
+- `/assets` no usa el fallback de la SPA: un chunk antiguo devuelve **404**, no
+  `index.html`; los assets llevan caché **immutable** y `index.html`/`sw.js` se
+  revalidan siempre. La app además recarga una vez si detecta un chunk antiguo.
 - Proxies: `/api/media` → 8100, `/api/chat` → 8099, `/api/chat-n8n` → 5678,
   `/Libreria` → 8090; alias `/matomo`.
 - Cabeceras: HSTS, CSP, X-Frame-Options, X-Content-Type-Options,

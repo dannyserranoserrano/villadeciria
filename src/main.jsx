@@ -9,6 +9,7 @@ import { initChunkRecovery } from "./lib/chunkRecovery";
 
 initErrorLogging();
 initChunkRecovery();
+window.__appBooted = true;
 
 // El navegador no debe restaurar la posición al volver atrás/adelante: de eso
 // se encarga ScrollToHash (arriba, o a la sección si hay #ancla).
