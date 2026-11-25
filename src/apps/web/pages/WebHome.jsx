@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   getActivities,
   getFestivities,
@@ -65,16 +66,24 @@ export default function WebHome() {
           <WeatherWidget dark />
         </div>
         <div className="relative z-10 px-4">
-          <h1 className="font-pacifico mb-6 text-4xl text-white sm:text-5xl md:text-7xl">Descubre la Villa de Ciria</h1>
-          <p className="mx-auto mb-10 max-w-3xl text-xl text-white md:text-2xl">
+          <h1 className="font-pacifico mb-4 text-4xl text-white sm:mb-6 sm:text-5xl md:text-7xl">Descubre la Villa de Ciria</h1>
+          <p className="mx-auto mb-6 max-w-3xl text-xl text-white sm:mb-10 md:text-2xl">
             Un tesoro escondido en la provincia de Soria con paisajes impresionantes y rica historia
           </p>
-          <button
-            onClick={scrollToDestacados}
-            className="whitespace-nowrap rounded-xl border-2 border-transparent px-8 py-4 text-lg font-semibold text-white transition-colors hover:border-blue-600 hover:bg-blue-600"
-          >
-            Explorar Ahora
-          </button>
+          <div className="flex flex-col items-center gap-2 sm:gap-3">
+            <button
+              onClick={scrollToDestacados}
+              className="whitespace-nowrap rounded-xl border-2 border-transparent px-6 py-3 text-base font-semibold text-white transition-colors hover:border-blue-600 hover:bg-blue-600 sm:px-8 sm:py-4 sm:text-lg"
+            >
+              Explorar Ahora
+            </button>
+            <Link
+              to="/galeria"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-6 py-3 text-base font-semibold text-white shadow-lg transition-colors hover:bg-primary-dark sm:px-8 sm:py-4 sm:text-lg"
+            >
+              <i className="ri-image-line" aria-hidden="true" /> Galería Multimedia
+            </Link>
+          </div>
         </div>
       </section>
 
