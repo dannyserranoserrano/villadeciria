@@ -668,22 +668,36 @@ export default function AdminAutomatizaciones() {
           const when = whenText(r);
           return (
             <div key={r.key} className="card p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => toggleOpen(r.key)}>
                   <i className={expanded ? "ri-arrow-down-s-line text-gray-400" : "ri-arrow-right-s-line text-gray-400"} />
                   <i className={`${r.icon || ch?.icon || "ri-robot-2-line"} text-primary`} />
                   <span className="truncate font-medium text-gray-800 dark:text-gray-100">{r.label}</span>
                 </button>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
                   <label className="inline-flex cursor-pointer items-center gap-1.5">
                     <input type="checkbox" checked={r.enabled !== false} onChange={() => toggle(r)} />
                     <span className="text-xs text-gray-500 dark:text-gray-400">{r.enabled !== false ? "Activa" : "Inactiva"}</span>
                   </label>
-                  <button type="button" className="btn btn-outline" onClick={() => openEdit(r)}>
-                    <i className="ri-edit-line" /> Editar
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-compact"
+                    title="Editar automatización"
+                    aria-label="Editar automatización"
+                    onClick={() => openEdit(r)}
+                  >
+                    <i className="ri-edit-line" aria-hidden="true" />
+                    <span className="hidden md:inline">Editar</span>
                   </button>
-                  <button type="button" className="btn btn-danger" onClick={() => onDelete(r)}>
-                    <i className="ri-delete-bin-line" /> Borrar
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-compact"
+                    title="Borrar automatización"
+                    aria-label="Borrar automatización"
+                    onClick={() => onDelete(r)}
+                  >
+                    <i className="ri-delete-bin-line" aria-hidden="true" />
+                    <span className="hidden md:inline">Borrar</span>
                   </button>
                 </div>
               </div>

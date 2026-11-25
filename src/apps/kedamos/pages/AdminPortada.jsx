@@ -132,7 +132,16 @@ export default function AdminPortada() {
                   {poster.until_date ? `Visible hasta ${poster.until_date}` : "Sin fecha de fin"}
                 </p>
               </div>
-              <button type="button" className="btn btn-danger" onClick={onClearPoster}>Quitar</button>
+              <button
+                type="button"
+                className="btn btn-danger btn-compact"
+                title="Quitar cartel"
+                aria-label="Quitar cartel"
+                onClick={onClearPoster}
+              >
+                <i className="ri-delete-bin-line" aria-hidden="true" />
+                <span className="hidden md:inline">Quitar</span>
+              </button>
             </div>
           )}
           <form onSubmit={onPublishPoster} className="card grid gap-3 p-4 sm:grid-cols-2">
@@ -171,15 +180,42 @@ export default function AdminPortada() {
 
           <div className="card divide-y divide-gray-100 dark:divide-gray-800">
             {tips.map((t) => (
-              <div key={t.id} className="flex items-center justify-between gap-3 p-4">
+              <div key={t.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-2">
                   <i className={`${t.icon || "ri-lightbulb-line"} text-primary`} />
                   <span className={`truncate text-sm ${t.active ? "text-gray-800 dark:text-gray-100" : "text-gray-400 line-through"}`}>{t.text}</span>
                 </div>
-                <div className="flex shrink-0 gap-2">
-                  <button type="button" className="btn btn-outline" onClick={() => onToggleTip(t)}>{t.active ? "Ocultar" : "Mostrar"}</button>
-                  <button type="button" className="btn btn-outline" onClick={() => { setEditId(t.id); setForm({ text: t.text, icon: t.icon || "ri-lightbulb-line" }); }}>Editar</button>
-                  <button type="button" className="btn btn-danger" onClick={() => onDeleteTip(t)}>Borrar</button>
+                <div className="flex shrink-0 gap-2 self-end sm:self-auto">
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-compact"
+                    title={t.active ? "Ocultar nota" : "Mostrar nota"}
+                    aria-label={t.active ? "Ocultar nota" : "Mostrar nota"}
+                    onClick={() => onToggleTip(t)}
+                  >
+                    <i className={t.active ? "ri-eye-off-line" : "ri-eye-line"} aria-hidden="true" />
+                    <span className="hidden md:inline">{t.active ? "Ocultar" : "Mostrar"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-compact"
+                    title="Editar nota"
+                    aria-label="Editar nota"
+                    onClick={() => { setEditId(t.id); setForm({ text: t.text, icon: t.icon || "ri-lightbulb-line" }); }}
+                  >
+                    <i className="ri-edit-line" aria-hidden="true" />
+                    <span className="hidden md:inline">Editar</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-compact"
+                    title="Borrar nota"
+                    aria-label="Borrar nota"
+                    onClick={() => onDeleteTip(t)}
+                  >
+                    <i className="ri-delete-bin-line" aria-hidden="true" />
+                    <span className="hidden md:inline">Borrar</span>
+                  </button>
                 </div>
               </div>
             ))}

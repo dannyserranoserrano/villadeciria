@@ -397,11 +397,11 @@ export default function AdminGallery() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {c.cover_image && <img src={c.cover_image} alt="" className="h-10 w-16 rounded object-cover" />}
-                    <div>
-                      <p className="font-medium text-gray-800 dark:text-gray-100">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                    {c.cover_image && <img src={c.cover_image} alt="" className="h-10 w-16 shrink-0 rounded object-cover" />}
+                    <div className="min-w-0">
+                      <p className="break-words font-medium text-gray-800 dark:text-gray-100">
                         {c.title}
                         {!c.visible && (
                           <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">Oculta</span>
@@ -415,9 +415,25 @@ export default function AdminGallery() {
                       <p className="text-xs text-gray-400">{c.key}</p>
                     </div>
                   </div>
-                  <div className="flex gap-2">
-                    <button className="btn btn-outline" onClick={() => setEditCat({ key: c.key, title: c.title, description: c.description, cover_image: c.cover_image, is_public: !!c.is_public, visible: c.visible !== false })}>Editar</button>
-                    <button className="btn btn-danger" onClick={() => handleDeleteCategory(c.key)}>Borrar</button>
+                  <div className="flex shrink-0 gap-2 self-end sm:self-auto">
+                    <button
+                      className="btn btn-outline btn-compact"
+                      title="Editar categoría"
+                      aria-label="Editar categoría"
+                      onClick={() => setEditCat({ key: c.key, title: c.title, description: c.description, cover_image: c.cover_image, is_public: !!c.is_public, visible: c.visible !== false })}
+                    >
+                      <i className="ri-edit-line" aria-hidden="true" />
+                      <span className="hidden md:inline">Editar</span>
+                    </button>
+                    <button
+                      className="btn btn-danger btn-compact"
+                      title="Borrar categoría"
+                      aria-label="Borrar categoría"
+                      onClick={() => handleDeleteCategory(c.key)}
+                    >
+                      <i className="ri-delete-bin-line" aria-hidden="true" />
+                      <span className="hidden md:inline">Borrar</span>
+                    </button>
                   </div>
                 </div>
               )}
@@ -454,14 +470,30 @@ export default function AdminGallery() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {s.cover_image && <img src={s.cover_image} alt="" className="h-10 w-16 rounded object-cover" />}
-                    <p className="font-medium text-gray-800 dark:text-gray-100">{s.title}</p>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                    {s.cover_image && <img src={s.cover_image} alt="" className="h-10 w-16 shrink-0 rounded object-cover" />}
+                    <p className="min-w-0 break-words font-medium text-gray-800 dark:text-gray-100">{s.title}</p>
                   </div>
-                  <div className="flex gap-2">
-                    <button className="btn btn-outline" onClick={() => setEditSub({ id: s.id, title: s.title, cover_image: s.cover_image || "" })}>Editar</button>
-                    <button className="btn btn-danger" onClick={() => handleDeleteSub(s.id)}>Borrar</button>
+                  <div className="flex shrink-0 gap-2 self-end sm:self-auto">
+                    <button
+                      className="btn btn-outline btn-compact"
+                      title="Editar subcategoría"
+                      aria-label="Editar subcategoría"
+                      onClick={() => setEditSub({ id: s.id, title: s.title, cover_image: s.cover_image || "" })}
+                    >
+                      <i className="ri-edit-line" aria-hidden="true" />
+                      <span className="hidden md:inline">Editar</span>
+                    </button>
+                    <button
+                      className="btn btn-danger btn-compact"
+                      title="Borrar subcategoría"
+                      aria-label="Borrar subcategoría"
+                      onClick={() => handleDeleteSub(s.id)}
+                    >
+                      <i className="ri-delete-bin-line" aria-hidden="true" />
+                      <span className="hidden md:inline">Borrar</span>
+                    </button>
                   </div>
                 </div>
               )}
@@ -489,7 +521,7 @@ export default function AdminGallery() {
                     <summary className="cursor-pointer text-sm text-gray-600 dark:text-gray-400">
                       {sub || "General"} ({imgs.length})
                     </summary>
-                    <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                       {imgs.map((it) => (
                         <div key={it.id} className="rounded-lg border border-gray-100 p-1">
                           <img src={it.image} alt="" className="h-28 w-full rounded object-cover" />
@@ -506,15 +538,47 @@ export default function AdminGallery() {
                                   <option key={s.id} value={s.title}>{s.title}</option>
                                 ))}
                               </select>
-                              <div className="flex gap-1">
-                                <button onClick={handleSaveImage} className="btn btn-primary text-xs">Guardar</button>
-                                <button onClick={() => setEditImg(null)} className="btn btn-outline text-xs">Cancelar</button>
+                              <div className="flex justify-end gap-1">
+                                <button
+                                  onClick={handleSaveImage}
+                                  className="btn btn-primary btn-compact"
+                                  title="Guardar cambios"
+                                  aria-label="Guardar cambios"
+                                >
+                                  <i className="ri-check-line" aria-hidden="true" />
+                                  <span className="hidden md:inline">Guardar</span>
+                                </button>
+                                <button
+                                  onClick={() => setEditImg(null)}
+                                  className="btn btn-outline btn-compact"
+                                  title="Cancelar"
+                                  aria-label="Cancelar"
+                                >
+                                  <i className="ri-close-line" aria-hidden="true" />
+                                  <span className="hidden md:inline">Cancelar</span>
+                                </button>
                               </div>
                             </div>
                           ) : (
-                            <div className="mt-1 flex gap-1">
-                              <button onClick={() => setEditImg({ id: it.id, category: it.category, group_title: it.group_title || "" })} className="btn btn-outline text-xs">Editar</button>
-                              <button onClick={() => handleDeleteImage(it)} className="btn btn-danger text-xs">Quitar</button>
+                            <div className="mt-1 flex justify-end gap-1">
+                              <button
+                                onClick={() => setEditImg({ id: it.id, category: it.category, group_title: it.group_title || "" })}
+                                className="btn btn-outline btn-compact"
+                                title="Editar imagen"
+                                aria-label="Editar imagen"
+                              >
+                                <i className="ri-edit-line" aria-hidden="true" />
+                                <span className="hidden md:inline">Editar</span>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteImage(it)}
+                                className="btn btn-danger btn-compact"
+                                title="Quitar imagen"
+                                aria-label="Quitar imagen"
+                              >
+                                <i className="ri-delete-bin-line" aria-hidden="true" />
+                                <span className="hidden md:inline">Quitar</span>
+                              </button>
                             </div>
                           )}
                         </div>

@@ -112,8 +112,15 @@ export default function AdminPolls() {
                       {p.ends_at ? ` · fin ${p.ends_at}` : ""} · {vs.length} votos
                     </p>
                   </div>
-                  <button type="button" className="btn btn-danger shrink-0" onClick={() => remove(p.id)}>
-                    <i className="ri-delete-bin-line" /> Borrar
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-compact"
+                    title="Borrar encuesta"
+                    aria-label="Borrar encuesta"
+                    onClick={() => remove(p.id)}
+                  >
+                    <i className="ri-delete-bin-line" aria-hidden="true" />
+                    <span className="hidden md:inline">Borrar</span>
                   </button>
                 </div>
                 <ul className="mt-2 space-y-1 text-sm text-gray-600 dark:text-gray-300">

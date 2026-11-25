@@ -181,9 +181,25 @@ export default function AdminCommunity() {
                     <p className="truncate text-xs text-gray-400">{l.url || "sin enlace para compartir"}</p>
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-2">
-                  <button className="btn btn-outline" onClick={() => handleEdit(l)}>Editar</button>
-                  <button className="btn btn-danger" onClick={() => handleDelete(l.id)}>Borrar</button>
+                <div className="flex shrink-0 gap-2 self-end sm:self-auto">
+                  <button
+                    className="btn btn-outline btn-compact"
+                    title="Editar grupo"
+                    aria-label="Editar grupo"
+                    onClick={() => handleEdit(l)}
+                  >
+                    <i className="ri-edit-line" aria-hidden="true" />
+                    <span className="hidden md:inline">Editar</span>
+                  </button>
+                  <button
+                    className="btn btn-danger btn-compact"
+                    title="Borrar grupo"
+                    aria-label="Borrar grupo"
+                    onClick={() => handleDelete(l.id)}
+                  >
+                    <i className="ri-delete-bin-line" aria-hidden="true" />
+                    <span className="hidden md:inline">Borrar</span>
+                  </button>
                 </div>
               </div>
             ))}

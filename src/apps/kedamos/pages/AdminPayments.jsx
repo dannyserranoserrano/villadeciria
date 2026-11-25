@@ -101,16 +101,32 @@ export default function AdminPayments() {
 
       <div className="card divide-y divide-gray-100 dark:divide-gray-700">
         {methods.map((m) => (
-          <div key={m.id} className="flex items-center justify-between gap-3 p-4">
-            <div>
-              <p className="font-medium text-gray-800 dark:text-gray-100">
+          <div key={m.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="break-words font-medium text-gray-800 dark:text-gray-100">
                 {m.name} {!m.active && <span className="ml-1 text-xs text-gray-400">(inactivo)</span>}
               </p>
               <p className="text-xs text-gray-400">{TYPES.find((t) => t.value === m.type)?.label || m.type}</p>
             </div>
-            <div className="flex gap-2">
-              <button className="btn btn-outline" onClick={() => handleEdit(m)}>Editar</button>
-              <button className="btn btn-danger" onClick={() => handleDelete(m.id)}>Borrar</button>
+            <div className="flex shrink-0 gap-2 self-end sm:self-auto">
+              <button
+                className="btn btn-outline btn-compact"
+                title="Editar método de pago"
+                aria-label="Editar método de pago"
+                onClick={() => handleEdit(m)}
+              >
+                <i className="ri-edit-line" aria-hidden="true" />
+                <span className="hidden md:inline">Editar</span>
+              </button>
+              <button
+                className="btn btn-danger btn-compact"
+                title="Borrar método de pago"
+                aria-label="Borrar método de pago"
+                onClick={() => handleDelete(m.id)}
+              >
+                <i className="ri-delete-bin-line" aria-hidden="true" />
+                <span className="hidden md:inline">Borrar</span>
+              </button>
             </div>
           </div>
         ))}
