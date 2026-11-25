@@ -73,13 +73,13 @@ export default function WebHome() {
           <div className="flex flex-col items-center gap-2 sm:gap-3">
             <button
               onClick={scrollToDestacados}
-              className="whitespace-nowrap rounded-xl border-2 border-transparent px-6 py-3 text-base font-semibold text-white transition-colors hover:border-blue-600 hover:bg-blue-600 sm:px-8 sm:py-4 sm:text-lg"
+              className="whitespace-nowrap rounded-xl border-2 border-black bg-transparent px-6 py-3 text-base font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-primary active:scale-95 sm:px-8 sm:py-4 sm:text-lg"
             >
               Explorar Ahora
             </button>
             <Link
               to="/galeria"
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-6 py-3 text-base font-semibold text-white shadow-lg transition-colors hover:bg-primary-dark sm:px-8 sm:py-4 sm:text-lg"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2 border-black bg-transparent px-6 py-3 text-base font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-primary active:scale-95 sm:px-8 sm:py-4 sm:text-lg"
             >
               <i className="ri-image-line" aria-hidden="true" /> Galería Multimedia
             </Link>
