@@ -147,11 +147,13 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
 - **Tipos de Actividades**: catálogo de tipos (nombre, gratis/pago e **icono**
   representativo, que se muestra junto al tipo en los eventos). Un tipo **en uso
   por eventos no se puede borrar** hasta reasignar esos eventos.
-- **Usuarios** (solo propietario): **buscador** (nombre, correo, ciudad o rol) y
-  una **lista plegable** que muestra solo **correo y rol**; al pulsar un usuario
-  se despliega la configuración: edición de los datos (nombre, apellidos,
-  ciudad), cambio de rol, **activar/desactivar los avisos**, guardar y **enviar
-  un enlace para restablecer la contraseña**. También hay **guardar todo**.
+- **Usuarios** (solo propietario): **contador total**, **buscador** y filtros por
+  **rol** y **ciudad**, con ordenación por **nombre, correo, ciudad o rol**. La
+  **lista está plegada por defecto** y muestra nombre, correo y rol; al pulsar un
+  usuario se despliega la configuración: edición de los datos (nombre,
+  apellidos, ciudad), cambio de rol, **activar/desactivar los avisos**, guardar y
+  **enviar un enlace para restablecer la contraseña**. También hay **guardar
+  todo**.
 - **Galería**: categorías, subcategorías, imágenes y vídeos. En **Imágenes** se
   suben fotos eligiendo **categoría** y **subcategoría**, y cada categoría tiene
   un **selector de portada** con **miniaturas**.

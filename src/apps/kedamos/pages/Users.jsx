@@ -15,6 +15,10 @@ export default function Users() {
   const [users, setUsers] = useState([]);
   const [drafts, setDrafts] = useState({});
   const [q, setQ] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [cityFilter, setCityFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("name-asc");
+  const [listOpen, setListOpen] = useState(false);
   const { msg, error, setMsg, setError } = useFlash();
   const [busy, setBusy] = useState("");
   const [openId, setOpenId] = useState(null);
@@ -98,44 +102,135 @@ export default function Users() {
   };
 
   const term = q.trim().toLowerCase();
+  const cityOf = (u) => (u.city || "").trim();
+  const fullName = (u) => [u.name, u.surname].filter(Boolean).join(" ").trim() || u.email || "";
+  const cmp = (a, b) => String(a).localeCompare(String(b), "es", { sensitivity: "base" });
+
+  const cities = [...new Set(users.map(cityOf).filter(Boolean))].sort(cmp);
+
   const filtered = users.filter((u) => {
+    if (roleFilter !== "all" && String(u.role ?? 0) !== roleFilter) return false;
+    if (cityFilter !== "all" && cityOf(u) !== cityFilter) return false;
     if (!term) return true;
     return [u.name, u.surname, u.email, u.city, roleLabel(u.role)]
       .filter(Boolean)
       .some((v) => String(v).toLowerCase().includes(term));
   });
 
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sortBy) {
+      case "name-desc":
+        return cmp(fullName(b), fullName(a)) || cmp(a.email || "", b.email || "");
+      case "email-asc":
+        return cmp(a.email || "", b.email || "") || cmp(fullName(a), fullName(b));
+      case "email-desc":
+        return cmp(b.email || "", a.email || "") || cmp(fullName(a), fullName(b));
+      case "city-asc":
+        return cmp(cityOf(a), cityOf(b)) || cmp(fullName(a), fullName(b));
+      case "city-desc":
+        return cmp(cityOf(b), cityOf(a)) || cmp(fullName(a), fullName(b));
+      case "role-desc":
+        return Number(b.role ?? 0) - Number(a.role ?? 0) || cmp(fullName(a), fullName(b));
+      case "role-asc":
+        return Number(a.role ?? 0) - Number(b.role ?? 0) || cmp(fullName(a), fullName(b));
+      default:
+        return cmp(fullName(a), fullName(b)) || cmp(a.email || "", b.email || "");
+    }
+  });
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <BackButton fallback="/admin" />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl">Usuarios</h1>
+        <h1 className="text-3xl">
+          Usuarios
+          <span className="ml-2 rounded-full bg-gray-100 px-3 py-1 align-middle text-sm font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+            {users.length}
+          </span>
+        </h1>
         <button type="button" className="btn btn-primary" onClick={saveAll} disabled={busy === "all"}>
           <i className="ri-save-3-line" /> {busy === "all" ? "Guardando…" : "Guardar todo"}
         </button>
       </div>
       <p className="mt-2 mb-4 text-gray-600 dark:text-gray-400">
-        Pulsa un usuario para editar sus datos, cambiar el rol, activar sus avisos o restablecer su
-        contraseña.
+        Despliega la lista para editar los datos de un usuario, cambiar su rol, activar sus avisos o
+        restablecer su contraseña.
       </p>
 
-      <div className="mb-4">
-        <input
-          className="input"
-          placeholder="Buscar por nombre, correo, ciudad o rol…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
+      <div className="card mb-4 p-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="col-span-2 lg:col-span-1">
+            <label className="label" htmlFor="user-search">Buscar</label>
+            <input
+              id="user-search"
+              className="input"
+              placeholder="Nombre, correo o ciudad…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="user-role">Rol</label>
+            <select id="user-role" className="input" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+              <option value="all">Todos</option>
+              {ROLES.map((r) => (
+                <option key={r.value} value={String(r.value)}>{r.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="user-city">Ciudad</label>
+            <select id="user-city" className="input" value={cityFilter} onChange={(e) => setCityFilter(e.target.value)}>
+              <option value="all">Todas</option>
+              {cities.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <div className="col-span-2 lg:col-span-1">
+            <label className="label" htmlFor="user-sort">Ordenar por</label>
+            <select id="user-sort" className="input" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+              <option value="name-asc">Nombre (A-Z)</option>
+              <option value="name-desc">Nombre (Z-A)</option>
+              <option value="email-asc">Correo (A-Z)</option>
+              <option value="email-desc">Correo (Z-A)</option>
+              <option value="city-asc">Ciudad (A-Z)</option>
+              <option value="city-desc">Ciudad (Z-A)</option>
+              <option value="role-desc">Rol (mayor a menor)</option>
+              <option value="role-asc">Rol (menor a mayor)</option>
+            </select>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 dark:border-gray-800">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {filtered.length === users.length
+              ? `${users.length} ${users.length === 1 ? "usuario" : "usuarios"}`
+              : `${filtered.length} de ${users.length} usuarios`}
+          </p>
+          <button
+            type="button"
+            className="btn btn-outline"
+            aria-expanded={listOpen}
+            aria-controls="users-list"
+            onClick={() => setListOpen((v) => !v)}
+          >
+            <i className={listOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} />
+            {listOpen ? "Ocultar lista" : "Mostrar lista"}
+          </button>
+        </div>
       </div>
 
       {msg && <p className="mb-3 rounded bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{msg}</p>}
       {error && <p className="mb-3 rounded bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">{error}</p>}
 
-      <div className="space-y-3">
-        {filtered.map((u) => {
+      <div id="users-list" className={listOpen ? "space-y-3" : "hidden"}>
+        {sorted.map((u) => {
           const d = drafts[u.id] || { name: u.name, surname: u.surname, city: u.city, role: u.role };
           const isOwner = Number(u.role) === 2;
           const expanded = openId === u.id;
+          const name = [u.name, u.surname].filter(Boolean).join(" ").trim();
+          const primary = name || u.email || "—";
+          const secondary = name ? (u.email || cityOf(u)) : cityOf(u);
           return (
             <div key={u.id} className="card overflow-hidden">
               <button
@@ -146,8 +241,13 @@ export default function Users() {
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <i className={`${expanded ? "ri-arrow-down-s-line" : "ri-arrow-right-s-line"} shrink-0 text-gray-400`} />
-                  <i className="ri-mail-line shrink-0 text-gray-400" />
-                  <span className="truncate font-medium text-gray-800 dark:text-gray-100">{u.email || "—"}</span>
+                  <i className="ri-user-3-line shrink-0 text-gray-400" />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-gray-800 dark:text-gray-100">{primary}</span>
+                    {secondary && (
+                      <span className="block truncate text-xs text-gray-400">{secondary}</span>
+                    )}
+                  </span>
                 </span>
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${

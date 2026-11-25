@@ -104,6 +104,12 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-11-25",
+    items: [
+      "Usuarios (panel): contador total, lista plegable, búsqueda y filtros por rol y ciudad, y ordenación por nombre, correo, ciudad o rol.",
+    ],
+  },
+  {
     date: "2026-11-24",
     items: [
       "Archivos históricos: nueva sección con el Catastro de Ensenada (1752), el Diccionario de Madoz (1847), la cartografía histórica (53 hojas), 22 manuscritos de PARES (1492-1791), impresos (Loperráez, Miñano, gacetas) y un índice onomástico buscable.",
