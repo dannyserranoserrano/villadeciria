@@ -170,6 +170,20 @@ if (session && storageKey) {
     await shot(page, "galeria-subcategorias");
   }
 
+  await goto(page, "/galeria");
+  const zoomCard = page.locator(".gallery-item", { hasText: "Calles Empinadas" }).first();
+  if (await zoomCard.count()) {
+    await zoomCard.getByRole("button", { name: "Ver más" }).click();
+    await page.waitForTimeout(500);
+    await page.locator(".gallery-modal-img-wrapper").first().click();
+    await page.waitForTimeout(700);
+    const lb = page.getByTestId("lightbox");
+    await lb.getByRole("button", { name: "Acercar" }).click();
+    await lb.getByRole("button", { name: "Acercar" }).click();
+    await page.waitForTimeout(300);
+    await shot(page, "galeria-zoom");
+  }
+
   for (const [name, path] of [
     ["loteria", "/loteria"],
     ["perfil", "/perfil"],
@@ -214,7 +228,7 @@ if (UPLOAD) {
       secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
     },
   });
-  for (const file of ["portada", "destacados", "informacion", "juegos", "panel-informativo", "actividades", "asistente-ia", "galeria", "galeria-subcategorias", "mapa", "mapa-movil", "calendario", "eventos", "evento-detalle", "comunidad", "archivos-historicos", "archivos-escuchar", "login", "ayuda", "loteria", "perfil", "cerrar-cuenta", "mis-reservas", "mis-loterias", "sugerencias", "menu-movil"]) {
+  for (const file of ["portada", "destacados", "informacion", "juegos", "panel-informativo", "actividades", "asistente-ia", "galeria", "galeria-subcategorias", "galeria-zoom", "mapa", "mapa-movil", "calendario", "eventos", "evento-detalle", "comunidad", "archivos-historicos", "archivos-escuchar", "login", "ayuda", "loteria", "perfil", "cerrar-cuenta", "mis-reservas", "mis-loterias", "sugerencias", "menu-movil"]) {
     const key = `uploads/ayuda/${file}.webp`;
     await s3.send(new PutObjectCommand({
       Bucket: process.env.R2_BUCKET,

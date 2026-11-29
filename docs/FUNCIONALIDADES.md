@@ -128,6 +128,8 @@ Todas las características de la web y de AppKedamos, por módulo.
   miniatura) → dentro, solo las imágenes de esa subcategoría.
 - **Visor** con flechas (prev/next), teclado, contador, **Me gusta**, compartir
   y **Reportar**. Las flechas recorren solo las fotos de la subcategoría abierta.
+  Incluye **zoom** con botones +/−, rueda del ratón, doble clic o pellizco, y
+  arrastre para moverse por la imagen ampliada.
 - **Vídeos** de YouTube (añadir por URL desde el admin).
 - **Eventos realizados**: imágenes subidas por el creador del evento
   (convertidas a **WebP**), agrupadas por evento. Si se **borra el evento**, sus

@@ -13,8 +13,8 @@ export const HELP_SECTIONS = [
     icon: "ri-image-2-line",
     title: "Galería",
     to: "/galeria",
-    text: "Página con todas las categorías: calles, paisajes, fiestas, fotos antiguas, servicios, rincones, vídeos y eventos realizados. Cada foto se puede abrir a pantalla completa y tiene «Me gusta», compartir y reportar.",
-    howto: "Entra desde el menú, el botón de la portada o /galeria. Pulsa «Ver más» en una categoría; si tiene subcategorías, elige una. Al abrir una foto, las flechas recorren solo las fotos de esa subcategoría.",
+    text: "Página con todas las categorías: calles, paisajes, fiestas, fotos antiguas, servicios, rincones, vídeos y eventos realizados. Cada foto se puede abrir a pantalla completa, ampliar con zoom y tiene «Me gusta», compartir y reportar.",
+    howto: "Entra desde el menú, el botón de la portada o /galeria. Pulsa «Ver más» en una categoría; si tiene subcategorías, elige una. Al abrir una foto, las flechas recorren solo esa subcategoría; usa +/−, la rueda o pellizca para ampliar y arrastra para moverte.",
   },
   {
     icon: "ri-map-2-line",
@@ -113,6 +113,7 @@ export const CHANGELOG = [
       "Estabilidad: si una página abierta intenta cargar archivos de una versión anterior de la web, se recarga automáticamente en lugar de quedarse en blanco.",
       "Galería: al abrir una subcategoría, el visor recorre solo las fotos de esa subcategoría.",
       "Ayuda: manual, guía y capturas renovadas con la interfaz actual (menú móvil, Galería y Mapa, lectura en voz alta y archivos históricos).",
+      "Galería: zoom en el visor de fotos con botones +/−, rueda del ratón, doble clic o pellizco, y arrastre para moverse.",
     ],
   },
   {
