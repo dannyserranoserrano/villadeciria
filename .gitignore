@@ -21,6 +21,7 @@ dist-ssr
 media-service/.lottery-digest
 # Estado del saludo diario con la previsión (media-service)
 media-service/.daily-weather
+media-service/.daily-weather-suggestion
 # Estado de vigilancia, auto-publicación, informe, copia y peticiones (media-service)
 media-service/.health-state
 media-service/.social-autopublish

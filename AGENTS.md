@@ -28,8 +28,10 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   permite **reenviar** mensajes a varios grupos, **borrarlos** y **limpiar la
   lista**. Infra en `deploy/openwa/`.
 - **Avisos automáticos**: `media-service/notify-events.mjs` + systemd timer
-  `villadeciria-notify.timer` (cada 2 min). Incluye el **resumen diario de
-  solicitudes de lotería** al oferente (email + push), una vez al día
+  `villadeciria-notify.timer` (cada 2 min). Incluye el **saludo diario con el
+  tiempo** (previsión de Ciria, próximo evento y sugerencia rotativa; los
+  viernes añade sábado y domingo), el **resumen diario de solicitudes de
+  lotería** al oferente (email + push), una vez al día
   (`LOTTERY_DIGEST_HOUR`, por defecto 20:00), y el **aviso al comprador** cuando
   el organizador retira su compra (`lottery_removals`). También envía las
   **confirmaciones** de reservas/apuntes (`email_queue`) y **borra** los

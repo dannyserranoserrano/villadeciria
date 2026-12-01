@@ -31,7 +31,165 @@ function writeDayState(file, date) {
   try { writeFileSync(file, date, "utf8"); } catch { /* ignore */ }
 }
 
-const CIRIA_LAT = 41.83, CIRIA_LON = -1.72;
+const CIRIA_LAT = 41.6179, CIRIA_LON = -1.9667;
+const TZ = "Europe/Madrid";
+const WEATHER_SUGGESTION_STATE = join(HERE, ".daily-weather-suggestion");
+
+const DAILY_SUGGESTIONS = [
+  "¿Sabías que en 1752 Ciria tenía 4.535 ovejas? Puedes verlo en Archivos históricos.",
+  "Hoy puedes echar un vistazo a la galería: fotos antiguas, calles, paisajes y fiestas.",
+  "¿Conoces el castillo de Don Álvaro de Luna? Está en Lugares destacados.",
+  "Si te apetece caminar, mira las rutas de «Qué hacer en Ciria».",
+  "Consulta el calendario para no perderte los próximos eventos y fiestas.",
+  "¿Has probado el quiz? Cada día puedes mejorar tu clasificación.",
+  "Visita Archivos históricos: Catastro de Ensenada, Madoz, cartografía y manuscritos.",
+  "En Comunidad tienes los grupos de WhatsApp del pueblo y las redes sociales.",
+  "Descubre la gastronomía de Ciria: setas de cardo, torrezno, cordero y queso de cabra.",
+  "Mira el mapa interactivo y prepara tu próxima visita al pueblo.",
+  "La imagen del día te acerca a un rincón de Ciria.",
+  "Consulta las encuestas del pueblo y participa con tu voto.",
+  "¿Sabías que la iglesia de Santa María la Mayor es tardogótica?",
+  "Puedes escuchar la historia de Ciria con «Leer en voz alta».",
+  "Los lugares destacados y el mapa te ayudan a organizar la visita.",
+  "¿Ya conoces el índice onomástico de los documentos históricos?",
+];
+
+export function madridDateKey(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const get = (type) => parts.find((p) => p.type === type)?.value || "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+export function madridHour(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ,
+    hour: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  return Number(parts.find((p) => p.type === "hour")?.value || 0);
+}
+
+export function madridWeekday(date = new Date()) {
+  return new Intl.DateTimeFormat("es-ES", { timeZone: TZ, weekday: "long" })
+    .format(date)
+    .toLowerCase();
+}
+
+export function madridDateLabel(date = new Date()) {
+  return date
+    .toLocaleDateString("es-ES", {
+      timeZone: TZ,
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    })
+    .replace(/,\s*/, " ");
+}
+
+export function madridTimeLabel(date) {
+  return date.toLocaleTimeString("es-ES", {
+    timeZone: TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function addDaysToKey(key, days) {
+  const date = new Date(`${key}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function weatherDayLine(day, index, label) {
+  if (!day?.time?.[index]) return null;
+  const [desc] = WMO[day.weather_code[index]] || ["—"];
+  const tmax = Math.round(day.temperature_2m_max[index]);
+  const tmin = Math.round(day.temperature_2m_min[index]);
+  const rain = day.precipitation_probability_max?.[index];
+  const wind = Math.round(day.wind_speed_10m_max?.[index] ?? 0);
+  let line = `${label}: ${desc.toLowerCase()}, entre ${tmin}° y ${tmax}°`;
+  if (typeof rain === "number" && rain >= 20) line += `, ${rain}% de lluvia`;
+  if (wind >= 30) line += `, viento de hasta ${wind} km/h`;
+  return `${line}.`;
+}
+
+function nextSuggestion() {
+  let count = 0;
+  try {
+    count = Number(readFileSync(WEATHER_SUGGESTION_STATE, "utf8")) || 0;
+  } catch {
+    count = 0;
+  }
+  const index = count % DAILY_SUGGESTIONS.length;
+  try {
+    writeFileSync(WEATHER_SUGGESTION_STATE, String(count + 1), "utf8");
+  } catch {
+    /* ignore */
+  }
+  return DAILY_SUGGESTIONS[index];
+}
+
+export function eventRelativeLabel(eventDate, now) {
+  const diff = Math.round(
+    (Date.parse(`${madridDateKey(eventDate)}T00:00:00Z`) -
+      Date.parse(`${madridDateKey(now)}T00:00:00Z`)) /
+      86400000,
+  );
+  if (diff === 0) return "hoy";
+  if (diff === 1) return "mañana";
+  return `el ${eventDate.toLocaleDateString("es-ES", {
+    timeZone: TZ,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  })}`;
+}
+export function buildDailyWeatherMessage({ day, now = new Date(), next = null, suggestion = "" }) {
+  if (!day?.time?.length) return "";
+  const [desc, icon] = WMO[day.weather_code[0]] || ["—", "🌡️"];
+  const tmax = Math.round(day.temperature_2m_max[0]);
+  const tmin = Math.round(day.temperature_2m_min[0]);
+  const rain = day.precipitation_probability_max?.[0];
+  const wind = Math.round(day.wind_speed_10m_max?.[0] ?? 0);
+  const fecha = madridDateLabel(now);
+  const today = madridDateKey(now);
+
+  let temps = `Temperaturas entre ${tmin}° y ${tmax}°`;
+  if (typeof rain === "number" && rain >= 20) temps += `, con un ${rain}% de probabilidad de lluvia`;
+  if (wind >= 30) temps += `, con viento fuerte de hasta ${wind} km/h`;
+  temps += ".";
+
+  const lines = [
+    `${icon} ¡Buenos días, Ciria! Hoy, ${fecha}: ${desc.toLowerCase()}.`,
+    temps,
+  ];
+
+  if (madridWeekday(now) === "viernes") {
+    const saturday = addDaysToKey(today, 1);
+    const sunday = addDaysToKey(today, 2);
+    const weekend = [
+      weatherDayLine(day, day.time.indexOf(saturday), "Sábado"),
+      weatherDayLine(day, day.time.indexOf(sunday), "Domingo"),
+    ].filter(Boolean);
+    if (weekend.length) lines.push("", "🌤️ Fin de semana:", ...weekend);
+  }
+
+  let nextText = "No hay eventos próximos.";
+  if (next?.date_activity) {
+    const eventDate = new Date(next.date_activity);
+    nextText = `Próximo evento: ${eventRelativeLabel(eventDate, now)}, a las ${madridTimeLabel(eventDate)} — ${next.name}.`;
+  }
+  lines.push("", `📅 ${nextText}`);
+  if (suggestion) lines.push("", `💡 Hoy te sugerimos: ${suggestion}`);
+  lines.push("", "Entra en www.villadeciria.com para ver más.");
+  return lines.join("\n");
+}
+
 const WMO = {
   0: ["Despejado", "☀️"], 1: ["Mayormente despejado", "🌤️"], 2: ["Parcialmente nublado", "⛅"],
   3: ["Nublado", "☁️"], 45: ["Niebla", "🌫️"], 48: ["Niebla", "🌫️"],
@@ -103,42 +261,33 @@ export async function runAction(a, { manual = false, context = null } = {}) {
     if (a.end_at && new Date() > new Date(a.end_at)) return { status: "skipped", text: null, image: null, error: "fuera de fecha" };
 
     if (a.action_type === "weather") {
-      const today = new Date().toISOString().slice(0, 10);
+      const now = new Date();
+      const today = madridDateKey(now);
       if (readDayState(WEATHER_STATE) === today) return { status: "skipped", text: null, image: null, error: "ya enviado hoy" };
       const hour0 = a.hour ?? 8;
-      const now = new Date();
-      const hour = now.getHours();
+      const hour = madridHour(now);
       if (hour < hour0 || hour >= hour0 + 4) return { status: "skipped", text: null, image: null, error: "fuera de ventana horaria" };
 
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${CIRIA_LAT}&longitude=${CIRIA_LON}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FMadrid&forecast_days=1`;
+      const url =
+        `https://api.open-meteo.com/v1/forecast?latitude=${CIRIA_LAT}&longitude=${CIRIA_LON}` +
+        `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max` +
+        `&timezone=Europe%2FMadrid&forecast_days=4`;
       const r = await fetch(url);
       const d = await r.json();
       const day = d?.daily;
       if (!day?.time?.length) throw new Error("sin datos de previsión");
-      const [desc, icon] = WMO[day.weather_code[0]] || ["—", "🌡️"];
-      const tmax = Math.round(day.temperature_2m_max[0]);
-      const tmin = Math.round(day.temperature_2m_min[0]);
-      const rain = day.precipitation_probability_max?.[0];
-      const wind = Math.round(day.wind_speed_10m_max?.[0] ?? 0);
-      const fecha = now.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
 
-      const r2 = await sb("events?date_activity=gte." + now.toISOString() + "&order=date_activity.asc&limit=1&select=name,date_activity");
+      const r2 = await sb(
+        `events?date_activity=gte.${encodeURIComponent(now.toISOString())}&order=date_activity.asc&limit=1&select=name,date_activity`,
+      );
       const evs = await r2.json();
       const next = Array.isArray(evs) && evs.length ? evs[0] : null;
-      const daysUntil = next ? Math.ceil((new Date(next.date_activity) - now) / 86400000) : null;
-      const ctx = `Previsión: ${desc}, entre ${tmin}° y ${tmax}°${typeof rain === "number" && rain >= 20 ? `, ${rain}% lluvia` : ""}${wind >= 30 ? `, viento ${wind} km/h` : ""}. Fecha: ${fecha}. Próximo evento: ${next ? next.name + " en " + daysUntil + " día(s)" : "ninguno próximo"}.`;
 
-      let text;
-      if (a.content_mode === "ai") {
-        const prompt = a.prompt || a.label || "Saludo diario para el grupo de WhatsApp";
-        text = await generateText(`${prompt}\n\n${ctx}`, "message");
-      } else {
-        text = a.text || `${icon} ¡Buenos días, Ciria! Hoy, ${fecha}: ${desc.toLowerCase()}. Temperaturas entre ${tmin}° y ${tmax}°${typeof rain === "number" && rain >= 20 ? `, con un ${rain}% de probabilidad de lluvia` : ""}${wind >= 30 ? `. Viento fuerte, hasta ${wind} km/h` : ""}. ¡Que tengáis un buen día!\nEntra en www.villadeciria.com para ver más.`;
-      }
+      const text = buildDailyWeatherMessage({ day, now, next, suggestion: nextSuggestion() });
       result.text = text;
       await sendToChannels(a, text, a.image_url || null);
       writeDayState(WEATHER_STATE, today);
-      console.log(`Acción weather ejecutada`);
+      console.log("Acción weather ejecutada");
       return result;
     }
 

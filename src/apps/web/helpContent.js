@@ -104,6 +104,12 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-12-01",
+    items: [
+      "Buenos días + tiempo: corregidas las fechas del próximo evento (hoy, mañana o el día concreto), añadida la previsión del sábado y domingo los viernes y una sugerencia diaria rotativa sobre la web, los eventos o Ciria.",
+    ],
+  },
+  {
     date: "2026-11-25",
     items: [
       "Usuarios (panel): contador total, lista plegable, búsqueda y filtros por rol y ciudad, y ordenación por nombre, correo, ciudad o rol.",

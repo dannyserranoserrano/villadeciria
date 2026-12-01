@@ -264,10 +264,13 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   (firmado con HMAC) en la tabla `whatsapp_messages`, visibles en
   **Panel → WhatsApp**. Es una integración **no oficial** (riesgo de baneo
   asumido: número dedicado, uso informativo y opt-in).
-- **Buenos días + tiempo**: si `WHATSAPP_DAILY_WEATHER=true`, cada día (a partir
-  de `DAILY_WEATHER_HOUR`, por defecto 8:00) se publica en el grupo un saludo
-  con la **previsión de Ciria** (estado del cielo, temperaturas mín./máx.,
-  probabilidad de lluvia y viento fuerte si procede), usando **Open-Meteo**.
+- **Buenos días + tiempo**: automatización diaria configurable en **Panel →
+  Automatizaciones** (por defecto a las 9:01). Envía un saludo con la
+  **previsión de Ciria** (Open-Meteo: cielo, mín./máx., lluvia y viento), el
+  **próximo evento** con fecha relativa correcta («hoy», «mañana» o el día
+  concreto), la **previsión del sábado y del domingo si es viernes**, y una
+  **sugerencia rotativa** sobre la web, los eventos o Ciria que no se repite
+  hasta agotar el banco.
 - **Fotos del grupo** (bandeja): las **fotos/vídeos** que los vecinos envían a
   los grupos indicados (`WHATSAPP_MEDIA_CHAT_IDS`, p. ej. «Fotos y Vídeos de
   Ciria») se descargan a **R2** y quedan en **Panel → Comunidad → Fotos del
