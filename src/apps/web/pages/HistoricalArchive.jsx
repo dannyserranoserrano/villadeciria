@@ -538,7 +538,7 @@ export default function HistoricalArchive() {
       {hasText && (
         <p className="mt-6 text-xs text-gray-500 dark:text-gray-400">
           Transcripción semidiplomática: conserva la ortografía y abreviaturas originales; [?] marca lecturas
-          dudosas y [...] los pasajes ilegibles. El documento original está incompleto (termina en la pregunta 33.ª).
+          dudosas y [...] los pasajes ilegibles.
         </p>
       )}
     </div>

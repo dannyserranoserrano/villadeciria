@@ -108,6 +108,7 @@ export const CHANGELOG = [
     items: [
       "Buenos días + tiempo: corregidas las fechas del próximo evento (hoy, mañana o el día concreto), añadida la previsión del sábado y domingo los viernes y una sugerencia diaria rotativa sobre la web, los eventos o Ciria.",
       "Quiz: separadas las preguntas por nivel; Fácil (lugares y servicios actuales), Medio (información de la villa) y Difícil (historia, documentos y fechas). Añadidas nuevas preguntas sobre Ciria y su patrimonio.",
+      "Archivos históricos: corregida la nota que indicaba que el Catastro de Ensenada terminaba en la pregunta 33.ª y que faltaban las preguntas 34.ª-40.ª.",
     ],
   },
   {

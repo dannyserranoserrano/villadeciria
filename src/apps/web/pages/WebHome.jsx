@@ -51,7 +51,7 @@ export default function WebHome() {
     "El castillo de Ciria, de Don Álvaro de Luna, fue declarado Bien de Interés Cultural en 1949.",
     "Ciria fue un punto clave en las rutas de comercio entre Castilla y Aragón.",
     "En 1752, el médico de Ciria ganaba 2.282 reales al año, el boticario 1.682 y el cirujano 1.270.",
-    "El Catastro de Ensenada de 1752 se interrumpió en la pregunta 33.ª: faltan las preguntas 34 a 40.",
+    "El Catastro de Ensenada de 1752 recoge 110 casas habitables, 4.535 ovejas y 30.800 fanegas de tierra en Ciria.",
     "¿Sabías que puedes ver el Catastro de Ensenada original (1752) en la sección Archivos históricos?",
     "¿Sabías que puedes preguntar al asistente de Ciria sobre historia, rutas o gastronomía?",
     "¿Sabías que en la sección Archivos históricos hay 22 manuscritos de PARES de 1492 a 1791?",

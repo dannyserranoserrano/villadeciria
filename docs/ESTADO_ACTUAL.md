@@ -118,6 +118,7 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - **Estabilidad**: recuperación automática ante chunks antiguos y pantalla de
   error con recarga.
 - **Ayuda**: manual y capturas actualizadas a la interfaz actual.
+- **Archivos históricos**: corregida la nota de documento incompleto del Catastro de Ensenada; se eliminó la referencia a preguntas 34.ª-40.ª que ya no corresponde.
 
 ## 8. Pendiente (depende del usuario / paneles externos)
 

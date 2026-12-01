@@ -417,12 +417,6 @@ export const QUIZ_BANK = [
   },
   {
     level: "dificil",
-    question: "¿Hasta qué pregunta se conserva el Catastro de Ensenada de Ciria?",
-    answer: "La 33.ª",
-    options: ["La 33.ª", "La 40.ª", "La 12.ª", "La 50.ª"],
-  },
-  {
-    level: "dificil",
     question: "¿Quién fue el juez subdelegado del Catastro de Ensenada en Ciria?",
     answer: "D. José Celada",
     options: ["D. José Celada", "D. Francisco Gómez", "Miguel Caballero", "Juan Caballero"],
