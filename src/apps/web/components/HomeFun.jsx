@@ -406,32 +406,36 @@ export default function HomeFun({ places = [], gallery = [], facts = [], embedde
 
           <div className="flex flex-col gap-4">
             <div className="card flex flex-1 flex-col justify-center bg-[#C6C8CB] p-5">
-              <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-                <i className="ri-quill-pen-line mr-1" /> Refrán del día
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+                  <i className="ri-quill-pen-line mr-1" /> Refrán del día
+                </p>
+                <SpeechButton
+                  id={`refran-${refran}`}
+                  text={REFRANES[refran]}
+                  className="btn btn-xs btn-outline shrink-0"
+                  rate={0.9}
+                />
+              </div>
               <p className="mt-2 text-base italic text-gray-800">{REFRANES[refran]}</p>
-              <SpeechButton
-                id={`refran-${refran}`}
-                text={REFRANES[refran]}
-                className="btn btn-xs btn-outline mt-2 self-start"
-                rate={0.9}
-              />
             </div>
 
           </div>
 
           {fact && (
             <div className="card flex flex-col justify-center bg-[#C6C8CB] p-5">
-              <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-                <i className="ri-lightbulb-flash-line mr-1" /> ¿Sabías que…?
-              </p>
-              <p className="mt-2 text-base text-gray-800">{fact}</p>
-              <div className="mt-3 flex gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+                  <i className="ri-lightbulb-flash-line mr-1" /> ¿Sabías que…?
+                </p>
                 <SpeechButton
                   id={`fact-${factIdx}`}
                   text={fact}
-                  className="btn btn-xs btn-outline"
+                  className="btn btn-xs btn-outline shrink-0"
                 />
+              </div>
+              <p className="mt-2 text-base text-gray-800">{fact}</p>
+              <div className="mt-3">
                 <button
                   type="button"
                   onClick={() => setFactIdx((i) => i + 1)}

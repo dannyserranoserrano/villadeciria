@@ -73,13 +73,13 @@ export default function InformacionVilla({ info }) {
       </div>
 
       <Modal open={!!selected} title={selected?.title} image={selected?.image} onClose={() => setSelected(null)}>
-        <p className="whitespace-pre-line text-base leading-relaxed">{selected?.description}</p>
         <SpeechButton
           id={`info-${selected?.key || "seleccion"}`}
           text={selected?.description}
           label="Leer en voz alta"
-          className="btn btn-outline mt-3"
+          className="btn btn-outline mb-3"
         />
+        <p className="whitespace-pre-line text-base leading-relaxed">{selected?.description}</p>
       </Modal>
     </section>
   );
