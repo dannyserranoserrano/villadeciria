@@ -62,7 +62,7 @@ export const MANUAL = [
       { t: "«El pueblo en un vistazo» reúne la imagen del día, el refrán, «¿Sabías que…?», el quiz, la clasificación y las encuestas.", i: "ri-gamepad-line" },
       { t: "La «Imagen del día» muestra una foto distinta de Ciria; en móvil se oculta para dejar sitio al resto de contenidos.", i: "ri-image-line" },
       { t: "El «Refrán del día» y «¿Sabías que…?» tienen un botón «Escuchar»: pulsa para oír, «Pausar» para parar y «Continuar» para seguir.", i: "ri-volume-up-line" },
-      { t: "Con «Jugar al Quiz» pones a prueba lo que sabes (Fácil: 1 punto/acierto, Medio: 2, Difícil: 3; cada fallo resta 1). La clasificación suma tus puntos y muestra una sola fila por jugador.", i: "ri-questionnaire-line" },
+      { t: "Con «Jugar al Quiz» pones a prueba lo que sabes: Fácil (lugares y servicios actuales), Medio (información de la villa) y Difícil (historia y documentos). Cada acierto vale 1, 2 o 3 puntos según el nivel y cada fallo resta 1; la clasificación muestra una fila por jugador.", i: "ri-questionnaire-line" },
       { t: "Las encuestas se votan en una ventana y requieren sesión; en la portada solo se ven los resultados.", i: "ri-bar-chart-2-line" },
     ],
   },

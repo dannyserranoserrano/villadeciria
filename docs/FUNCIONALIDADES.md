@@ -21,6 +21,11 @@ Todas las características de la web y de AppKedamos, por módulo.
     continúan la lectura.
   - **Qué hacer en Ciria**: actividades y fiestas con filtros (Todos,
     Senderismo, Festividades, Cultura…) y detalle en modal.
+- **Quiz** (dentro de «Juegos y curiosidades»): tres niveles **estrictos**:
+  **Fácil** con lugares y servicios actuales, **Medio** con información de la
+  villa (arquitectura, gastronomía, fiestas, población y web) y **Difícil** con
+  historia, documentos y fechas. Cada acierto suma 1, 2 o 3 puntos según el
+  nivel; cada fallo resta 1. La clasificación suma los puntos por usuario.
 - **Galería (`/galeria`)** y **Mapa (`/mapa`)**: páginas propias. Galería
   muestra todas las categorías, subcategorías, vídeos y eventos realizados; el
   visor de fotos recorre solo la subcategoría abierta. Mapa integra Google Maps,

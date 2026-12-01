@@ -1,18 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ_BANK } from "./quizData";
 
-describe("QUIZ_BANK", () => {
-  it("cada pregunta tiene 4 opciones únicas y la respuesta entre ellas", () => {
+const LEVELS = ["facil", "medio", "dificil"];
+
+describe("banco de preguntas del quiz", () => {
+  it("cada pregunta tiene un nivel válido y una sola respuesta correcta entre cuatro opciones", () => {
     for (const q of QUIZ_BANK) {
-      expect(q.question.length).toBeGreaterThan(0);
+      expect(LEVELS).toContain(q.level);
       expect(q.options).toHaveLength(4);
       expect(new Set(q.options).size).toBe(4);
       expect(q.options).toContain(q.answer);
     }
   });
 
-  it("no hay preguntas repetidas", () => {
-    const preguntas = QUIZ_BANK.map((q) => q.question);
-    expect(new Set(preguntas).size).toBe(preguntas.length);
+  it("hay al menos seis preguntas por nivel", () => {
+    for (const level of LEVELS) {
+      expect(QUIZ_BANK.filter((q) => q.level === level).length).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it("no repite la misma pregunta", () => {
+    const questions = QUIZ_BANK.map((q) => q.question);
+    expect(new Set(questions).size).toBe(questions.length);
   });
 });

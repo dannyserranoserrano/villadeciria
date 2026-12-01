@@ -17,9 +17,16 @@ function shuffle(arr) {
 
 // Preguntas generadas a partir de las descripciones de los lugares.
 function placeQuestions(places) {
-  const pool = (places || []).filter((p) => p.description && p.name);
+  const pool = (places || []).filter(
+    (p) =>
+      p.description &&
+      p.name &&
+      !p.description.toLowerCase().includes(p.name.toLowerCase()),
+  );
   if (pool.length < 4) return [];
   return pool.map((p) => ({
+    level: "facil",
+    points: 1,
     question: p.description,
     answer: p.name,
     isPlace: true,
@@ -43,16 +50,19 @@ function readSeen() {
 // Construye una tanda de preguntas combinando el banco fijo y los lugares,
 // evitando repetir las ya vistas (memoria en localStorage).
 function buildQuiz(places, level = "facil", count = 6) {
-  const levelRank = { facil: 0, medio: 1, dificil: 2 };
-  const rank = levelRank[level] ?? 0;
+  const pointsByLevel = { facil: 1, medio: 2, dificil: 3 };
+  const selectedLevel = pointsByLevel[level] ? level : "facil";
   const staticQs = QUIZ_BANK
-    .filter((q) => (levelRank[q.level || "facil"] ?? 0) <= rank)
+    .filter((q) => (q.level || "facil") === selectedLevel)
     .map((q) => ({
       ...q,
-      points: q.points || (q.level === "dificil" ? 3 : q.level === "medio" ? 2 : 1),
+      level: selectedLevel,
+      points: pointsByLevel[selectedLevel],
       options: shuffle(q.options),
     }));
-  const all = [...staticQs];
+  // Las preguntas de lugares actuales solo entran en el nivel fácil.
+  const dynamicQs = selectedLevel === "facil" ? placeQuestions(places) : [];
+  const all = [...staticQs, ...dynamicQs];
   if (all.length === 0) return [];
 
   const seen = new Set(readSeen());
@@ -97,6 +107,15 @@ function Quiz({ places }) {
   };
 
   useEffect(() => { loadLeaderboard(); }, [level]);
+
+  // Cada nivel tiene su propia mejor marca.
+  useEffect(() => {
+    try {
+      setBest(Number(localStorage.getItem(bestKey)) || 0);
+    } catch {
+      setBest(0);
+    }
+  }, [bestKey]);
 
   if (questions.length === 0) {
     return <p className="text-sm text-gray-500 dark:text-gray-500">Todavía no hay preguntas disponibles.</p>;
@@ -191,6 +210,13 @@ function Quiz({ places }) {
               key={lvl}
               type="button"
               onClick={() => reset(lvl)}
+              title={
+                lvl === "facil"
+                  ? "Lugares y servicios actuales"
+                  : lvl === "medio"
+                    ? "Información actual de la villa"
+                    : "Historia, documentos y fechas"
+              }
               className={`btn btn-xs ${level === lvl ? "btn-primary" : "btn-outline"}`}
             >
               {lvl === "facil" ? "Fácil" : lvl === "medio" ? "Medio" : "Difícil"}
@@ -204,14 +230,23 @@ function Quiz({ places }) {
         )}
         <span className="ml-auto text-sm text-gray-500 dark:text-gray-500">{idx + 1}/{questions.length}</span>
       </div>
-      {q.isPlace ? (
-        <>
-          <p className="mt-1 text-gray-700 dark:text-gray-300">¿A qué lugar de Ciria corresponde esta descripción?</p>
-          <p className="mt-1 italic text-gray-600 dark:text-gray-500">"{q.question}"</p>
-        </>
-      ) : (
-        <p className="mt-1 text-lg font-medium text-gray-800 dark:text-gray-100">{q.question}</p>
-      )}
+      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+        {level === "facil"
+          ? "Lugares y servicios actuales"
+          : level === "medio"
+            ? "Información actual de la villa"
+            : "Historia, documentos y fechas"}
+      </p>
+      <div data-level={q.level}>
+        {q.isPlace ? (
+          <>
+            <p className="mt-1 text-gray-700 dark:text-gray-300">¿A qué lugar corresponde esta descripción?</p>
+            <p className="mt-1 italic text-gray-600 dark:text-gray-500">"{q.question}"</p>
+          </>
+        ) : (
+          <p className="mt-1 text-lg font-medium text-gray-800 dark:text-gray-100">{q.question}</p>
+        )}
+      </div>
       <div className="mt-4 grid gap-2">
         {q.options.map((opt) => {
           const isCorrect = selected && opt === q.answer;
