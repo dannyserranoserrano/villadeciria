@@ -119,6 +119,7 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   error con recarga.
 - **Ayuda**: manual y capturas actualizadas a la interfaz actual.
 - **Archivos históricos**: corregida la nota de documento incompleto del Catastro de Ensenada; se eliminó la referencia a preguntas 34.ª-40.ª que ya no corresponde.
+- **Gastronomía**: actualizada la información de hostelería; Las Ventas están cerradas tras el incendio, el bar-estanco cerró por jubilación y el bar actual es La Plaza, bajo el Ayuntamiento.
 
 ## 8. Pendiente (depende del usuario / paneles externos)
 
