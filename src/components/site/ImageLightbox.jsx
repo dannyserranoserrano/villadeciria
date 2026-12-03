@@ -7,7 +7,7 @@ import ShareButtons from "@/components/site/ShareButtons";
  * Visor de imágenes a pantalla completa con navegación (flechas + teclado)
  * cuando se le pasa una lista `images`.
  */
-export default function ImageLightbox({ src, alt, title, images, imageIds, index = 0, onClose }) {
+export default function ImageLightbox({ src, alt, title, images, imageIds, index = 0, onClose, review = false }) {
   const { user } = useAuth();
   const list = Array.isArray(images) && images.length ? images : src ? [src] : [];
   const [i, setI] = useState(index);
@@ -243,36 +243,44 @@ export default function ImageLightbox({ src, alt, title, images, imageIds, index
         <i className="ri-close-line text-2xl" />
       </button>
 
-      <button
-        data-testid="lightbox-report"
-        onClick={handleReport}
-        className="absolute bottom-4 right-4 z-20 inline-flex items-center gap-2 rounded-full bg-black/60 px-5 py-2.5 text-base font-medium text-white hover:bg-black/80"
-      >
-        <i className="ri-flag-line" /> {reported ? "Reportado" : "Reportar"}
-      </button>
+      {!review ? (
+        <button
+          data-testid="lightbox-report"
+          onClick={handleReport}
+          className="absolute bottom-4 right-4 z-20 inline-flex items-center gap-2 rounded-full bg-black/60 px-5 py-2.5 text-base font-medium text-white hover:bg-black/80"
+        >
+          <i className="ri-flag-line" /> {reported ? "Reportado" : "Reportar"}
+        </button>
+      ) : (
+        <p className="absolute bottom-4 left-4 z-20 hidden rounded-full bg-black/50 px-3 py-1.5 text-sm text-white sm:block">
+          Amplía con + y −. Publica o rechaza la foto desde la ficha.
+        </p>
+      )}
 
-      <div
-        className="absolute bottom-4 left-4 z-20 rounded-xl bg-white/95 p-2 shadow-lg"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {currentId && (
-          <button
-            type="button"
-            onClick={handleLike}
-            disabled={!user || likeBusy}
-            className="mb-2 flex w-full items-center justify-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-60"
-            title={user ? "Me gusta" : "Inicia sesión para dar Me gusta"}
-          >
-            <i className={liked ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
-            {likeCount}
-          </button>
-        )}
-        <ShareButtons
-          url={current}
-          text={title ? `Foto de Villa de Ciria: ${title}` : "Foto de Villa de Ciria"}
-          compact
-        />
-      </div>
+      {!review && (
+        <div
+          className="absolute bottom-4 left-4 z-20 rounded-xl bg-white/95 p-2 shadow-lg"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {currentId && (
+            <button
+              type="button"
+              onClick={handleLike}
+              disabled={!user || likeBusy}
+              className="mb-2 flex w-full items-center justify-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+              title={user ? "Me gusta" : "Inicia sesión para dar Me gusta"}
+            >
+              <i className={liked ? "ri-heart-fill text-red-500" : "ri-heart-line"} />
+              {likeCount}
+            </button>
+          )}
+          <ShareButtons
+            url={current}
+            text={title ? `Foto de Villa de Ciria: ${title}` : "Foto de Villa de Ciria"}
+            compact
+          />
+        </div>
+      )}
 
       {title && (
         <div className="absolute left-1/2 top-4 z-20 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1 text-sm text-white">

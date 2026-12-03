@@ -150,7 +150,9 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - **Gestión de Archivos**: selector de **varios grupos** para recibir fotos y
   vídeos (`receive_media`); se muestran **todos** los grupos de Configuración de
   Grupos y se avisa cuando falta el **id de WhatsApp**. El id se puede elegir de
-  la lista de grupos de la cuenta.
+  la lista de grupos de la cuenta. Las fotos se pueden **abrir en grande** con
+  zoom (botones +/−, rueda o pellizco, arrastre), flechas para recorrerlas y
+  cierre con X o Escape, para revisarlas antes de publicarlas o rechazarlas.
 - **WhatsApp**: desde «Últimos mensajes» se puede **reenviar** a uno o varios
   grupos (texto y, si se capturó, foto/vídeo), **borrar** un mensaje y **limpiar
   la lista** completa. Los reenvíos se guardan como mensajes salientes.

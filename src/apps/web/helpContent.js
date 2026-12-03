@@ -104,6 +104,12 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-12-03",
+    items: [
+      "Gestión de Archivos: al pulsar una foto pendiente se abre en grande; puedes ampliarla con + y −, con la rueda o pellizcando, pasar a la siguiente con las flechas y cerrarla con la X, antes de publicarla o rechazarla.",
+    ],
+  },
+  {
     date: "2026-12-01",
     items: [
       "Buenos días + tiempo: corregidas las fechas del próximo evento (hoy, mañana o el día concreto), añadida la previsión del sábado y domingo los viernes y una sugerencia diaria rotativa sobre la web, los eventos o Ciria.",

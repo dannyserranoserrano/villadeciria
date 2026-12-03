@@ -167,7 +167,11 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   salen **todos** los grupos de Configuración de Grupos y los que no tienen id de
   WhatsApp se marcan como **«falta id de WhatsApp»**; cada elemento indica el
   **grupo** del que llegó (revisar y publicar en la galería, rechazar o subir
-  vídeos a YouTube).
+  vídeos a YouTube). Al pulsar una miniatura se abre un **visor en grande** con
+  **zoom** (botones +/−, rueda del ratón, doble clic o pellizco), **arrastre**
+  cuando está ampliada, **flechas** para recorrer las fotos de la lista y cierre
+  con la X o Escape; la publicación o el rechazo se hacen en la ficha de cada
+  foto.
 - **Gestión de encuestas** (`/admin/encuestas`): crear encuestas (pregunta +
   opciones, una por línea, y fecha de fin opcional) y ver/borrar las existentes.
 - **Notificaciones** (`/admin/comunidad`, con **pestañas**):

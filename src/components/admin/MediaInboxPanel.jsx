@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getWhatsappMedia, approveWhatsappMedia, rejectWhatsappMedia, uploadWhatsappMediaToYouTube, deleteWhatsappMedia } from "@/lib/media";
 import { getCommunityLinks, getGalleryCategories, getSubcategories, updateCommunityLink } from "@/lib/siteApi";
 import SocialComposer from "@/components/site/SocialComposer";
+import ImageLightbox from "@/components/site/ImageLightbox";
 
 const TABS = [
   { id: "pending", label: "Pendientes" },
@@ -23,6 +24,7 @@ export default function MediaInboxPanel() {
   const [links, setLinks] = useState([]);
   const [linkBusy, setLinkBusy] = useState(null);
   const [linkMsg, setLinkMsg] = useState("");
+  const [viewerIndex, setViewerIndex] = useState(null);
 
   const mediaLinks = links;
   const groupName = (chatId) => links.find((l) => l.chat_id === chatId)?.name || "Grupo";
@@ -62,6 +64,7 @@ export default function MediaInboxPanel() {
   }, []);
 
   useEffect(() => {
+    setViewerIndex(null);
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
@@ -125,6 +128,8 @@ export default function MediaInboxPanel() {
       setError(e.message);
     }
   };
+
+  const imageItems = items.filter((m) => m.media_type === "image" && m.media_url);
 
   return (
     <div className="space-y-4">
@@ -197,7 +202,18 @@ export default function MediaInboxPanel() {
             <div key={m.id} className="flex flex-col gap-4 rounded-lg border border-gray-200 p-4 dark:border-gray-700 sm:flex-row">
               <div className="sm:w-48 sm:shrink-0">
                 {isImage ? (
-                  <img src={m.media_url} alt="" loading="lazy" className="h-40 w-full rounded-lg object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setViewerIndex(Math.max(0, imageItems.findIndex((x) => x.id === m.id)))}
+                    aria-label="Ver la foto en grande con zoom"
+                    title="Ver en grande con zoom"
+                    className="relative block h-40 w-full overflow-hidden rounded-lg bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-800"
+                  >
+                    <img src={m.media_url} alt="" loading="lazy" className="h-40 w-full rounded-lg object-cover" />
+                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-1 text-xs text-white">
+                      <i className="ri-zoom-in-line" /> Ampliar
+                    </span>
+                  </button>
                 ) : m.media_type === "video" && m.media_url ? (
                   <video src={m.media_url} controls preload="metadata" className="h-40 w-full rounded-lg bg-black object-cover" />
                 ) : (
@@ -289,6 +305,18 @@ export default function MediaInboxPanel() {
           );
         })}
       </div>
+
+      {viewerIndex !== null && imageItems[viewerIndex] && (
+        <ImageLightbox
+          src={imageItems[viewerIndex].media_url}
+          alt={imageItems[viewerIndex].caption || "Foto recibida por WhatsApp"}
+          title={imageItems[viewerIndex].caption || imageItems[viewerIndex].author_name || "Foto recibida por WhatsApp"}
+          images={imageItems.map((m) => m.media_url)}
+          index={viewerIndex}
+          onClose={() => setViewerIndex(null)}
+          review
+        />
+      )}
     </div>
   );
 }
