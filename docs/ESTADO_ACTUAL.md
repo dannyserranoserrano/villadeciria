@@ -80,10 +80,12 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
 
 ## 5. Monitorización
 
-- **UptimeRobot** (externo, pendiente de alta): monitor a
-  `https://villadeciria.com/api/media/health`.
+- **UptimeRobot** (externo): monitor solicitado a
+  `https://villadeciria.com/api/media/health`; pendiente de que el propietario
+  confirme el correo de activación.
 - **healthchecks.io** (dead man's switch): ya configurado
-  (`HEALTHCHECK_URL` en `.env`); el timer hace ping cada 2 min.
+  (`HEALTHCHECK_URL` en `.env`); el timer hace ping cada 2 min y la check tiene
+  asignado el canal de **Email** para avisar por correo.
 - **Bot de incidencias (@VillaDeCiriaOpsBot)**: `notify-events.mjs` + `alerts.mjs`
   avisan de la web, servicios HTTP (media/chat/n8n/OpenWA) y unidades systemd
   (media, telegram, chat-api, apache2), la sesión de OpenWA (recordatorio cada
@@ -149,9 +151,9 @@ desbloquean con `/clave <frase>` durante 20 minutos.
 ## 8. Pendiente (depende del usuario / paneles externos)
 
 - **Search Console**: verificar + enviar `sitemap.xml`; Bing.
-- **UptimeRobot**: crear el monitor.
-- **healthchecks.io**: el ping ya funciona; falta solo la integración de
-  **Email** en la check para recibir esos avisos por correo.
+- **UptimeRobot**: confirmar el correo de activación del monitor solicitado.
+- **healthchecks.io**: ping cada 2 min e integración de **Email** asignada
+  (`HEALTHCHECKS_API_KEY` + `link-healthchecks-email.mjs`).
 - **Rotar credenciales**: **aparcado hasta nuevo aviso** (ver `docs/DESPLIEGUE.md`).
 - Mejoras opcionales: feed de Instagram en la web (Fase 4 de
   [`REDES_SOCIALES.md`](REDES_SOCIALES.md)).

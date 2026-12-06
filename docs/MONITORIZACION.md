@@ -26,8 +26,8 @@ curl -s https://villadeciria.com/api/media/health
 
 ## 2. UptimeRobot (¿responde la web?)
 
-> **Estado actual**: pendiente de alta; healthchecks.io y el bot de incidencias
-> ya están configurados.
+> **Estado actual**: monitor solicitado; falta que el propietario confirme el
+> correo de activación. healthchecks.io y el bot de incidencias ya están listos.
 
 1. Crea una cuenta gratis en <https://uptimerobot.com>.
 2. **+ Add New Monitor**:
@@ -45,8 +45,9 @@ curl -s https://villadeciria.com/api/media/health
 ## 3. healthchecks.io (dead man's switch)
 
 > **Estado actual**: `HEALTHCHECK_URL` ya está configurado en
-> `media-service/.env` y el timer hace ping cada 2 min. Los pasos siguientes son
-> la guía por si hay que recrear la check.
+> `media-service/.env`, el timer hace ping cada 2 min y la check tiene asignado
+> su canal de **Email** (ver paso 5). Los pasos 1-4 son la guía por si hay que
+> recrear la check.
 
 Al revés que UptimeRobot: **tu servidor hace ping** a healthchecks cada 2 min
 (lo hace `notify-events.mjs`). Si deja de hacerlo (servidor caído, timer parado),
@@ -63,11 +64,12 @@ healthchecks te avisa.
    HEALTHCHECK_URL=https://hc-ping.com/xxxxxxxx-...
    ```
    No hace falta reiniciar nada: el timer la cogerá en la siguiente pasada
-   (cada 2 min). Para avisos por correo, crea un canal de **Email** en
-   *Project Settings → Integrations* y asígnalo con
-   `node media-service/link-healthchecks-email.mjs` (lee `HEALTHCHECKS_API_KEY`
-   y `HEALTHCHECK_URL` de `.env`; la API solo permite listar/asignar canales,
-   no crearlos).
+   (cada 2 min).
+5. **Email**: el canal de la cuenta ya está **asignado** a la check. Si hay que
+   cambiarlo, créalo en *Project Settings → Integrations* y ejecuta
+   `node --env-file=media-service/.env media-service/link-healthchecks-email.mjs`
+   (o pasa el nombre del canal como argumento). La API solo lista/asigna
+   canales; no los crea.
 5. En la check → **Integrations** → añade **Email** (tu correo).
 
 ### Probar que funciona
@@ -116,7 +118,7 @@ Estado y prueba: **Panel → Estado del sistema** (`/admin/estado`), botón
 | Variable | Para qué |
 | --- | --- |
 | `HEALTHCHECK_URL` | Ping URL de healthchecks.io (**ya configurado**; vacío = desactivado). |
-| `HEALTHCHECKS_API_KEY` | Clave de API de proyecto (read-write) para asignar el canal de email con `link-healthchecks-email.mjs`. |
+| `HEALTHCHECKS_API_KEY` | Clave de API de proyecto (read-write) **configurada**; con ella se asignó el canal de email a la check. |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Bot de operaciones y chat del propietario. |
 | `ALERT_TELEGRAM_BOT_TOKEN` | Token de **@VillaDeCiriaOpsBot** (**configurado**; si estuviera vacío, el código caería al bot de operaciones como fallback). |
 | `ALERT_TELEGRAM_CHAT_ID` | Chat que recibe los avisos (vacío = usa `TELEGRAM_CHAT_ID`; el bot sigue siendo el de incidencias). |

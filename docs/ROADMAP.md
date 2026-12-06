@@ -87,6 +87,8 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
       casas y 30.800 fanegas), hostelería (Ventas, bar-estanco, Bar La Plaza),
       botones de voz al inicio, quiz por niveles y saludo con previsión de fin
       de semana.
+- [x] **Monitorización**: healthchecks.io con avisos por email y bot de
+      incidencias; monitor de UptimeRobot solicitado.
 - [x] **Archivos de estado ignorados por Git** (`.health-state`,
       `.alert-state.json`, `.wa-session-state`, `.lottery-digest`, `.daily-weather*`).
 
