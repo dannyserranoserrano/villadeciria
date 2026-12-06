@@ -60,3 +60,7 @@ services:
       API_MASTER_KEY: ${OPENWA_API_KEY:?define OPENWA_API_KEY en deploy/openwa/.env}
 volumes:
   openwa-data:
+    # El despliegue original creó este volumen sin prefijo de proyecto (docker run).
+    # external: true hace que Compose lo reutilice tal cual y no intente crear
+    # uno vacío con el nombre por defecto `openwa_openwa-data`.
+    external: true
