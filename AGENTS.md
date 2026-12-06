@@ -64,8 +64,8 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   destino `TELEGRAM_CHAT_ID`) de la web, servicios HTTP (media/chat/n8n/OpenWA),
   unidades systemd (media, telegram, chat-api, apache2), publicaciones, correos
   encolados y copias fallidas, y sobre todo de la **sesión de OpenWA**
-  (aviso al perder READY, recordatorio cada `WA_ALERT_REMINDER_HOURS` = 12 h y
-  aviso de recuperación). El bot de operaciones queda solo para comandos.
+  (aviso al perder READY o al llevar `WA_WEBHOOK_STALE_HOURS` = 4 h sin mensajes,
+  recordatorio cada `WA_ALERT_REMINDER_HOURS` = 12 h y aviso de recuperación). El bot de operaciones queda solo para comandos.
   Panel `/admin/estado` muestra ambos bots y botón de prueba
   (`POST /api/media/alert-test`, `alertTest()` en `src/lib/media.js`). Ver
   [`docs/MONITORIZACION.md`](docs/MONITORIZACION.md).

@@ -106,8 +106,10 @@ const DIGEST_STATE = join(dirname(fileURLToPath(import.meta.url)), ".lottery-dig
 // HEALTHCHECK_URL es opcional (ping externo tipo healthchecks.io / dead man's switch).
 const HEALTH_STATE = join(dirname(fileURLToPath(import.meta.url)), ".health-state");
 const WA_STATE = join(dirname(fileURLToPath(import.meta.url)), ".wa-session-state");
+const WA_WEBHOOK_STATE = join(dirname(fileURLToPath(import.meta.url)), ".wa-webhook-state");
 const HEALTHCHECK_URL = process.env.HEALTHCHECK_URL || "";
 const WA_REMINDER_HOURS = Number(process.env.WA_ALERT_REMINDER_HOURS ?? 12);
+const WA_STALE_HOURS = Number(process.env.WA_WEBHOOK_STALE_HOURS ?? 4);
 const HEALTH_CHECKS = [
   { key: "media", label: "Servicio de medios", url: "http://127.0.0.1:8100/health" },
   { key: "chat", label: "Asistente (chat)", url: "http://127.0.0.1:8099/" },
@@ -1106,6 +1108,16 @@ async function checkWhatsappSession() {
   } catch (e) {
     status = "ERROR";
     detail = e.message;
+  }
+  // 'ready' no basta: si el gateway lleva horas sin entregar mensajes, la
+  // vinculación puede haberse perdido (LOGOUT) y los envíos/recibos están parados.
+  if (status === "READY") {
+    const lastAt = Number(readJson(WA_WEBHOOK_STATE).at || 0);
+    const hora = Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", hour12: false }).format(new Date()));
+    if (lastAt && hora >= 8 && hora < 23 && Date.now() - lastAt > WA_STALE_HOURS * 3600000) {
+      status = "SIN ACTIVIDAD";
+      detail = `el último mensaje llegó hace ${Math.round((Date.now() - lastAt) / 3600000)} h`;
+    }
   }
   const { next, action } = evaluateWaSession(readJson(WA_STATE), {
     status,

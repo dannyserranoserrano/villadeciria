@@ -1,6 +1,5 @@
 // Imágenes y objetos en R2: servir, subir, firmar subidas directas y borrar.
 import crypto from "node:crypto";
-import { Readable } from "node:stream";
 import express from "express";
 import {
   GetObjectCommand,
@@ -104,14 +103,16 @@ router.get("/image/*", async (req, res) => {
         const r = await fetch(`${R2_PUBLIC_DEV_URL.replace(/\/$/, "")}/${key}`, {
           signal: AbortSignal.timeout(20000),
         });
-        if (r.ok && r.body) {
+        if (r.ok) {
+          // Bufferizar evita 'error' no controlado si el stream se aborta.
+          const body = Buffer.from(await r.arrayBuffer());
           if (Date.now() - lastFallbackLog > 3600000) {
             console.warn("R2 API no disponible; sirviendo imágenes desde r2.dev");
             lastFallbackLog = Date.now();
           }
           res.setHeader("Content-Type", r.headers.get("content-type") || "application/octet-stream");
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-          return Readable.fromWeb(r.body).pipe(res);
+          return res.send(body);
         }
       } catch (e) {
         console.error("image fallback:", e.message);

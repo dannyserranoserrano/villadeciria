@@ -98,7 +98,9 @@ healthchecks te avisa.
 - **Copias de seguridad** de la base de datos fallidas.
 
 La lógica está en `notify-events.mjs` (`HEALTH_CHECKS`, `HEALTH_UNITS`,
-`checkWhatsappSession()`) y `wa-session-alert.mjs`.
+`checkWhatsappSession()`) y `wa-session-alert.mjs`. Además de `READY`, se vigila
+que lleguen webhooks: si no hay mensajes en `WA_WEBHOOK_STALE_HOURS` durante el
+día, avisa de posible desvinculación (el estado `ready` de OpenWA no basta).
 
 El bot de operaciones (`@VillaDeCiriaBot`) sigue sirviendo solo para comandos;
 los avisos van por **@VillaDeCiriaOpsBot**, configurado en
@@ -124,6 +126,7 @@ Estado y prueba: **Panel → Estado del sistema** (`/admin/estado`), botón
 | `ALERT_TELEGRAM_BOT_TOKEN` | Token de **@VillaDeCiriaOpsBot** (**configurado**; si estuviera vacío, el código caería al bot de operaciones como fallback). |
 | `ALERT_TELEGRAM_CHAT_ID` | Chat que recibe los avisos (vacío = usa `TELEGRAM_CHAT_ID`; el bot sigue siendo el de incidencias). |
 | `WA_ALERT_REMINDER_HOURS` | Horas entre recordatorios mientras OpenWA esté desconectado (**12**; aviso al perder `READY`, recordatorios y aviso de recuperación). |
+| `WA_WEBHOOK_STALE_HOURS` | Horas sin recibir mensajes (de 08 a 23 h) para avisar aunque el estado diga `READY` (**4**); detecta desvinculaciones silenciosas. |
 
 ---
 

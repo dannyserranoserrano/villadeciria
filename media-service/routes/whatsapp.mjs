@@ -1,6 +1,7 @@
 // WhatsApp (gateway OpenWA autoalojado): webhook, bandeja de fotos/vídeos,
 // envío de mensajes, redacción con IA y alta del webhook.
 import crypto from "node:crypto";
+import { writeFileSync } from "node:fs";
 import express from "express";
 import sharp from "sharp";
 import { PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
@@ -202,6 +203,12 @@ router.post("/wa-webhook", async (req, res) => {
   const { event, sessionId, data } = req.body || {};
   res.json({ ok: true });
   if (event !== "message.received" || !data) return;
+  // Marca de actividad: permite detectar si el gateway deja de entregar mensajes.
+  try {
+    writeFileSync(".wa-webhook-state", JSON.stringify({ at: Date.now() }));
+  } catch {
+    /* ignore */
+  }
   try {
     const mediaType =
       data.type && !["chat", "text", "e2e_notification"].includes(data.type) ? data.type : null;
