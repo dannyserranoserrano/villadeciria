@@ -80,9 +80,9 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
 
 ## 5. Monitorización
 
-- **UptimeRobot** (externo): monitor solicitado a
-  `https://villadeciria.com/api/media/health`; pendiente de que el propietario
-  confirme el correo de activación.
+- **UptimeRobot** (externo): monitor **activo** a
+  `https://villadeciria.com/api/media/health`, comprobaciones cada 5 min
+  (verificadas en `/var/log/apache2/villadeciria.com-access.log`).
 - **healthchecks.io** (dead man's switch): ya configurado
   (`HEALTHCHECK_URL` en `.env`); el timer hace ping cada 2 min y la check tiene
   asignado el canal de **Email** para avisar por correo.
@@ -151,7 +151,7 @@ desbloquean con `/clave <frase>` durante 20 minutos.
 ## 8. Pendiente (depende del usuario / paneles externos)
 
 - **Search Console**: verificar + enviar `sitemap.xml`; Bing.
-- **UptimeRobot**: confirmar el correo de activación del monitor solicitado.
+- **UptimeRobot**: ✅ monitor activo (sin acciones pendientes).
 - **healthchecks.io**: ping cada 2 min e integración de **Email** asignada
   (`HEALTHCHECKS_API_KEY` + `link-healthchecks-email.mjs`).
 - **Rotar credenciales**: **aparcado hasta nuevo aviso** (ver `docs/DESPLIEGUE.md`).

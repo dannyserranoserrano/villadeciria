@@ -51,7 +51,7 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
 | WhatsApp | OpenWA (gateway autoalojado, Docker) + webhook HMAC |
 | IA | Ollama (`nomic-embed-text`) + Qdrant + n8n/LLM |
 | Servidor | Apache (HTTPS) + systemd |
-| Avisos/monitorización | Telegram: bots de operaciones e incidencias · healthchecks.io (UptimeRobot pendiente) |
+| Avisos/monitorización | Telegram: bots de operaciones e incidencias · healthchecks.io + UptimeRobot |
 
 ## Estructura
 

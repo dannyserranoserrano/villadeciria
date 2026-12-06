@@ -26,8 +26,9 @@ curl -s https://villadeciria.com/api/media/health
 
 ## 2. UptimeRobot (¿responde la web?)
 
-> **Estado actual**: monitor solicitado; falta que el propietario confirme el
-> correo de activación. healthchecks.io y el bot de incidencias ya están listos.
+> **Estado actual**: monitor **activo**; se han verificado pings `HEAD` cada
+> 5 min desde varias IPs de UptimeRobot con respuesta 200. healthchecks.io y el
+> bot de incidencias también están listos.
 
 1. Crea una cuenta gratis en <https://uptimerobot.com>.
 2. **+ Add New Monitor**:
