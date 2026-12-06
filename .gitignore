@@ -24,6 +24,8 @@ media-service/.daily-weather
 media-service/.daily-weather-suggestion
 # Estado de vigilancia, auto-publicación, informe, copia y peticiones (media-service)
 media-service/.health-state
+media-service/.alert-state.json
+media-service/.wa-session-state
 media-service/.social-autopublish
 media-service/.social-report
 media-service/.db-backup
