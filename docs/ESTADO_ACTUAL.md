@@ -65,7 +65,7 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
 ## 4. Configuración (`.env`, sin secretos)
 
 - `media-service/.env` (gitignored): Supabase (`SUPABASE_URL`,
-  `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`), R2 (`R2_*`), correo
+  `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`), R2 (`R2_*`, incl. `R2_PUBLIC_DEV_URL` para el respaldo de lectura), correo
   (`MAIL_USER`, `MAIL_PSSWD`), IA (`VISION_API_KEY`), Facebook/Instagram
   (`FB_PAGE_ID`, `FB_PAGE_TOKEN`, `IG_USER_ID`), YouTube (`GOOGLE_*`),
   WhatsApp/OpenWA (`OPENWA_*`, `WHATSAPP_GROUP_ID`, `WHATSAPP_MEDIA_CHAT_IDS`),
@@ -86,6 +86,9 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
 - **healthchecks.io** (dead man's switch): ya configurado
   (`HEALTHCHECK_URL` en `.env`); el timer hace ping cada 2 min y la check tiene
   asignado el canal de **Email** para avisar por correo.
+- **R2**: si la API S3 queda bloqueada, las imágenes se siguen sirviendo
+  desde el bucket público `r2.dev` (`R2_PUBLIC_DEV_URL`); las subidas requieren
+  la API y pueden fallar durante el bloqueo.
 - **Bot de incidencias (@VillaDeCiriaOpsBot)**: `notify-events.mjs` + `alerts.mjs`
   avisan de la web, servicios HTTP (media/chat/n8n/OpenWA) y unidades systemd
   (media, telegram, chat-api, apache2), la sesión de OpenWA (recordatorio cada

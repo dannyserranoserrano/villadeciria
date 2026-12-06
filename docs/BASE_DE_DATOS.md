@@ -154,7 +154,10 @@ como histórico (el `0000_baseline` los sustituye).
 - Bucket `villadeciria-web`. En producción las imágenes se sirven desde
   **`https://villadeciria.com/media-img/…`** (Apache → `/image` → R2);
   `https://pub-…r2.dev` queda solo para desarrollo y puede ser bloqueado por
-  algunas redes.
+  algunas redes. Si la API S3 (`*.r2.cloudflarestorage.com`) deja de ser
+  alcanzable (bloqueos de red), `GET /image/*` sirve el objeto desde el bucket
+  público configurado en `R2_PUBLIC_DEV_URL` (`r2.dev`); las URLs de la web no
+  cambian. Las **subidas** siguen requiriendo la API S3.
 - Rutas: `site/images/...` (contenido), `uploads/<folder>/...` (galería),
   `eventos/<id>/...` (eventos), `antiguas/...` (fotos antiguas).
 - Todas las subidas nuevas se convierten a **WebP** (`sharp`).

@@ -22,6 +22,7 @@ export const {
   R2_SECRET_ACCESS_KEY,
   R2_BUCKET = "villadeciria-web",
   R2_PUBLIC_URL,
+  R2_PUBLIC_DEV_URL = "",
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
   SUPABASE_SECRET_KEY,

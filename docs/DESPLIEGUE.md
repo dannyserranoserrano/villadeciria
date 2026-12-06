@@ -193,7 +193,8 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `VITE_TURNSTILE_SITE_KEY` (CAPTCHA; vacío = desactivado).
   Opcionales (tests E2E): `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_ADMIN_EMAIL`,
   `E2E_ADMIN_PASSWORD`.
-- `media-service/.env` (gitignored): R2 (`R2_*`), `SUPABASE_*`
+- `media-service/.env` (gitignored): R2 (`R2_*`, incl. `R2_PUBLIC_DEV_URL`
+  para servir imágenes si la API S3 está bloqueada), `SUPABASE_*`
   (incl. `SUPABASE_SECRET_KEY`), `MAIL_USER`, `MAIL_PSSWD` (contraseña de app de
   Gmail), **VAPID** (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`),
   **moderación IA** (`VISION_API_KEY` de Google AI Studio, `VISION_MODEL`),

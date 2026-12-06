@@ -1,5 +1,6 @@
 // Imágenes y objetos en R2: servir, subir, firmar subidas directas y borrar.
 import crypto from "node:crypto";
+import { Readable } from "node:stream";
 import express from "express";
 import {
   GetObjectCommand,
@@ -23,6 +24,7 @@ import {
   emailSite,
   R2_BUCKET,
   R2_PUBLIC_URL,
+  R2_PUBLIC_DEV_URL,
   VISION_API_URL,
   VISION_API_KEY,
   VISION_MODEL,
@@ -84,16 +86,38 @@ async function canManageEvent(eventId, userId) {
 }
 
 // Sirve una imagen de R2 por el dominio propio (Apache lo expone en /media-img).
+// Si la API S3 de R2 no es alcanzable (bloqueos de red), usa el bucket público
+// r2.dev. Las URLs de la web no cambian y el navegador sigue viendo 'self'.
+let lastFallbackLog = 0;
 router.get("/image/*", async (req, res) => {
+  const key = decodeURIComponent(req.params[0] || "");
+  if (!key || key.includes("..")) return res.status(400).json({ error: "Clave no válida" });
   try {
-    const key = decodeURIComponent(req.params[0] || "");
-    if (!key || key.includes("..")) return res.status(400).json({ error: "Clave no válida" });
     const out = await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }));
     res.setHeader("Content-Type", out.ContentType || "application/octet-stream");
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-    out.Body.pipe(res);
+    return out.Body.pipe(res);
   } catch {
-    res.status(404).json({ error: "No encontrada" });
+    // R2 API caída o bloqueada: alternativa legítima por el dominio público.
+    if (R2_PUBLIC_DEV_URL) {
+      try {
+        const r = await fetch(`${R2_PUBLIC_DEV_URL.replace(/\/$/, "")}/${key}`, {
+          signal: AbortSignal.timeout(20000),
+        });
+        if (r.ok && r.body) {
+          if (Date.now() - lastFallbackLog > 3600000) {
+            console.warn("R2 API no disponible; sirviendo imágenes desde r2.dev");
+            lastFallbackLog = Date.now();
+          }
+          res.setHeader("Content-Type", r.headers.get("content-type") || "application/octet-stream");
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          return Readable.fromWeb(r.body).pipe(res);
+        }
+      } catch (e) {
+        console.error("image fallback:", e.message);
+      }
+    }
+    return res.status(404).json({ error: "No encontrada" });
   }
 });
 

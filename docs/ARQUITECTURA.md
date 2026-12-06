@@ -70,6 +70,8 @@
   - `media.mjs`: `POST /upload`, `POST /upload-event`, subidas firmadas
     (`/sign-upload*`, `/register-*`), `GET /image/*` (sirve R2 por el dominio),
     `GET /list`, `DELETE /object`, `POST /delete-event-image`. Moderación IA.
+    Si falla la API S3, `/image/*` usa `R2_PUBLIC_DEV_URL` (bucket público
+    `r2.dev`) como respaldo para servir imágenes y vídeos.
   - `notify.mjs`: `POST /notify`, `POST /notify-test`, `POST /suggest` (buzón).
   - `chat.mjs`: `POST /chat-n8n` (respaldo del asistente; exige sesión o captcha).
   - `account.mjs`: cuenta propia (`/delete-account`, `/password-changed`) y
