@@ -18,7 +18,9 @@ import webpush from "web-push";
 import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { waConfigured, waSendGroupText, waSendText, waSendPost, waSendPostToGroup } from "./whatsapp.js";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { waConfigured, waStatus, waSendGroupText, waSendText, waSendPost, waSendPostToGroup } from "./whatsapp.js";
 import { buildSocialReport, renderSocialReportHtml, socialReportConfigured } from "./social-report.mjs";
 import {
   publishToFacebook,
@@ -30,8 +32,14 @@ import {
 } from "./social-publish.mjs";
 import { executeAutomation } from "./automation-run.mjs";
 import { backupDatabase } from "./backup-db.mjs";
-import { sendTelegram } from "./telegram.mjs";
+import { sendAlert, alertsConfigured, escapeAlert } from "./alerts.mjs";
+import { evaluateWaSession } from "./wa-session-alert.mjs";
 import { PUBLIC_URL, SITE_URL } from "./site.mjs";
+
+const execFileAsync = promisify(execFile);
+if (!alertsConfigured) {
+  console.warn("Avisos de incidencias desactivados: configura ALERT_TELEGRAM_BOT_TOKEN en media-service/.env");
+}
 
 const {
   SUPABASE_URL,
@@ -97,13 +105,33 @@ const DIGEST_STATE = join(dirname(fileURLToPath(import.meta.url)), ".lottery-dig
 // Vigilancia de salud: avisa por Telegram cuando un servicio cae o se recupera.
 // HEALTHCHECK_URL es opcional (ping externo tipo healthchecks.io / dead man's switch).
 const HEALTH_STATE = join(dirname(fileURLToPath(import.meta.url)), ".health-state");
+const WA_STATE = join(dirname(fileURLToPath(import.meta.url)), ".wa-session-state");
 const HEALTHCHECK_URL = process.env.HEALTHCHECK_URL || "";
+const WA_REMINDER_HOURS = Number(process.env.WA_ALERT_REMINDER_HOURS ?? 12);
 const HEALTH_CHECKS = [
   { key: "media", label: "Servicio de medios", url: "http://127.0.0.1:8100/health" },
   { key: "chat", label: "Asistente (chat)", url: "http://127.0.0.1:8099/" },
   { key: "n8n", label: "n8n", url: "http://127.0.0.1:5678/healthz" },
   { key: "openwa", label: "OpenWA (WhatsApp)", url: "http://127.0.0.1:2785/api/health/ready" },
+  { key: "web", label: "Página web", url: `${SITE_URL}/` },
 ];
+const HEALTH_UNITS = ["villadeciria-media", "villadeciria-telegram", "chat-api", "apache2"];
+
+function readJson(file) {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function writeJson(file, value) {
+  try {
+    writeFileSync(file, JSON.stringify(value));
+  } catch {
+    /* ignore */
+  }
+}
 
 async function sb(path, opts = {}) {
   return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -560,12 +588,20 @@ async function cleanupExpiredLotteries() {
 async function processEmailQueue() {
   const r = await sb(`email_queue?sent=eq.false&select=id,to_email,subject,html&order=created_at.asc&limit=100`);
   const rows = await r.json();
+  let failed = 0;
   if (Array.isArray(rows) && rows.length) {
     for (const row of rows) {
       const sent = await sendTo([row.to_email], row.subject, wrap(row.html));
-      await sb(`email_queue?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ sent: true }) });
+      if (!sent) failed++;
+      else await sb(`email_queue?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ sent: true }) });
       console.log(`Confirmación ${row.id} a ${row.to_email} (${sent})`);
     }
+  }
+  if (failed) {
+    await sendAlert(
+      `🔴 ${failed} correo(s) de confirmación no se pudieron enviar. Revisa la configuración de correo en el panel Estado.`,
+      { key: "email-queue", repeatHours: 6 },
+    );
   }
   // Limpieza: borra los correos enviados de hace más de 7 días.
   const cutoff = new Date(Date.now() - 7 * 86400000).toISOString();
@@ -739,12 +775,12 @@ async function autoPublishDaily() {
     await markRun("auto_publish");
     const failed = networks.filter((n) => typeof res[n] === "string" && res[n].startsWith("error"));
     if (failed.length) {
-      await sendTelegram(`🔴 Auto-publicación diaria falló en ${failed.join(", ")}:\n${failed.map((n) => res[n]).join("\n")}`);
+      await sendAlert(`🔴 Auto-publicación diaria falló en ${failed.join(", ")}:\n${failed.map((n) => escapeAlert(res[n])).join("\n")}`, { key: "autopublish", repeatHours: 6 });
     }
     console.log(`Auto-publicación diaria (${networks.join(", ")}):`, res);
   } catch (e) {
     console.error("Auto-publicación:", e.message);
-    await sendTelegram(`🔴 Auto-publicación diaria falló: ${e.message}`);
+    await sendAlert(`🔴 Auto-publicación diaria falló: ${escapeAlert(e.message)}`, { key: "autopublish", repeatHours: 6 });
   }
 }
 
@@ -792,7 +828,7 @@ async function publishScheduledPosts() {
     });
     if (error) {
       console.error(`Publicación programada ${p.id} (${p.network}) falló:`, error);
-      await sendTelegram(`🔴 Publicación programada ${p.id} (${p.network}) falló:\n${error}`);
+      await sendAlert(`🔴 Publicación programada ${p.id} (${p.network}) falló:\n${escapeAlert(error)}`, { key: `post-${p.id}`, repeatHours: 6 });
     } else {
       console.log(`Publicación programada ${p.id} (${p.network})${images && images.length ? " [imagen]" : ""}${auto ? "" : " [marcada]"} publicada`);
     }
@@ -974,6 +1010,10 @@ async function runDatabaseBackup() {
     console.log(`Copia de seguridad: ${key} (${Math.round(bytes / 1024)} KB)`);
   } catch (e) {
     console.error("Copia de seguridad:", e.message);
+    await sendAlert(`🔴 Copia de seguridad de la base de datos fallida: ${escapeAlert(e.message)}`, {
+      key: "db-backup",
+      repeatHours: 24,
+    });
   }
 }
 
@@ -1037,12 +1077,54 @@ async function checkHealth() {
     if (prev[c.key] === true && !up) changes.push(`🔴 <b>${c.label}</b> no responde.`);
     else if (prev[c.key] === false && up) changes.push(`🟢 <b>${c.label}</b> se ha recuperado.`);
   }
-  try {
-    writeFileSync(HEALTH_STATE, JSON.stringify(next));
-  } catch {
-    /* ignore */
+  // Servicios systemd caídos (un proceso puede estar "active" pero la app, no).
+  for (const unit of HEALTH_UNITS) {
+    let up = false;
+    try {
+      const { stdout } = await execFileAsync("systemctl", ["is-active", unit], { timeout: 5000 });
+      up = String(stdout).trim() === "active";
+    } catch {
+      up = false;
+    }
+    const k = `unit-${unit}`;
+    next[k] = up;
+    if (prev[k] === true && !up) changes.push(`🔴 Servicio <b>${unit}</b> no está activo.`);
+    else if (prev[k] === false && up) changes.push(`🟢 Servicio <b>${unit}</b> activo de nuevo.`);
   }
-  if (changes.length) await sendTelegram(`⚠️ <b>Estado del sistema</b>\n${changes.join("\n")}`);
+  writeJson(HEALTH_STATE, next);
+  if (changes.length) await sendAlert(`⚠️ <b>Estado del sistema</b>\n${changes.join("\n")}`);
+}
+
+// La sesión de OpenWA caduca y hay que volver a vincular el número a mano.
+// Avisa en cuanto deja de estar READY y recuerda cada WA_REMINDER_HOURS horas.
+async function checkWhatsappSession() {
+  let status = "UNKNOWN";
+  let detail = "";
+  try {
+    if (!waConfigured) status = "SIN CONFIGURAR";
+    else status = String((await waStatus())?.status || "UNKNOWN").toUpperCase();
+  } catch (e) {
+    status = "ERROR";
+    detail = e.message;
+  }
+  const { next, action } = evaluateWaSession(readJson(WA_STATE), {
+    status,
+    reminderHours: WA_REMINDER_HOURS,
+  });
+
+  if (action === "down") {
+    await sendAlert(
+      `🔴 <b>WhatsApp desconectado (OpenWA)</b>\n` +
+        `Estado: <code>${escapeAlert(status)}</code>${detail ? ` — ${escapeAlert(detail)}` : ""}\n\n` +
+        `Los avisos por WhatsApp y la recepción de mensajes están <b>parados</b> hasta volver a vincular el número.\n` +
+        `Para reconectar: pide un código de emparejamiento en OpenWA (ver <code>deploy/openwa/README.md</code>) y vincúlalo en el móvil: ` +
+        `WhatsApp → Ajustes → Dispositivos vinculados → Vincular con el número de teléfono.\n\n` +
+        `Te lo recordaré cada ${WA_REMINDER_HOURS} h hasta que esté conectado.`,
+    );
+  } else if (action === "up") {
+    await sendAlert("🟢 <b>WhatsApp reconectado</b>\nLa sesión de OpenWA vuelve a estar activa (READY). Los envíos y la recepción funcionan de nuevo.");
+  }
+  writeJson(WA_STATE, next);
 }
 
 // Avisa por correo y push a quien está en lista de espera cuando se libera plaza.
@@ -1104,6 +1186,7 @@ async function main() {
   await syncLastRuns();
   await notifyWaitlist();
   await checkHealth();
+  await checkWhatsappSession();
   await cleanupChatLogs();
   await processEmailQueue();
   await processWhatsappQueue();

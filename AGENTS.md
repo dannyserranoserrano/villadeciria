@@ -56,6 +56,13 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   (`deploy/sudoers-villadeciria-deploy`). El despliegue completo
   (`./deploy/prod.sh`) que toca Apache/systemd es manual. Ver
   [`docs/BOT_TELEGRAM.md`](docs/BOT_TELEGRAM.md).
+- **Bot de incidencias (Telegram)**: `media-service/alerts.mjs` + `notify-events.mjs`
+  avisan por un bot **exclusivo** (`ALERT_TELEGRAM_BOT_TOKEN`,
+  `ALERT_TELEGRAM_CHAT_ID`) de la web, servicios, publicaciones, correos y copias
+  fallidos, y sobre todo de la **sesión de OpenWA** (caduca y requiere
+  revincular; aviso + recordatorio cada `WA_ALERT_REMINDER_HOURS` h). Sin token
+  nuevo usa el bot de operaciones de forma temporal. Ver
+  [`docs/MONITORIZACION.md`](docs/MONITORIZACION.md).
 
 ## 3. Comandos
 

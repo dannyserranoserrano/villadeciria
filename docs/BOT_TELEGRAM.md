@@ -4,6 +4,9 @@ Asistente de operaciones de Villa de Ciria que funciona por **Telegram**
 ([@VillaDeCiriaBot](https://t.me/VillaDeCiriaBot)). Permite consultar el estado
 del sistema y ejecutar tareas acotadas desde el móvil.
 
+> Los **avisos de incidencias** no van por este bot: usan un bot exclusivo
+> (ver [`docs/MONITORIZACION.md`](MONITORIZACION.md)).
+
 > Es un **bot de comandos fijos y seguros** (no un agente libre): no escribe
 > código ni ejecuta órdenes arbitrarias. Cada comando hace una cosa concreta y
 > conocida. No usa `shell`; solo `/deploy` usa un wrapper root-owned con `sudo`

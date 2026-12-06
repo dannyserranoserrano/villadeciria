@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getSystemStatus, telegramTest, reindexAssistant, getReindexStatus } from "@/lib/media";
+import { getSystemStatus, telegramTest, alertTest, reindexAssistant, getReindexStatus } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
 import BackButton from "@/components/layout/BackButton";
@@ -14,6 +14,7 @@ export default function AdminEstado() {
   const [s, setS] = useState(null);
   const { error, setError, reset } = useFlash();
   const [tgMsg, setTgMsg] = useState("");
+  const [alertMsg, setAlertMsg] = useState("");
   const [reindexMsg, setReindexMsg] = useState("");
   const [reindexing, setReindexing] = useState(false);
 
@@ -32,6 +33,16 @@ export default function AdminEstado() {
       setTgMsg(r.ok ? "Mensaje de prueba enviado a Telegram." : "No se pudo enviar (revisa la configuración).");
     } catch (e) {
       setTgMsg(e.message);
+    }
+  };
+
+  const onAlertTest = async () => {
+    setAlertMsg("");
+    try {
+      const r = await alertTest();
+      setAlertMsg(r.ok ? "Aviso de prueba enviado al bot de incidencias." : "No se pudo enviar (revisa la configuración).");
+    } catch (e) {
+      setAlertMsg(e.message);
     }
   };
 
@@ -120,8 +131,11 @@ export default function AdminEstado() {
 
           <div className="card mt-4 p-6">
             <h2 className="mb-3 text-lg">Avisos por Telegram</h2>
+            <p className="mb-2 text-sm text-gray-600 dark:text-gray-400">
+              El bot de operaciones responde a comandos; el bot de incidencias avisa solo de fallos de la web y de WhatsApp.
+            </p>
             <div className="flex flex-wrap items-center gap-3">
-              <Dot ok={s.telegram} label={s.telegram ? "Configurado" : "No configurado"} />
+              <Dot ok={s.telegram} label={`Bot de operaciones: ${s.telegram ? "configurado" : "no configurado"}`} />
               {s.telegram && (
                 <button type="button" className="btn btn-outline" onClick={onTelegramTest}>
                   <i className="ri-send-plane-line" /> Enviar prueba
@@ -129,6 +143,15 @@ export default function AdminEstado() {
               )}
             </div>
             {tgMsg && <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{tgMsg}</p>}
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <Dot ok={s.alertTelegram} label={`Bot de incidencias: ${s.alertTelegram ? "configurado" : "no configurado"}`} />
+              {s.alertTelegram && (
+                <button type="button" className="btn btn-outline" onClick={onAlertTest}>
+                  <i className="ri-send-plane-line" /> Enviar prueba
+                </button>
+              )}
+            </div>
+            {alertMsg && <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{alertMsg}</p>}
           </div>
 
           <div className="card mt-4 p-6">

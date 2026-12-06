@@ -198,6 +198,7 @@ export async function analyzePoster(file) {
 // Estado del sistema (panel de salud).
 export const getSystemStatus = () => waFetch("/system-status");
 export const telegramTest = () => waFetch("/telegram-test", { method: "POST" });
+export const alertTest = () => waFetch("/alert-test", { method: "POST" });
 export const reindexAssistant = (append = false) =>
   waFetch(`/reindex-knowledge${append ? "?mode=append" : ""}`, { method: "POST" });
 export const getReindexStatus = () => waFetch("/reindex-knowledge/status");

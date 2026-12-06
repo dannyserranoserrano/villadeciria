@@ -79,8 +79,11 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
   `https://villadeciria.com/api/media/health`.
 - **healthchecks.io** (dead man's switch): ya configurado
   (`HEALTHCHECK_URL` en `.env`); el timer hace ping cada 2 min.
-- **Avisos propios por Telegram**: `notify-events.mjs` comprueba media, chat,
-  n8n y OpenWA y avisa al caer/recuperarse.
+- **Bot de incidencias (Telegram)**: `notify-events.mjs` avisa de la web, los
+  servicios (HTTP y systemd), la sesión de OpenWA (con recordatorio y aviso de
+  reconexión), publicaciones, correos encolados y copias fallidas. Bot propio en
+  `ALERT_TELEGRAM_BOT_TOKEN` (modo temporal con el bot de operaciones hasta
+  configurarlo).
 - Guía: `docs/MONITORIZACION.md`.
 
 ## 6. Bot de operaciones (Telegram)

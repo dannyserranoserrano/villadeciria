@@ -13,6 +13,7 @@ import {
 import { waConfigured, waStatus } from "../whatsapp.js";
 import { youtubeConfigured } from "../youtube.mjs";
 import { sendTelegram, telegramConfigured } from "../telegram.mjs";
+import { sendAlert, alertsConfigured } from "../alerts.mjs";
 
 const router = express.Router();
 
@@ -69,6 +70,7 @@ router.get("/system-status", requireAdmin, async (_req, res) => {
     whatsapp,
     tokens,
     telegram: telegramConfigured,
+    alertTelegram: alertsConfigured,
     automations: Array.isArray(automations) ? automations : [],
   });
 });
@@ -78,6 +80,17 @@ router.post("/telegram-test", requireAdmin, rateLimit({ max: 5 }), async (_req, 
   try {
     if (!telegramConfigured) return res.status(503).json({ error: "Telegram no configurado" });
     const ok = await sendTelegram("✅ Prueba de avisos de Villa de Ciria (desde el panel).");
+    res.json({ ok });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Prueba del bot exclusivo de avisos de incidencias (admin).
+router.post("/alert-test", requireAdmin, rateLimit({ max: 5 }), async (_req, res) => {
+  try {
+    if (!alertsConfigured) return res.status(503).json({ error: "Bot de avisos no configurado" });
+    const ok = await sendAlert("✅ Prueba del bot de avisos de incidencias de Villa de Ciria.");
     res.json({ ok });
   } catch (err) {
     res.status(500).json({ error: err.message });

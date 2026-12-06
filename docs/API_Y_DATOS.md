@@ -51,7 +51,7 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - **Usuarios (propietario)**: `adminListUsers()`, `adminUpdateUser(data)`,
   `adminResetUserPassword(email)`, `adminSetUserNotifications(id, enabled)`.
 - **Carteles (OCR)**: `analyzePoster(file)` → actos detectados por IA.
-- **Estado / Telegram**: `getSystemStatus()`, `telegramTest()`.
+- **Estado / Telegram**: `getSystemStatus()`, `telegramTest()`, `alertTest()` (prueba del bot de incidencias).
 
 ## Endpoints de los servicios (vía Apache)
 
@@ -77,7 +77,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/admin-user-notifications` | propietario | Activa/desactiva los avisos de un usuario |
 | POST | `/api/media/ocr-poster` | admin (JWT) | Analiza un cartel con IA y extrae los actos |
 | GET | `/api/media/system-status` | admin (JWT) | Estado de servicios, WhatsApp, tokens y automatizaciones |
-| POST | `/api/media/telegram-test` | admin (JWT) | Envía un mensaje de prueba a Telegram |
+| POST | `/api/media/telegram-test` | admin (JWT) | Envía un mensaje de prueba al bot de operaciones |
+| POST | `/api/media/alert-test` | admin (JWT) | Envía un mensaje de prueba al bot de incidencias |
 | GET | `/api/media/wa-status` | admin (JWT) | Estado de la sesión de WhatsApp (OpenWA) |
 | GET | `/api/media/wa-groups` | admin (JWT) | Grupos de la cuenta de WhatsApp |
 | GET | `/api/media/wa-messages` | admin (JWT) | Últimos mensajes del grupo guardados |
