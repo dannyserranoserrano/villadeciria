@@ -63,7 +63,11 @@ healthchecks te avisa.
    HEALTHCHECK_URL=https://hc-ping.com/xxxxxxxx-...
    ```
    No hace falta reiniciar nada: el timer la cogerá en la siguiente pasada
-   (cada 2 min).
+   (cada 2 min). Para avisos por correo, crea un canal de **Email** en
+   *Project Settings → Integrations* y asígnalo con
+   `node media-service/link-healthchecks-email.mjs` (lee `HEALTHCHECKS_API_KEY`
+   y `HEALTHCHECK_URL` de `.env`; la API solo permite listar/asignar canales,
+   no crearlos).
 5. En la check → **Integrations** → añade **Email** (tu correo).
 
 ### Probar que funciona
@@ -112,6 +116,7 @@ Estado y prueba: **Panel → Estado del sistema** (`/admin/estado`), botón
 | Variable | Para qué |
 | --- | --- |
 | `HEALTHCHECK_URL` | Ping URL de healthchecks.io (**ya configurado**; vacío = desactivado). |
+| `HEALTHCHECKS_API_KEY` | Clave de API de proyecto (read-write) para asignar el canal de email con `link-healthchecks-email.mjs`. |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Bot de operaciones y chat del propietario. |
 | `ALERT_TELEGRAM_BOT_TOKEN` | Token de **@VillaDeCiriaOpsBot** (**configurado**; si estuviera vacío, el código caería al bot de operaciones como fallback). |
 | `ALERT_TELEGRAM_CHAT_ID` | Chat que recibe los avisos (vacío = usa `TELEGRAM_CHAT_ID`; el bot sigue siendo el de incidencias). |
