@@ -12,6 +12,8 @@ Producción en **Apache** (`villadeciria.com`), servidor propio detrás de NAT
 | redirección kedamos | `/etc/apache2/sites-available/kedamos*.conf` |
 | media-service | `…/VilladeciriaWeb/media-service` (systemd `villadeciria-media`) |
 | timer de avisos | systemd `villadeciria-notify.timer` |
+| bot de operaciones | systemd `villadeciria-telegram` (`telegram-bot.mjs`) |
+| reindexado diario | systemd `villadeciria-reindex.timer` (04:30) |
 | asistente IA | `chat_api.py` (systemd `chat-api`) + n8n (docker) + Qdrant + Ollama |
 
 ## DNS
@@ -128,7 +130,8 @@ pg_restore --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" backup.dum
 - `villadeciria-media.service`: corre el media-service (User=chronosdrift01,
   `media-service/.env`).
 - `villadeciria-notify.timer`: ejecuta `notify-events.mjs` cada 2 min
-  (email **y push**).
+  (email **y push**, y vigilancia/avisos del bot de incidencias).
+- `villadeciria-telegram.service`: bot de comandos (`@VillaDeCiriaBot`).
 - `villadeciria-reindex.timer`: reindexa la base de conocimiento del asistente
   (Qdrant) **cada día** a las 04:30 (`assistant/ingest_knowledge.py`).
 - `chat-api.service`: `assistant/chat_api.py` (Python, **`127.0.0.1:8099`** vía
@@ -145,11 +148,15 @@ journalctl -u villadeciria-media -n 30 --no-pager
 
 ## Vigilancia (monitorización)
 
-- **Avisos por Telegram**: `notify-events.mjs` (cada 2 min) comprueba los
-  servicios (media, chat, n8n, OpenWA) y avisa al propietario cuando alguno
-  **cae o se recupera**, y cuando **falla una publicación programada** o la
-  auto-publicación diaria. Requiere `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
-  (ver [`docs/BOT_TELEGRAM.md`](BOT_TELEGRAM.md)).
+- **Bot de incidencias (@VillaDeCiriaOpsBot)**: `notify-events.mjs` (cada 2 min)
+  comprueba la **página web**, servicios HTTP (media, chat, n8n, OpenWA) y
+  unidades systemd (media, telegram, chat-api, apache2); avisa también de la
+  **sesión de OpenWA** (desconexión, recordatorio `WA_ALERT_REMINDER_HOURS` = 12 h
+  y recuperación), publicaciones/correos/copias fallidas. Requiere
+  `ALERT_TELEGRAM_BOT_TOKEN` + `ALERT_TELEGRAM_CHAT_ID` (si este último está
+  vacío usa `TELEGRAM_CHAT_ID`). Estados en `media-service/.{health-state,
+  alert-state.json,wa-session-state}` (gitignored). Prueba: `/admin/estado` o
+  `POST /api/media/alert-test`. Ver [`docs/MONITORIZACION.md`](MONITORIZACION.md).
 - **Salud pública**: `https://villadeciria.com/api/media/health` (responde
   `{"ok":true,"bucket":"villadeciria-web"}`). Úsala en un monitor **externo**
   (UptimeRobot, BetterStack, etc.) para saber si la web se cae aunque el propio
@@ -197,7 +204,10 @@ journalctl -u villadeciria-media -n 30 --no-pager
   `SOCIAL_REPORT_HOUR`), **auto-publicación diaria** (`SOCIAL_AUTOPUBLISH`,
   `SOCIAL_AUTOPUBLISH_HOUR`) y
   **CAPTCHA** (`TURNSTILE_SECRET_KEY`; vacío = desactivado), **Telegram**
-  (bot [@VillaDeCiriaBot](https://t.me/VillaDeCiriaBot): `TELEGRAM_BOT_TOKEN`;
+  avisos ([@VillaDeCiriaOpsBot](https://t.me/VillaDeCiriaOpsBot):
+  `ALERT_TELEGRAM_BOT_TOKEN`, `ALERT_TELEGRAM_CHAT_ID`,
+  `WA_ALERT_REMINDER_HOURS`, `LOTTERY_DIGEST_HOUR`) y operaciones
+  ([@VillaDeCiriaBot](https://t.me/VillaDeCiriaBot): `TELEGRAM_BOT_TOKEN`;
   para `TELEGRAM_CHAT_ID`, escribe `/start` al bot y mira
   `https://api.telegram.org/bot<token>/getUpdates`) y **copia de seguridad**
   (`DATABASE_URL`, `PGPASSWORD`).
@@ -334,8 +344,10 @@ de usuario se crea con la clave de servicio de Supabase, sin CAPTCHA.
 6. **Meta / Google OAuth**: si se cree comprometido, regenerar el secreto de la
    app y volver a generar los tokens (Facebook/Instagram/YouTube).
 7. **Telegram**: en [@BotFather](https://t.me/BotFather) → `/revoke` para
-   regenerar el token del bot; actualiza `TELEGRAM_BOT_TOKEN`. Y cambia
-   `TELEGRAM_BOT_PASSPHRASE` (frase de `/clave`).
+   regenerar el token del bot; actualiza `TELEGRAM_BOT_TOKEN` y
+   `ALERT_TELEGRAM_BOT_TOKEN`. Y cambia `TELEGRAM_BOT_PASSPHRASE` (frase de
+   `/clave`). El timer coge la config nueva en la siguiente pasada; reinicia
+   `villadeciria-media` para la prueba desde el panel.
 8. Reinicia `villadeciria-media` y `chat-api` tras cada cambio.
 
 > Las claves viven en `.env` (gitignored) y en el override de systemd; nunca en el

@@ -4,8 +4,9 @@ Asistente de operaciones de Villa de Ciria que funciona por **Telegram**
 ([@VillaDeCiriaBot](https://t.me/VillaDeCiriaBot)). Permite consultar el estado
 del sistema y ejecutar tareas acotadas desde el móvil.
 
-> Los **avisos de incidencias** no van por este bot: usan un bot exclusivo
-> (ver [`docs/MONITORIZACION.md`](MONITORIZACION.md)).
+> Los **avisos de incidencias** no van por este bot: los envía
+> **@VillaDeCiriaOpsBot** (`ALERT_TELEGRAM_BOT_TOKEN`); aquí solo se atienden
+> comandos (ver [`docs/MONITORIZACION.md`](MONITORIZACION.md)).
 
 > Es un **bot de comandos fijos y seguros** (no un agente libre): no escribe
 > código ni ejecuta órdenes arbitrarias. Cada comando hace una cosa concreta y
@@ -61,6 +62,9 @@ journalctl -u villadeciria-telegram -n 30 --no-pager
 | `TELEGRAM_CHAT_ID` | Tu chat privado (solo tú puedes usar el bot). |
 | `TELEGRAM_BOT_PASSPHRASE` | Frase para `/clave` (comandos sensibles). |
 
+> Los avisos de incidencias usan variables distintas (`ALERT_TELEGRAM_*`,
+> `WA_ALERT_REMINDER_HOURS`); ver [`docs/MONITORIZACION.md`](MONITORIZACION.md).
+
 Para obtener tu `TELEGRAM_CHAT_ID`: escribe `/start` al bot y mira
 `https://api.telegram.org/bot<token>/getUpdates`.
 
@@ -77,7 +81,7 @@ Para obtener tu `TELEGRAM_CHAT_ID`: escribe `/start` al bot y mira
 | `/pregunta <texto>` | Pregunta a la IA (solo informa; no toca nada). Un mensaje sin `/` también se trata como pregunta. |
 
 Servicios válidos para `/logs` y `/reiniciar`:
-`villadeciria-media`, `villadeciria-notify`, `villadeciria-telegram`, `chat-api`,
+`villadeciria-media`, `villadeciria-notify` (unidad `.service`; el timer es `villadeciria-notify.timer`), `villadeciria-telegram`, `chat-api`,
 `gastocontrol-ocr`, `apache2`, `n8n`.
 
 ### Acciones
@@ -110,7 +114,7 @@ Servicios válidos para `/logs` y `/reiniciar`:
 /pregunta ¿por qué no se publicó una programada a las 12?
 /solicitar añadir botón de compartir en la página de actividades
 
-/clave BSBZEAR4-Qhy
+/clave <tu-frase>
 /backup
 /tests
 /deploy

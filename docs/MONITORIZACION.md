@@ -1,12 +1,12 @@
 # Monitorización
 
-Dos formas **complementarias** de vigilar Villa de Ciria:
+Tres formas **complementarias** de vigilar Villa de Ciria:
 
 | | Vigila | Dirección | Quién avisa |
 | --- | --- | --- | --- |
 | **UptimeRobot** (externo) | que la web **responda** | de fuera → dentro | correo |
 | **healthchecks.io** (dead man's switch) | que el **servidor siga vivo** | de dentro → fuera | correo |
-| **Bot de incidencias (Telegram)** | web, servicios, publicaciones y sesión de WhatsApp | interno | Telegram (bot exclusivo) |
+| **Bot de incidencias (Telegram)** | web, servicios, publicaciones y sesión de WhatsApp | interno | Telegram (**@VillaDeCiriaOpsBot**, exclusivo) |
 
 Con las tres cubres: web caída, servidor caído y servicio interno caído.
 
@@ -26,6 +26,9 @@ curl -s https://villadeciria.com/api/media/health
 
 ## 2. UptimeRobot (¿responde la web?)
 
+> **Estado actual**: pendiente de alta; healthchecks.io y el bot de incidencias
+> ya están configurados.
+
 1. Crea una cuenta gratis en <https://uptimerobot.com>.
 2. **+ Add New Monitor**:
    - **Monitor Type**: `HTTP(s)`
@@ -40,6 +43,10 @@ curl -s https://villadeciria.com/api/media/health
 ---
 
 ## 3. healthchecks.io (dead man's switch)
+
+> **Estado actual**: `HEALTHCHECK_URL` ya está configurado en
+> `media-service/.env` y el timer hace ping cada 2 min. Los pasos siguientes son
+> la guía por si hay que recrear la check.
 
 Al revés que UptimeRobot: **tu servidor hace ping** a healthchecks cada 2 min
 (lo hace `notify-events.mjs`). Si deja de hacerlo (servidor caído, timer parado),
@@ -70,8 +77,8 @@ healthchecks te avisa.
 
 ## 4. Bot de incidencias (Telegram)
 
-`notify-events.mjs` comprueba cada 2 min y avisa por un **bot exclusivo de
-incidencias** (distinto del bot de operaciones) de **todos** estos fallos:
+`notify-events.mjs` comprueba cada 2 min y avisa por el **bot exclusivo @VillaDeCiriaOpsBot** (`media-service/alerts.mjs`,
+ distinto del bot de comandos @VillaDeCiriaBot) de **todos** estos fallos:
 
 - **Página web** y servicios internos: media, chat, n8n y OpenWA (HTTP).
 - **Servicios systemd** caídos: media, telegram, chat-api y Apache.
@@ -83,15 +90,20 @@ incidencias** (distinto del bot de operaciones) de **todos** estos fallos:
 - **Correos de confirmación** encolados que no se pueden enviar.
 - **Copias de seguridad** de la base de datos fallidas.
 
+La lógica está en `notify-events.mjs` (`HEALTH_CHECKS`, `HEALTH_UNITS`,
+`checkWhatsappSession()`) y `wa-session-alert.mjs`.
+
 El bot de operaciones (`@VillaDeCiriaBot`) sigue sirviendo solo para comandos;
-los avisos de incidencias van por el bot nuevo configurado en
-`ALERT_TELEGRAM_BOT_TOKEN` (chat: `ALERT_TELEGRAM_CHAT_ID`, o el mismo que el
-bot de operaciones si se deja vacío). Mientras no se configure ese token se usa
-el bot de operaciones de forma **temporal**, con aviso en el journal, para no
-dejar de recibir incidencias.
+los avisos van por **@VillaDeCiriaOpsBot**, configurado en
+`ALERT_TELEGRAM_BOT_TOKEN`. Como `ALERT_TELEGRAM_CHAT_ID` está vacío, los avisos
+se entregan en el chat del propietario (`TELEGRAM_CHAT_ID`) **usando el token
+del bot de incidencias**. El fallback al bot de operaciones solo existe en código
+para el caso de que falte el token; hoy no está activo.
 
 Estado y prueba: **Panel → Estado del sistema** (`/admin/estado`), botón
-«Enviar prueba» del **bot de incidencias**.
+«Enviar prueba» del **bot de incidencias** (`POST /api/media/alert-test`,
+`alertTest()` en `src/lib/media.js`; la del bot de operaciones es
+`telegramTest()`).
 
 ---
 
@@ -99,11 +111,11 @@ Estado y prueba: **Panel → Estado del sistema** (`/admin/estado`), botón
 
 | Variable | Para qué |
 | --- | --- |
-| `HEALTHCHECK_URL` | Ping URL de healthchecks.io (vacío = desactivado). |
+| `HEALTHCHECK_URL` | Ping URL de healthchecks.io (**ya configurado**; vacío = desactivado). |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Bot de operaciones y chat del propietario. |
-| `ALERT_TELEGRAM_BOT_TOKEN` | Token del **bot exclusivo de incidencias** (vacío = modo temporal con el bot de operaciones). |
-| `ALERT_TELEGRAM_CHAT_ID` | Chat que recibe los avisos (opcional; por defecto `TELEGRAM_CHAT_ID`). |
-| `WA_ALERT_REMINDER_HOURS` | Horas entre recordatorios mientras OpenWA esté desconectado (12). |
+| `ALERT_TELEGRAM_BOT_TOKEN` | Token de **@VillaDeCiriaOpsBot** (**configurado**; si estuviera vacío, el código caería al bot de operaciones como fallback). |
+| `ALERT_TELEGRAM_CHAT_ID` | Chat que recibe los avisos (vacío = usa `TELEGRAM_CHAT_ID`; el bot sigue siendo el de incidencias). |
+| `WA_ALERT_REMINDER_HOURS` | Horas entre recordatorios mientras OpenWA esté desconectado (**12**; aviso al perder `READY`, recordatorios y aviso de recuperación). |
 
 ---
 

@@ -24,6 +24,10 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
 - **Avisos automáticos** por email y **notificaciones push (PWA)**, con
   **preferencias por usuario**, y publicación opcional en el **grupo de
   WhatsApp** del pueblo (gateway autoalojado **OpenWA**).
+- **Bot de incidencias (Telegram)**: @VillaDeCiriaOpsBot avisa de caídas de la
+  web, servicios (HTTP y systemd), fallos de publicación/correo/copia y,
+  sobre todo, de la **sesión de OpenWA**; el panel `/admin/estado` permite
+  enviar una prueba. healthchecks.io ya hace heartbeat.
 - **Comunidad**: grupos de WhatsApp, **encuestas**, **quiz** con clasificación y
   **redes sociales** (en el menú móvil y en el pie).
 - **Buzón de sugerencias** (ventana emergente): los vecinos proponen mejoras o
@@ -47,6 +51,7 @@ PostgreSQL + RLS) e imágenes en **Cloudflare R2**.
 | WhatsApp | OpenWA (gateway autoalojado, Docker) + webhook HMAC |
 | IA | Ollama (`nomic-embed-text`) + Qdrant + n8n/LLM |
 | Servidor | Apache (HTTPS) + systemd |
+| Avisos/monitorización | Telegram: bots de operaciones e incidencias · healthchecks.io (UptimeRobot pendiente) |
 
 ## Estructura
 
@@ -73,14 +78,13 @@ docs/               documentación
 | Ruta | Contenido |
 |---|---|
 | `/` | Portada |
-| `/` | Portada |
 | `/galeria`, `/mapa` | Galería multimedia y mapa interactivo |
 | `/comunidad`, `/calendario` | Grupos de WhatsApp y calendario de eventos |
 | `/historia`, `/historia/indice` | Archivos históricos e índice onomástico |
 | `/ayuda` | Ayuda: manual con capturas, guía y novedades |
 | `/eventos`, `/eventos/:id` | AppKedamos (consulta pública; inscribirse requiere sesión) |
 | `/mis-reservas`, `/perfil`, `/eventos/nuevo`, `/loteria` | Usuario (sesión) |
-| `/admin`, `/admin/*` | Panel de control (admin/propietario) |
+| `/admin`, `/admin/*` | Panel de control (admin/propietario); `/admin/estado`, salud de los bots |
 | `/login`, `/registro`, `/legal/:slug` | Auth y legal |
 | `/informacion`, `/actividades` | Redirigen a sus secciones de la portada; `/servicios` a `/` |
 
@@ -111,6 +115,9 @@ Despliegue (ver [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md)):
 ## Documentación
 
 - [Arquitectura](docs/ARQUITECTURA.md)
+- [Estado actual](docs/ESTADO_ACTUAL.md)
+- [Monitorización](docs/MONITORIZACION.md)
+- [Bot de Telegram](docs/BOT_TELEGRAM.md)
 - [Funcionalidades](docs/FUNCIONALIDADES.md)
 - [Base de datos](docs/BASE_DE_DATOS.md)
 - [API y datos](docs/API_Y_DATOS.md)

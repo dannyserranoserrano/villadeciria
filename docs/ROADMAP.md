@@ -78,6 +78,17 @@ Estado de lo implementado y lo que queda. `[x]` hecho, `[ ]` pendiente.
       información, refrán y «¿Sabías que…?».
 - [x] **Recuperación automática** ante chunks antiguos y pantalla de error.
 - [x] **Ayuda**: manual, guía y capturas actualizadas a la interfaz actual.
+- [x] **Bot de incidencias @VillaDeCiriaOpsBot**: vigilancia web/HTTP/systemd y
+      de la **sesión de OpenWA** (aviso, recordatorio cada 12 h y recuperación),
+      con prueba `POST /api/media/alert-test` y panel `/admin/estado`.
+- [x] **Visor de Gestión de Archivos**: modo `review` de `ImageLightbox` (zoom,
+      arrastre, flechas/teclas, X/Escape; sin Reportar/Compartir/Me gusta).
+- [x] **Contenido corregido**: Catastro de Ensenada (sin preguntas 34-40; 110
+      casas y 30.800 fanegas), hostelería (Ventas, bar-estanco, Bar La Plaza),
+      botones de voz al inicio, quiz por niveles y saludo con previsión de fin
+      de semana.
+- [x] **Archivos de estado ignorados por Git** (`.health-state`,
+      `.alert-state.json`, `.wa-session-state`, `.lottery-digest`, `.daily-weather*`).
 
 ## Pendiente
 

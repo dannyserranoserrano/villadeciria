@@ -107,3 +107,10 @@ docker logs n8n_local --tail 30
 ```
 
 Smoke: `npm run smoke` (comprueba `ia:n8n` e `ia:fallback`).
+
+## Novedades y ayuda
+
+`assistant/data/help.json` se **genera** con `npm run build` desde
+`src/apps/web/helpContent.js` (Ayuda y Novedades) y está gitignored. Tras cambiar
+la ayuda o las Novedades, ejecuta `npm run build` y **reindexa el asistente**
+(desde `/admin/estado` o `/reindex`) para que sepa lo nuevo.

@@ -10,7 +10,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 |---|---|
 | `listActivities`, `createActivity`, `updateActivity`, `deleteActivity` | `activities` |
 | `listEvents({onlyUpcoming})`, `getEvent`, `createEvent`, `updateEvent`, `deleteEvent` | `events` |
-| `listReservesForEvent`, `listMyReserves`, `createReserve`, `deleteReserve` | `reserves` |
+| `listReservesForEvent`, `listMyReserves`, `createReserve`, `deleteReserve`, `updateReserveGuests` | `reserves` |
+| `listEventWaitlist`, `joinEventWaitlist`, `leaveEventWaitlist` | `event_waitlist` |
 | `listProfiles`, `updateProfile` | `profiles` |
 
 ### `src/lib/siteApi.js` — sitio
@@ -25,6 +26,8 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | `getMySubscription`, `setSubscription` | `newsletter_subscriptions` |
 | `reportContent`, `getReports`, `resolveReport`, `deleteReport`, `deleteImagesByUrl` | `content_reports` |
 | `getStats` | contadores (events/gallery/profiles) |
+| `getGalleryLikes`, `hasGalleryLike`, `toggleGalleryLike` | `gallery_likes` |
+| Vídeos, métodos de pago, lotería, push, moderación, quiz, encuestas, `getHomeTips`, `queueEmail`, `getChatLogs`/`logChatQuestion`, `getNotifyStats` | resto de tablas `site_*` y auxiliares (ver código) |
 
 ### `src/lib/media.js` — servicio de medios
 - `uploadImageDirect(file, folder)` → firma + **subida directa a R2** + registro (galería; recomendado).
@@ -51,7 +54,13 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 - **Usuarios (propietario)**: `adminListUsers()`, `adminUpdateUser(data)`,
   `adminResetUserPassword(email)`, `adminSetUserNotifications(id, enabled)`.
 - **Carteles (OCR)**: `analyzePoster(file)` → actos detectados por IA.
-- **Estado / Telegram**: `getSystemStatus()`, `telegramTest()`, `alertTest()` (prueba del bot de incidencias).
+- **Estado / Telegram**: `getSystemStatus()`, `telegramTest()` (bot de
+  operaciones) y `alertTest()` (bot de incidencias).
+- **Media (misc)**: `promoteEventImages`, `sendTestNotice`, `reindexAssistant`/
+  `getReindexStatus`, `getPoster`/`uploadPoster`/`deletePoster`,
+  `uploadWhatsappMediaToYouTube`, `deleteWhatsappMedia`, y automatizaciones
+  (`getAutomations`, `updateAutomation`, `createAutomation`, `deleteAutomation`,
+  `runAutomation`, `getAutomationRuns`).
 
 ## Endpoints de los servicios (vía Apache)
 
@@ -78,6 +87,12 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | POST | `/api/media/ocr-poster` | admin (JWT) | Analiza un cartel con IA y extrae los actos |
 | GET | `/api/media/system-status` | admin (JWT) | Estado de servicios, WhatsApp, tokens y automatizaciones |
 | POST | `/api/media/telegram-test` | admin (JWT) | Envía un mensaje de prueba al bot de operaciones |
+| POST | `/api/media/notify-test` | admin (JWT) | Prueba de aviso por correo |
+| POST | `/api/media/delete-account` | sesión (JWT) | Borra la propia cuenta |
+| GET/POST | `/api/media/poster` | público / admin | Cartel de la portada |
+| POST | `/api/media/poster-delete` | admin (JWT) | Quita el cartel |
+| POST | `/api/media/wa-media-delete` | admin (JWT) | Borra un archivo de la bandeja |
+| POST | `/api/media/wa-media-youtube` | admin (JWT) | Sube un vídeo de la bandeja a YouTube |
 | POST | `/api/media/alert-test` | admin (JWT) | Envía un mensaje de prueba al bot de incidencias |
 | GET | `/api/media/wa-status` | admin (JWT) | Estado de la sesión de WhatsApp (OpenWA) |
 | GET | `/api/media/wa-groups` | admin (JWT) | Grupos de la cuenta de WhatsApp |
@@ -114,14 +129,17 @@ y con los **servicios** del servidor a través de `/api/*` (Apache → localhost
 | GET | `/api/media/reindex-knowledge/status` | propietario | Estado de la reindexación: `{running, ok, startedAt, finishedAt, output}` |
 
 Auth del media-service: **JWT de Supabase** verificado con **JWKS** +
-comprobación de `role=1` (admin) o sesión válida.
+`requireAuth` (sesión), `requireAdmin` (JWT + `role>=1`) y `requireOwner`
+(`role=2`) para `/admin-user*`, `/reindex-knowledge` y `/system-status`; varias
+rutas aplican `rateLimit` por ruta.
 
 ## Autenticación
 
 - Supabase Auth. Sesión en el cliente (`supabase-js`). El token va en la cookie
   del propio Supabase o en localStorage (según config); para llamar al
   media-service se envía `Authorization: Bearer <access_token>`.
-- Roles: `profiles.role` (0 usuario, 1 admin).
+- Roles: `profiles.role` (0 usuario, 1 administrador, 2 propietario;
+  `is_admin()` = `role>=1`, `is_owner()` = `role=2`).
 
 ## Convenciones
 

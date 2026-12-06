@@ -1,6 +1,6 @@
 # Informe de seguridad — VilladeciriaWeb
 
-Fecha: 2026-10-10 · Alcance: web pública (`villadeciria.com`), app Kedamos,
+Fecha: 2026-10-10 · **Revisado: 2026-12-06** (bot de incidencias, vigilancia de OpenWA, visor de revisión) · Alcance: web pública (`villadeciria.com`), app Kedamos,
 servicios (media/R2, correo, asistente IA), Supabase (Auth + Postgres + RLS) y
 Apache.
 
@@ -12,7 +12,7 @@ Apache.
 - Pruebas de acceso con la clave pública (anon) contra la API REST.
 - Revisión de código (XSS, SQL, secretos, almacenamiento de sesión).
 - Comprobación de puertos/servicios en escucha y accesibilidad.
-- Pruebas funcionales automatizadas (14 unit + 22 E2E).
+- Pruebas funcionales automatizadas (~32 unit; ver `npm run test`).
 
 ## 2. Resumen ejecutivo
 
@@ -41,10 +41,11 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
   devuelve solo números, sin exponer filas.
 
 ### H2 — 🟠 Endpoints de chat públicos (abuso/coste)
-- **Evidencia:** `POST /api/chat` (Python) y `POST /api/chat-n8n` (n8n) son
-  públicos. El Python limita a 20 req/60s por IP; **n8n no limita**.
-- **Impacto:** uso abusivo del modelo (coste/DoS).
-- **Recomendación:** rate limiting en Apache/n8n, CAPTCHA, o exigir sesión.
+- **Evidencia:** `POST /api/chat` (Python) exige Turnstile sin sesión y limita
+  a 20 req/60 s por IP; `/api/media/chat-n8n` exige **sesión o CAPTCHA** y aplica
+  `rateLimit(30)`; el webhook de n8n no es público.
+- **Impacto residual:** coste si se abusa con tokens válidos.
+- **Estado:** 🟡 mitigado.
 
 ### H3 — ✅ Servicios escuchando en 0.0.0.0 — RESUELTO
 - **Era:** Qdrant (6333/6334), Ollama (11434), Postgres (5432), chat_api
@@ -89,8 +90,9 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 ### H6 — 🟡 media-service sin rate limiting y CORS abierto
 - **Evidencia:** `app.use(cors())` y sin límite de peticiones.
 - **Estado:** **rate limiting añadido** (`/upload` 40/min, `/upload-event`
-  20/min, `/notify` 5/min). CORS sigue abierto (bajo riesgo: exige JWT).
-- **Recomendación:** acotar CORS al dominio si se desea.
+  20/min, `/notify` 5/min, etc.). CORS acotado en `media-service/server.js` a
+  `https://villadeciria.com`, `www` y `http://localhost:3000`.
+- **Estado:** ✅ aplicado.
 
 ### H7 — 🟡 Registro abierto en Supabase
 - **Evidencia:** `disable_signup: false`.
@@ -127,6 +129,11 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 - ✅ **Sin SQL crudo** en el front (cliente Supabase parametrizado).
 - ✅ **Sin XSS** evidente (React escapa; sin `innerHTML`/`eval`).
 - ✅ **Correos** enviados con credenciales de app de Gmail (no contraseña real).
+- ✅ **Dos bots de Telegram** diferenciados: operaciones (`TELEGRAM_BOT_TOKEN`)
+  e incidencias (`ALERT_TELEGRAM_BOT_TOKEN`); este último avisa de web, servicios
+  HTTP, unidades systemd y sesión de OpenWA. `/api/media/alert-test` exige admin.
+- ✅ **Archivos de estado** (`.health-state`, `.alert-state.json`,
+  `.wa-session-state`, `.lottery-digest`, `.daily-weather*`) gitignored; sin secretos.
 
 ## 5. Recomendaciones priorizadas
 
@@ -136,6 +143,8 @@ Severidad: 🔴 Alta · 🟠 Media · 🟡 Baja · ✅ Correcto.
 | Alta | Rate limiting en media-service y chat | ✅ |
 | Media | Restringir la lectura pública de perfiles (PII) | ✅ (`public_stats`) |
 | Media | CORS acotado en media-service | ✅ |
+| Media | Diferenciar bot de operaciones y de incidencias; vigilar sesión OpenWA | ✅ |
+| Media | Rotar `ALERT_TELEGRAM_BOT_TOKEN` si se rotó el bot | pendiente (usuario) |
 | Baja | Quitar `unsafe-inline` de la CSP | ✅ (`theme-init.js`) |
 | Baja | Valorar cookies httpOnly para la sesión | evaluado (no viable en SPA; CSP estricta) |
 | — | **Rotar credenciales** que pasaron por chat | pendiente (usuario) |

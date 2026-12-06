@@ -1,6 +1,6 @@
 # Estado actual y traspaso (handoff)
 
-Resumen del proyecto y de lo hecho hasta hoy (**2026-11-25**), para tener toda
+Resumen del proyecto y de lo hecho hasta hoy (**2026-12-06**), para tener toda
 la información en un sitio y poder retomarlo sin perder contexto.
 
 ## 1. Repositorios
@@ -26,6 +26,7 @@ Flujo: 1 cambio = 1 commit (español), actualizar docs + **Novedades**
 | Imágenes | proxy `/media-img` → media-service | https://villadeciria.com/media-img/… |
 | Avisos automáticos | systemd `villadeciria-notify.timer` (cada 2 min) | — |
 | Bot de operaciones | systemd `villadeciria-telegram` | https://t.me/VillaDeCiriaBot |
+| Bot de incidencias | `media-service/alerts.mjs` (sin systemd propio; va en el timer de avisos) | https://t.me/VillaDeCiriaOpsBot |
 | Asistente IA | systemd `chat-api` (`127.0.0.1:8099`) | https://villadeciria.com/api/chat |
 | GastosControl | `/var/www/gastoscontrol` + `gastocontrol-ocr` (`:8010`) | https://gastocontrol.villadeciria.com |
 | OpenWA (WhatsApp) | Docker `openwa` (`127.0.0.1:2785`) | — |
@@ -53,8 +54,10 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
   actos (fecha, hora, lugar) y **precio**; el título se antepone al nombre
   (`Título / Acto`).
 - **Bot de operaciones por Telegram**: comandos seguros (ver §6).
-- **Vigilancia**: avisos por Telegram de servicios caídos, fallos de
-  publicación, heartbeat externo (healthchecks.io).
+- **Vigilancia**: avisos por el **bot de incidencias (@VillaDeCiriaOpsBot)**
+  de web, servicios HTTP/systemd, sesión de OpenWA, fallos de
+  publicación/correo/copia; heartbeat externo (healthchecks.io, ya configurado;
+  UptimeRobot pendiente).
 - **SEO**: `robots.txt`, `sitemap.xml`, Open Graph/Twitter, JSON-LD (WebSite y
   Event), canonical por ruta.
 - **Moderación**: reportes + moderación IA de imágenes.
@@ -67,7 +70,9 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
   (`FB_PAGE_ID`, `FB_PAGE_TOKEN`, `IG_USER_ID`), YouTube (`GOOGLE_*`),
   WhatsApp/OpenWA (`OPENWA_*`, `WHATSAPP_GROUP_ID`, `WHATSAPP_MEDIA_CHAT_IDS`),
   Turnstile (`TURNSTILE_SECRET_KEY`), Telegram (`TELEGRAM_BOT_TOKEN`,
-  `TELEGRAM_CHAT_ID`, `TELEGRAM_BOT_PASSPHRASE`), `HEALTHCHECK_URL`,
+  `TELEGRAM_CHAT_ID`, `TELEGRAM_BOT_PASSPHRASE`), Telegram (incidencias):
+  `ALERT_TELEGRAM_BOT_TOKEN` (configurado), `ALERT_TELEGRAM_CHAT_ID` (vacío →
+  usa `TELEGRAM_CHAT_ID`), `WA_ALERT_REMINDER_HOURS` (=12), `HEALTHCHECK_URL`,
   `DATABASE_URL`, `PGPASSWORD`.
 - `assistant/.env` (gitignored): `LLM_API_URL`/`LLM_API_KEY`/`LLM_MODEL`,
   `CHAT_HOST`/`CHAT_PORT`, `TURNSTILE_SECRET_KEY`, `SUPABASE_*`.
@@ -79,22 +84,26 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
   `https://villadeciria.com/api/media/health`.
 - **healthchecks.io** (dead man's switch): ya configurado
   (`HEALTHCHECK_URL` en `.env`); el timer hace ping cada 2 min.
-- **Bot de incidencias (Telegram)**: `notify-events.mjs` avisa de la web, los
-  servicios (HTTP y systemd), la sesión de OpenWA (con recordatorio y aviso de
-  reconexión), publicaciones, correos encolados y copias fallidas. Bot propio en
-  `ALERT_TELEGRAM_BOT_TOKEN` (modo temporal con el bot de operaciones hasta
-  configurarlo).
+- **Bot de incidencias (@VillaDeCiriaOpsBot)**: `notify-events.mjs` + `alerts.mjs`
+  avisan de la web, servicios HTTP (media/chat/n8n/OpenWA) y unidades systemd
+  (media, telegram, chat-api, apache2), la sesión de OpenWA (recordatorio cada
+  12 h y aviso de reconexión), publicaciones, correos encolados y copias
+  fallidas. Token configurado en `ALERT_TELEGRAM_BOT_TOKEN`; con
+  `ALERT_TELEGRAM_CHAT_ID` vacío se usa `TELEGRAM_CHAT_ID` como chat, **no** el
+  bot de operaciones. Prueba desde `/admin/estado` (`POST /api/media/alert-test`).
 - Guía: `docs/MONITORIZACION.md`.
 
 ## 6. Bot de operaciones (Telegram)
 
 Manual completo en `docs/BOT_TELEGRAM.md`. Solo responde al `chat_id` del
-propietario; los comandos sensibles piden `/clave <frase>`.
+propietario; `/ayuda` equivale a `/start` y `/help`. Los comandos sensibles se
+desbloquean con `/clave <frase>` durante 20 minutos.
 
 - Información: `/ayuda`, `/estado`, `/logs <servicio> [n]`, `/git`,
   `/pregunta <texto>`.
 - Acciones: `/tests`, `/build`, `/backup` 🔒, `/pull` 🔒, `/deploy` 🔒,
-  `/prod` 🔒 (despliegue completo con `deploy/prod.sh`), `/reindex` 🔒
+  `/prod` — (solo muestra las instrucciones de `./deploy/prod.sh`; no ejecuta
+  nada), `/reindex` 🔒
   (reindexar el asistente), `/reiniciar <servicio>` 🔒.
 - Peticiones: `/solicitar <texto>`.
 
@@ -105,7 +114,7 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   pulsar «Verificar» y enviar el sitemap.
 - Bing: importar desde Search Console (pendiente).
 
-## 7.bis. Actualización 2026-11-25
+## 7.bis. Actualizaciones 2026-11-25 a 2026-12-06
 
 - **Galería y Mapa** pasan a páginas propias (`/galeria`, `/mapa`); la portada
   enlaza a ellas.
@@ -124,11 +133,25 @@ propietario; los comandos sensibles piden `/clave <frase>`.
 - **Archivos históricos**: corregida la nota de documento incompleto del Catastro de Ensenada; se eliminó la referencia a preguntas 34.ª-40.ª que ya no corresponde.
 - **Gastronomía**: actualizada la información de hostelería; Las Ventas están cerradas tras el incendio, el bar-estanco cerró por jubilación y el bar actual es La Plaza, bajo el Ayuntamiento.
 
+## 7.ter. Actualización 2026-12-06
+
+- **Bot de incidencias**: @VillaDeCiriaOpsBot avisa de la web, servicios HTTP y
+  systemd, publicaciones, correos y copias fallidas; el bot de operaciones queda
+  solo para comandos. Panel `/admin/estado` con prueba de ambos bots.
+- **OpenWA**: vigilancia de la sesión (aviso al perder `READY`, recordatorio cada
+  12 h y aviso de reconexión), porque sin sesión fallan los envíos y la recepción
+  por WhatsApp.
+- **Gestión de Archivos**: las fotos se abren en grande con zoom antes de
+  publicarlas o rechazarlas.
+- **Estado de los avisos**: `.alert-state.json` y `.wa-session-state` ignorados
+  por Git.
+
 ## 8. Pendiente (depende del usuario / paneles externos)
 
 - **Search Console**: verificar + enviar `sitemap.xml`; Bing.
 - **UptimeRobot**: crear el monitor.
-- **healthchecks.io**: añadir la integración de **Email** para las alertas.
+- **healthchecks.io**: el ping ya funciona; falta solo la integración de
+  **Email** en la check para recibir esos avisos por correo.
 - **Rotar credenciales**: **aparcado hasta nuevo aviso** (ver `docs/DESPLIEGUE.md`).
 - Mejoras opcionales: feed de Instagram en la web (Fase 4 de
   [`REDES_SOCIALES.md`](REDES_SOCIALES.md)).
@@ -219,7 +242,8 @@ propietario; los comandos sensibles piden `/clave <frase>`.
   web (categoría «Ayuda» en R2); explicación al pasar el ratón y **Novedades**
   curadas.
 - **Automatizaciones**: texto por visión, respeta config, registra `last_run`.
-- **Vigilancia** (Telegram + healthchecks) y **SEO** (OG, sitemap, JSON-LD).
+- **Vigilancia** (bot de incidencias + healthchecks) y **SEO** (OG, sitemap,
+  JSON-LD).
 - **Copias de seguridad**: restauración probada en un Postgres desechable.
 - **Bot de operaciones** por Telegram.
 - Documentos: `docs/BOT_TELEGRAM.md`, `docs/MONITORIZACION.md`,

@@ -25,9 +25,9 @@ más abajo).
 
 | Tabla | Columnas principales | Notas |
 |---|---|---|
-| `profiles` | id (=auth.users), name, surname, city, role (0/1) | Se crea por trigger al registrarse |
+| `profiles` | id (=auth.users), name, surname, city, role (**0/1/2**; 2 = propietario no degradable) | Se crea por trigger al registrarse |
 | `activities` | id, name, pay ('Gratis'/'Pago'), icon | Catálogo de tipos de actividad |
-| `events` | id, activity_id, name, description, price, user_create_id, date_activity, `signup_deadline`, `icon`, `notified`, `reminded`, `whatsapp_reminded`, `signup_enabled`, `capacity`, `payment_method_id`, `payment_details`, `payment_link`, `contact_email` | Eventos |
+| `events` | id, activity_id, name, description, price, user_create_id, date_activity, `signup_deadline`, `icon`, `notified`, `reminded`, `whatsapp_reminded`, `signup_enabled`, `capacity`, `payment_method_id`, `payment_details`, `payment_link`, `contact_email`, `inscritos_summary_sent` | Eventos |
 | `reserves` | id, event_id, user_id, created_at, `guests` (jsonb; acompañantes), UNIQUE(event_id,user_id) | Inscripciones |
 | `event_waitlist` | id, event_id, user_id, notified, created_at, UNIQUE(event_id,user_id) | Lista de espera (eventos con aforo lleno) |
 | `event_images` | id, event_id, image, user_id, created_at | Imágenes de eventos |
@@ -46,16 +46,24 @@ más abajo).
 | `chat_logs` | id, question, created_at | Preguntas al asistente (anónimo puede insertar; solo admin lee) |
 | `moderation_flags` | id, image, reason, resolved, created_at | Avisos de moderación con IA de visión |
 | `whatsapp_messages` | id, wa_message_id (UNIQUE), session_id, chat_id, chat_name, is_group, author, author_name, body, media_type, direction, created_at | Mensajes del grupo de WhatsApp (OpenWA) |
-| `whatsapp_media` | id, wa_message_id (UNIQUE), chat_id, author, author_name, media_type, mimetype, r2_key, media_url, caption, status, approved_by, approved_at, gallery_id, created_at | Fotos/vídeos del grupo para la bandeja de aprobación |
-| `social_posts` | id, network, body, image_url, source_type, source_id, status, scheduled_at, published_at, external_id, error, created_by, created_at | Calendario de publicaciones en redes |
+| `whatsapp_media` | id, wa_message_id (UNIQUE), chat_id, author, author_name, media_type, mimetype, r2_key, media_url, caption, status, approved_by, approved_at, gallery_id, youtube_id, created_at | Fotos/vídeos del grupo para la bandeja de aprobación |
+| `social_posts` | id, network, body, image_url, `image_urls` (text[]), `target`, source_type, source_id, status, scheduled_at, published_at, external_id, error, created_by, created_at | Calendario de publicaciones en redes |
 | `whatsapp_queue` | id, text, sent, created_at | Cola de avisos al grupo (nuevas fotos de galería) |
-| `automations` | key, label, description, enabled, hour, day, minutes, kind, channel, target, content_mode, prompt, text, image_url, icon, schedule, run_at, last_run, updated_at | Configuración y automatizaciones personalizadas (panel) |
+| `automations` | key, label, description, enabled, hour, day, `days` (smallint[]), `end_at`, minutes, kind, `action_type`, `channels` (text[]), `config` (jsonb), channel, target, content_mode, prompt, text, image_url, icon, schedule, run_at, last_run, updated_at | Configuración y automatizaciones personalizadas (panel) |
 | `automation_runs` | id, automation_key, label, channel, target, text, image_url, status, error, manual, created_at | Historial de ejecuciones de automatizaciones |
+| `posters` | id, image, title, until_date, created_at | Cartel de la portada (lectura pública) |
+| `home_tips` | id, text, icon, position, active, created_at | Consejos de la portada (lectura pública) |
 
 Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 (`villadeciria@gmail.com`). `is_admin()` = `role >= 1`; `is_owner()` = `role = 2`.
 
 ## Políticas RLS (resumen)
+
+Además de las tablas listadas: `posters` y `home_tips` (lectura pública, escritura
+admin); `gallery_likes`, `quiz_scores`, `payment_methods`, `event_waitlist`,
+`email_queue`, lotería (`lottery_offers`/`entries`/`removals`),
+`moderation_flags`, `automations` y `automation_runs` (acceso según rol; ver
+migraciones).
 
 | Tabla | Lectura | Escritura |
 |---|---|---|
@@ -77,7 +85,8 @@ Roles (`profiles.role`): `0` usuario, `1` administrador, `2` propietario
 | `social_posts` | admin | escribe el servicio de medios; lee/gestiona el admin |
 
 `public.is_admin()`: función `SECURITY DEFINER` que comprueba
-`profiles.role = 1` para `auth.uid()`.
+`profiles.role >= 1` para `auth.uid()` (admin y propietario);
+`public.is_owner()` comprueba `role = 2`.
 
 **Privacidad de la lotería:** la lista de apuntes (`lottery_entries`) y el
 **estado de pago** solo los ve el **organizador de esa oferta** y cada
@@ -142,7 +151,10 @@ como histórico (el `0000_baseline` los sustituye).
 
 ## Imágenes (R2)
 
-- Bucket público `villadeciria-web` → `https://pub-904123caa401424b885eabfcec0731d6.r2.dev`.
+- Bucket `villadeciria-web`. En producción las imágenes se sirven desde
+  **`https://villadeciria.com/media-img/…`** (Apache → `/image` → R2);
+  `https://pub-…r2.dev` queda solo para desarrollo y puede ser bloqueado por
+  algunas redes.
 - Rutas: `site/images/...` (contenido), `uploads/<folder>/...` (galería),
   `eventos/<id>/...` (eventos), `antiguas/...` (fotos antiguas).
 - Todas las subidas nuevas se convierten a **WebP** (`sharp`).

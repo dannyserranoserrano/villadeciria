@@ -23,19 +23,24 @@
 - **WhatsApp**: gateway **OpenWA** autoalojado (Docker, `127.0.0.1:2785`,
   `deploy/openwa/`). El `media-service` le envía los avisos al grupo y recibe
   sus mensajes por **webhook** (firmado con HMAC) → tabla `whatsapp_messages`.
+  La **sesión se vigila** cada 2 min; si deja de estar `READY`, el bot de
+  incidencias avisa y recuerda cada 12 h hasta la revinculación.
 
 - **SPA** estática servida por Apache. Habla **directamente con Supabase**
   (Auth + datos con RLS) y con R2 (imágenes públicas).
 - **media-service** (Node/Express, localhost:8100) hace lo que requiere secreto
   de servidor: subir a **R2** (con conversión **WebP**), **enviar correo**
   (nodemailer/Gmail), los **avisos** y la integración de **WhatsApp** (OpenWA).
+- **Telegram**: dos bots: operaciones (`telegram-bot.mjs`,
+  `villadeciria-telegram`) e incidencias (`alerts.mjs` + `wa-session-alert.mjs`,
+  vía `notify-events.mjs`).
 - **Asistente IA**: RAG con **Ollama** (embeddings `nomic-embed-text`) +
   **Qdrant** (colección `villadeciria`) + LLM. Dos caminos: **Python**
   (`/api/chat`, principal) y **n8n** (`/api/chat-n8n`, respaldo).
 
 ## Frontend
 
-- Vite + React 19 + React Router 7 (SPA con `FallbackResource /index.html`).
+- **Vite 8** + React 19 + React Router 7 (SPA con `FallbackResource /index.html`).
 - Tailwind 3 (tema Villa de Ciria) + CSS propio (`villa.css`).
 - Estado de sesión con Supabase JS (`authContext`). Rutas protegidas con
   `ProtectedRoute` (sesión y rol admin).
@@ -43,7 +48,9 @@
   con `components/layout` compartido.
 - **Galería (`/galeria`)** y **Mapa (`/mapa`)** son páginas propias; la portada
   enlaza a ellas. El visor de la galería limita las flechas a la subcategoría
-  abierta.
+  abierta, con zoom (+/−, rueda, doble clic, pellizco), arrastre, teclado y
+  Escape. `ImageLightbox` se reutiliza en **Gestión de Archivos** en modo
+  `review` (sin Reportar/Compartir/Me gusta).
 - **Lectura en voz alta**: `lib/speech.js` + `components/site/SpeechButton`
   centralizan el control (escuchar/pausar/continuar) y limpian Markdown.
 - **Recuperación de despliegues**: `lib/chunkRecovery.js`,
@@ -67,8 +74,11 @@
   - `chat.mjs`: `POST /chat-n8n` (respaldo del asistente; exige sesión o captcha).
   - `account.mjs`: cuenta propia (`/delete-account`, `/password-changed`) y
     gestión de usuarios del propietario (`/admin-user*`).
-  - `system.mjs`: `GET /system-status`, `POST /telegram-test` y carteles de
-    portada (`GET/POST /poster`, `POST /poster-delete`).
+  - `system.mjs`: `GET /system-status`, `POST /telegram-test`,
+    `POST /alert-test` y carteles de portada (`GET/POST /poster`,
+    `POST /poster-delete`).
+  - `ingest.mjs`: `POST /reindex-knowledge` y `/status`.
+  - `og.mjs`: `GET /og/evento/:id` (Open Graph para bots/redes).
   - `ocr.mjs`: `POST /ocr-poster` (OCR de carteles con IA de visión).
   - `whatsapp.mjs`: webhook (`POST /wa-webhook`, firma HMAC `X-OpenWA-Signature`),
     bandeja de fotos/vídeos (`GET /wa-media`, `/wa-media-approve|reject|delete|
@@ -79,9 +89,12 @@
 - Auth por **JWT de Supabase** (JWKS) + comprobación de rol.
 - `notify-events.mjs`: avisos automáticos (eventos, actividades, galerías,
   recordatorios) según preferencias, y publicación en el **grupo de WhatsApp**
-  si `WHATSAPP_NOTIFY_GROUP=true`. Lo ejecuta un **systemd timer** cada 2 min.
-- `whatsapp.js`: cliente del gateway **OpenWA** (envío de texto, imagen y vídeo
-  al grupo; estados y listado de grupos).
+  si `WHATSAPP_NOTIFY_GROUP=true`; resumen diario de lotería, confirmaciones
+  (`email_queue`), avisos al comprador, borrado de pasados, saludo diario con el
+  tiempo (en `actions.mjs`) y **vigilancia HTTP/systemd y de la sesión de OpenWA**
+  por el bot de incidencias. Lo ejecuta un **systemd timer** cada 2 min.
+- `whatsapp.js`: cliente del gateway **OpenWA** (envío de texto, imagen,
+  vídeo, audio y documentos; estados y listado de grupos).
 - `archive/import-old-photos.mjs`: importación masiva (fotos antiguas) a R2 +
   galería (script puntual ya ejecutado; se conserva archivado).
 
@@ -116,6 +129,7 @@
   hash se sirven con caché `immutable`; `index.html` y `sw.js` se revalidan. En
   el vhost, `/assets` no usa `FallbackResource` (un chunk antiguo devuelve 404).
 - `systemd`: `villadeciria-media` (media-service), `villadeciria-notify.timer`
-  (avisos), `chat-api` (Python).
+  (avisos), `villadeciria-telegram` (bot de comandos), `villadeciria-reindex.timer`
+  (diario 04:30), `chat-api` (Python).
 - **Docker**: contenedor `openwa` (gateway de WhatsApp, `deploy/openwa/`).
 - Scripts en `deploy/` (ver [DESPLIEGUE.md](DESPLIEGUE.md)).

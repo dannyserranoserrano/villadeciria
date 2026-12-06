@@ -51,14 +51,17 @@ Todas las características de la web y de AppKedamos, por módulo.
 - **Volver**: todas las páginas (excepto la portada) tienen arriba un botón
   **«Volver»** que regresa a la pantalla anterior (o a la sección si entras
   directo); los diálogos y visores (novedades, galería, vídeo, imagen) se cierran
-  con la **X**.
+  con la **X**; el visor de fotos también con **Escape** y se recorre con
+  **←/→**. El visor de archivos históricos añade pantalla completa, impresión
+  y descarga en PDF.
 - **Buzón de sugerencias** (ventana emergente; ya no es una página propia):
   cualquiera puede escribirnos (sin registro) para proponer mejoras, avisar de
   errores o hacer consultas; el mensaje llega por correo a
   `villadeciria@gmail.com` (con campo opcional de nombre y correo de contacto, y
   protección anti-bots). Se abre desde el menú **Comunidad**, el **pie**, el
   botón de la **portada** y desde **Ayuda**.
-- **Compartir**: botones para compartir **fotos** (visor de la galería) y
+- **Compartir**: botones para compartir **fotos** (visor público de la galería; el visor de
+  **revisión** del panel no muestra Compartir, Reportar ni Me gusta) y
   **eventos** en **WhatsApp, Facebook e Instagram** (y copiar el enlace), sin depender de
   APIs.
 - **Widgets**: asistente IA (chat), modo oscuro, animaciones al hacer scroll,
@@ -86,7 +89,7 @@ Todas las características de la web y de AppKedamos, por módulo.
   del asistente** para quien **no ha iniciado sesión** (con sesión no se pide).
   Es opcional: se activa al definir `VITE_TURNSTILE_SITE_KEY` (front) y
   `TURNSTILE_SECRET_KEY` (servidor). Igual que en GastosControl.
-- Roles: `0` usuario, `1` administrador.
+- Roles: `0` usuario, `1` administrador, `2` propietario (ver §12).
 
 ## 3. AppKedamos (eventos y actividades)
 
@@ -171,7 +174,9 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   **zoom** (botones +/−, rueda del ratón, doble clic o pellizco), **arrastre**
   cuando está ampliada, **flechas** para recorrer las fotos de la lista y cierre
   con la X o Escape; la publicación o el rechazo se hacen en la ficha de cada
-  foto.
+  foto. Es el mismo `ImageLightbox` de la galería pública, en **modo revisión**:
+  oculta Compartir, Reportar y Me gusta; admite flechas y teclas ←/→, y aplica a
+  fotos pendientes, publicadas y rechazadas.
 - **Gestión de encuestas** (`/admin/encuestas`): crear encuestas (pregunta +
   opciones, una por línea, y fecha de fin opcional) y ver/borrar las existentes.
 - **Notificaciones** (`/admin/comunidad`, con **pestañas**):
@@ -236,9 +241,10 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   reindexación se ejecuta **en segundo plano** y el panel muestra el progreso
   hasta terminar (evita timeouts en ingestas largas). Además el asistente se
   **reindexa solo cada día** (timer) y **al crear/editar/borrar un evento**.
-- **Bot de Telegram** (`/admin/estado` y `docs/BOT_TELEGRAM.md`): además de
-  estado, logs y pruebas, permite `/reindex` (reindexar el asistente) y `/prod`
-  (despliegue completo con `./deploy/prod.sh`), ambos protegidos con `/clave`.
+- **Bots de Telegram**: el de **operaciones** (`@VillaDeCiriaBot`, comandos
+  `/estado`, `/logs`, `/deploy`, `/reindex`…; `/prod` solo muestra instrucciones
+  y **no** requiere `/clave`) y el de **incidencias** (`@VillaDeCiriaOpsBot`),
+  documentados en `docs/BOT_TELEGRAM.md` y `docs/MONITORIZACION.md`.
 - **Estadísticas** (Matomo): abre Matomo (`/matomo/`) en una **ventana nueva**.
 - **Portada** (`/admin/portada`, con pestañas **Notas** / **Carteles**): en
   **Notas** se gestionan las notas/sugerencias que se muestran cuando no hay
@@ -271,7 +277,9 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   al grupo del pueblo (nuevos eventos/actividades/galerías, si
   `WHATSAPP_NOTIFY_GROUP=true`) y **registrar sus mensajes** por webhook
   (firmado con HMAC) en la tabla `whatsapp_messages`, visibles en
-  **Panel → WhatsApp**. Es una integración **no oficial** (riesgo de baneo
+  **Panel → WhatsApp**. La **sesión se vigila** y avisa si deja de estar
+  `READY` (hay que revincular por *pairing code*; ver `MONITORIZACION.md`). Es
+  una integración **no oficial** (riesgo de baneo
   asumido: número dedicado, uso informativo y opt-in).
 - **Buenos días + tiempo**: automatización diaria configurable en **Panel →
   Automatizaciones** (por defecto a las 9:01). Envía un saludo con la
@@ -299,8 +307,16 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   (email) quedan **activadas por defecto** para todos los usuarios.
 - **Aviso de evento al grupo**: X minutos antes de cada evento se publica en el
   grupo un **mensaje con IA** («va a empezar…»). Configurable en Automatizaciones.
-- **Avisos por Telegram**: el propietario puede recibir por Telegram los avisos
-  importantes (p. ej. nuevas sugerencias del buzón).
+- **Avisos por Telegram** (dos bots diferenciados):
+  - **@VillaDeCiriaBot** (`telegram-bot.mjs`): comandos de operación y avisos
+    puntuales al propietario (p. ej. nuevas sugerencias del buzón).
+  - **@VillaDeCiriaOpsBot** (`alerts.mjs` + `notify-events.mjs` +
+    `wa-session-alert.mjs`; `ALERT_TELEGRAM_BOT_TOKEN`,
+    `ALERT_TELEGRAM_CHAT_ID`, recordatorio `WA_ALERT_REMINDER_HOURS` = 12 h):
+    avisa de la web, servicios HTTP (media/chat/n8n/OpenWA), unidades systemd
+    (media, telegram, chat-api, apache2), la **sesión de OpenWA** (bajada →
+    recordatorios → recuperación), publicaciones fallidas, correos encolados y
+    copias fallidas. Con `ALERT_TELEGRAM_CHAT_ID` vacío usa `TELEGRAM_CHAT_ID`.
 - **Mención a la web**: **todas** las salidas (correo, WhatsApp, Facebook e
   Instagram) terminan con `https://www.villadeciria.com`.
 
@@ -331,7 +347,9 @@ Actividades** y **Gestión de encuestas**; el resto es exclusivo del **propietar
   tarjeta. AppKedamos conserva una tipografía moderna (Poppins en la marca).
 - **Modo oscuro** persistente.
 - **Lectura en voz alta** con `SpeechButton`: escuchar, pausar y continuar, con
-  limpieza de Markdown y control único (solo suena un texto a la vez).
+  limpieza de Markdown y control único (solo suena un texto a la vez). Los
+  botones se sitúan **al inicio de la sección o del modal** (info, refrán,
+  «¿Sabías que…?», transcripciones).
 - **Recuperación ante versiones antiguas**: si falta un chunk tras un despliegue,
   la app recarga una vez con un parámetro anticaché; si persiste, muestra un
   aviso con «Recargar» (nunca una pantalla en blanco).

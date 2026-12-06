@@ -35,7 +35,9 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   (`LOTTERY_DIGEST_HOUR`, por defecto 20:00), y el **aviso al comprador** cuando
   el organizador retira su compra (`lottery_removals`). También envía las
   **confirmaciones** de reservas/apuntes (`email_queue`) y **borra** los
-  eventos/loterías ya pasados avisando al organizador.
+  eventos/loterías ya pasados avisando al organizador. La vigilancia (web,
+  servicios y sesión de OpenWA) va por el bot de incidencias; ver §2 y
+  [`docs/MONITORIZACION.md`](docs/MONITORIZACION.md).
 - **IA**: Ollama (`nomic-embed-text`) + Qdrant (`villadeciria`) + n8n
   (webhook `/api/chat-n8n`) con respaldo Python (`/api/chat`,
   `assistant/chat_api.py`, systemd `chat-api`).
@@ -47,8 +49,8 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   (`VITE_TURNSTILE_SITE_KEY`) y servidor (`TURNSTILE_SECRET_KEY` en
   `media-service/.env` y en `chat-api`). Sin claves queda desactivado.
 - **Servidor**: Apache (HTTPS, CSP), certbot.
-- **Bot de operaciones (Telegram)**: `media-service/telegram-bot.mjs` (systemd
-  `villadeciria-telegram`). Comandos acotados (`/estado`, `/logs`, `/git`,
+- **Bot de operaciones (Telegram)**: `media-service/telegram-bot.mjs`
+  (@VillaDeCiriaBot; systemd `villadeciria-telegram`). Comandos acotados (`/estado`, `/logs`, `/git`,
   `/tests`, `/backup`, `/deploy`, `/reindex`, `/prod`…) solo para el propietario
   (`TELEGRAM_CHAT_ID`), con `/clave` (`TELEGRAM_BOT_PASSPHRASE`) para los
   sensibles. Sin `shell`; `/deploy` usa el wrapper root-owned
@@ -57,11 +59,15 @@ compartidos. Backend: **Supabase** (Auth + PostgreSQL + RLS). Imágenes en
   (`./deploy/prod.sh`) que toca Apache/systemd es manual. Ver
   [`docs/BOT_TELEGRAM.md`](docs/BOT_TELEGRAM.md).
 - **Bot de incidencias (Telegram)**: `media-service/alerts.mjs` + `notify-events.mjs`
-  avisan por un bot **exclusivo** (`ALERT_TELEGRAM_BOT_TOKEN`,
-  `ALERT_TELEGRAM_CHAT_ID`) de la web, servicios, publicaciones, correos y copias
-  fallidos, y sobre todo de la **sesión de OpenWA** (caduca y requiere
-  revincular; aviso + recordatorio cada `WA_ALERT_REMINDER_HOURS` h). Sin token
-  nuevo usa el bot de operaciones de forma temporal. Ver
+  (+ `wa-session-alert.mjs`) avisan por el bot **exclusivo @VillaDeCiriaOpsBot**
+  (`ALERT_TELEGRAM_BOT_TOKEN` configurado; `ALERT_TELEGRAM_CHAT_ID` vacío →
+  destino `TELEGRAM_CHAT_ID`) de la web, servicios HTTP (media/chat/n8n/OpenWA),
+  unidades systemd (media, telegram, chat-api, apache2), publicaciones, correos
+  encolados y copias fallidas, y sobre todo de la **sesión de OpenWA**
+  (aviso al perder READY, recordatorio cada `WA_ALERT_REMINDER_HOURS` = 12 h y
+  aviso de recuperación). El bot de operaciones queda solo para comandos.
+  Panel `/admin/estado` muestra ambos bots y botón de prueba
+  (`POST /api/media/alert-test`, `alertTest()` en `src/lib/media.js`). Ver
   [`docs/MONITORIZACION.md`](docs/MONITORIZACION.md).
 
 ## 3. Comandos
@@ -105,7 +111,9 @@ E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npx playwright test
   sendPasswordReset, refreshProfile }`.
 - `src/lib/api.js`: datos de **Kedamos** (eventos, actividades, reservas,
   perfiles). `src/lib/siteApi.js`: datos del **sitio** (site_*, galería,
-  comunidad, suscripción, reportes, stats). `src/lib/media.js`: subida/correo.
+  comunidad, suscripción, reportes, stats). `src/lib/media.js`: subida/correo,
+  estado del sistema y pruebas de Telegram (`getSystemStatus`, `telegramTest`,
+  `alertTest`).
 - `src/lib/useAuthGate.js`: `gate(action)` → exige sesión para abrir modales.
 - `src/lib/useFlash.js`: avisos de éxito/error (`msg`/`error` + `ok`/`fail`/`reset`)
   para las páginas de administración; se muestran con
@@ -195,7 +203,9 @@ propias; el menú móvil incluye **Archivos históricos**, **Enlaces de interés
 lista plegable, filtros y ordenación. Sección de **Archivos históricos**
 (`/historia`) con Catastro de Ensenada (1752), Madoz (1847), cartografía,
 manuscritos de PARES (1492-1791), impresos, índice onomástico y lectura en voz
-alta. La app se recupera sola ante chunks antiguos. Pendientes en
+alta. Bots de Telegram (operaciones e incidencias), vigilancia de servicios
+  y de la sesión de OpenWA, healthchecks.io y panel `/admin/estado` con pruebas
+  de ambos bots. La app se recupera sola ante chunks antiguos. Pendientes en
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## 9. Enlaces

@@ -106,13 +106,13 @@ export const CHANGELOG = [
   {
     date: "2026-12-06",
     items: [
-      "Avisos de incidencias: nuevo bot de Telegram que avisa de cualquier fallo de la web y, muy importante, cuando WhatsApp se desconecta y hay que volver a vincularlo; también recuerda cada 12 horas hasta que esté arreglado.",
+      "Avisos internos: hemos añadido un avisador automático que detecta fallos de la web y de los servicios y, muy importante, avisa cuando WhatsApp se desconecta (hay que volver a vincularlo); mientras siga desconectado lo recuerda cada 12 horas y avisa cuando vuelve.",
     ],
   },
   {
     date: "2026-12-03",
     items: [
-      "Gestión de Archivos: al pulsar una foto pendiente se abre en grande; puedes ampliarla con + y −, con la rueda o pellizcando, pasar a la siguiente con las flechas y cerrarla con la X, antes de publicarla o rechazarla.",
+      "Gestión de Archivos: al pulsar una foto pendiente se abre en grande; puedes ampliarla con + y −, con la rueda o pellizcando, arrastrarla si está ampliada, pasar a la siguiente con las flechas y cerrarla con la X o Escape, antes de publicarla o rechazarla.",
     ],
   },
   {
