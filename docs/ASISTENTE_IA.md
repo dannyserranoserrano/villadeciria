@@ -114,3 +114,12 @@ Smoke: `npm run smoke` (comprueba `ia:n8n` e `ia:fallback`).
 `src/apps/web/helpContent.js` (Ayuda y Novedades) y está gitignored. Tras cambiar
 la ayuda o las Novedades, ejecuta `npm run build` y **reindexa el asistente**
 (desde `/admin/estado` o `/reindex`) para que sepa lo nuevo.
+
+## Reindexación
+
+La reindexación desde `/admin/estado` genera los embeddings de ~400 chunks y
+puede tardar **~25-30 min** en CPU. El límite del servicio se ajusta con
+`REINDEX_TIMEOUT_MINUTES` en `media-service/.env` (**45** por defecto). La
+reconstrucción (`--recreate`) solo borra la colección de Qdrant cuando ya ha
+terminado de generar todos los embeddings, por lo que un corte previo deja el
+asistente con el conocimiento anterior, no a medias.

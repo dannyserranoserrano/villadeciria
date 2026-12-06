@@ -13,7 +13,9 @@ const router = express.Router();
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT = resolve(REPO, "assistant", "ingest_knowledge.py");
-const TIMEOUT_MS = 15 * 60 * 1000;
+// Generar embeddings de ~400 chunks puede tardar más de 15 min en CPU.
+const TIMEOUT_MINUTES = Number(process.env.REINDEX_TIMEOUT_MINUTES || 45);
+const TIMEOUT_MS = TIMEOUT_MINUTES * 60 * 1000;
 
 let job = { running: false, ok: null, startedAt: null, finishedAt: null, output: "" };
 
@@ -48,7 +50,7 @@ function startReindex(recreate) {
 
   const timer = setTimeout(() => {
     p.kill("SIGKILL");
-    finish(false, "\n[!] Tiempo máximo de reindexación alcanzado (15 min).");
+    finish(false, `\n[!] Tiempo máximo de reindexación alcanzado (${TIMEOUT_MINUTES} min).`);
   }, TIMEOUT_MS);
 
   p.stdout.on("data", append);
