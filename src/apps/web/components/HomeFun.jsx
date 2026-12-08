@@ -6,6 +6,7 @@ import PollCarousel from "@/apps/web/components/PollCarousel";
 import Modal from "@/components/site/Modal";
 import ImageLightbox from "@/components/site/ImageLightbox";
 import SpeechButton from "@/components/site/SpeechButton";
+import { useSpeechState } from "@/lib/speech";
 import { QUIZ_BANK } from "../quizData";
 import { REFRANES, refranDelDia } from "../refranes";
 
@@ -322,10 +323,17 @@ export default function HomeFun({ places = [], gallery = [], facts = [], embedde
     }
   }, [openPolls, polls]);
 
+  // Las curiosidades se leen: dar tiempo y no cambiarlas mientras suena la voz.
+  const speech = useSpeechState();
   useEffect(() => {
-    const f = setInterval(() => setFactIdx((i) => i + 1), 9000);
+    if (speech.status !== "idle") return;
+    const f = setInterval(() => {
+      // Doble comprobación por si la voz arranca justo al terminar el plazo.
+      if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.paused)) return;
+      setFactIdx((i) => i + 1);
+    }, 30000);
     return () => clearInterval(f);
-  }, []);
+  }, [speech.status]);
 
   const fact = facts.length ? facts[factIdx % facts.length] : null;
   // Foto de la semana: derivada del prop (gallery llega por efecto en WebHome),

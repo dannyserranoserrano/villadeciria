@@ -104,6 +104,12 @@ export const HELP_SECTIONS = [
 
 export const CHANGELOG = [
   {
+    date: "2026-12-08",
+    items: [
+      "¿Sabías que…?: las curiosidades permanecen más tiempo en pantalla y dejan de cambiar mientras se están escuchando, para que no se corte la voz.",
+    ],
+  },
+  {
     date: "2026-12-06",
     items: [
       "Avisos internos: hemos añadido un avisador automático que detecta fallos de la web y de los servicios y, muy importante, avisa cuando WhatsApp se desconecta (hay que volver a vincularlo); mientras siga desconectado lo recuerda cada 12 horas y avisa cuando vuelve.",

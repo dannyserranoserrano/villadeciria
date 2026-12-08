@@ -141,6 +141,20 @@ function toggleSpeech(id, text, opts = {}) {
   speakNext(token);
 }
 
+// Estado global de la lectura (solo observa; no cancela nada al desmontar).
+export function useSpeechState() {
+  const [current, setCurrent] = useState(state);
+  useEffect(() => {
+    const listener = (next) => setCurrent(next);
+    listeners.add(listener);
+    listener(state);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, []);
+  return current;
+}
+
 export function useSpeech(id) {
   const [status, setStatus] = useState(state.id === id ? state.status : "idle");
 

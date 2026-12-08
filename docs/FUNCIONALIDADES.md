@@ -17,7 +17,8 @@ Todas las características de la web y de AppKedamos, por módulo.
     calendario del mes, encuestas (resultados y fecha de fin), clasificación del
     quiz, cartel/notas, asistente, sugerencias y botones de Mapa y Galería.
   - **Juegos y curiosidades**: imagen del día (visible en escritorio), refrán,
-    «¿Sabías que…?» y quiz con clasificación; los botones **Escuchar** pausan y
+    «¿Sabías que…?» (rota cada **30 s** y se detiene mientras se escucha, para
+  que no se corte la voz) y quiz con clasificación; los botones **Escuchar** pausan y
     continúan la lectura.
   - **Qué hacer en Ciria**: actividades y fiestas con filtros (Todos,
     Senderismo, Festividades, Cultura…) y detalle en modal.
