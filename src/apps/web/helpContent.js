@@ -107,6 +107,7 @@ export const CHANGELOG = [
     date: "2026-12-08",
     items: [
       "¿Sabías que…?: las curiosidades permanecen más tiempo en pantalla y dejan de cambiar mientras se están escuchando, para que no se corte la voz.",
+      "¿Qué puedo hacer?: hemos actualizado los consejos de la portada y quitado el de «Vecinos por el mundo», que ya no existe.",
     ],
   },
   {

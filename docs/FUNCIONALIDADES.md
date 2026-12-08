@@ -16,10 +16,14 @@ Todas las características de la web y de AppKedamos, por módulo.
   - **«El pueblo en un vistazo»**: cajas con el próximo evento y cuenta atrás,
     calendario del mes, encuestas (resultados y fecha de fin), clasificación del
     quiz, cartel/notas, asistente, sugerencias y botones de Mapa y Galería.
+  - **¿Qué puedo hacer?**: consejos de la portada (tabla `home_tips`), con
+    acciones y secciones **actuales**: eventos, galería, lotería, asistente,
+    archivos históricos, mapa, calendario y buzón de sugerencias. Ya no se
+    recomienda «Vecinos por el mundo», que fue retirado.
   - **Juegos y curiosidades**: imagen del día (visible en escritorio), refrán,
     «¿Sabías que…?» (rota cada **30 s** y se detiene mientras se escucha, para
-  que no se corte la voz) y quiz con clasificación; los botones **Escuchar** pausan y
-    continúan la lectura.
+    que no se corte la voz) y quiz con clasificación; los botones **Escuchar**
+    pausan y continúan la lectura.
   - **Qué hacer en Ciria**: actividades y fiestas con filtros (Todos,
     Senderismo, Festividades, Cultura…) y detalle en modal.
 - **Quiz** (dentro de «Juegos y curiosidades»): tres niveles **estrictos**:

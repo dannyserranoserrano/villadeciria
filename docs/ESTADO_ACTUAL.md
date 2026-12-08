@@ -80,6 +80,8 @@ media-service + notify + bot). La IA: `./deploy/publish-ai.sh`.
 
 ## 5. Monitorización
 
+- **Portada**: consejos de «¿Qué puedo hacer?» actualizados en `home_tips`
+  (sin referencias a «Vecinos por el mundo», retirado).
 - **UptimeRobot** (externo): monitor **activo** a
   `https://villadeciria.com/api/media/health`, comprobaciones cada 5 min
   (verificadas en `/var/log/apache2/villadeciria.com-access.log`).
