@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getAllHomeTips, addHomeTip, updateHomeTip, deleteHomeTip } from "@/lib/siteApi";
+import { getAllHomeTips, addHomeTip, updateHomeTip, deleteHomeTip, addWaSuggestion } from "@/lib/siteApi";
 import { getPoster, uploadPoster, deletePoster } from "@/lib/media";
 import useFlash from "@/lib/useFlash";
 import Flash from "@/components/admin/Flash";
@@ -63,6 +63,18 @@ export default function AdminPortada() {
       load();
     } catch (e) {
       setError(e.message);
+    }
+  };
+
+  const onAddWaSuggestion = async () => {
+    const text = prompt('Escribe el texto de la sugerencia WhatsApp a añadir a la portada:');
+    if (!text || text.trim().length < 3) return setError('Texto demasiado corto.');
+    try {
+      await addWaSuggestion(text.trim());
+      setMsg('Sugerencia WhatsApp añadida a la portada.');
+      load();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
@@ -177,6 +189,14 @@ export default function AdminPortada() {
               {editId && <button type="button" className="btn btn-outline" onClick={() => { setEditId(null); setForm({ text: "", icon: "ri-lightbulb-line" }); }}>Cancelar</button>}
             </div>
           </form>
+
+          <button
+            type="button"
+            className="btn btn-outline mt-2"
+            onClick={onAddWaSuggestion}
+          >
+            <i className="ri-whatsapp-line mr-1" /> Añadir sugerencia WhatsApp
+          </button>
 
           <div className="card divide-y divide-gray-100 dark:divide-gray-800">
             {tips.map((t) => (

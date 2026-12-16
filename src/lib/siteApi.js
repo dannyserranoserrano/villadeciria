@@ -538,6 +538,18 @@ export async function addHomeTip(tip) {
   if (error) throw error;
 }
 
+// Añade un home_tip desde el cuerpo de un mensaje WhatsApp.
+// El admin proporciona el texto; se usa un icono por defecto y se añade al final.
+export async function addWaSuggestion(text) {
+  const { data: tips } = await client().from("home_tips").select("position").order("position", { ascending: false }).limit(1);
+  const last = (await tips.json())[0] || { position: -1 };
+  const position = (last.position ?? -1) + 1;
+  const tip = { text, icon: "ri-lightbulb-line", position, active: true };
+  const { error } = await client().from("home_tips").insert(tip);
+  if (error) throw error;
+  return tip;
+}
+
 export async function updateHomeTip(id, fields) {
   const { error } = await client().from("home_tips").update(fields).eq("id", id);
   if (error) throw error;

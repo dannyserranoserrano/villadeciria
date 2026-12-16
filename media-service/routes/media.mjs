@@ -23,6 +23,7 @@ import {
   emailSite,
   R2_BUCKET,
   R2_PUBLIC_URL,
+  createClient,
   R2_PUBLIC_DEV_URL,
   VISION_API_URL,
   VISION_API_KEY,
@@ -338,6 +339,26 @@ router.post("/delete-event-image", requireAuth, rateLimit({ max: 60 }), async (r
     return res.json({ ok: true });
   } catch (err) {
     return res.status(500).json({ error: err.message });
+  }
+});
+
+// Admin: añade el cuerpo de un mensaje WhatsApp como nuevo home_tip (consejo de portada).
+// Cuerpo esperado: { text: "mensaje", groupId?: string }.
+// Solo admin puede usar esto para reflejar sugerencias relevantes en la portada.
+router.post("/wa-suggestion", requireAdmin, async (req, res) => {
+  try {
+    const { text } = req.body || {};
+    if (!text || text.trim().length < 3) return res.status(400).json({ error: "Texto demasiado corto." });
+    const supa = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY);
+    const { error } = await supa.from("home_tips").insert({ text: text.trim(), icon: "ri-lightbulb-line", position: 999, active: true });
+    if (error) return res.status(500).json({ error: error.message });
+    // También avisar por Telegram al admin
+    const { sendTelegram } = await import("./notify-events.mjs");
+    sendTelegram(`💡 <b>Nueva sugerencia WhatsApp</b>\n${text.slice(0, 500)}`).catch(() => {});
+    return res.json({ ok: true, text: text.trim() });
+  } catch (e) {
+    console.error("wa-suggestion error:", e.message);
+    return res.status(500).json({ error: e.message });
   }
 });
 
